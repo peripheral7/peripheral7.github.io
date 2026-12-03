@@ -33,7 +33,10 @@
     const r = A.runner(plot, player, {
       start: 'A : u = u*',
       result: (a, b) => {
-        const x = pt(a), y = pt(b); if (!x || !y) return '';
+        const x = pt(a), y = pt(b);
+        // 곡선 이동만 보이는 사건(점 없음): 새 점이 어디인지는 AD 에 달려 있으므로 "같은 u 에서 π 가 어느 쪽"만 말한다
+        if (x && !y) { const up = (b.off.SRPC || 0) > (a.off.SRPC || 0); return T('같은 u 에서 π ' + (up ? '↑' : '↓'), 'π at each u ' + (up ? '↑' : '↓')) + ' — ' + T('LRPC 그대로', 'LRPC unchanged'); }
+        if (!x || !y) return '';
         let s = 'u ' + A.dirW(x.x, y.x, 0.03) + ' · π ' + A.dirW(x.y, y.y, 0.03) + ' — ' + gapT(b.off, y);
         if (y.x > x.x + 0.03 && y.y > x.y + 0.03) s += T(' (스태그플레이션)', ' (stagflation)');
         return s;
@@ -54,7 +57,9 @@
     const ALONG = T('SRPC 위 이동', 'Along SRPC');
     const along = (t, up, why, q) => ({ t, q, stages: [
       { name: ALONG, label: T('단기', 'Short run'), ch: { add: { DM: up ? -R : R } }, why, at: atOf(why, /SRPC/) }, LR] });
-    const shift = (t, dir, why, q, add) => ({ t, q, dir, stages: [{ name: 'SRPC ' + (dir === 'r' ? '→' : '←'), ch: { add }, why, at: atOf(why, /SRPC/) }] });
+    // SRPC 만 옮기는 사건: 옮겨 간 곡선만 그리고 새 균형점은 찍지 않는다(vis.DM = false → 점 없음).
+    // LRPC 가 그대로일 때 경제가 새 SRPC 의 어느 점에 있을지는 AD 에 따라 달라, 한 점을 찍으면 근거 없는 u · π 변화를 그리게 된다
+    const shift = (t, dir, why, q, add) => ({ t, q, dir, stages: [{ name: 'SRPC ' + (dir === 'r' ? '→' : '←'), ch: { add, vis: { DM: false } }, why, at: atOf(why, /SRPC/) }] });
 
     const E = {
       A: [
@@ -84,10 +89,9 @@
       ],
       L: [
         { t: T('자연실업률 상승', 'Natural rate of unemployment rises'), q: 'SA 1a', dir: 'r', stages: [
-          { name: 'LRPC · SRPC →', label: T('1단계', 'Step 1'), ch: { add: { LRPC: 1, SRPC: 1 } }, why: T('실업급여 ↑ · 구직 기간 ↑ → u* ↑ → LRPC · SRPC →', 'More generous benefits → u* ↑ → LRPC · SRPC →'), at: 2 },
-          LR] },
+          { name: 'LRPC · SRPC →', label: T('장기', 'Long run'), ch: { add: { LRPC: 1, SRPC: 1, DM: 1 } }, why: T('실업급여 ↑ · 구직 기간 ↑ → u* ↑ → LRPC · SRPC →', 'More generous benefits → u* ↑ → LRPC · SRPC →'), at: 2 }] },   // π^e 그대로 → 새 점은 같은 π 의 새 u* (DM 도 함께 옮겨 점이 수평으로 간다)
         { t: T('최저임금 인하 + 통화 확장', 'Lower minimum wage + monetary expansion'), q: 'MC 10', dir: 'l', stages: [
-          { name: 'LRPC · SRPC ←', label: T('1단계', 'Step 1'), ch: { add: { LRPC: -1, SRPC: -1 } }, why: T('최저임금 ↓ → 구조적 실업 ↓ → u* ↓ → LRPC · SRPC ←', 'Minimum wage ↓ → structural unemployment ↓ → u* ↓ → LRPC · SRPC ←'), at: 3 },
+          { name: 'LRPC · SRPC ←', label: T('1단계', 'Step 1'), ch: { add: { LRPC: -1, SRPC: -1, DM: -1 } }, why: T('최저임금 ↓ → 구조적 실업 ↓ → u* ↓ → LRPC · SRPC ←', 'Minimum wage ↓ → structural unemployment ↓ → u* ↓ → LRPC · SRPC ←'), at: 3 },
           { name: ALONG, label: T('2단계', 'Step 2'), ch: { add: { DM: -R } }, why: T('M ↑ → AD ↑ → SRPC 위 이동 ↖', 'M ↑ → AD ↑ → Along SRPC ↖'), at: 2 },
           LR] }
       ]

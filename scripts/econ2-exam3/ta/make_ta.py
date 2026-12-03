@@ -12,7 +12,7 @@
       정답 보기 검정 · 나머지 #9CA3AF, 해설 파랑 #0070C0, 표지 Franklin Gothic Medium Cond.
 그래프 PPT 안에는 흑백 도형(이동한 곡선도 실선 + 아래 첨자, 곡선 사이 짧은 화살표, 수직선은 가로축까지, 축 이름은 축 끝)으로,
       덱에서는 같은 자리에 움직이는 그래프(graphs.js + scn.js)를 덮는다. 자리 = 무대 px(1600×900) = EMU ÷ 7620.
-문제는 문제집 원문이 아니라 같은 유형의 새 문제(review-data.json)다. 괄호 안 번호 = 같은 유형의 문제집 번호.
+문제는 문제집 원문이 아니라 같은 유형의 새 문제(review-data.json)다. 비슷한 유형은 하나만 싣고, 문제집 번호는 슬라이드에 적지 않는다.
 """
 import copy, json, math, os, re, shutil, subprocess, sys
 from lxml import etree
@@ -43,31 +43,24 @@ EN = lambda v: v[1] if isinstance(v, list) and len(v) == 2 and all(isinstance(x,
 LET = 'abcdefgh'
 
 # ─────────────────────────── 장 구성 표 ───────────────────────────
-# 문제마다 (review-data id, 종류 번호, 제목, 같은 유형의 문제집 번호, 그래프)
+# 문제마다 (review-data id, 제목, 같은 유형의 문제집 번호(슬라이드에는 적지 않는다), 그래프). 비슷한 유형은 하나만 싣는다
 CH = [
     {'ch': 35, 'title': 'The Short-Run Trade-off between Inflation and Unemployment', 'short': 'Phillips Curve', 'probs': [
         ('35-1', 'Price Level ↔ Inflation', 'MC 3', None),
         ('35-2', 'Phillips-Curve Equation', 'lecture', None),
         ('35-3', 'Exploiting the Trade-off', 'MC 8', 'pc_money'),
         ('35-4', 'Natural Rate · Money Growth', 'MC 10', None),
-        ('35-5', 'Expectations · SRPC Shift', 'MC 11', 'pc_rec'),
-        ('35-6', 'Accommodating a Supply Shock', 'MC 14', 'pc_oil_acc'),
-        ('35-7', 'Favorable Supply Shock', 'MC 16', 'pc_oilfall'),
         ('35-8', 'Sacrifice Ratio', 'MC 17', 'pc_disinf'),
         ('35-9', 'Rational Expectations', 'MC 18', 'pc_ratex'),
         ('35-A', 'Four Developments · SRPC and LRPC', 'SA 1', None),
         ('35-B', 'Recession and Adjustment', 'SA 2', 'pc_rec'),
-        ('35-C', 'Demand vs Supply Shock · Policy', 'SA 3', None)]},
+        ('35-C', 'Demand vs Supply Shock · Policy', 'SA 3', 'pc_oil_acc')]},
     {'ch': 31, 'title': 'Open-Economy Macroeconomics: Basic Concepts', 'short': 'Open-Economy Basics', 'probs': [
         ('31-1', 'Net Exports', 'MC 2', None),
         ('31-2', 'S = I + NCO', 'MC 5', None),
         ('31-3', 'Y = C + I + G + NX', 'MC 6', None),
-        ('31-4', 'Saving · NCO · NX', 'MC 4', None),
-        ('31-5', 'Appreciation · Travel Cost', 'MC 7', None),
         ('31-6', 'Real Exchange Rate · Arbitrage', 'MC 8 · 12', None),
-        ('31-7', 'Big Mac PPP', 'MC 15', None),
         ('31-8', 'Money Supply · PPP', 'MC 16 · 18', None),
-        ('31-9', 'Inflation Gap · Exchange Rate', 'MC 19', None),
         ('31-A', 'NX or NCO?', 'SA 1–3', None),
         ('31-B', 'Who Gains from Appreciation', 'SA 4', None),
         ('31-C', 'Direction of the Real Exchange Rate', 'SA 5', None),
@@ -75,25 +68,23 @@ CH = [
         ('31-E', 'PPP · Rule of 70 · Fisher Effect', 'SA 7', None)]},
     {'ch': 32, 'title': 'A Macroeconomic Theory of the Open Economy', 'short': 'Open-Economy Theory', 'probs': [
         ('32-1', 'Supply and Demand for Loanable Funds', 'MC 1 · 3', None),
-        ('32-2', 'Supply of Loanable Funds', 'MC 2', None),
         ('32-3', 'Shortage of Loanable Funds', 'MC 5', None),
         ('32-4', 'More Saving · NCO', 'MC 6 · 9', 'surplus'),
         ('32-5', 'Interest Rate · Supply of Currency', 'MC 10 · 11', None),
-        ('32-6', 'Budget Deficit', 'MC 13 · 14', 'deficit'),
         ('32-7', 'Import Tariff', 'MC 16 · 17', 'quota'),
-        ('32-8', 'Capital Flight', 'MC 18', 'flight'),
-        ('32-9', 'Budget Deficit vs Investment Credit', 'MC 19 · 20', 'invest'),
-        ('32-A', 'Foreign Taste for Korean Goods', 'SA 1', 'taste'),
-        ('32-B', 'Budget Deficit vs Investment Tax Credit', 'lecture', None),
+        ('32-B', 'Budget Deficit vs Investment Tax Credit', 'lecture', 'invest'),
         ('32-C', 'Capital Flight (1997)', 'review', 'flight')]},
 ]
+# 같은 유형이 겹쳐 뺀 문제(review-data.json 과 퀴즈에는 남아 있다 — 다시 넣으려면 위 표에 한 줄):
+#   35-5(= 35-B) · 35-6(= 35-C c) · 35-7(= 35-A b) · 31-4(= 31-2) · 31-5(= 31-B) · 31-7(= 31-D) · 31-9(= 31-E b)
+#   32-2(= 32-1) · 32-6(= 개념 장 그래프 · 32-B 1) · 32-8(= 32-C) · 32-9(= 32-B) · 32-A(= 32-7 과 같은 외환 수요 이동)
 SORTLAB = {'NX+': 'NX ↑', 'NX-': 'NX ↓', 'NCO+d': 'NCO ↑ · direct', 'NCO+p': 'NCO ↑ · portfolio', 'NCO-d': 'NCO ↓ · direct', 'NCO-p': 'NCO ↓ · portfolio'}
 
 # 정답 줄(서술형). 객관식은 review-data 의 ans 로 만든다
 SA_KEY = {
-    '35-2': ['a. 7%, 4%', 'b. 8%, 5% · SRPC ↑ (right)', 'c. LRPC at 5% · 6%, 3%'],
-    '35-A': ['a. LRPC and SRPC → (right)', 'b. SRPC ← (down)', 'c. Along the SRPC: u ↓, π ↑', 'd. SRPC ← (down)'],
-    '35-B': ['a. π ↓, u ↑ (along the SRPC)', 'b. SRPC ↓ → better trade-off'],
+    '35-2': ['a. 7%, 4%', 'b. 8%, 5% · SRPC → (right)', 'c. LRPC at 5% · 6%, 3%'],
+    '35-A': ['a. LRPC and SRPC → (right)', 'b. SRPC ← (left)', 'c. Along the SRPC: u ↓, π ↑', 'd. SRPC ← (left)'],
+    '35-B': ['a. π ↓, u ↑ (along the SRPC)', 'b. SRPC ← (left) → better trade-off'],
     '35-C': ['a. LRPC vertical at u*, SRPC slopes down', 'b. Yes (demand shock)', 'c. Expansion: u back, π higher', '    Contraction: π back, u higher'],
     '31-B': ['Pleased: a (Japanese fund), d (buyer abroad)', 'Unhappy: b (exporter), c (tourists)'],
     '31-C': ['a. ε ↑   b. ε ↓   c. ε ↓   d. ε ↑'],
@@ -120,7 +111,9 @@ def pc_panel(pts):
             'pts': pts}
 
 def pc(states, pts=None):
-    return {'panels': [pc_panel(pts or [['SRPC', 'DM']])], 'states': [{'off': s[0], 'say': s[1]} for s in states]}
+    # 상태 = (이동량, 설명[, 덧붙일 값]). {'noPt': True} = 곡선 이동만 보이는 상태: 새 균형점을 찍지 않는다
+    # (SRPC 가 옮겨 간 뒤 경제가 어느 점에 있을지는 AD 에 달려 있어, LRPC 가 그대로인데 새 점을 찍으면 근거 없는 변동을 그리게 된다)
+    return {'panels': [pc_panel(pts or [['SRPC', 'DM']])], 'states': [dict({'off': s[0], 'say': s[1]}, **(s[2] if len(s) > 2 else {})) for s in states]}
 
 def open3(states):
     lf = {'title': 'Loanable funds', 'dom': [0, 12, 0, 12], 'xName': 'LF', 'yName': 'r', 'xTitle': 'LF', 'yTitle': 'r',
@@ -135,22 +128,22 @@ M = 2.4    # 곡선 이동 폭(축 0~12)
 K = 1.02   # 대부자금 곡선을 M 만큼 옮기면 r 이 K(= 0.85 × M ÷ 2) 오르내리고, NCO 는 M ÷ 2 움직인다(기울기 ±0.85)
 SCN = {
     'pc_concept': pc([({}, ['장기 균형 A: π = πᵉ, u = u*', 'Long-run point A: π = πᵉ, u = u*']),
-                      ({'SRPC': M}, ['πᵉ ↑ 또는 불리한 공급 충격 → SRPC ↑ : 같은 u 에서 π ↑', 'πᵉ ↑ or an adverse supply shock → SRPC ↑ : higher π at each u'])],
+                      ({'SRPC': M}, ['πᵉ ↑ 또는 불리한 공급 충격 → SRPC → : 같은 u 에서 π ↑', 'πᵉ ↑ or an adverse supply shock → SRPC → : higher π at each u'], {'noPt': True})],
                      pts=[['SRPC', 'LRPC']]),
     'pc_money': pc([({}, ['장기 균형 A: u = u*', 'Long-run point A: u = u*']),
                     ({'DM': -M}, ['통화 확장 → AD ↑ → SRPC 위 이동: u ↓, π ↑', 'Money growth → AD ↑ → along the SRPC: u ↓, π ↑']),
-                    ({'DM': -M, 'SRPC': M}, ['기대 조정(πᵉ ↑) → SRPC ↑ : u = u*, π 만 ↑', 'Expectations adjust (πᵉ ↑) → SRPC ↑ : u back to u*, only π ↑'])]),
+                    ({'DM': -M, 'SRPC': M}, ['기대 조정(πᵉ ↑) → SRPC → : u = u*, π 만 ↑', 'Expectations adjust (πᵉ ↑) → SRPC → : u back to u*, only π ↑'])]),
     'pc_rec': pc([({}, ['장기 균형 A', 'Long-run point A']),
                   ({'DM': M}, ['AD ↓ → SRPC 위 이동: u ↑, π ↓', 'AD ↓ → along the SRPC: u ↑, π ↓']),
-                  ({'DM': M, 'SRPC': -M}, ['πᵉ ↓ → SRPC ↓ : u = u*, π 더 낮음', 'πᵉ ↓ → SRPC ↓ : u back to u*, lower π'])]),
+                  ({'DM': M, 'SRPC': -M}, ['πᵉ ↓ → SRPC ← : u = u*, π 더 낮음', 'πᵉ ↓ → SRPC ← : u back to u*, lower π'])]),
     'pc_oil_acc': pc([({}, ['장기 균형 A', 'Long-run point A']),
-                      ({'SRPC': M}, ['불리한 공급 충격 → SRPC ↑ : u ↑, π ↑', 'Adverse supply shock → SRPC ↑ : u ↑, π ↑']),
+                      ({'SRPC': M}, ['불리한 공급 충격 → SRPC → : u ↑, π ↑', 'Adverse supply shock → SRPC → : u ↑, π ↑']),
                       ({'SRPC': M, 'DM': -M}, ['수용(확장) → AD ↑ : u 회복, π 더 높음', 'Accommodate (expand) → AD ↑ : u restored, π higher'])]),
     'pc_oilfall': pc([({}, ['장기 균형 A', 'Long-run point A']),
-                      ({'SRPC': -M}, ['유리한 공급 충격 → SRPC ↓ (왼쪽): u ↓, π ↓', 'Favorable supply shock → SRPC ↓ (left): u ↓, π ↓'])]),
+                      ({'SRPC': -M}, ['유리한 공급 충격 → SRPC ← : 같은 u 에서 π ↓', 'Favorable supply shock → SRPC ← : lower π at each u'], {'noPt': True})]),
     'pc_disinf': pc([({}, ['높은 인플레이션 A', 'High inflation at A']),
                      ({'DM': M}, ['긴축 → AD ↓ : π ↓, u ↑ (희생)', 'Tight money → AD ↓ : π ↓, u ↑ (the sacrifice)']),
-                     ({'DM': M, 'SRPC': -M}, ['πᵉ ↓ → SRPC ↓ : u = u*, 낮은 π', 'πᵉ ↓ → SRPC ↓ : u back to u*, lower π'])]),
+                     ({'DM': M, 'SRPC': -M}, ['πᵉ ↓ → SRPC ← : u = u*, 낮은 π', 'πᵉ ↓ → SRPC ← : u back to u*, lower π'])]),
     'pc_ratex': pc([({}, ['A: 높은 인플레이션', 'A: high inflation']),
                     ({'DM': M, 'SRPC': -M}, ['믿을 만한 정책 → πᵉ 즉시 ↓ : u 그대로, π 만 ↓', 'Credible policy → πᵉ falls at once : u unchanged, only π ↓'])]),
     'deficit': open3([({}, ['처음: 재정 · 무역 균형', 'Start: balanced budget and trade']),
@@ -376,10 +369,10 @@ class StaticGraph:
         P, letters = [], iter('ABCDEFGH')
         for j, st in enumerate(states):
             row = []
-            for qi, q in enumerate(pn['pts']):
+            for qi, q in enumerate([] if st.get('noPt') else pn['pts']):
                 c1, c2 = cur[q[0]], cur[q[1]]
                 x, y = meet(c1, off_of(c1, st['off']), c2, off_of(c2, st['off']))
-                prev = P[j - 1][qi] if j else None
+                prev = P[j - 1][qi] if j and len(P[j - 1]) > qi else None
                 if prev and abs(prev['x'] - x) < 1e-6 and abs(prev['y'] - y) < 1e-6:
                     row.append(dict(prev)); prev['skip'] = True
                 else: row.append({'x': x, 'y': y, 'lab': next(letters)})
@@ -474,7 +467,6 @@ def graph(slide, key, region, name):
 def head(slide, ch, kind, title, src):
     runs = [('Ch%d' % ch, {'sz': 14, 'b': 1, 'color': INK, 'font': HD}), ('   Practice', {'sz': 14, 'color': GREY, 'font': HD}),
             ('   ' + kind + ' · ' + title, {'sz': 14, 'b': 1, 'color': INK, 'font': HD})]
-    if src: runs.append(('   like ' + src if src[0] in 'MS' else '   ' + src, {'sz': 14, 'color': GREY, 'font': HD}))
     textbox(slide.shapes, 731520, 411480, 10500000, 411480, [para(runs)], name='Header')
 
 def fit(blocks, w, h, sizes, gap_pt):
@@ -542,24 +534,25 @@ def cell_paras(cell, paras, ml=0, mr=91440, mt=0, mb=0):
 def sa_slide(ch, num, pid, title, src, scn, prob, suffix=''):
     s = new_slide('Ch%d SA %d · %s%s' % (ch, num, title, suffix))
     head(s, ch, 'Short Answer %d' % num, title + suffix, src)
-    q, parts = EN(prob['q']), sa_parts(prob)
+    q, parts = EN(prob['q']).replace(' Tap an answer.', ''), sa_parts(prob)
     if scn:                                      # 오른쪽에 그래프: 답은 각 문항 바로 아래(파랑)
         bw, ML, IND = 6900000, 571500, -285750
         for sz, bef in ((22, 25), (20, 18), (20, 10), (18, 10), (17, 6), (16, 4)):
-            tot = lines_of(q, sz, bw - 91440) * sz * 1.15 + sum(lines_of(t, sz, bw - 91440 - ML) * sz * 1.15 + bef + lines_of(a, sz - 4, bw - 91440 - ML) * (sz - 4) * 1.15 + 4 for t, a in parts)
+            tot = lines_of(q, sz, bw - 91440) * sz * 1.15 + sum(lines_of(t, sz, bw - 91440 - ML) * sz * 1.15 + bef + sum(lines_of(l, sz - 4, bw - 91440 - ML) * (sz - 4) * 1.15 + 3 for l in a.split('\n')) for t, a in parts)
             if tot * 12700 + 91440 <= 5250000: break
         ps = [para(rich('%d. %s' % (num, q), {'sz': sz}), algn='just', ln=115)]
         for i, (t, a) in enumerate(parts):
             ps.append(para(rich(LET[i] + '.\t' + t, {'sz': sz}), algn='just', ln=115, bef=bef, marL=ML, indent=IND, tabs=[(ML, 'l')]))
-            ps.append(para(rich('→ ' + a, {'sz': sz - 4, 'color': BLUE}), algn='l', ln=112, bef=3, marL=ML))
+            for l in a.split('\n'):                # 답은 한 줄에 식 · 결론 하나씩
+                ps.append(para(rich(l, {'sz': sz - 4, 'color': BLUE}), algn='l', ln=112, bef=3, marL=ML))
         textbox(s.shapes, 685800, 1051560, bw, 5250000, ps, ins=(45720, 45720, 45720, 45720), name='Problem')
         graph(s, scn, (7700000, 1250000, 4060000, 5100000), 'Graph ' + scn)
         return s
     # 표(테두리 없음): 첫 줄 = 문제, 다음 줄마다 [a. | 문항 | 파란 답]. PowerPoint 가 줄 높이를 글에 맞춰 늘려 답이 문항과 같은 높이에 온다
-    W, C0, C2 = 11000000, 520000, 3700000
+    W, C0, C2 = 11000000, 520000, 4300000
     C1 = W - C0 - C2
     for sz, asz, gap in ((22, 17, 22), (20, 16, 16), (20, 15, 10), (18, 15, 10), (17, 14, 6), (16, 13, 4), (15, 12, 3)):
-        tot = lines_of(q, sz, W - 91440) * sz * 1.15 + sum(max(lines_of(t, sz, C1 - 91440) * sz * 1.15, lines_of(a, asz, C2 - 91440) * asz * 1.1) + gap for t, a in parts)
+        tot = lines_of(q, sz, W - 91440) * sz * 1.15 + sum(max(lines_of(t, sz, C1 - 91440) * sz * 1.15, sum(lines_of(l, asz, C2 - 300000) * asz * 1.1 + 3 for l in a.split('\n'))) + gap for t, a in parts)
         if tot * 12700 <= 5150000: break
     gf = s.shapes.add_table(1 + len(parts), 3, Emu(685800), Emu(1051560), Emu(W), Emu(200000 * (1 + len(parts))))
     gf.name = 'Problem'
@@ -576,15 +569,22 @@ def sa_slide(ch, num, pid, title, src, scn, prob, suffix=''):
         mt = gap * 12700
         cell_paras(t.cell(i + 1, 0), [para([(LET[i] + '.', {'sz': sz})], algn='r', ln=115)], ml=0, mr=110000, mt=mt)
         cell_paras(t.cell(i + 1, 1), [para(rich(pt, {'sz': sz}), algn='just', ln=115)], ml=0, mr=0, mt=mt)
-        cell_paras(t.cell(i + 1, 2), [para(rich(a, {'sz': asz, 'color': BLUE, 'b': True}), algn='l', ln=108)], ml=300000, mr=0, mt=mt + (sz - asz) * 0.35 * 12700)
+        cell_paras(t.cell(i + 1, 2), [para(rich(l, {'sz': asz, 'color': BLUE, 'b': True}), algn='l', ln=108, bef=3 if j else 0) for j, l in enumerate(a.split('\n'))], ml=300000, mr=0, mt=mt + (sz - asz) * 0.35 * 12700)
     return s
+
+GRAPH_NOTE = {'32-B': 'Graph: (2) investment tax credit. For (1) the budget deficit, the supply of loanable funds shifts left instead.'}
 
 def sa_graph_slide(ch, num, title, src, scn, prob):
     """세 시장 그래프가 필요한 서술형의 둘째 장: 문제 한 줄 + 큰 그래프"""
     s = new_slide('Ch%d SA %d · %s (2/2)' % (ch, num, title))
     head(s, ch, 'Short Answer %d' % num, title + '   (2/2)', src)
-    textbox(s.shapes, 685800, 1000000, 10800000, 600000, [para(rich('%d. %s' % (num, EN(prob['q'])), {'sz': 20}), algn='l', ln=115)], ins=(45720, 45720, 45720, 45720), name='Problem')
-    graph(s, scn, (731520, 1650000, 10728960, 4700000), 'Graph ' + scn)
+    q = '%d. %s' % (num, EN(prob['q']))
+    ps = [para(rich(q, {'sz': 20}), algn='l', ln=115)]
+    n = lines_of(q, 20, 10800000 - 91440, 0.47)
+    if GRAPH_NOTE.get(prob['id']): ps.append(para(rich(GRAPH_NOTE[prob['id']], {'sz': 15, 'color': BLUE}), algn='l', ln=115, bef=4)); n += 1
+    top = 1000000 + int(n * 20 * 1.15 * 12700) + 240000        # 문제가 두 줄 이상이면 그래프를 그만큼 내린다(판 제목과 겹치지 않게)
+    textbox(s.shapes, 685800, 1000000, 10800000, top - 1000000, ps, ins=(45720, 45720, 45720, 45720), name='Problem')
+    graph(s, scn, (731520, top, 10728960, 6350000 - top), 'Graph ' + scn)
     return s
 
 def cover():
@@ -602,7 +602,6 @@ def ch_cover(c, items_mc, items_sa):
         ps = [para([(head_, {'sz': 14, 'color': GREY, 'font': FR})], aft=6)]
         for n, t, src in items:
             runs = [('\t%d' % n, {'sz': 14, 'color': GREY, 'font': FR}), ('\t' + t, {'sz': 15, 'color': INK, 'font': FR})]
-            if src: runs.append(('   ' + src, {'sz': 13, 'color': OPTG, 'font': FR}))
             ps.append(para(runs, ln=128, tabs=[(320040, 'r'), (548640, 'l')]))
         return ps
     rows = max(len(items_mc), len(items_sa))
@@ -610,7 +609,6 @@ def ch_cover(c, items_mc, items_sa):
     top = max(2700000, 6330000 - h)
     textbox(s.shapes, 731520, top, 5000000, h, col(731520, 5000000, 'Multiple Choice', items_mc), name='Contents MC')
     textbox(s.shapes, 6035040, top, 5400000, h, col(6035040, 5400000, 'Short Answer', items_sa), name='Contents SA')
-    textbox(s.shapes, 731520, top - 420000, 10500000, 300000, [para([('New practice problems of the same types as the problem set  ·  grey = problem-set number', {'sz': 12, 'color': OPTG, 'font': FR})])], name='Note')
     page_num(s, len(prs.slides))
 
 def concept_title(s, text):
@@ -647,8 +645,8 @@ def concept(ch):
             ('b', 'Short run: π > πᵉ → u < u* (move along the SRPC)'),
             ('b', 'Long run: πᵉ = π → u = u* (LRPC vertical at u*)'),
             ('h', 'SRPC Shifters: πᵉ, supply shocks'),
-            ('b', 'πᵉ ↑ or oil price ↑ → SRPC ↑ (right): π and u both ↑'),
-            ('b', 'Favorable supply shock or πᵉ ↓ → SRPC ↓ (left)'),
+            ('b', 'πᵉ ↑ or oil price ↑ → SRPC → (right): higher π at each u'),
+            ('b', 'Favorable supply shock or πᵉ ↓ → SRPC ← (left): lower π at each u'),
             ('b', 'AD change (M, G, C, I) → move along the SRPC, not a shift'),
             ('h', 'LRPC Shifter: natural rate u*'),
             ('b', 'Benefits, unions, minimum wage, job search → u* ↑ → LRPC and SRPC →'),
@@ -685,17 +683,17 @@ def concept(ch):
         frac(s, x0 + 200000, 4720000, 'e = ', 'P*', 'P')
         blue_block(s, x0, 5600000, 5200000, [('b', 'Faster inflation → currency depreciates: %Δe ≈ π* − π')], h=500000)
     else:
-        s = new_slide('Ch32 Three Markets · Order of Attack')
-        concept_title(s, 'Ch32   Three Markets · Order of Attack')
+        s = new_slide('Ch32 Three Markets · Steps of Analysis')
+        concept_title(s, 'Ch32   Three Markets · Steps of Analysis')
         graph(s, 'deficit', (731520, 950000, 10728960, 3450000), 'Graph deficit')
         blue_block(s, 731520, 4520000, 5200000, [
-            ('h', 'Order of Attack'),
+            ('h', 'Steps of Analysis'),
             ('b', '1. What moves first: S, I, the NCO curve or NX?'),
             ('b', '2. Loanable funds → r   3. r → NCO (along or shift?)'),
             ('b', '4. NCO = supply of currency → E   5. NX = NCO'),
         ], h=1800000)
         blue_block(s, 6100000, 4520000, 5500000, [
-            ('h', 'Four Classic Events'),
+            ('h', 'Four Events'),
             ('b', 'Budget deficit: r ↑, NCO ↓, E ↑, NX ↓, I ↓'),
             ('b', 'Investment credit: r ↑, NCO ↓, E ↑, NX ↓, I ↑'),
             ('b', 'Quota or tariff: E ↑ only (NX, NCO, r unchanged)'),

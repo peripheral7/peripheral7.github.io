@@ -262,6 +262,125 @@
       th: 'The flow in the model is real, and in Korea it dominated: ==the people who lost work mostly did not search, so they were counted outside the labor force, not as unemployed==. That is why the unemployment rate fell while jobs disappeared. The employment rate (59.4%, down 1.4 points) and the participation rate (62.0%, down 1.6 points) showed the shock; the unemployment rate did not.',
       src: [{k: 'News',d: 'May 13, 2020',by: 'Statistics Korea',t: 'Economically Active Population Survey in April 2020',s: 'Employment fell by 476,000 from a year earlier; the unemployment rate was 4.2%, down 0.2 points; the economically inactive population rose by 831,000.',u: 'https://mods.go.kr/board.es?mid=a20105020000&bid=11732&act=view&list_no=382428&tag=&nPage=8&ref_bid='}]
     }
+  ], 35: [
+    {
+      m: /^Money supply up/, when: '1961–1970 · United States', title: 'The 1960s: unemployment fell to 3.4% as inflation climbed',
+      q: 'In the 1960s monetary and fiscal policy kept aggregate demand growing fast. Unemployment fell from 6.0% (December 1961) to 3.4% (December 1968). In the model, higher AD moves the economy up along the SRPC. CPI inflation was 0.7% in December 1961. What was it in December 1968?',
+      opts: ['Still about 0.7%', 'About 2%', '4.7%'], ans: 2,
+      v: 'As the model predicts, lower unemployment came with higher inflation: 0.7% → 4.7%. Then the trade-off got worse: in December 1970 unemployment was back at 6.1%, but inflation was 5.6%.',
+      chart: { k: 'c35_great', from: '1961-01', to: '1971-12', hl: ['1961-12', '1968-12'], marks: [['1961-12', 0, '0.7%', 'below'], ['1968-12', 0, '4.7%', 'left'], ['1968-12', 1, '3.4%', 'below'], ['1970-12', 1, '6.1%']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly' },
+      th: 'Short run: a movement up along the SRPC, as in the model. Long run: also as the model says. ==Once people came to expect higher inflation, the SRPC shifted right==: in 1970 unemployment was as high as in 1961, with inflation about five points higher. Friedman and Phelps had warned of exactly this in the late 1960s: there is no permanent trade-off between inflation and unemployment.',
+      src: [
+        { k: 'Research', d: 'Nov 22, 2013', by: 'Michael Bryan, Federal Reserve History', t: 'The Great Inflation', s: 'In the 1960s policymakers believed in a stable Phillips-curve trade-off and aimed for low unemployment. Phelps and Friedman warned that expectations would shift the curve, and inflation and unemployment then rose together.', u: 'https://www.federalreservehistory.org/essays/great-inflation' },
+        { k: 'Data', d: 'monthly since 1948', by: 'Federal Reserve Bank of St. Louis (FRED)', t: 'Unemployment Rate (UNRATE)', s: 'The unemployment series used in the chart: 6.0% in December 1961, 3.4% from September 1968 to May 1969, 6.1% in December 1970.', u: 'https://fred.stlouisfed.org/series/UNRATE' }
+      ]
+    },
+    {
+      m: /^Tight money · disinflation/, when: '1979–1984 · United States', title: 'The Volcker disinflation: inflation fell 10 points, unemployment reached 10.8%',
+      q: 'In October 1979 the Fed under Paul Volcker began to tighten money sharply. CPI inflation peaked at 14.6% (March 1980) and was down to 3.8% by December 1982. In the model, tight money moves the economy down along the SRPC: lower inflation, higher unemployment. Unemployment was 6.0% in October 1979. How high did it go?',
+      opts: ['About 6.5%', 'About 8%', '10.8%'], ans: 2,
+      v: 'As the model predicts, the disinflation was costly: unemployment reached 10.8% (November and December 1982), almost five points higher. (The 14.6% is seasonally adjusted; 14.8% before adjustment.)',
+      chart: { k: 'c35_volcker', from: '1978-01', to: '1986-12', hl: ['1979-10', '1982-12'], marks: [['1980-03', 0, '14.6%'], ['1982-12', 1, '10.8%'], ['1982-12', 0, '3.8%', 'below']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly' },
+      th: 'Both halves of the model appear. Short run: down along the SRPC — inflation fell about 10 points while unemployment rose almost 5. Long run: ==as expected inflation came down, the SRPC shifted left==, so unemployment could fall back (7.3% in December 1984) with inflation staying near 4%. It was not the costless "credible disinflation": people did not believe the Fed at first, so expectations fell slowly and the sacrifice was large.',
+      src: [
+        { k: 'Research', d: 'Nov 22, 2013', by: 'Bill Medley, Federal Reserve History', t: 'Volcker\'s Announcement of Anti-Inflation Measures', s: 'On October 6, 1979 the FOMC switched from targeting the federal funds rate to targeting bank reserves. The funds rate reached a record 20% in late 1980, a deep recession followed, and the Fed\'s credibility was restored.', u: 'https://www.federalreservehistory.org/essays/anti-inflation-measures' },
+        { k: 'Research', d: 'Nov 22, 2013', by: 'Tim Sablik, Federal Reserve History', t: 'Recession of 1981–82', s: 'Tight money used to break inflation produced the worst downturn since the Great Depression up to that time; unemployment reached nearly 11% in late 1982.', u: 'https://www.federalreservehistory.org/essays/recession-of-1981-82' }
+      ]
+    },
+    {
+      m: /^Oil price spike/, when: '1973–1975 · United States', title: 'The 1973 oil embargo: inflation and unemployment rose together',
+      q: 'In October 1973 Arab oil producers stopped selling oil to the United States, and the price of oil rose from $2.90 a barrel to $11.65 by January 1974. In the model, an oil shock shifts the SRPC right. In October 1973 CPI inflation was 8.1% and unemployment 4.6%. What happened next?',
+      opts: ['Inflation rose, unemployment fell', 'Both rose: inflation to 12.2%, unemployment to 9.0%', 'Inflation fell, unemployment rose'], ans: 1,
+      v: 'As the model predicts, both rose: inflation reached 12.2% (November 1974) and unemployment 9.0% (May 1975).',
+      chart: { k: 'c33_oil', from: '1972-01', to: '1977-12', hl: ['1973-10', '1975-05'], marks: [['1974-11', 0, '12.2%'], ['1975-05', 1, '9.0%', 'below']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly' },
+      th: 'A clear match for a supply shock: ==higher inflation and higher unemployment at the same time==, which no movement along a single SRPC can produce. The policy dilemma in the model was real too: fighting inflation would raise unemployment further, and fighting unemployment would raise inflation further. Even in December 1976 inflation was 5.0% with unemployment at 7.8% — a worse combination than before the shock.',
+      src: [
+        { k: 'Research', d: 'Nov 22, 2013', by: 'Michael Corbett, Federal Reserve History', t: 'Oil Shock of 1973–74', s: 'The embargo hit an economy already near capacity with high inflation. Oil went from $2.90 a barrel before the embargo to $11.65 in January 1974; higher oil prices raise inflation and slow growth at the same time.', u: 'https://www.federalreservehistory.org/essays/oil-shock-of-1973-74' }
+      ]
+    },
+    {
+      m: /^Imported oil gets cheaper/, when: '2014–2015 · United States', title: 'The 2014 oil price collapse: inflation fell to zero while unemployment kept falling',
+      q: 'Crude oil (WTI) fell from $106 a barrel in June 2014 to $47 in January 2015. In the model, cheaper oil shifts the SRPC left: lower inflation at each unemployment rate. In June 2014 CPI inflation was 2.1% and unemployment 6.1%. What were they in September 2015?',
+      opts: ['Inflation 0.0%, unemployment 5.0%', 'Inflation 0.0%, unemployment 7%', 'Inflation 4%, unemployment 5.0%'], ans: 0,
+      v: 'As the model predicts for a favorable supply shock: inflation dropped to −0.2% (January 2015) and was 0.0% in September 2015, while unemployment fell from 6.1% to 5.0%.',
+      chart: { k: 'c35_oil14', from: '2013-01', to: '2016-12', hl: ['2014-06', '2015-09'], marks: [['2015-01', 0, '−0.2%', 'below'], ['2015-09', 1, '5.0%']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly; oil price: MCOILWTICO' },
+      th: 'The direction fits: ==inflation fell with no rise in unemployment — the reverse of stagflation==. Two cautions. Unemployment was already falling as the economy recovered from 2008–09, so cheap oil did not cause all of that fall; the model only says the curve moved. And the shift was temporary: energy prices were 18.4% lower than a year earlier in September 2015, but once oil stopped falling, inflation was back at 2.1% (December 2016).',
+      src: [
+        { k: 'News', d: 'Jan 6, 2015', by: 'U.S. Energy Information Administration', t: 'Crude oil prices down sharply in fourth quarter of 2014', s: 'World oil supply grew faster than demand. The monthly average WTI price fell from $105 a barrel in June 2014 to $59 in December.', u: 'https://www.eia.gov/todayinenergy/detail.php?id=19451' },
+        { k: 'News', d: 'Oct 19, 2015', by: 'U.S. Bureau of Labor Statistics', t: 'CPI unchanged over the year ending September 2015', s: 'All items 0.0% over the year; energy −18.4%, gasoline −29.6%; prices excluding food and energy +1.9%.', u: 'https://www.bls.gov/opub/ted/2015/cpi-unchanged-over-the-year-ending-september-2015.htm' }
+      ]
+    },
+    {
+      m: /^Credible disinflation/, when: '2022–2024 · United States', title: 'Inflation fell from 9% to 3% and unemployment barely rose',
+      q: 'CPI inflation peaked at 9.0% in June 2022. The Fed raised its policy rate from near 0% to above 5% and kept saying it would bring inflation back to 2%. Inflation was down to 3.0% by June 2024. In an ordinary disinflation the economy moves down along the SRPC and unemployment rises. Unemployment was 3.6% in June 2022. What was it in June 2024?',
+      opts: ['About 8%, as in the Volcker years', 'About 6%', '4.1%'], ans: 2,
+      v: 'Close to the model\'s credible-disinflation case: inflation fell six points while unemployment rose only from 3.6% to 4.1%. In the Volcker disinflation it rose almost five points.',
+      chart: { k: 'c33_oil22', from: '2021-01', to: '2024-12', hl: ['2022-06', '2024-06'], marks: [['2022-06', 0, '9.0%'], ['2024-06', 0, '3.0%'], ['2024-06', 1, '4.1%', 'below']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly' },
+      th: 'The outcome looks like the credible case: ==expected inflation stayed anchored, so inflation could fall without a long period of high unemployment==. Fed Chair Powell named anchored expectations as one reason in August 2024. But credibility was not the only cause. He also credited the unwinding of pandemic supply problems — and a favorable supply shift moves the SRPC left as well (see "Imported oil gets cheaper"). The data alone cannot separate the two.',
+      src: [
+        { k: 'News', d: 'Aug 23, 2024', by: 'Jerome H. Powell, Federal Reserve Chair', t: 'Review and Outlook', s: 'Inflation fell while unemployment stayed low. Powell credited the unwinding of pandemic distortions to supply and demand, restrictive monetary policy, and anchored inflation expectations.', u: 'https://www.federalreserve.gov/newsevents/speech/powell20240823a.htm' }
+      ]
+    }
+  ], 32: [
+    {
+      m: /^Larger budget deficit/, when: '1981–1987 · United States', title: 'The twin deficits of the 1980s',
+      q: 'After the 1981 tax cuts and higher defense spending, the U.S. federal budget deficit grew from 2.5% of GDP (1981) to 5.7% (1983). In the model, a larger deficit lowers national saving, raises the real interest rate, cuts net capital outflow, and makes the currency appreciate. What happened to the dollar against major currencies from January 1980 to March 1985?',
+      opts: ['Fell about 20%', 'Hardly changed', 'Rose about 50%'], ans: 2,
+      v: 'As the model predicts, the dollar appreciated: about 51% (trade-weighted index 95 → 144). Net exports fell from −0.4% of GDP (1981) to −3.0% (1987) — a budget deficit and a trade deficit together, the "twin deficits".',
+      chart: { k: 'c32_twin', from: '1978-01', to: '1991-12', hl: ['1981-06', '1987-06'], marks: [['1983-06', 0, '−5.7%', 'below'], ['1987-06', 1, '−3.0%', 'below']], names: ['Budget balance', 'Net exports'], y: '% of GDP', cap: 'FYFSGDA188S (federal surplus or deficit) and A019RE1A156NBEA (net exports), annual, % of GDP; dollar: TWEXMMTH' },
+      th: 'Each link of the model appeared: ==budget deficit ↑ → real interest rate ↑ → NCO ↓ (capital flowed in) → dollar ↑ → net exports ↓==. Two cautions. The Fed\'s tight money in 1979–82 also raised interest rates, so the deficit was not the only cause. And the dollar turned down after March 1985 — helped by the Plaza Accord of September 1985 — while the trade deficit kept widening until 1987: trade responds to the exchange rate with a lag.',
+      src: [
+        { k: 'Research', d: '1986', by: 'Martin S. Feldstein, NBER Macroeconomics Annual 1986', t: 'The Budget Deficit and the Dollar', s: 'Higher expected future U.S. budget deficits strongly raised the dollar against the German mark; a one-point rise in the real interest differential went with about a 5% rise in the dollar.', u: 'https://www.nber.org/books-and-chapters/nber-macroeconomics-annual-1986-volume-1/budget-deficit-and-dollar' },
+        { k: 'News', d: 'Sept 22, 1985', by: 'Finance ministers and central bank governors of France, Germany, Japan, the U.K. and the U.S.', t: 'Announcement of the Ministers of Finance and Central Bank Governors (Plaza Accord)', s: 'The five countries said exchange rates did not reflect economic fundamentals and that further orderly appreciation of the other currencies against the dollar was desirable; the U.S. pledged to cut its budget deficit.', u: 'https://www.g7.utoronto.ca/finance/fm850922.htm' }
+      ]
+    },
+    {
+      m: /^Capital flight/, when: 'Late 1997 · Korea', title: 'The 1997 crisis: capital fled Korea and the won lost almost half its value',
+      q: 'In late 1997 foreign lenders and investors pulled their money out of Korea. In the model, capital flight shifts NCO right: the real interest rate rises and the currency depreciates, which raises net exports. The won averaged 929 per U.S. dollar in October 1997. Where was it in January 1998?',
+      opts: ['About 950 won', 'About 1,200 won', 'About 1,700 won'], ans: 2,
+      v: 'As the model predicts: 1,707 won per dollar in January 1998, so the won lost about 46% of its dollar value in three months. The 3-month interbank rate rose from 13.8% to 23.1%, and the current account swung from −$10.8 billion (1997) to +$40.1 billion (1998).',
+      chart: { k: 'c32_won', from: '1996-01', to: '1999-12', hl: ['1997-10', '1998-01'], marks: [['1997-10', 0, '929', 'left'], ['1998-01', 0, '1,707']], y: 'Won per U.S. dollar', cap: 'EXKOUS, monthly average (higher = weaker won)' },
+      th: 'All three markets moved as in the model: ==NCO ↑ → interest rate ↑ and won ↓ → net exports ↑==. What the model leaves out is why it hurt so much. Korean banks and firms owed short-term debt in dollars, so the weaker won made those debts heavier, and the trade balance improved largely because imports collapsed in a deep recession. On December 4, 1997 the IMF approved a $21 billion loan, part of a rescue of more than $55 billion.',
+      src: [
+        { k: 'News', d: 'Dec 4, 1997', by: 'International Monetary Fund', t: 'IMF Approves SDR 15.5 Billion Stand-by Credit for Korea', s: 'A three-year credit of about $21 billion, with up to $10 billion from the World Bank, $4 billion from the Asian Development Bank, and a second line of more than $20 billion from other countries.', u: 'https://www.imf.org/en/News/Articles/2015/09/14/01/49/pr9755' },
+        { k: 'Research', d: 'Nov 22, 2013', by: 'Carson & Clark, Federal Reserve History', t: 'Asian Financial Crisis', s: 'Capital inflows to East Asia reversed after Thailand devalued the baht on July 2, 1997. Korea came to the brink of default until foreign banks agreed in late December to roll over their short-term loans.', u: 'https://www.federalreservehistory.org/essays/asian-financial-crisis' }
+      ]
+    },
+    {
+      m: /^Import quota or tariff/, when: '2018–2019 · United States', title: 'The 2018 tariffs: the trade deficit did not shrink',
+      q: 'In 2018 the United States put tariffs on steel and aluminum and on about $250 billion of imports from China. In the model, a tariff does not change saving or investment, so NCO and net exports stay the same; only the real exchange rate rises. The U.S. trade deficit in goods and services was $498 billion in 2017. What was it in 2019?',
+      opts: ['Smaller: about $400 billion', 'About the same: $500 billion', 'Larger: $535 billion'], ans: 2,
+      v: 'As the model predicts, the tariffs did not shrink the trade deficit: $498 billion (2017) → $557 billion (2018) → $535 billion (2019) in today\'s revised data. The figures published at the time show the same thing: $552 billion → $621 billion → $617 billion.',
+      chart: { k: 'c32_tariff', from: '2016-01', to: '2019-12', hl: ['2017-12', '2019-12'], vline: ['2018-07', 'China tariffs'], marks: [['2017-12', 0, '−498', 'left'], ['2018-12', 0, '−557', 'below'], ['2019-12', 0, '−535', 'left']], y: 'Trade balance, sum of the last 12 months, $ billion', cap: 'BOPGSTB (goods and services trade balance), sum of the last 12 months' },
+      th: 'The model\'s main point held: ==the trade balance follows saving and investment (NX = NCO), not trade barriers==. The deficit with China fell ($419 billion → $346 billion), but imports from other countries replaced part of it, and the dollar rose about 8% during 2018, which holds back exports. One thing the model does not predict: the overall deficit grew, because national saving fell at the same time (the 2017 tax cut widened the budget deficit — see "Larger budget deficit").',
+      src: [
+        { k: 'Research', d: 'Fall 2019', by: 'Amiti, Redding & Weinstein, Journal of Economic Perspectives 33(4)', t: 'The Impact of the 2018 Tariffs on Prices and Welfare', s: 'The 2018 tariffs were passed through almost completely into U.S. domestic prices, so U.S. buyers bore the cost; real income fell by about $1.4 billion a month by the end of 2018.', u: 'https://www.aeaweb.org/articles?id=10.1257/jep.33.4.187' },
+        { k: 'News', d: 'Feb 5, 2020', by: 'U.S. Census Bureau and Bureau of Economic Analysis', t: 'U.S. International Trade in Goods and Services, December 2019', s: 'The 2019 goods and services deficit was $616.8 billion, against $627.7 billion in 2018; the goods deficit with China fell to $345.6 billion.', u: 'https://www.bea.gov/news/2020/us-international-trade-goods-and-services-december-2019' }
+      ]
+    }
+  ], '31x': [
+    {
+      m: /^Bank of Korea expands money/, when: '2019–2025 · Türkiye', title: 'Türkiye: prices rose six times faster than in the U.S., and the lira fell sevenfold',
+      q: 'From September 2021 Türkiye\'s central bank cut interest rates even though inflation was rising, and inflation reached 85.5% in October 2022. From January 2019 to April 2025, consumer prices in Türkiye rose 6.0 times as much as in the United States. PPP predicts that the exchange rate changes by the same factor. How many times more lira did one dollar cost in April 2025 than in January 2019?',
+      opts: ['About 2 times', 'About 7 times', 'About 20 times'], ans: 1,
+      v: 'Close to PPP: 7.1 times, against a price ratio of 6.0 times. The currency of the country with faster inflation depreciated by about as much as prices diverged.',
+      chart: { k: 'c31_ppp', from: '2019-01', to: '2025-04', hl: ['2025-04'], vline: ['2021-09', 'Rate cuts begin'], marks: [['2025-04', 0, '×7.1', 'left'], ['2025-04', 1, '×6.0', 'below']], names: ['Lira per dollar', 'Prices: Türkiye ÷ U.S.'], y: 'Index, Jan 2019 = 100', cap: 'CCUSMA02TRM618N (lira per dollar) and TURCPIALLMINMEI ÷ CPIAUCSL, monthly, Jan 2019 = 100' },
+      th: 'Over six years PPP explains most of the move: ==where money and prices grow faster, the currency falls by about the same factor==. Month by month it does not hold. At the end of 2023 a dollar cost 5.4 times as many lira as in 2019, while the price ratio had risen only 3.8 times: the exchange rate ran ahead, and prices caught up later. PPP is a long-run anchor, not a short-run forecast.',
+      src: [
+        { k: 'News', d: 'Sept 23, 2021', by: 'Central Bank of the Republic of Türkiye', t: 'Press Release on Interest Rates (2021-42)', s: 'The bank cut its one-week repo rate from 19% to 18%, describing the rise in inflation as temporary and driven by supply factors.', u: 'https://www.tcmb.gov.tr/wps/wcm/connect/EN/TCMB+EN/MPC/MPC+Meeting+Decisions/ANO2021-42' },
+        { k: 'Research', d: '2023', by: 'International Monetary Fund, Country Report No. 2023/303', t: 'Republic of Türkiye: 2022 Article IV Consultation', s: 'Successive interest-rate cuts from the fall of 2021 led to a run on the lira in December 2021, and inflation reached 85% in October 2022.', u: 'https://www.imf.org/en/publications/cr/issues/2023/08/17/republic-of-trkiye-2022-article-iv-consultation-press-release-and-staff-report-538023' }
+      ]
+    },
+    {
+      m: /^Big Mac/, when: 'July 2026 · Korea and the United States', title: 'The Big Mac index: a Korean Big Mac costs $3.84',
+      q: 'In July 2026 a Big Mac cost 5,700 won in Korea and $6.22 in the United States, and the exchange rate was 1,486 won per dollar. If PPP held for Big Macs, what would the exchange rate be?',
+      opts: ['About 916 won per dollar', 'About 1,486 won per dollar', 'About 2,000 won per dollar'], ans: 0,
+      v: 'PPP rate = 5,700 ÷ 6.22 ≈ 916 won per dollar. At the actual rate a Korean Big Mac cost only $3.84, so by this measure the won was 38% undervalued.',
+      th: 'PPP does not hold for a Big Mac, and the theory says why: ==arbitrage needs goods that can be traded==. Nobody can buy burgers in Seoul and resell them in New York, and much of the price is local wages and rent. PPP works better for traded goods and over long periods (see "Bank of Korea expands money (PPP)").',
+      src: [
+        { k: 'Data', d: 'July 2026', by: 'The Economist', t: 'The Big Mac index', s: 'Compares the price of a Big Mac across countries as a rough test of purchasing-power parity. July 2026: Korea 5,700 won, United States $6.22; the won 38.3% below its Big Mac PPP rate.', u: 'https://www.economist.com/big-mac-index' }
+      ]
+    }
   ] };
 
   const GLOSS = [
@@ -305,6 +424,15 @@
     [/excess savings/, "Excess savings: savings above what households would have built up on the pre-pandemic trend."],
     [/net petroleum exporter/, "Net petroleum exporter: a country that exports more crude oil and oil products than it imports."],
     [/soft landing/, "Soft landing: bringing inflation down without causing a recession."],
+    [/\bSRPC\b/, "SRPC: the short-run Phillips curve — the trade-off between inflation and unemployment for a given expected inflation rate."],
+    [/\bWTI\b/, "WTI (West Texas Intermediate): the benchmark price of U.S. crude oil."],
+    [/trade-weighted index/, "Trade-weighted index: the dollar's average value against other currencies, weighted by trade. Here, the Fed's index against major currencies."],
+    [/Plaza Accord/, "Plaza Accord: a September 1985 agreement among the U.S., Japan, West Germany, France and the U.K. to bring the dollar down."],
+    [/interbank rate/, "Interbank rate: the interest rate banks charge each other on short-term loans."],
+    [/current account/, "Current account: net exports of goods and services plus net income and transfers from abroad. A surplus means the country as a whole is lending to the rest of the world."],
+    [/repo rate/, "Repo rate: the interest rate at which the central bank lends to banks for a short period against securities — Türkiye's policy rate."],
+    [/\bPPP\b/, "PPP (purchasing-power parity): the theory that a unit of currency should buy the same amount of goods in every country."],
+    [/arbitrage/, "Arbitrage: buying where something is cheap and selling where it is dear, which pushes the two prices together."],
     [/\bBLS\b/, "BLS (Bureau of Labor Statistics): the U.S. government agency that publishes jobs, wages and price data."]
   ];
   const KO = document.documentElement.lang === 'ko' && window.RW_KO;
@@ -403,6 +531,29 @@
     b.setAttribute('aria-expanded', 'true');
   }
 
+  // 답을 누르면 카드 머리(시기 · 제목 · 문제 · 보기 · 정답 줄)가 화면 맨 위에 오도록 올린다.
+  // 넓은 화면은 그림 칸(.fig)이 따로 스크롤되고, 좁은 화면은 창이 스크롤된다 → 실제로 스크롤되는 가장 가까운 조상을 찾는다
+  function toTop(card) {
+    const smooth = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    requestAnimationFrame(() => {
+      let sc = card.parentNode;
+      while (sc && sc !== document.body && sc !== document.documentElement) {
+        const oy = getComputedStyle(sc).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && sc.scrollHeight > sc.clientHeight + 4) break;
+        sc = sc.parentNode;
+      }
+      const r = card.getBoundingClientRect();
+      if (sc && sc !== document.body && sc !== document.documentElement) {
+        // 창이 내려가 있으면 그림 칸이 화면에 다 보이도록 창부터 올리고, 그림 칸 안에서 카드를 맨 위로
+        if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: smooth });
+        sc.scrollTo({ top: sc.scrollTop + r.top - sc.getBoundingClientRect().top - 8, behavior: smooth });
+      } else {
+        const bar = $('.top'), h = bar && getComputedStyle(bar).position !== 'static' ? bar.offsetHeight : 0;
+        window.scrollTo({ top: window.scrollY + r.top - h - 8, behavior: smooth });
+      }
+    });
+  }
+
   function render(card, c, list) {
     card.hidden = c === 'none';
     if (!c) { card.innerHTML = '<p class="rwnote"><span class="rwtag">' + UI.tag + '</span>' + UI.pick + '</p>'; return; }
@@ -417,7 +568,7 @@
       '<div class="rwopts">' + c.opts.map((o, i) => '<button type="button" data-i="' + i + '">' + esc(o) + '</button>').join('') + '<button type="button" class="rwskip" data-i="-1">' + UI.skip + '</button></div>' +
       '<div class="rwans" hidden>' +
       '<p class="rwv"></p>' +
-      (c.chart ? '<figure class="rwfig">' + (data ? chart(c.chart, data) : '<p class="rwnote">' + UI.nodata + '</p>') + '<figcaption>' + (ecos ? UI.sourceKr : UI.source) + esc(c.chart.cap) + (data ? UI.got + esc(ecos ? data.fetched_kr : data.fetched) : '') + (c.chart.band ? UI.band : '') + (c.chart.hl ? UI.hl : '') + '</figcaption></figure>' : '') +
+      (c.chart ? '<figure class="rwfig">' + (data ? chart(c.chart, data) : '<p class="rwnote">' + UI.nodata + '</p>') + '<figcaption>' + (ecos ? UI.sourceKr : UI.source) + esc(c.chart.cap) + (data ? UI.got + esc(ecos ? data.fetched_kr : /^c3[125]_/.test(c.chart.k) && data.fetched_exam3 || data.fetched) : '') + (c.chart.band ? UI.band : '') + (c.chart.hl ? UI.hl : '') + '</figcaption></figure>' : '') +
       '<p class="rwth"><span class="lb">' + UI.theory + '</span>' + gloss(fmtT(c.th), used) + '</p>' +
       '<ul class="rwsrc">' + c.src.map((x) => '<li><span class="lb">' + x.k + '</span><div><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><small>' + esc(x.by) + ' · ' + esc(x.d) + '</small><p>' + gloss(esc(x.s), used) + '</p></div></li>').join('') + '</ul>' +
       '</div>';
@@ -427,11 +578,12 @@
       $('.rwv', card).innerHTML = (i < 0 ? '' : i === c.ans ? '<b class="ok">' + UI.right + '</b> ' : '<b class="no">' + UI.wrong + '</b> ') + vh;
       $('.rwans', card).hidden = false;
       card.dispatchEvent(new CustomEvent('rwanswer'));
+      toTop(card);
     }));
     card.querySelectorAll('.rwcc button').forEach((b) => b.addEventListener('click', () => card.dispatchEvent(new CustomEvent('rwcountry', { detail: list[+b.getAttribute('data-c')] }))));
   }
 
-  const SPOT = { 29: ['#c29 .fig', '#o29'], 30: ['#c30 .fig', '#o30'], 33: ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'] };
+  const SPOT = { 35: ['#c35 .fig', '#c35 .side'], '31x': ['#p31x .fig', '#o31x'], 32: ['#c32 .fig', '#c32 .side'], 29: ['#c29 .fig', '#o29'], 30: ['#c30 .fig', '#o30'], 33: ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'] };
 
   const redo = [];
 
@@ -498,7 +650,7 @@
   function init() {
     Object.keys(CS).forEach((k) => attach(k, CS[k]));
     if (/[?&]rwtest/.test(location.search)) window.RW_TEST = { cases: CS, chart: (c) => chart(c, data), ready: () => !!data };
-    fetch('/econ2/graphs/real-data.json?v=20261106a').then((r) => r.json()).then((d) => { data = d; redo.forEach((f) => f()); }).catch(() => {});
+    fetch('/econ2/graphs/real-data.json?v=20261202a').then((r) => r.json()).then((d) => { data = d; redo.forEach((f) => f()); }).catch(() => {});
 
     const links = $('.top .links'), tg = document.createElement('div');
     tg.className = 'rwtog'; tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', UI.mode);

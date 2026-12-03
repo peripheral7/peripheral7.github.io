@@ -189,7 +189,8 @@
 
   // 상태의 균형점들
   Graph.prototype.points = function (pn, st) {
-    const list = pn.pts || this.sc.states[st.j].pts || [], out = [];
+    // noPt: 곡선 이동만 보이는 상태 — 새 균형점을 찍지 않는다(어느 점으로 갈지는 그 그림만으로 정해지지 않는다)
+    const list = this.sc.states[st.j].noPt ? [] : pn.pts || this.sc.states[st.j].pts || [], out = [];
     list.forEach((q) => {
       const c1 = pn.curves.find((c) => c.id === q[0]), c2 = pn.curves.find((c) => c.id === q[1]);
       if (!c1 || !c2 || !this.visible(c1, st.j) || !this.visible(c2, st.j)) return;

@@ -166,7 +166,7 @@
       ],
       [
        "유리한 공급 충격(유가↓) → SRPC 아래·왼쪽",
-       "Favorable supply shock → SRPC down/left"
+       "Favorable supply shock → SRPC left"
       ],
       [
        "u*↑(실업급여 확대, 팬데믹 등) → LRPC와 SRPC가 함께 오른쪽",
@@ -307,8 +307,8 @@
         "Unemployment when actual inflation is 1% and when it is 7%?"
        ],
        "a": [
-        "π = 1%: 6 − 0.5 × (1 − 3) = 7%. π = 7%: 6 − 0.5 × (7 − 3) = 4%.",
-        "π = 1%: 6 − 0.5 × (1 − 3) = 7%. π = 7%: 6 − 0.5 × (7 − 3) = 4%."
+        "π = 1%: 6 − 0.5 × (1 − 3) = 7%\nπ = 7%: 6 − 0.5 × (7 − 3) = 4%",
+        "π = 1%: 6 − 0.5 × (1 − 3) = 7%\nπ = 7%: 6 − 0.5 × (7 − 3) = 4%"
        ]
       },
       {
@@ -318,7 +318,7 @@
        ],
        "a": [
         "π = 1%: 8%, π = 7%: 5%. 같은 π에서 u가 1%p씩 높다 → SRPC가 위·오른쪽으로 이동.",
-        "π = 1%: 8%; π = 7%: 5%. Each π now comes with 1 point more unemployment: the SRPC shifted up/right."
+        "π = 1%: 6 − 0.5 × (1 − 5) = 8%\nπ = 7%: 6 − 0.5 × (7 − 5) = 5%\nu is 1 point higher at each π:\nthe SRPC shifted right"
        ]
       },
       {
@@ -328,7 +328,7 @@
        ],
        "a": [
         "LRPC가 5%로 왼쪽 이동. π = 1%: 6%, π = 7%: 3%. SRPC도 1%p 왼쪽으로 이동.",
-        "The LRPC moves left to 5%. π = 1%: 6%; π = 7%: 3%. The SRPC also shifts left by 1 point."
+        "The LRPC moves left to u* = 5%\nπ = 1%: 5 − 0.5 × (1 − 3) = 6%\nπ = 7%: 5 − 0.5 × (7 − 3) = 3%\nThe SRPC also shifts left by 1 point"
        ]
       }
      ],
@@ -389,7 +389,7 @@
       ],
       [
        "기대가 따라잡으면 πᵉ↑ → SRPC 위로 이동",
-       "Expectations catch up: πᵉ rises and the SRPC shifts up"
+       "Expectations catch up: πᵉ rises and the SRPC shifts right"
       ],
       [
        "장기: u = u*로 복귀, 인플레이션만 높아진다 (LRPC 수직)",
@@ -492,7 +492,7 @@
       ],
       [
        "πᵉ↓ → SRPC 아래·왼쪽 → u가 u*으로 돌아온다",
-       "Lower πᵉ shifts the SRPC down/left and u returns to u*"
+       "Lower πᵉ shifts the SRPC left and u returns to u*"
       ]
      ],
      "trap": [
@@ -534,7 +534,7 @@
      "sol": [
       [
        "공급 충격: SRPC가 위·오른쪽 → π↑, u↑ (스태그플레이션)",
-       "Supply shock: the SRPC shifts up/right → π and u both rise"
+       "Supply shock: the SRPC shifts right → π and u both rise"
       ],
       [
        "수용 = 확장 통화정책 → AD↑ → 새 SRPC를 따라 위·왼쪽으로",
@@ -584,7 +584,7 @@
       ],
       [
        "필립스곡선: 같은 u에서 π↓ = 같은 π에서 u↓ → SRPC 아래·왼쪽",
-       "On the PC: lower π at each u, i.e. lower u at each π → SRPC shifts down/left"
+       "On the PC: lower π at each u, i.e. lower u at each π → SRPC shifts left"
       ]
      ],
      "trap": [
@@ -676,7 +676,7 @@
      "sol": [
       [
        "πᵉ가 곧바로 내려가면 SRPC가 즉시 아래로 이동",
-       "If πᵉ falls immediately, the SRPC shifts down at once"
+       "If πᵉ falls immediately, the SRPC shifts left at once"
       ],
       [
        "실업률이 u*에서 벗어나지 않고 인플레이션만 내려간다 → 잃는 산출 0",
@@ -707,7 +707,7 @@
        ],
        "a": [
         "LRPC와 SRPC가 모두 오른쪽으로 이동한다. 기대인플레이션은 그대로다.",
-        "Both the LRPC and SRPC shift right; expected inflation is unchanged."
+        "LRPC and SRPC both shift right\nExpected inflation is unchanged"
        ],
        "sc": "pc_un"
       },
@@ -718,7 +718,7 @@
        ],
        "a": [
         "SRPC가 왼쪽(아래)으로 이동한다. 같은 실업률에서 인플레이션이 낮다. LRPC는 그대로다.",
-        "The SRPC shifts left (down): lower inflation at each unemployment rate. The LRPC is unchanged."
+        "SRPC shifts left: lower π at each u\nLRPC unchanged"
        ],
        "sc": "pc_oilfall"
       },
@@ -729,7 +729,7 @@
        ],
        "a": [
         "AD 증가 → 곡선 이동이 아니라 SRPC 위에서 위·왼쪽으로 이동한다(u↓, π↑).",
-        "AD rises: a move up and left along the SRPC (u down, π up), not a shift."
+        "AD rises: movement along the SRPC\nu ↓, π ↑ (not a shift)"
        ],
        "sc": "pc_g"
       },
@@ -740,7 +740,7 @@
        ],
        "a": [
         "SRPC가 왼쪽(아래)으로 이동한다. LRPC는 그대로다.",
-        "The SRPC shifts left (down); the LRPC is unchanged."
+        "SRPC shifts left\nLRPC unchanged"
        ],
        "sc": "pc_pe"
       }
@@ -784,7 +784,7 @@
        ],
        "a": [
         "AD 왼쪽 → B: 물가·산출↓ ↔ SRPC 위에서 인플레이션↓, 실업률↑.",
-        "AD shifts left → B: lower P and Y ↔ along the SRPC, inflation falls and unemployment rises."
+        "AD shifts left → B: lower P and Y\nAlong the SRPC: π ↓, u ↑"
        ]
       },
       {
@@ -794,7 +794,7 @@
        ],
        "a": [
         "πᵉ↓ → SRAS 오른쪽, SRPC 아래·왼쪽 → C(u = u*, 더 낮은 π). 더 나은 조합을 마주한다.",
-        "πᵉ falls → SRAS right, SRPC down/left → C (u = u*, lower π). The economy faces a better set of combinations."
+        "πᵉ falls → SRAS shifts right, SRPC shifts left\nC: u = u*, lower π\nBetter trade-off: lower π at each u"
        ]
       }
      ],
@@ -832,7 +832,7 @@
        ],
        "a": [
         "LRPC는 u*에서 수직, SRPC는 우하향. 두 곡선은 π = πᵉ인 점에서 만난다.",
-        "The LRPC is vertical at u*; the SRPC slopes down; they cross where π = πᵉ."
+        "LRPC: vertical at u*\nSRPC: slopes down\nThey cross where π = πᵉ"
        ]
       },
       {
@@ -842,7 +842,7 @@
        ],
        "a": [
         "그렇다. 수요 충격은 같은 SRPC 위에서 움직이므로 AD를 되돌리면 원래 점 A로 돌아간다.",
-        "Yes. A demand shock moves the economy along the same SRPC, so pushing AD back returns it to A."
+        "Yes. A demand shock moves the economy along the same SRPC\nPushing AD back returns it to A"
        ],
        "sc": "pc_pess"
       },
@@ -853,7 +853,7 @@
        ],
        "a": [
         "SRPC가 위로 이동한다. 확장 → 실업률은 회복되나 인플레이션이 더 높다. 긴축 → 인플레이션은 회복되나 실업률이 더 높다. (b)와 달리 SRPC 자체가 나쁜 쪽으로 이동해 둘을 동시에 되찾을 수 없다.",
-        "The SRPC shifts up. Expansion restores unemployment but with higher inflation; contraction restores inflation but with higher unemployment. Unlike (b), the SRPC itself has shifted, so both cannot be restored."
+        "The SRPC shifts right\nExpansion: u restored, π higher\nContraction: π restored, u higher\nUnlike (b), both cannot be restored"
        ],
        "sc": "pc_oil_acc",
        "sc2": "pc_oil_con"
@@ -1768,7 +1768,7 @@
        ],
        "a": [
         "일본 480 ÷ 5.5 ≈ 87엔/$, 한국 5,500 ÷ 5.5 = 1,000원/$, 영국 4.4 ÷ 5.5 = 0.80파운드/$",
-        "Japan 480 ÷ 5.5 ≈ ¥87/$, Korea 5,500 ÷ 5.5 = ₩1,000/$, U.K. 4.4 ÷ 5.5 = £0.80/$"
+        "Japan: 480 ÷ 5.5 ≈ ¥87/$\nKorea: 5,500 ÷ 5.5 = ₩1,000/$\nU.K.: 4.4 ÷ 5.5 = £0.80/$"
        ]
       },
       {
@@ -1778,7 +1778,7 @@
        ],
        "a": [
         "PPP: 480 ÷ 5,500 ≈ 0.087엔/원(100원당 8.7엔). 실제: 150 ÷ 1,380 ≈ 0.109엔/원(100원당 10.9엔)",
-        "PPP: 480 ÷ 5,500 ≈ ¥0.087 per won (¥8.7 per ₩100). Actual: 150 ÷ 1,380 ≈ ¥0.109 per won (¥10.9 per ₩100)"
+        "PPP: 480 ÷ 5,500 ≈ ¥0.087 per won\nActual: 150 ÷ 1,380 ≈ ¥0.109 per won"
        ]
       },
       {
@@ -1788,7 +1788,7 @@
        ],
        "a": [
         "영국은 거의 맞고 일본·한국은 크게 벗어난다(엔·원 저평가). 교역되지 않는 요소(임대료·인건비) 때문에 한 품목 비교는 어긋날 수 있다.",
-        "Close for the U.K., far off for Japan and Korea (yen and won look undervalued). Nontraded inputs such as rent and wages let single-good comparisons drift."
+        "U.K.: close\nJapan, Korea: far off (yen and won look undervalued)\nNontraded inputs (rent, wages) let single-good comparisons drift"
        ]
       }
      ],
@@ -1836,7 +1836,7 @@
        ],
        "a": [
         "A: 70 ÷ 3.5 = 20년에 두 배 → 10달러. B: 70 ÷ 7 = 10년마다 두 배 → 네 배 → 120페소. 환율 120 ÷ 10 = 12페소/달러(두 배)",
-        "A doubles once (70 ÷ 3.5 = 20 years) → $10. B doubles every 10 years, so it quadruples → 120 pesos. Rate 120 ÷ 10 = 12 pesos per dollar (doubled)"
+        "A: 70 ÷ 3.5 = 20 years → doubles once → $10\nB: 70 ÷ 7 = 10 years → doubles twice → 120 pesos\nRate: 120 ÷ 10 = 12 pesos per dollar"
        ]
       },
       {
@@ -1846,7 +1846,7 @@
        ],
        "a": [
         "B국. 피셔효과: 명목이자율 = 실질이자율 + 인플레이션",
-        "B. Fisher effect: nominal rate = real rate + inflation"
+        "B\nFisher effect: nominal rate = real rate + inflation"
        ]
       },
       {
@@ -1856,7 +1856,7 @@
        ],
        "a": [
         "페소가 인플레이션 차이만큼 절하돼 이자 차이를 상쇄한다. 실질이자율이 같으면 이익이 없다.",
-        "The peso depreciates by the inflation gap, wiping out the interest gap; with equal real rates there is no profit."
+        "The peso depreciates by the inflation gap\nThat offsets the interest gap: no profit"
        ]
       }
      ],
@@ -2564,7 +2564,7 @@
        ],
        "a": [
         "r↑, NCO↓, E↑, NX↓ → 무역적자가 생긴다(쌍둥이 적자).",
-        "r up, NCO down, E up, NX down → a trade deficit appears (twin deficits)."
+        "r ↑, NCO ↓, E ↑, NX ↓\nA trade deficit appears (twin deficits)"
        ],
        "sc": "deficit"
       },
@@ -2575,7 +2575,7 @@
        ],
        "a": [
         "r↑, NCO↓, E↑, NX↓. 방향은 ①과 같다.",
-        "r up, NCO down, E up, NX down: the same directions as (1)."
+        "r ↑, NCO ↓, E ↑, NX ↓\nSame directions as (1)"
        ],
        "sc": "invest"
       },
@@ -2586,7 +2586,7 @@
        ],
        "a": [
         "재정적자는 국내투자를 줄여 생산성 성장과 생활수준을 낮춘다. 투자세액공제는 국내투자를 늘려 이를 높인다.",
-        "A deficit crowds out investment, lowering productivity growth and living standards; the tax credit raises investment and so raises them."
+        "Deficit: crowds out investment → lower productivity growth\nTax credit: raises investment → higher productivity growth"
        ]
       }
      ],
@@ -2625,7 +2625,7 @@
        ],
        "a": [
         "NCO 곡선 오른쪽 → 대부자금 수요(I + NCO) 오른쪽",
-        "The NCO curve shifts right, so LF demand (I + NCO) shifts right"
+        "The NCO curve shifts right\nLF demand (I + NCO) shifts right"
        ]
       },
       {
@@ -2635,7 +2635,7 @@
        ],
        "a": [
         "r↑, I↓",
-        "r up, I down"
+        "r ↑, I ↓"
        ]
       },
       {
@@ -2645,7 +2645,7 @@
        ],
        "a": [
         "외환 공급 오른쪽 → 원화 절하(E↓) → NX↑",
-        "Supply of won shifts right → the won depreciates (E down) → NX up"
+        "Supply of won shifts right\nThe won depreciates (E ↓) → NX ↑"
        ]
       }
      ],
