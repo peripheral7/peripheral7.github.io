@@ -6,9 +6,8 @@
 export type Feature = { label: string; href: string }
 
 export const FEATURES: Feature[] = [
-  { label: "공원 촬영 앱", href: "/field-cam" },
   { label: "슬라이드", href: "/slides/" },
   { label: "Econ2 Exam2 TA Session", href: "/econ2/" },
   { label: "Econ 2 Interactive", href: "/econ2/graphs/" },
-  { label: "학습자료", href: "/study/" },
+  // 공원 촬영 앱(/field-cam)과 학습자료(/study/)는 메인 화면 목록에서 내렸다(2026-12-02). 페이지와 주소는 그대로라 링크로는 들어갈 수 있다.
 ]
