@@ -8,6 +8,7 @@
 .qz .player{display:none !important}
 .qz .sitline,.qz .rsent,.qz .gsw,.qz .lbox{display:none !important}
 .qz .fig.qzhide > :not(.qzcard):not(.qzmore){display:none !important}
+.qz .opts li:not(.hasqz),.qz .opts.noqz{display:none}
 .qz .opts li.qzdone button::after{content:"✓";margin-left:8px;font-size:13px;font-weight:800;color:#1d8a4a}
 
 .qzhd{display:flex;align-items:center;gap:10px;min-height:30px}
@@ -20,33 +21,14 @@ html[lang="ko"] .qztag{letter-spacing:0}
 .qznote{margin:8px 0 0;color:var(--soft)}
 .qzsit{margin:0 0 6px;font-size:15px;color:var(--soft)}
 .qzcard .lb,.qzmore .lb{display:inline-block;margin-right:8px;padding:0 7px;border:1.5px solid var(--line);border-radius:6px;background:#fff;font-size:12px;font-weight:800;color:var(--soft);vertical-align:1px}
-.qzs{margin:8px 0 12px;font-size:19px;font-weight:600;line-height:1.9}
-.qzb{display:inline-block;min-width:2.3em;margin:0 3px;padding:0 6px;border:1.5px dashed #9aa0aa;border-radius:6px;font-size:.8em;font-weight:800;line-height:1.5;text-align:center;color:var(--soft);vertical-align:1px}
-.qzb.on{border-style:solid;border-color:var(--blue);background:#e8f0fb;color:var(--blue)}
-.qzb.done{display:inline;min-width:0;margin:0 2px;padding:0;border:0;font-size:1em;line-height:inherit;color:var(--ink);vertical-align:baseline}
-.qzb.done b{font-weight:800}
-.qzb.done .up{color:var(--up)}
-.qzb.done .dn{color:var(--down)}
-.qzb.done::after{margin-left:3px;font-size:.72em;font-weight:800;vertical-align:1px}
-.qzb.ok::after{content:"✓";color:#1d8a4a}
-.qzb.no::after{content:"✗";color:#c8352e}
-.qzb.no b{text-decoration:underline wavy #c8352e 1.5px;text-underline-offset:4px}
 
 .qzo,.qzopts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.qzon{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:6px;background:#e8f0fb;color:var(--blue);font-size:13px;font-weight:800}
 .qzo button,.qzopts button,.qzbtn{min-height:38px;padding:6px 14px;border:2px solid var(--ink);border-radius:9px;background:#fff;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
-.qzbtn{background:var(--ink);color:#fff}
-.qzscore{margin:0;font-weight:800}
-.qzscore.ok{color:#1d8a4a}
 .qzft{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:10px}
 .qzlink{padding:4px 0;border:0;background:none;font-size:14px;font-weight:600;color:var(--soft);text-decoration:underline;cursor:pointer}
 .qzcard button:focus-visible,.qzmore button:focus-visible,.qzmore summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (hover:hover){.qzo button:hover,.qzopts button:hover:not(:disabled),.qznav button:hover,.qzchip:hover{background:var(--tint)}}
 
-.qzbox{margin:0 0 12px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:15.5px;line-height:1.6;overflow-wrap:break-word}
-.qzbox > summary{font-weight:800;cursor:pointer}
-.qzbox[open] > summary{margin-bottom:8px}
-.qzbt{margin:0 0 8px;font-weight:800}
 .qzsteps{margin:0;padding:0;list-style:none}
 .qzsteps li{padding:5px 0;border-top:1px solid var(--line)}
 .qzsteps li:first-child{border-top:0}
@@ -54,6 +36,7 @@ html[lang="ko"] .qztag{letter-spacing:0}
 .qzsteps b{margin-right:8px}
 .qzsteps small{display:block;font-size:13.5px;color:var(--soft)}
 .qzmc{padding:12px 0 4px;border-top:1px solid var(--line)}
+.qzcard .qzmc:first-of-type{margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
 .qzmc:first-of-type{border-top:0;padding-top:2px}
 .qzq{margin:0 0 8px;font-weight:700}
 .qzopts button{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;font-weight:600;border-width:1.5px;border-color:var(--line)}
@@ -81,7 +64,6 @@ html[lang="ko"] .qztag{letter-spacing:0}
 
 @media (max-width:900px){
   .qz .qzcard{padding:12px 12px 12px;font-size:15px}
-  .qzs{font-size:17px;line-height:1.95}
   .qzcard h3{font-size:18px}
   .qzo button,.qzopts button,.qzbtn{min-height:42px}
   .qznav button{width:38px;height:36px}

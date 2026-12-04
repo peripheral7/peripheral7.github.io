@@ -1,6 +1,7 @@
-/* 퀴즈 모드: 예시마다 결과 문장의 빈칸을 채우고(곡선 · 방향), 답을 고를 때마다 그래프가 그 단계까지 나온다.
-   객관식 문항(quiz-bank.json)은 관련 예시 아래에, 챕터별 서술형은 예시를 고르지 않은 화면에 둔다.
-   화면에 넣는 HTML 은 모두 이 사이트의 자료(app.js 가 만든 문장, quiz-data.js, quiz-bank.json)에서 온다. */
+/* 퀴즈 모드: 문제가 있는 예시만 목록에 남기고, 예시를 고르면 그 예시의 객관식 문항이 나온다.
+   보기 하나를 고르면 정답 · 풀이와 함께 그 예시의 그래프와 단계 해설이 나온다.
+   여러 예시에 걸친 문항은 각 예시 아래에 모두 나오고 답은 한 번만 고른다. 예시가 없는 문항과 챕터별 서술형은 예시를 고르지 않은 화면에 둔다.
+   화면에 넣는 HTML 은 모두 이 사이트의 자료(app.js 가 만든 단계, quiz-data.js, quiz-bank.json)에서 온다. */
 (function () {
   'use strict';
   const D = window.QZ_DATA; if (!D) return;
@@ -9,19 +10,17 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const SPOT = { '29': ['#c29 .fig', '#o29'], '30': ['#c30 .fig', '#o30'], '33': ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'], '35': ['#c35 .fig', '#c35 .side'], '31f': ['#p31f .fig', '#o31f'], '31x': ['#p31x .fig', '#o31x'], '32': ['#c32 .fig', '#c32 .side'] };
   const T = KO ? {
-    tag: '퀴즈', pick: '예시를 고르면 그 예시의 문제가 나온다. 답을 고를 때마다 그래프가 그 단계까지 나온다.', start: '첫 예시부터 풀기 ›', prevEv: '이전 예시', nextEv: '다음 예시', show: '정답 보기', again: '다시 풀기', next: '다음 예시 ›',
-    right: '정답', wrong: '오답', up: '▲ 오른다 · 늘어난다', dn: '▼ 내린다 · 줄어든다', same: '= 그대로', back: '↩ 원래 수준으로 돌아온다',
-    score: (a, b) => '빈칸 ' + b + '개 가운데 ' + a + '개 정답', shown: '정답을 표시했다.', steps: '해설', sit: '상황', blank: (n) => n + '번 빈칸',
-    rel: '이 예시와 관련된 문제', also: '이 문제가 걸쳐 있는 다른 예시', essay: '서술형', concept: '개념 문제', model: '모범답안', pts: '점', graph: '그래프로 확인', trap: '주의', count: (n) => n + '문항'
+    tag: '퀴즈', pick: '목록에서 예시를 고르면 객관식 문제가 나온다. 보기를 고르면 정답 · 풀이와 그래프가 나온다.', start: '첫 문제부터 풀기 ›', prevEv: '이전 예시', nextEv: '다음 예시', next: '다음 예시 ›',
+    right: '정답', wrong: '오답', steps: '그래프 단계', sit: '상황', none: '이 예시에는 문제가 없다.',
+    also: '이 문제가 걸쳐 있는 다른 예시', essay: '서술형', concept: '개념 문제', model: '모범답안', pts: '점', graph: '그래프로 확인', trap: '주의', count: (n) => n + '문항'
   } : {
-    tag: 'Quiz', pick: 'Pick an example to get its question. Each answer brings up the graph for that step.', start: 'Start with the first example ›', prevEv: 'Previous example', nextEv: 'Next example', show: 'Show answers', again: 'Try again', next: 'Next example ›',
-    right: 'Correct', wrong: 'Not quite', up: '▲ rises', dn: '▼ falls', same: '= unchanged', back: '↩ returns to its starting level',
-    score: (a, b) => a + ' of ' + b + ' blanks correct', shown: 'Answers shown.', steps: 'Explanation', sit: 'Situation', blank: (n) => 'Blank ' + n,
-    rel: 'Questions on this example', also: 'Other examples this question covers', essay: 'Essay', concept: 'Concept questions', model: 'Model answer', pts: ' pts', graph: 'Check on the graph', trap: 'Watch out', count: (n) => n + (n === 1 ? ' question' : ' questions')
+    tag: 'Quiz', pick: 'Pick an example from the list to get its multiple-choice questions. Choose an answer to see the solution and the graph.', start: 'Start with the first question ›', prevEv: 'Previous example', nextEv: 'Next example', next: 'Next example ›',
+    right: 'Correct', wrong: 'Not quite', steps: 'Steps on the graph', sit: 'Situation', none: 'There is no question for this example.',
+    also: 'Other examples this question covers', essay: 'Essay', concept: 'Concept questions', model: 'Model answer', pts: ' pts', graph: 'Check on the graph', trap: 'Watch out', count: (n) => n + (n === 1 ? ' question' : ' questions')
   };
 
   const SK = 'econ2.quiz';
-  const store = (() => { try { const v = JSON.parse(localStorage.getItem(SK) || '{}'); return { mc: v.mc || {}, ev: v.ev || {} }; } catch (e) { return { mc: {}, ev: {} }; } })();
+  const store = (() => { try { const v = JSON.parse(localStorage.getItem(SK) || '{}'); return { mc: v.mc || {} }; } catch (e) { return { mc: {} }; } })();
   const save = () => { try { localStorage.setItem(SK, JSON.stringify(store)); } catch (e) { } };
 
   let bank = null;
@@ -32,7 +31,11 @@
   const pressed = (u) => allBtns(u).find((x) => x.getAttribute('aria-pressed') === 'true' && !x.closest('[hidden]')) || null;
   const idsFor = (key, idx) => Object.keys(D.tags).filter((id) => D.tags[id][0] === key && (idx == null ? !D.tags[id][1].length : D.tags[id][1].indexOf(idx) >= 0));
 
-  function mark(u) { allBtns(u).forEach((b, i) => b.parentNode.classList.toggle('qzdone', !!store.ev[u.key + ':' + i])); }
+  // 목록 표시: 문제가 있는 예시(hasqz) · 그 예시의 문항을 모두 푼 예시(qzdone) · 문제가 하나도 없는 묶음(noqz)
+  function mark(u) {
+    allBtns(u).forEach((b, i) => { const ids = idsFor(u.key, i), li = b.parentNode; li.classList.toggle('hasqz', ids.length > 0); li.classList.toggle('qzdone', ids.length > 0 && ids.every((id) => store.mc[id] != null)); });
+    (u.scope.classList.contains('opts') ? [u.scope] : $$('.opts', u.scope)).forEach((o) => o.classList.toggle('noqz', !$('li.hasqz', o)));
+  }
 
   /* ── 객관식 문항 ── */
   function mcHTML(id, key, idx) {
@@ -61,110 +64,45 @@
 
   /* ── 예시를 고르지 않은 화면 ── */
   function buildIdle(u) {
-    u.st = null; u.fig.classList.add('qzhide');
+    u.ev = null; u.fig.classList.add('qzhide');
     u.card.innerHTML = '<div class="qzhd"><span class="qztag">' + T.tag + '</span></div><p class="qznote">' + T.pick + '</p><div class="qzft"><button type="button" class="qzbtn" data-act="start">' + T.start + '</button></div>';
     const ids = idsFor(u.key, null);
     u.more.innerHTML = essayHTML(u) + (ids.length && bank ? '<details class="qzbox"><summary><span class="lb">' + T.concept + '</span>' + T.count(ids.length) + '</summary>' + ids.map((id) => mcHTML(id, u.key, null)).join('') + '</details>' : '');
   }
 
-  /* ── 예시 한 개 ── */
+  /* ── 예시 한 개: 그 예시의 객관식 문항. 하나라도 답하면 그래프(마지막 단계)와 단계 해설을 보인다 ── */
   function buildEvent(u, b) {
-    const pl = u.ph && u.ph._pl;
-    if (pl && pl.len()) pl.end();
-    const rs = $('.rsent.auto', u.host) || $('.rsent', u.host), tmp = document.createElement('p');
-    tmp.innerHTML = rs ? rs.innerHTML : '';
-    const blanks = [];
-    $$('.slot', tmp).forEach((s) => {
-      const cl = s.classList, txt = s.textContent.trim(), bi = s.hasAttribute('data-b') ? +s.getAttribute('data-b') : -1;
-      let bl = null;
-      if (cl.contains('mv')) {
-        const m = KO ? /^(.+?)\s*가 (?:더 )?(왼쪽|오른쪽)으로/.exec(txt) : /^(.+?) shifts? (?:further )?(left|right)/.exec(txt);
-        if (m) {
-          const cv = m[1].split(KO ? ' 와 ' : ' and ').join('+'), dir = /왼쪽|left/.test(m[2]) ? 'l' : 'r';
-          let cs = (D.curves[u.key] || []).map((c) => c.join('+')); if (cs.indexOf(cv) < 0) cs = [cv];
-          bl = { ans: cv + '|' + dir, opts: [] };
-          cs.forEach((c) => ['l', 'r'].forEach((d) => bl.opts.push([c + '|' + d, esc(c.split('+').join(' · ')) + ' ' + (d === 'l' ? '←' : '→')])));
-        }
-      } else if (cl.contains('back')) bl = { ans: 'back', dir: true };
-      else if (cl.contains('up') || cl.contains('dn') || (cl.contains('same') && /그대로|unchanged|stays? the same/i.test(txt))) {
-        const a = cl.contains('up') ? 'up' : cl.contains('dn') ? 'dn' : 'same', am = u.key === '29' && a !== 'same' && /\$([\d,]+)/.exec(txt);
-        if (am) {
-          // Ch29: 방향과 크기를 함께 고른다. 오답 금액은 승수를 곱하지 않은 값(또는 처음 예금을 빼지 않은 값)
-          const n = +am[1].replace(/,/g, ''), alt = n === 900 || n === 450 ? n / 0.9 : n / 10, f = (v) => '$' + Math.round(v).toLocaleString('en-US');
-          bl = { ans: a + '|' + n, opts: [] };
-          ['up', 'dn'].forEach((d) => [Math.max(n, alt), Math.min(n, alt)].forEach((v) => bl.opts.push([d + '|' + v, (d === 'up' ? '▲ ' : '▼ ') + f(v)])));
-        } else bl = { ans: a, dir: true };
-      }
-      const sp = document.createElement('span');
-      if (bl) { bl.full = s.innerHTML; bl.cls = s.className.replace(/\s*pulse/, ''); bl.b = bi; bl.n = blanks.length; blanks.push(bl); sp.className = 'qzb'; sp.setAttribute('data-n', bl.n); sp.textContent = String(bl.n + 1); }
-      else { sp.className = 'qzb late'; sp.setAttribute('data-full', s.innerHTML); sp.textContent = '?'; }
-      s.replaceWith(sp);
-    });
-    const back = blanks.some((x) => x.ans === 'back');
-    blanks.forEach((x) => { if (x.dir) x.opts = [['up', T.up], ['dn', T.dn], ['same', T.same]].concat(back ? [['back', T.back]] : []); });
-
-    const all = allBtns(u), vis = visible(u), sit = $('.sitline .st', u.host), ttl = title(b), tt = document.createElement('i'); tt.innerHTML = ttl;
+    const idx = allBtns(u).indexOf(b), ids = idsFor(u.key, idx), vis = visible(u);
+    const sit = $('.sitline .st', u.host), ttl = title(b), tt = document.createElement('i'); tt.innerHTML = ttl;
     const sitTxt = sit && sit.textContent.trim() && sit.textContent.trim() !== tt.textContent.trim() ? sit.innerHTML : '';
-    u.st = { b, idx: all.indexOf(b), blanks, at: 0, right: 0, done: false, pl };
+    u.ev = { idx, ids, shown: false };
     u.fig.classList.add('qzhide');
     u.card.innerHTML =
       '<div class="qzhd"><span class="qztag">' + T.tag + '</span><span class="qznav"><button type="button" data-nav="-1" aria-label="' + T.prevEv + '">‹</button><span>' + (vis.indexOf(b) + 1) + ' / ' + vis.length + '</span><button type="button" data-nav="1" aria-label="' + T.nextEv + '">›</button></span></div>' +
       '<h3>' + ttl + '</h3>' + (sitTxt ? '<p class="qzsit"><span class="lb">' + T.sit + '</span>' + sitTxt + '</p>' : '') +
-      '<p class="qzs">' + tmp.innerHTML + '</p><div class="qzo" role="group"></div>' +
-      '<div class="qzft"><button type="button" class="qzlink" data-act="show">' + T.show + '</button></div>';
+      (ids.length ? ids.map((id) => mcHTML(id, u.key, idx)).join('') : '<p class="qznote">' + T.none + '</p>') +
+      '<div class="qzft"><button type="button" class="qzbtn" data-nav="1">' + T.next + '</button></div>';
     u.more.innerHTML = '';
-    if (blanks.length) opts(u); else finish(u, true);
+    reveal(u);
   }
-
-  function opts(u) {
-    const st = u.st, bl = st.blanks[st.at];
-    $$('.qzb', u.card).forEach((x) => x.classList.toggle('on', x.getAttribute('data-n') === String(st.at)));
-    $('.qzo', u.card).innerHTML = '<span class="qzon" aria-label="' + T.blank(st.at + 1) + '">' + (st.at + 1) + '</span>' + bl.opts.map((o) => '<button type="button" data-v="' + o[0] + '">' + o[1] + '</button>').join('');
-  }
-  const step = (u, k) => { const sb = $('.steps li[data-i="' + k + '"] > button', u.ph); if (sb) sb.click(); };
-  function fill(u, bl, how) {
-    const sp = $('.qzb[data-n="' + bl.n + '"]', u.card); if (!sp) return;
-    sp.className = 'qzb done ' + how; sp.innerHTML = '<b class="' + bl.cls + '">' + bl.full + '</b>';
-  }
-  function answer(u, v) {
-    const st = u.st; if (!st || st.done) return;
-    const bl = st.blanks[st.at], ok = v === bl.ans;
-    if (ok) st.right++;
-    fill(u, bl, ok ? 'ok' : 'no');
-    // 같은 단계의 빈칸(예: Y 와 P)을 모두 답한 뒤에 그래프를 그 단계로 옮긴다 — 먼저 옮기면 남은 답이 그래프에 보인다
-    const nx = st.blanks[st.at + 1];
-    if (bl.b >= 0 && st.pl && st.pl.len() && (!nx || nx.b !== bl.b)) { u.fig.classList.remove('qzhide'); step(u, bl.b); }
-    st.at++;
-    if (st.at >= st.blanks.length) finish(u, false); else opts(u);
-  }
-  function finish(u, shown) {
-    const st = u.st; st.done = true;
-    st.blanks.forEach((bl, i) => { if (i >= st.at) fill(u, bl, 'skip'); });
-    $$('.qzb.late', u.card).forEach((x) => { x.className = 'qzb done skip'; x.innerHTML = '<b class="slot same">' + x.getAttribute('data-full') + '</b>'; });
-    $$('.qzb', u.card).forEach((x) => x.classList.remove('on'));
-    const n = st.blanks.length, full = !shown && st.at >= n;
-    $('.qzo', u.card).innerHTML = '<p class="qzscore' + (full && st.right === n ? ' ok' : '') + '">' + (full ? T.score(st.right, n) : T.shown) + '</p>';
-    $('.qzft', u.card).innerHTML = '<button type="button" class="qzlink" data-act="again">' + T.again + '</button><button type="button" class="qzbtn" data-nav="1">' + T.next + '</button>';
+  function reveal(u) {
+    const ev = u.ev; if (!ev || ev.shown) return;
+    if (ev.ids.length && (!bank || !ev.ids.some((id) => store.mc[id] != null))) return;
+    ev.shown = true;
     u.fig.classList.remove('qzhide');
-    if (st.pl && st.pl.len()) { if (st.pl.index() !== st.pl.len() - 1) step(u, st.pl.len() - 1); else st.pl.end(); }
-    if (full) { store.ev[u.key + ':' + st.idx] = [st.right, n]; save(); mark(u); }
-    more(u);
-  }
-  function more(u) {
-    const st = u.st; if (!st || !st.done) return;
+    const pl = u.ph && u.ph._pl;
+    if (pl && pl.len()) pl.end();   // 보이는 상태에서 마지막 단계를 다시 그린다
     const lis = $$('.steps li[data-i]', u.ph || document.createElement('div'));
-    const steps = u.key !== '28u' && lis.length ? '<div class="qzbox open"><p class="qzbt"><span class="lb">' + T.steps + '</span></p><ol class="qzsteps">' + lis.map((li) => {
+    u.more.innerHTML = u.key !== '28u' && lis.length ? '<div class="qzbox open"><p class="qzbt"><span class="lb">' + T.steps + '</span></p><ol class="qzsteps">' + lis.map((li) => {
       const g = $('.gl > span', li), k = $('.k', li), tx = $('.tx', li), sm = $('.sm', li);
       return (g ? '<li class="g">' + g.innerHTML + '</li>' : '') + '<li>' + (k && k.textContent.trim() ? '<b>' + k.innerHTML + '</b>' : '') + '<span>' + (tx ? tx.innerHTML.replace(/<br>/g, ' ') : '') + '</span>' + (sm ? '<small>' + sm.innerHTML + '</small>' : '') + '</li>';
     }).join('') + '</ol></div>' : '';
-    const ids = idsFor(u.key, st.idx);
-    u.more.innerHTML = steps + (ids.length && bank ? '<div class="qzbox open"><p class="qzbt"><span class="lb">' + T.rel + '</span>' + T.count(ids.length) + '</p>' + ids.map((id) => mcHTML(id, u.key, st.idx)).join('') + '</div>' : '');
   }
 
   function refresh(u, force) {
     const qz = root.classList.contains('qz');
     u.card.hidden = u.more.hidden = !qz;
-    if (!qz) { u.fig.classList.remove('qzhide'); u.cur = undefined; u.st = null; return; }
+    if (!qz) { u.fig.classList.remove('qzhide'); u.cur = undefined; u.ev = null; return; }
     const b = pressed(u);
     if (!force && b === u.cur) return;
     u.cur = b;
@@ -188,13 +126,12 @@
     const t = e.target.closest('button'); if (!t) return;
     if (t.hasAttribute('data-nav')) return nav(u, +t.getAttribute('data-nav'));
     if (t.hasAttribute('data-go')) { const p = t.getAttribute('data-go').split(':'); return go(p[0], +p[1]); }
-    const act = t.getAttribute('data-act');
-    if (act === 'start') return nav(u, 1);
-    if (act === 'show') return u.st && finish(u, true);
-    if (act === 'again') return u.cur && buildEvent(u, u.cur);
-    if (t.parentNode.classList.contains('qzo')) return answer(u, t.getAttribute('data-v'));
+    if (t.getAttribute('data-act') === 'start') return nav(u, 1);
     const mc = t.closest('.qzmc');
-    if (mc && t.parentNode.classList.contains('qzopts')) { const id = mc.getAttribute('data-id'); store.mc[id] = +t.getAttribute('data-i'); save(); reMC(id); }
+    if (mc && t.parentNode.classList.contains('qzopts')) {
+      const id = mc.getAttribute('data-id'); store.mc[id] = +t.getAttribute('data-i'); save(); reMC(id);
+      each((x) => { mark(x); reveal(x); });
+    }
   }
 
   Object.keys(SPOT).forEach((key) => {
@@ -202,7 +139,7 @@
     const host = fig.closest('.panel') || fig.closest('.ch'), card = document.createElement('div'), mo = document.createElement('div');
     card.className = 'qzcard'; mo.className = 'qzmore'; card.hidden = mo.hidden = true; card.setAttribute('aria-live', 'polite');
     fig.insertBefore(card, fig.firstChild); fig.appendChild(mo);
-    const u = units[key] = { key, fig, scope, host, ch: fig.closest('.ch'), ph: $('.player', host), card, more: mo, cur: undefined, st: null };
+    const u = units[key] = { key, fig, scope, host, ch: fig.closest('.ch'), ph: $('.player', host), card, more: mo, cur: undefined, ev: null };
     scope.addEventListener('click', (e) => { if (e.target.closest('li button')) setTimeout(() => refresh(u, true), 0); });
     card.addEventListener('click', (e) => onClick(u, e)); mo.addEventListener('click', (e) => onClick(u, e));
     mark(u);
@@ -212,9 +149,9 @@
   document.addEventListener('econ2mode', enter);
   document.addEventListener('click', (e) => { if (e.target.closest('.tabs, .sub')) setTimeout(() => each((u) => refresh(u, false)), 0); });
   enter();
-  fetch('/econ2/graphs/quiz-bank.json?v=20261204a').then((r) => r.json()).then((d) => {
+  fetch('/econ2/graphs/quiz-bank.json?v=20261204b').then((r) => r.json()).then((d) => {
     bank = {}; d.ch.forEach((c) => c.mc.forEach((m) => { bank[m.id] = m; }));
-    if (root.classList.contains('qz')) each((u) => { if (u.st && u.st.done) more(u); else if (!u.st) buildIdle(u); });
+    if (root.classList.contains('qz')) each((u) => { u.cur = undefined; refresh(u, true); });
   }).catch(() => { });
-  if (/[?&]qztest/.test(location.search)) window.QZ_TEST = { units, store };
+  if (/[?&]qztest/.test(location.search)) window.QZ_TEST = { units, store, bank: () => bank };
 })();
