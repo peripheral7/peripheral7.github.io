@@ -48,11 +48,15 @@
   <section class="ex" id="exam3" aria-label="Exam 3">
     <h2>Exam 3 <small>Ch35 · Ch31 · Ch32</small></h2>
     <div class="actions">
+      <!-- Exam 3 Review 슬라이드(PDF · 덱 · PPT)는 2026-12-04 사용자 요청으로 화면에서 내렸다. 파일과 주소는 그대로 두었으니, 다시 올릴 때는 아래 주석 두 곳을 풀고 스크립트의 SRC · TITLE 에 exam3 를 되돌린다.
       <button type="button" class="btn view" data-view="exam3" aria-pressed="false">여기서 보기 · PDF</button>
       <a class="btn" href="/slides/econ2-exam3/">슬라이드로 보기 (그래프 움직임)</a>
+      -->
       <a class="btn" href="/econ2/graphs/#ch35">Econ 2 Interactive</a>
+      <!--
       <a class="btn" href="/econ2/econ2-exam3-ta-session.pptx" download="Econ2 Exam3 TA Session_v2.pptx">PPT 다운로드 (150KB)</a>
       <a class="btn" href="/econ2/econ2-exam3-ta-session.pdf" target="_blank" rel="noopener">PDF 새 창으로 열기</a>
+      -->
       <a class="btn" href="/econ2/exam3/quiz.html">퀴즈</a>
     </div>
   </section>
@@ -72,12 +76,13 @@
 </main>
 <script>
 (function () {
-  var SRC = { exam3: '/econ2/econ2-exam3-ta-session.pdf#view=FitH', exam2: '/econ2/econ2-exam2-ta-session.pdf#view=FitH' };
-  var TITLE = { exam3: 'Econ2 Exam3 TA Session PDF', exam2: 'Econ2 Exam2 TA Session PDF' };
+  // exam3 는 내려 둔 상태: 되돌릴 때 exam3: '/econ2/econ2-exam3-ta-session.pdf#view=FitH' · 'Econ2 Exam3 TA Session PDF' 를 다시 넣고 기본값을 'exam3' 로 바꾼다
+  var SRC = { exam2: '/econ2/econ2-exam2-ta-session.pdf#view=FitH' };
+  var TITLE = { exam2: 'Econ2 Exam2 TA Session PDF' };
   var frame = document.getElementById('view');
   var btns = document.querySelectorAll('[data-view]');
   function show(v) {
-    if (!SRC[v]) v = 'exam3';
+    if (!SRC[v]) v = 'exam2';
     if (frame.getAttribute('src') !== SRC[v]) frame.setAttribute('src', SRC[v]);
     frame.title = TITLE[v];
     for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', String(btns[i].getAttribute('data-view') === v));
