@@ -325,9 +325,9 @@
     const slot = (t, k) => {
       const last = k === toks.length - 1, end = last ? '다.' : t.partEnd ? '며,' : '고';
       if (!t.on) return '<b class="slot q" data-b="' + t.b + '"></b>' + (last ? '.' : t.partEnd ? ',' : '');
-      if (t.mv) return '<b class="slot mv" data-b="' + t.b + '">' + esc(t.mv) + (last ? ' 이동한다.' : t.partEnd ? ' 이동하며,' : ' 이동해') + '</b>';
+      if (t.mv) return '<b class="slot mv" data-b="' + t.b + '">' + esc(t.mv) + (last ? ' 이동합니다.' : t.partEnd ? ' 이동하며,' : ' 이동해') + '</b>';
       if (t.d == null) return '<b class="slot same" data-b="' + t.b + '">' + esc(t.n) + '</b>' + (last ? '.' : '');
-      if (t.back) return '<b class="slot back" data-b="' + t.b + '">' + (t.n === 'Y' ? 'Y* 로 ' + (last ? '돌아온다.' : t.partEnd ? '돌아오며,' : '돌아오고') : '이전 수준을 ' + (last ? '회복한다.' : t.partEnd ? '회복하며,' : '회복하고')) + '</b>';
+      if (t.back) return '<b class="slot back" data-b="' + t.b + '">' + (t.n === 'Y' ? 'Y* 로 ' + (last ? '돌아옵니다.' : t.partEnd ? '돌아오며,' : '돌아오고') : '이전 수준을 ' + (last ? '회복합니다.' : t.partEnd ? '회복하며,' : '회복하고')) + '</b>';
       const v = t.d ? (t.d > 0 ? (qty(t.n) ? '증가' : '상승') : (qty(t.n) ? '감소' : '하락')) + (last ? '한' : '하') : '그대로' + (last ? '이' : '이');
       return '<b class="slot ' + (t.d > 0 ? 'up' : t.d < 0 ? 'dn' : 'same') + '" data-b="' + t.b + '">' + (t.d > 0 ? '▲ ' : t.d < 0 ? '▼ ' : '') + (t.x ? esc(t.x) + ' ' : '') + v + end + '</b>';
     };
@@ -666,8 +666,8 @@
       { t: '지급준비율 인상 10% → 20%', q: 'SA 10', dir: 'l', R: 0.2, d: 'R 10% → 20% → 승수 1/R 10 → 5 — 통화량 = $100 × 5 = $500 → **−$500**' },
       { t: '지급준비율 인하 10% → 5%', dir: 'r', R: 0.05, d: 'R 10% → 5% → 승수 1/R 10 → 20 — 통화량 = $100 × 20 = $2,000 → **+$1,000**' },
       { t: '은행이 초과지준을 더 보유', dir: 'l', R: 0.2, d: '은행이 필요지준보다 더 쌓음 — → 지급준비율 R 10% → 20% → 승수 10 → 5 — 통화량 → **−$500**' },
-      { t: '예금 $100 증가', dir: 'r', dRes: 100, dep: true, d: '이 $100 은 ==사람들이 이미 들고 있던 현금== = ==본원통화의 일부== — → 이미 통화량에 들어 있다 ¶ 예금: 현금 −$100 → 지준 +$100 (본원통화 그대로) — → 예금 +$1,000 ¶ 통화량 = 예금 +$1,000 − 현금 $100 = **+$900**' },
-      { t: '예금 $50 인출', dir: 'l', dRes: -50, dep: true, d: '이 $50 은 ==본원통화 안에 그대로== — 지준에서 현금으로 자리만 옮긴다 ¶ 인출: 지준 −$50 → 예금 −$500 ¶ 통화량 = 예금 −$500 + 현금 $50 = **−$450**' },
+      { t: '예금 $100 증가', dir: 'r', dRes: 100, dep: true, d: '이 $100 은 ==사람들이 이미 들고 있던 현금== = ==본원통화의 일부== — → 이미 통화량에 들어 있습니다 ¶ 예금: 현금 −$100 → 지준 +$100 (본원통화 그대로) — → 예금 +$1,000 ¶ 통화량 = 예금 +$1,000 − 현금 $100 = **+$900**' },
+      { t: '예금 $50 인출', dir: 'l', dRes: -50, dep: true, d: '이 $50 은 ==본원통화 안에 그대로== — 지준에서 현금으로 자리만 옮깁니다 ¶ 인출: 지준 −$50 → 예금 −$500 ¶ 통화량 = 예금 −$500 + 현금 $50 = **−$450**' },
       { t: 'Fed 채권 매입 $100', q: 'SA 11', dir: 'r', dRes: 100, d: 'Fed 가 새 돈으로 지불 → ==본원통화 +$100== → 은행 지준 +$100 — 줄어든 현금이 없으므로 통화량 = **+$1,000**' },
       { t: 'Fed 채권 매각 $50', dir: 'l', dRes: -50, d: 'Fed 가 돈을 거둬들임 → ==본원통화 −$50== → 은행 지준 −$50 — 통화량 = **−$500**' },
       { t: 'Fed 가 은행에 $100 대출 (재할인율 인하)', dir: 'r', dRes: 100, d: '재할인율 ↓ → 은행이 Fed 에서 $100 차입 — → ==본원통화 +$100== → 은행 지준 +$100 — 통화량 = **+$1,000**' },
@@ -878,7 +878,7 @@
 
     const EN = document.documentElement.lang === 'en';
     let rkt = [], sit = null, rv = {};
-    const KO_V = { 1: ['상승하고', '상승한다'], '-1': ['하락하고', '하락한다'], 0: ['그대로이고', '그대로이다'] };
+    const KO_V = { 1: ['상승하고', '상승합니다'], '-1': ['하락하고', '하락합니다'], 0: ['그대로이고', '그대로입니다'] };
     const EN_V = { 1: 'rises', '-1': 'falls', 0: 'stays the same' };
     const slot = (k, x, last) => {
       if (x == null || x.d == null) return '<b class="slot q" data-k="' + k + '"></b>' + (EN ? '' : last ? '.' : '');
@@ -1006,3 +1006,4 @@
   $$('.links a').forEach((a) => { if (/\/econ2\/graphs\//.test(a.getAttribute('href'))) a.addEventListener('click', () => { a.href = a.getAttribute('href').split('#')[0] + location.hash; }); });
   fromHash();
 })();
+0 

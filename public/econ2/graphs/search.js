@@ -4,7 +4,7 @@
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const KO = document.documentElement.lang === 'ko';
   const UI = KO
-    ? { btn: '검색', ph: '시나리오 검색 (예: 유가, 지급준비율, 부)', none: '맞는 시나리오가 없다', prev: '이전 시나리오', next: '다음 시나리오', close: '검색 닫기', rw: '현실 사례' }
+    ? { btn: '검색', ph: '시나리오 검색 (예: 유가, 지급준비율, 부)', none: '맞는 시나리오가 없습니다', prev: '이전 시나리오', next: '다음 시나리오', close: '검색 닫기', rw: '현실 사례' }
     : { btn: 'Search', ph: 'Search scenarios (e.g. oil, reserve ratio, wealth)', none: 'No matching scenario', prev: 'Previous scenario', next: 'Next scenario', close: 'Close search', rw: 'real-world case' };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 

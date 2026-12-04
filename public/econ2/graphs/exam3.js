@@ -10,7 +10,7 @@
   const SL = 0.85;
   const pcs = (s) => { const out = []; String(s).split(' → ').forEach((t) => { t = t.trim(); while (t.indexOf('→ ') === 0 && out.length) { out[out.length - 1] += ' →'; t = t.slice(2).trim(); } if (t) out.push(t); }); return out; };
   const atOf = (s, re) => Math.max(0, pcs(s).findIndex((p) => re.test(p)));
-
+0 
   /* ============================ Ch35 필립스곡선 ============================ */
   EXT.push(function ch35(A) {
     const $ = A.$, $$ = A.$$;
@@ -44,7 +44,7 @@
       quiet: () => plot.hilite(null),
       after: (a, b) => { const x = pt(a), y = pt(b); if (!x || !y) return; const ax = (A.dirOf(x.x, y.x, 0.03) ? 'x' : '') + (A.dirOf(x.y, y.y, 0.03) ? 'y' : ''); plot.seq(ax ? [{ axis: ax }] : []); }
     });
-
+0 
     // 기대가 실제를 따라잡아 SRPC 가 이동하고 u = u* 로 돌아온다. 맨큐 Figure 5 처럼 인플레이션은 단기 점과 같은 높이에 머문다(B → C 수평 이동)
     const lrPC = (o) => { const L = o.LRPC || 0, h = ((o.SRPC || 0) - (o.DM || 0)) / 2; return { SRPC: L + h, DM: L - h }; };
     const lrWhy = (S) => {
@@ -60,7 +60,7 @@
     // SRPC 만 옮기는 사건: 옮겨 간 곡선만 그리고 새 균형점은 찍지 않는다(vis.DM = false → 점 없음).
     // LRPC 가 그대로일 때 경제가 새 SRPC 의 어느 점에 있을지는 AD 에 따라 달라, 한 점을 찍으면 근거 없는 u · π 변화를 그리게 된다
     const shift = (t, dir, why, q, add) => ({ t, q, dir, stages: [{ name: 'SRPC ' + (dir === 'r' ? '→' : '←'), ch: { add, vis: { DM: false } }, why, at: atOf(why, /SRPC/) }] });
-
+0 
     const E = {
       A: [
         along(T('통화량 증가', 'Money supply up'), true, T('M ↑ → AD ↑ → SRPC 위 이동 ↖', 'M ↑ → AD ↑ → Along SRPC ↖'), 'MC 1 · 8'),
@@ -111,7 +111,7 @@
     $$('#c35 [data-o]').forEach((h) => { const L = E[h.getAttribute('data-o')]; A.list(h, L, (i) => r.pick(i < 0 ? null : L[i]), side); });
     return { id: 'ch35', show: () => plot.render() };
   });
-
+0 
   /* ============================ Ch32 개방경제 이론 ============================ */
   EXT.push(function ch32(A) {
     const $ = A.$, $$ = A.$$;
@@ -219,7 +219,7 @@
     showSub('lf', false);
     return { id: 'ch32', show: (sub) => showSub(sub && P[sub] ? sub : view, false) };
   });
-
+0 
   /* ============================ Ch31 개방경제 기본 개념 ============================ */
   EXT.push(function ch31(A) {
     const $ = A.$, $$ = A.$$;
@@ -241,7 +241,7 @@
       blk('ppp', '<p class="eqdetail">' + T('구매력평가(PPP): 같은 재화는 어디서나 같은 가격 → ε = 1', 'Purchasing-power parity: one price everywhere → ε = 1') + '</p>' +
         '<div class="eqrow fr">' + term('pe', 'PPP 환율 e', 'PPP rate e') + op('=') + frac(term('Ps2', '외국 물가 P*', 'Foreign prices P*'), term('P2', '국내 물가 P', 'Domestic prices P')) + '</div>');
     const only = (host, eq) => $$('.eqblk', host).forEach((b) => { b.hidden = !!eq && eq.indexOf(b.getAttribute('data-eq')) < 0; });
-
+0 
     function paint(host, st, hi) {
       $$('.term', host).forEach((t) => {
         const k = t.getAttribute('data-k'), v = st[k], b = $('b', t);
@@ -262,21 +262,21 @@
     }
     const FLOW = [
       { t: T('외국 관광객이 한국 화장품 구매', 'A foreign tourist buys Korean cosmetics'), q: 'SA 1', dir: 'r', eq: ['nx', 'nco'], steps: [
-        { set: { X: 1 }, k: T('수출 ↑', 'Exports ↑'), t: T('외국인이 한국 재화를 산다', 'a foreigner buys a Korean good'), rs: T('수출 ↑', 'exports ↑') },
+        { set: { X: 1 }, k: T('수출 ↑', 'Exports ↑'), t: T('외국인이 한국 재화를 삽니다', 'a foreigner buys a Korean good'), rs: T('수출 ↑', 'exports ↑') },
         { set: { NX: 1 }, k: 'NX ↑', t: T('NX = 수출 − 수입', 'NX = exports − imports'), rs: 'NX ↑' },
         { set: { A: 1, NCO: 1, NCO2: 1 }, k: 'NCO ↑', t: T('대금으로 받은 외국 통화 = 해외 자산 ↑', 'the foreign currency received is a foreign asset'), rs: 'NCO ↑' }] },
       { t: T('한국 학생이 미국 스트리밍 구독', 'A Korean student subscribes to a U.S. streaming service'), q: 'SA 1 · 2', dir: 'l', eq: ['nx', 'nco'], steps: [
-        { set: { M: 1 }, k: T('수입 ↑', 'Imports ↑'), t: T('한국인이 외국 서비스를 산다', 'a Korean buys a foreign service'), rs: T('수입 ↑', 'imports ↑') },
+        { set: { M: 1 }, k: T('수입 ↑', 'Imports ↑'), t: T('한국인이 외국 서비스를 삽니다', 'a Korean buys a foreign service'), rs: T('수입 ↑', 'imports ↑') },
         { set: { NX: -1 }, k: 'NX ↓', t: T('NX = 수출 − 수입', 'NX = exports − imports'), rs: 'NX ↓' },
         { set: { F: 1, NCO: -1, NCO2: -1 }, k: 'NCO ↓', t: T('외국인이 받은 원화 = 외국인의 국내 자산 ↑', 'the won paid is a Korean asset held abroad'), rs: 'NCO ↓' }] },
       { t: T('현대차가 미국에 공장 건설', 'Hyundai builds a plant in the U.S.'), q: 'SA 3', dir: 'r', eq: ['nco'], steps: [
         { set: { A: '▲ ' + T('직접투자', 'direct') }, k: T('해외 자산 ↑', 'Foreign assets ↑'), t: T('직접 소유 · 경영 = 해외직접투자', 'owned and run = foreign direct investment'), rs: T('해외 자산 ↑', 'foreign assets ↑') },
         { set: { NCO: 1, NCO2: 1 }, k: 'NCO ↑', t: T('국내 거주자의 해외 자산 매입 ↑', 'residents buy more foreign assets'), rs: 'NCO ↑' }] },
       { t: T('한국인이 미국 주식 매입', 'A Korean buys U.S. stock'), q: 'SA 2 · 3', dir: 'r', eq: ['nco'], steps: [
-        { set: { A: '▲ ' + T('포트폴리오', 'portfolio') }, k: T('해외 자산 ↑', 'Foreign assets ↑'), t: T('주식 · 채권만 산다 = 해외포트폴리오투자', 'shares or bonds only = portfolio investment'), rs: T('해외 자산 ↑', 'foreign assets ↑') },
+        { set: { A: '▲ ' + T('포트폴리오', 'portfolio') }, k: T('해외 자산 ↑', 'Foreign assets ↑'), t: T('주식 · 채권만 삽니다 = 해외포트폴리오투자', 'shares or bonds only = portfolio investment'), rs: T('해외 자산 ↑', 'foreign assets ↑') },
         { set: { NCO: 1, NCO2: 1 }, k: 'NCO ↑', t: '', rs: 'NCO ↑' }] },
       { t: T('일본 연기금이 한국 국채 매입', 'A Japanese pension fund buys Korean bonds'), q: 'SA 2', dir: 'l', eq: ['nco'], steps: [
-        { set: { F: '▲ ' + T('포트폴리오', 'portfolio') }, k: T('외국인의 국내 자산 ↑', 'Foreign-owned Korean assets ↑'), t: T('외국인이 한국 자산을 산다 = 자본 유입', 'a foreigner buys a Korean asset = capital inflow'), rs: T('외국인의 국내 자산 ↑', 'foreign-owned Korean assets ↑') },
+        { set: { F: '▲ ' + T('포트폴리오', 'portfolio') }, k: T('외국인의 국내 자산 ↑', 'Foreign-owned Korean assets ↑'), t: T('외국인이 한국 자산을 삽니다 = 자본 유입', 'a foreigner buys a Korean asset = capital inflow'), rs: T('외국인의 국내 자산 ↑', 'foreign-owned Korean assets ↑') },
         { set: { NCO: -1, NCO2: -1 }, k: 'NCO ↓', t: T('NCO = 해외 자산 매입 − 외국인의 국내 자산 매입', 'NCO = our purchases − their purchases'), rs: 'NCO ↓' }] },
       { t: T('국민저축 증가', 'National saving rises'), q: 'MC 4', dir: 'r', eq: ['snco', 'nx'], steps: [
         { set: { S: 1, I: 0 }, k: 'S ↑', t: T('국내투자 I 는 그대로', 'investment I unchanged'), rs: 'S ↑' },
@@ -310,7 +310,7 @@
       { t: T('빅맥: 150엔/$ · 미국 $5 · 일본 600엔', 'Big Mac: ¥150/$ · U.S. $5 · Japan ¥600'), q: 'MC 8 · 12', eq: ['eps', 'ppp'], steps: [
         { set: { e: '150', P: '$5', Ps: '¥600' }, k: 'e × P = ¥750', t: T('미국 빅맥의 엔화 가격 (미국 = 자국)', 'U.S. Big Mac in yen (home = U.S.)'), rs: '' },
         { set: { eps: '1.25', eps2: '1.25' }, k: 'ε = 750 / 600 = 1.25', t: T('미국 빅맥 1개 = 일본 빅맥 1.25개', 'one U.S. Big Mac = 1.25 Japanese'), rs: T('ε ↑ 1.25', 'ε ↑ 1.25') },
-        { set: { pe: '120', Ps2: '¥600', P2: '$5' }, k: T('PPP e = 120엔', 'PPP e = ¥120'), t: T('ε > 1 → 일본에서 사서 미국에서 판다 · 달러 고평가', 'ε > 1 → buy in Japan, sell in the U.S. · the dollar is overvalued'), rs: '' }] }
+        { set: { pe: '120', Ps2: '¥600', P2: '$5' }, k: T('PPP e = 120엔', 'PPP e = ¥120'), t: T('ε > 1 → 일본에서 사서 미국에서 팝니다 · 달러 고평가', 'ε > 1 → buy in Japan, sell in the U.S. · the dollar is overvalued'), rs: '' }] }
     ];
     Object.assign(A.COND, EN ? {} : {
       '외국 관광객이 한국 화장품 구매': '외국 관광객이 한국 화장품을 사면', '한국 학생이 미국 스트리밍 구독': '한국 학생이 미국 스트리밍 서비스를 구독하면',
@@ -336,3 +336,4 @@
     return { id: 'ch31', show: (sub) => showSub(sub, false) };
   });
 })();
+0 

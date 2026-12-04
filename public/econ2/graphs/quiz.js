@@ -10,8 +10,8 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const SPOT = { '29': ['#c29 .fig', '#o29'], '30': ['#c30 .fig', '#o30'], '33': ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'], '35': ['#c35 .fig', '#c35 .side'], '31f': ['#p31f .fig', '#o31f'], '31x': ['#p31x .fig', '#o31x'], '32': ['#c32 .fig', '#c32 .side'] };
   const T = KO ? {
-    tag: '퀴즈', pick: '목록에서 예시를 고르면 객관식 문제가 나온다. 보기를 고르면 정답 · 풀이와 그래프가 나온다.', start: '첫 문제부터 풀기 ›', prevEv: '이전 예시', nextEv: '다음 예시', next: '다음 예시 ›',
-    right: '정답', wrong: '오답', steps: '그래프 단계', sit: '상황', none: '이 예시에는 문제가 없다.',
+    tag: '퀴즈', pick: '목록에서 예시를 고르면 객관식 문제가 나옵니다. 보기를 고르면 정답 · 풀이와 그래프가 나옵니다.', start: '첫 문제부터 풀기 ›', prevEv: '이전 예시', nextEv: '다음 예시', next: '다음 예시 ›',
+    right: '정답', wrong: '오답', steps: '그래프 단계', sit: '상황', none: '이 예시에는 문제가 없습니다.',
     also: '이 문제가 걸쳐 있는 다른 예시', essay: '서술형', concept: '개념 문제', model: '모범답안', pts: '점', graph: '그래프로 확인', trap: '주의', count: (n) => n + '문항'
   } : {
     tag: 'Quiz', pick: 'Pick an example from the list to get its multiple-choice questions. Choose an answer to see the solution and the graph.', start: 'Start with the first question ›', prevEv: 'Previous example', nextEv: 'Next example', next: 'Next example ›',
@@ -149,7 +149,7 @@
   document.addEventListener('econ2mode', enter);
   document.addEventListener('click', (e) => { if (e.target.closest('.tabs, .sub')) setTimeout(() => each((u) => refresh(u, false)), 0); });
   enter();
-  fetch('/econ2/graphs/quiz-bank.json?v=20261204b').then((r) => r.json()).then((d) => {
+  fetch('/econ2/graphs/quiz-bank.json?v=20261205a').then((r) => r.json()).then((d) => {
     bank = {}; d.ch.forEach((c) => c.mc.forEach((m) => { bank[m.id] = m; }));
     if (root.classList.contains('qz')) each((u) => { u.cur = undefined; refresh(u, true); });
   }).catch(() => { });
