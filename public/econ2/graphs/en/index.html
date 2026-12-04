@@ -101,10 +101,10 @@
   .rows .gl .alt.on{color:var(--blue);font-weight:800}
   .rows li button{position:relative;display:block;width:100%;padding:0 22px 0 0;border:0;background:none;text-align:left;cursor:pointer;color:#9aa0aa;overflow-wrap:anywhere}
   .rows .dot{display:block;width:24px;height:24px;border:3px solid var(--ink);border-radius:50%;background:#fff;box-sizing:border-box;margin-bottom:12px}
-  .rows .k{display:block;font-size:var(--kf,44px);font-weight:800;line-height:1.15;letter-spacing:-.01em}
-  .rows .tx{display:block;margin-top:6px;font-size:var(--tf,17px);font-weight:600;line-height:1.45}
+  .rows .k{display:block;font-size:var(--kf,30px);font-weight:800;line-height:1.2;letter-spacing:-.01em}
+  .rows .tx{display:block;margin-top:6px;font-size:var(--tf,15px);font-weight:600;line-height:1.45}
   .rows .u{display:inline-block;max-width:100%}
-  .rows .sm{display:block;margin-top:4px;font-size:15.5px;font-weight:600;color:var(--soft);line-height:1.4}
+  .rows .sm{display:block;margin-top:4px;font-size:14px;font-weight:600;color:var(--soft);line-height:1.4}
   .rows li.todo .sm{color:inherit}
   .rows .tx:empty{display:none}
   .rows .tx sub{font-size:.7em}
@@ -321,8 +321,8 @@
     .rows li button{padding:0}
     .rows .sm{font-size:13.5px}
     .rows .dot{position:absolute;left:-36px;top:0;width:22px;height:22px;margin:0}
-    .rows .k{font-size:28px}
-    .rows .tx{font-size:15px}
+    .rows .k{font-size:22px}
+    .rows .tx{font-size:14px}
     .sitline{font-size:16px}
     .rsent.auto{font-size:16px}
     .rows.lab{margin-top:0}
@@ -347,10 +347,10 @@
     .player{padding-top:18px}
   }
   @media (min-width:901px){
-    .rows li{min-height:calc(var(--dh,36px) + var(--kf,44px) * 1.15 + 6px + var(--tf,17px) * 1.45 * 2)}
+    .rows li{min-height:calc(var(--dh,36px) + var(--kf,30px) * 1.2 + 6px + var(--tf,15px) * 1.45 * 2)}
   }
   @media (min-width:901px) and (max-width:1180px){
-    .player{--kf:clamp(26px,3.2vw,38px);--tf:15px}
+    .player{--kf:clamp(22px,2.5vw,28px);--tf:14px}
     .rows .sm{font-size:13.5px}
     .gh{font-size:16px}
   }
@@ -371,8 +371,8 @@
     .rows .dot{width:20px;height:20px;border-width:2.5px;margin-bottom:8px}
     .rows::before{left:9px;right:9px;top:9px}
     .rows::after{top:0;width:20px;height:20px;border-width:2.5px}
-    .player{--kf:34px;--tf:15px;--dh:28px}
-    .rows .tx{font-size:15px;margin-top:2px}
+    .player{--kf:26px;--tf:14px;--dh:28px}
+    .rows .tx{font-size:14px;margin-top:2px}
     .rows .sm{font-size:13px}
     .pbar{margin-top:4px}
     .pbar button,.seg button{padding:5px 12px;font-size:13px}
@@ -381,7 +381,7 @@
   @media (min-width:901px) and (max-height:720px){
     .fig .stage{height:33vh}
     .ch.tabbed .fig .stage{min-height:calc(33vh + 56px)}
-    .player{--kf:30px}
+    .player{--kf:24px}
     .gh{padding-top:24px}
   }
   @media (max-width:900px){
@@ -728,8 +728,8 @@
   document.body.appendChild(box);
 })();
 </script>
-<script src="/econ2/graphs/exam3.js?v=20261202b"></script>
-<script src="/econ2/graphs/en/app.js?v=20261126a"></script>
+<script src="/econ2/graphs/exam3.js?v=20261204b"></script>
+<script src="/econ2/graphs/en/app.js?v=20261204d"></script>
 <script src="/econ2/graphs/real.js?v=20261204c"></script>
 <script src="/econ2/graphs/search.js?v=20261107a"></script>
 <script src="/econ2/graphs/lay.js?v=20261106i"></script>

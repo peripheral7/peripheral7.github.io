@@ -16,7 +16,7 @@
     const $ = A.$, $$ = A.$$;
     if (!$('#c35')) return null;
     const EN = A.lang === 'en', T = (k, e) => (EN ? e : k);
-    const Y0 = 4, R = 1.4, Z = 1.6;
+    const Y0 = 4, R = 3, Z = 1.6;
     const plot = A.Plot($('#plot35'), {
       aria: T('필립스곡선 그래프', 'Phillips curve graph'), dom: [0, 10, 0, 10], xName: 'u', yName: 'π',
       xTitle: T('실업률 u', 'Unemployment rate u'), yTitle: T('인플레이션율 π', 'Inflation rate π'), star: true, lr: 'LRPC',
@@ -45,13 +45,13 @@
       after: (a, b) => { const x = pt(a), y = pt(b); if (!x || !y) return; const ax = (A.dirOf(x.x, y.x, 0.03) ? 'x' : '') + (A.dirOf(x.y, y.y, 0.03) ? 'y' : ''); plot.seq(ax ? [{ axis: ax }] : []); }
     });
 
-    // 기대가 실제를 따라잡아 SRPC 가 이동하고 u = u* 로 돌아온다
-    const lrPC = (o) => ({ SRPC: 2 * (o.LRPC || 0) - (o.DM || 0) });
+    // 기대가 실제를 따라잡아 SRPC 가 이동하고 u = u* 로 돌아온다. 맨큐 Figure 5 처럼 인플레이션은 단기 점과 같은 높이에 머문다(B → C 수평 이동)
+    const lrPC = (o) => { const L = o.LRPC || 0, h = ((o.SRPC || 0) - (o.DM || 0)) / 2; return { SRPC: L + h, DM: L - h }; };
     const lrWhy = (S) => {
       const b = S[S.length - 1], p = pt(b), L = 5 + (b.off.LRPC || 0);
       return p && p.x < L - 0.03
-        ? T('π > π^e → 기대 π^e ↑ → SRPC → → u* 회복, π ↑', 'π > π^e → expected π^e ↑ → SRPC → → back to u*, π ↑')
-        : T('π < π^e → 기대 π^e ↓ → SRPC ← → u* 회복, π ↓', 'π < π^e → expected π^e ↓ → SRPC ← → back to u*, π ↓');
+        ? T('π > π^e → 기대 π^e ↑ → SRPC → → u* 회복, π 는 높은 채로', 'π > π^e → expected π^e ↑ → SRPC → → back to u*, π stays high')
+        : T('π < π^e → 기대 π^e ↓ → SRPC ← → u* 회복, π 는 낮은 채로', 'π < π^e → expected π^e ↓ → SRPC ← → back to u*, π stays low');
     };
     const LR = { name: T('기대 따라잡기', 'Expectations catch up'), label: T('장기', 'Long run'), ch: { abs: lrPC }, why: lrWhy, at: 2 };
     const ALONG = T('SRPC 위 이동', 'Along SRPC');

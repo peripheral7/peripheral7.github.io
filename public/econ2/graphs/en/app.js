@@ -160,11 +160,14 @@
       else for (let i = n - 2; i >= 0; i--) if (P[i][0]) { prevPt = P[i][0]; break; }
       const tolX = (d[1] - d[0]) * 0.006, tolY = (d[3] - d[2]) * 0.006;
       const usedY = [], usedX = [], usedT = [];
+      // 앞 단계와 같은 높이로 돌아오거나 머문 점은 그 단계의 이름을 다시 쓴다(B 와 같은 높이의 C 는 π_2. 번호는 서로 다른 높이가 처음 나온 순서). 원래 u* · Y* 로 돌아온 점에는 ▲▼ 를 붙이지 않는다(자연율 자체가 변한 것으로 읽히므로)
+      const yIdx = (pt, i) => { const lv = []; for (let j = 0; j <= i; j++) { const q = j === i ? pt : P[j][0]; if (q && !lv.some((v) => Math.abs(v - q.y) < tolY)) lv.push(q.y); } return lv.findIndex((v) => Math.abs(v - pt.y) < tolY); };
       for (let i = n - 1; i >= 0; i--) shown[i].forEach((pt) => {
         if (pt.o.guide === false) return;
         const moved0 = i > 0 && P[0][0] && (Math.abs(P[0][0].x - pt.x) > 1e-6 || Math.abs(P[0][0].y - pt.y) > 1e-6);
-        const now = i === n - 1 && !hideNow, col = i === n - 1 ? C.ink : C.soft, yl = pt.o.yl ? pt.o.yl + (moved0 ? "'" : '') : cfg.yName + '_' + (i + 1), xl = xName(pt, offs[i], i);
-        const dx = now && prevPt ? dirOf(prevPt.x, pt.x, tolX) : 0, dy = now && prevPt ? dirOf(prevPt.y, pt.y, tolY) : 0;
+        const now = i === n - 1 && !hideNow, col = i === n - 1 ? C.ink : C.soft, yl = pt.o.yl ? pt.o.yl + (moved0 ? "'" : '') : cfg.yName + '_' + (yIdx(pt, i) + 1), xl = xName(pt, offs[i], i);
+        const home = cfg.star && lr && xl.indexOf(cfg.xName + '*') === 0 && (n < 2 || same(offOf(lr, offs[n - 1]), offOf(lr, offs[n - 2])));
+        const dx = now && prevPt && !home ? dirOf(prevPt.x, pt.x, tolX) : 0, dy = now && prevPt ? dirOf(prevPt.y, pt.y, tolY) : 0;
         const wt = (dd) => (now && dd ? 800 : 500), dc = (dd) => (now && dd ? (dd > 0 ? C.up : C.down) : col);
         const big = (ax, dd) => !!(now && dd && hl && hl.axis && hl.axis.indexOf(ax) >= 0);
         const pop = () => {};
@@ -197,7 +200,7 @@
           const dn = c.m < 0 || c.kind === 'hyper';
           const at = place(boxes, s, c.kind === 'vert'
             ? [[e[0], e[1] - 10, 'middle'], [e[0] - 4, e[1] - 10, 'end'], [e[0] + 4, e[1] - 10, 'start'], [e[0], e[1] - 30, 'middle']]
-            : [[e[0] + 7, e[1] + (dn ? 14 : 2), 'start'], [e[0] - 4, e[1] + (dn ? 28 : -12), 'end'], [e[0] + 7, e[1] + (dn ? 32 : -18), 'start']]);
+            : [[e[0] + 7, e[1] + (dn ? 14 : 2), 'start'], [e[0] - 4, e[1] + (dn ? 28 : -12), 'end'], [e[0] + 7, e[1] + (dn ? 32 : -18), 'start'], [e[0] + 7, e[1] + (dn ? -8 : 22), 'start'], [e[0] + 7, e[1] + (dn ? 38 : -24), 'start']]);   // 곡선 셋이 가까이 모이면 앞의 세 자리가 모두 막힌다 → 끝점 반대쪽 자리와 한 칸 더 먼 자리
           label(g, at[0], at[1], s, { anchor: at[2], size: 17, color: col, weight: 600 });
         };
         const now = cur.vis[c.id] ? offOf(c, tgt) : null;
