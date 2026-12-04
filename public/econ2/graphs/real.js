@@ -288,26 +288,39 @@
       ]
     },
     {
-      m: /^Oil price spike/, when: '1973–1975 · United States', title: 'The 1973 oil embargo: inflation and unemployment rose together',
-      q: 'In October 1973 Arab oil producers stopped selling oil to the United States, and the price of oil rose from $2.90 a barrel to $11.65 by January 1974. In the model, an oil shock shifts the SRPC right. In October 1973 CPI inflation was 8.1% and unemployment 4.6%. What happened next?',
+      lab: '1973 · U.S.', m: /^Oil price spike/, when: '1973–1975 · United States', title: 'The 1973 oil embargo: the first stagflation',
+      q: 'On October 6, 1973 war broke out between Israel and its Arab neighbors. When the United States resupplied Israel, Arab oil producers cut off oil sales to the U.S. on October 19, and the price of oil rose from $2.90 a barrel to $11.65 by January 1974. In the model, an oil shock shifts the SRPC right. In October 1973 CPI inflation was 8.1% and unemployment 4.6%. What happened next?',
       opts: ['Inflation rose, unemployment fell', 'Both rose: inflation to 12.2%, unemployment to 9.0%', 'Inflation fell, unemployment rose'], ans: 1,
       v: 'As the model predicts, both rose: inflation reached 12.2% (November 1974) and unemployment 9.0% (May 1975).',
       chart: { k: 'c33_oil', from: '1972-01', to: '1977-12', hl: ['1973-10', '1975-05'], marks: [['1974-11', 0, '12.2%'], ['1975-05', 1, '9.0%', 'below']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly' },
-      th: 'A clear match for a supply shock: ==higher inflation and higher unemployment at the same time==, which no movement along a single SRPC can produce. The policy dilemma in the model was real too: fighting inflation would raise unemployment further, and fighting unemployment would raise inflation further. Even in December 1976 inflation was 5.0% with unemployment at 7.8% — a worse combination than before the shock.',
+      th: 'This is the event that gave the textbook its supply-shock case: ==higher inflation and higher unemployment at the same time==, which no movement along a single SRPC can produce. Until then policymakers had thought in terms of one stable trade-off. It also showed that a foreign-policy decision by a group of oil producers could move prices and jobs across the world. The policy dilemma was real: fighting inflation would raise unemployment further, fighting unemployment would raise inflation further. Even in December 1976 inflation was 5.0% with unemployment at 7.8%.',
       src: [
-        { k: 'Research', d: 'Nov 22, 2013', by: 'Michael Corbett, Federal Reserve History', t: 'Oil Shock of 1973–74', s: 'The embargo hit an economy already near capacity with high inflation. Oil went from $2.90 a barrel before the embargo to $11.65 in January 1974; higher oil prices raise inflation and slow growth at the same time.', u: 'https://www.federalreservehistory.org/essays/oil-shock-of-1973-74' }
+        { k: 'Research', d: 'undated', by: 'Office of the Historian, U.S. Department of State', t: 'Oil Embargo, 1973–1974', s: 'Arab members of OPEC imposed the embargo during the 1973 Arab-Israeli War in response to the U.S. decision to resupply Israel; exports were banned and production cut, and oil prices first doubled, then quadrupled. The embargo was lifted in March 1974.', u: 'https://history.state.gov/milestones/1969-1976/oil-embargo' },
+        { k: 'Research', d: 'Nov 22, 2013', by: 'Michael Corbett, Federal Reserve History', t: 'Oil Shock of 1973–74', s: 'The embargo began on October 19, 1973 and hit an economy already near capacity with high inflation. Oil went from $2.90 a barrel to $11.65 in January 1974.', u: 'https://www.federalreservehistory.org/essays/oil-shock-of-1973-74' }
       ]
     },
     {
-      m: /^Imported oil gets cheaper/, when: '2014–2015 · United States', title: 'The 2014 oil price collapse: inflation fell to zero while unemployment kept falling',
-      q: 'Crude oil (WTI) fell from $106 a barrel in June 2014 to $47 in January 2015. In the model, cheaper oil shifts the SRPC left: lower inflation at each unemployment rate. In June 2014 CPI inflation was 2.1% and unemployment 6.1%. What were they in September 2015?',
-      opts: ['Inflation 0.0%, unemployment 5.0%', 'Inflation 0.0%, unemployment 7%', 'Inflation 4%, unemployment 5.0%'], ans: 0,
-      v: 'As the model predicts for a favorable supply shock: inflation dropped to −0.2% (January 2015) and was 0.0% in September 2015, while unemployment fell from 6.1% to 5.0%.',
-      chart: { k: 'c35_oil14', from: '2013-01', to: '2016-12', hl: ['2014-06', '2015-09'], marks: [['2015-01', 0, '−0.2%', 'below'], ['2015-09', 1, '5.0%']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly; oil price: MCOILWTICO' },
-      th: 'The direction fits: ==inflation fell with no rise in unemployment — the reverse of stagflation==. Two cautions. Unemployment was already falling as the economy recovered from 2008–09, so cheap oil did not cause all of that fall; the model only says the curve moved. And the shift was temporary: energy prices were 18.4% lower than a year earlier in September 2015, but once oil stopped falling, inflation was back at 2.1% (December 2016).',
+      cc: 'EU', lab: '2022 · Euro area', m: /^Oil price spike/, when: '2022 · Euro area', title: 'Europe\'s 2022 energy shock: record inflation, record-low unemployment',
+      q: 'Russia invaded Ukraine in February 2022, and gas and oil prices in Europe soared: in October 2022 energy cost 41.5% more than a year earlier in the euro area. In the model, an energy shock shifts the SRPC right, so inflation and unemployment both rise. In January 2022 euro-area inflation was 5.1% and unemployment 6.9%. What were they in October 2022?',
+      opts: ['Inflation 10.6%, unemployment 9%', 'Inflation 10.6%, unemployment 6.6%', 'Inflation 3%, unemployment 9%'], ans: 1,
+      v: 'Only half like the model: inflation reached 10.6%, the highest since the euro began, but unemployment fell to 6.6% — a record low.',
+      chart: { k: 'c35_euro22', from: '2021-01', to: '2023-01', hl: ['2022-01', '2022-10'], vline: ['2022-02', 'Invasion'], marks: [['2022-10', 0, '10.6%', 'left'], ['2022-10', 1, '6.6%', 'below']], names: ['Inflation (HICP)', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CP0000EZ19M086NEST (HICP, % change from a year earlier) and LRHUTTTTEZM156S, monthly' },
+      th: 'The price half fits the model; the unemployment half does not. ==A supply shock raises unemployment only if demand does not move==, and in 2022 it did: economies were still reopening after the pandemic, so firms kept hiring while costs rose. Compare 1973, when the same kind of shock came with no such offset and unemployment almost doubled.',
       src: [
-        { k: 'News', d: 'Jan 6, 2015', by: 'U.S. Energy Information Administration', t: 'Crude oil prices down sharply in fourth quarter of 2014', s: 'World oil supply grew faster than demand. The monthly average WTI price fell from $105 a barrel in June 2014 to $59 in December.', u: 'https://www.eia.gov/todayinenergy/detail.php?id=19451' },
-        { k: 'News', d: 'Oct 19, 2015', by: 'U.S. Bureau of Labor Statistics', t: 'CPI unchanged over the year ending September 2015', s: 'All items 0.0% over the year; energy −18.4%, gasoline −29.6%; prices excluding food and energy +1.9%.', u: 'https://www.bls.gov/opub/ted/2015/cpi-unchanged-over-the-year-ending-september-2015.htm' }
+        { k: 'News', d: 'Nov 17, 2022', by: 'Eurostat', t: 'Annual inflation up to 10.6% in the euro area', s: 'Euro-area annual inflation was 10.6% in October 2022, up from 9.9% in September and 4.1% a year earlier; energy prices were 41.5% higher than a year before.', u: 'https://ec.europa.eu/eurostat/web/products-euro-indicators/-/2-17112022-ap' },
+        { k: 'Research', d: 'Dec 2022', by: 'European Central Bank', t: 'Economic Bulletin, Issue 8/2022', s: 'Unemployment reached a new historical low in October 2022 while inflation stayed near 10%, with the war in Ukraine adding to price pressure.', u: 'https://www.ecb.europa.eu/pub/economic-bulletin/html/eb202208.en.html' }
+      ]
+    },
+    {
+      m: /^Imported oil gets cheaper/, when: '1985–1986 · United States', title: 'The 1986 oil price collapse: the 1970s in reverse',
+      q: 'In November 1985 Saudi Arabia stopped holding back its output and began selling oil at whatever price the market would pay. Crude oil (WTI) fell from $30.81 a barrel (November 1985) to $11.58 (July 1986). In the model, cheaper oil shifts the SRPC left: lower inflation at each unemployment rate. In November 1985 U.S. CPI inflation was 3.5% and unemployment 7.0%. What were they in December 1986?',
+      opts: ['Inflation 1.2%, unemployment 6.6%', 'Inflation 1.2%, unemployment 9%', 'Inflation 6%, unemployment 6.6%'], ans: 0,
+      v: 'As the model predicts for a favorable supply shock: inflation fell to 1.2% and unemployment to 6.6% — lower inflation with no rise in unemployment.',
+      chart: { k: 'c35_oil86', from: '1984-01', to: '1988-12', hl: ['1985-11', '1986-12'], marks: [['1986-12', 0, '1.2%', 'below'], ['1986-12', 1, '6.6%']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly; oil price: WTISPLC' },
+      th: 'The mirror image of 1973: ==the same producers who raised prices then let them fall, and the SRPC shifted left==. Two cautions. Unemployment did not fall at once — it was 7.2% in the spring of 1986 — so the gain showed up first in prices. And the shift was temporary: as oil recovered to $17, inflation was back at 4.3% by December 1987. For oil importers such as Korea, cheap oil was one of the "three lows" (low oil prices, low interest rates, a low dollar) behind the boom of 1986–88.',
+      src: [
+        { k: 'Research', d: '1986', by: 'Dermot Gately, Brookings Papers on Economic Activity 1986:2', t: 'Lessons from the 1986 Oil Price Collapse', s: 'Crude fell to about $12 a barrel in the first half of 1986, back to its 1974 level, after Saudi Arabia began in November 1985 to sell its full quota at market-related prices.', u: 'https://www.brookings.edu/articles/lessons-from-the-1986-oil-price-collapse/' },
+        { k: 'Data', d: 'monthly since 1946', by: 'Federal Reserve Bank of St. Louis (FRED)', t: 'Spot Crude Oil Price: West Texas Intermediate (WTISPLC)', s: 'Monthly oil price: $30.81 in November 1985, $11.58 in July 1986, $17.24 in December 1987.', u: 'https://fred.stlouisfed.org/series/WTISPLC' }
       ]
     },
     {
@@ -315,7 +328,7 @@
       q: 'CPI inflation peaked at 9.0% in June 2022. The Fed raised its policy rate from near 0% to above 5% and kept saying it would bring inflation back to 2%. Inflation was down to 3.0% by June 2024. In an ordinary disinflation the economy moves down along the SRPC and unemployment rises. Unemployment was 3.6% in June 2022. What was it in June 2024?',
       opts: ['About 8%, as in the Volcker years', 'About 6%', '4.1%'], ans: 2,
       v: 'Close to the model\'s credible-disinflation case: inflation fell six points while unemployment rose only from 3.6% to 4.1%. In the Volcker disinflation it rose almost five points.',
-      chart: { k: 'c33_oil22', from: '2021-01', to: '2024-12', hl: ['2022-06', '2024-06'], marks: [['2022-06', 0, '9.0%'], ['2024-06', 0, '3.0%'], ['2024-06', 1, '4.1%', 'below']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly' },
+      chart: { k: 'c33_oil22', from: '2021-01', to: '2024-12', hl: ['2022-06', '2024-06'], marks: [['2022-06', 0, '9.0%'], ['2024-06', 0, '3.0%', 'below'], ['2024-06', 1, '4.1%']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly' },
       th: 'The outcome looks like the credible case: ==expected inflation stayed anchored, so inflation could fall without a long period of high unemployment==. Fed Chair Powell named anchored expectations as one reason in August 2024. But credibility was not the only cause. He also credited the unwinding of pandemic supply problems — and a favorable supply shift moves the SRPC left as well (see "Imported oil gets cheaper"). The data alone cannot separate the two.',
       src: [
         { k: 'News', d: 'Aug 23, 2024', by: 'Jerome H. Powell, Federal Reserve Chair', t: 'Review and Outlook', s: 'Inflation fell while unemployment stayed low. Powell credited the unwinding of pandemic distortions to supply and demand, restrictive monetary policy, and anchored inflation expectations.', u: 'https://www.federalreserve.gov/newsevents/speech/powell20240823a.htm' }
@@ -323,7 +336,7 @@
     }
   ], 32: [
     {
-      m: /^Larger budget deficit/, when: '1981–1987 · United States', title: 'The twin deficits of the 1980s',
+      lab: '1980s · U.S.', m: /^Larger budget deficit/, when: '1981–1987 · United States', title: 'The twin deficits of the 1980s',
       q: 'After the 1981 tax cuts and higher defense spending, the U.S. federal budget deficit grew from 2.5% of GDP (1981) to 5.7% (1983). In the model, a larger deficit lowers national saving, raises the real interest rate, cuts net capital outflow, and makes the currency appreciate. What happened to the dollar against major currencies from January 1980 to March 1985?',
       opts: ['Fell about 20%', 'Hardly changed', 'Rose about 50%'], ans: 2,
       v: 'As the model predicts, the dollar appreciated: about 51% (trade-weighted index 95 → 144). Net exports fell from −0.4% of GDP (1981) to −3.0% (1987) — a budget deficit and a trade deficit together, the "twin deficits".',
@@ -335,7 +348,19 @@
       ]
     },
     {
-      m: /^Capital flight/, when: 'Late 1997 · Korea', title: 'The 1997 crisis: capital fled Korea and the won lost almost half its value',
+      cc: 'UK', lab: '2022 · U.K.', m: /^Larger budget deficit/, when: 'September 2022 · United Kingdom', title: 'The U.K. "mini-budget": interest rates jumped, but the pound fell',
+      q: 'On September 23, 2022 the U.K. government announced tax cuts worth about £45 billion a year, to be paid for by borrowing. In the model, a larger budget deficit raises the interest rate, cuts net capital outflow, and makes the currency appreciate. The pound was worth $1.127 on September 22. Where was it two trading days later, on September 26?',
+      opts: ['Up, at about $1.18', 'About the same', 'Down, at $1.070'], ans: 2,
+      v: 'Half like the model. Interest rates did jump — the 30-year government bond yield rose 1.6 percentage points in a few days, to above 5%. But unlike the model, the pound fell 5%, to $1.070.',
+      chart: { k: 'c32_gbp22', from: '2022-08-01', to: '2022-11-30', fit: true, hl: ['2022-09-22', '2022-09-26'], marks: [['2022-09-22', 0, '$1.127'], ['2022-09-26', 0, '$1.070', 'side']], y: 'U.S. dollars per pound', cap: 'DEXUSUK, daily (lower = weaker pound)' },
+      th: 'The model assumes investors still see the country\'s assets as just as safe as before. Here they did not: ==doubts about the plan made U.K. assets look riskier, which works like capital flight== — NCO shifts right, so the interest rate rises and the currency falls together. The Bank of England began emergency bond purchases on September 28, the government reversed most of the tax cuts on October 17, and the pound was back at $1.14. Compare the United States in the 1980s, where a larger deficit came with a stronger dollar.',
+      src: [
+        { k: 'News', d: 'Sept 23, 2022', by: 'HM Treasury', t: 'The Growth Plan 2022', s: 'The plan\'s tax measures added up to about £45 billion a year by 2026–27.', u: 'https://www.gov.uk/government/publications/the-growth-plan-2022-documents/the-growth-plan-2022-html' },
+        { k: 'News', d: 'Sept 28, 2022', by: 'Bank of England', t: 'Bank of England announces gilt market operation', s: 'To restore orderly market conditions the Bank would buy long-dated government bonds from September 28 to October 14, on whatever scale was necessary.', u: 'https://www.bankofengland.co.uk/news/2022/september/bank-of-england-announces-gilt-market-operation' }
+      ]
+    },
+    {
+      cc: 'KR', lab: '1997 · Korea', m: /^Capital flight/, when: 'Late 1997 · Korea', title: 'The 1997 crisis: capital fled Korea and the won lost almost half its value',
       q: 'In late 1997 foreign lenders and investors pulled their money out of Korea. In the model, capital flight shifts NCO right: the real interest rate rises and the currency depreciates, which raises net exports. The won averaged 929 per U.S. dollar in October 1997. Where was it in January 1998?',
       opts: ['About 950 won', 'About 1,200 won', 'About 1,700 won'], ans: 2,
       v: 'As the model predicts: 1,707 won per dollar in January 1998, so the won lost about 46% of its dollar value in three months. The 3-month interbank rate rose from 13.8% to 23.1%, and the current account swung from −$10.8 billion (1997) to +$40.1 billion (1998).',
@@ -347,7 +372,19 @@
       ]
     },
     {
-      m: /^Import quota or tariff/, when: '2018–2019 · United States', title: 'The 2018 tariffs: the trade deficit did not shrink',
+      cc: 'MX', lab: '1994 · Mexico', m: /^Capital flight/, when: 'December 1994 · Mexico', title: 'The Mexican peso crisis: the textbook case of capital flight',
+      q: 'After a year of political turmoil, investors began pulling money out of Mexico. On December 20, 1994 the government devalued the peso by about 15%, and two days later it let the peso float. In the model, capital flight shifts NCO right: the interest rate rises and the currency depreciates, which raises net exports. The peso averaged 3.44 per U.S. dollar in November 1994. Where was it in March 1995?',
+      opts: ['About 3.6 pesos', 'About 4.5 pesos', 'About 6.8 pesos'], ans: 2,
+      v: 'As the model predicts: 6.78 pesos per dollar in March 1995, so the peso lost about half of its dollar value. The Treasury bill rate rose from 13.7% (November 1994) to 74.8% (April 1995), and the current account deficit shrank from $29.7 billion (1994) to $1.6 billion (1995).',
+      chart: { k: 'c32_peso', from: '1994-01', to: '1996-06', hl: ['1994-11', '1995-03'], marks: [['1994-11', 0, '3.44', 'left'], ['1995-03', 0, '6.78']], y: 'Pesos per U.S. dollar', cap: 'EXMXUS, monthly average (higher = weaker peso)' },
+      th: 'This is the example Mankiw uses, and all three markets moved as in the model: ==NCO ↑ → interest rate ↑ and peso ↓ → net exports ↑==. What the model leaves out is the cost: real GDP fell 5.9% in 1995, and the trade balance improved mostly because Mexicans could no longer afford imports. The United States ($20 billion) and the IMF ($17.8 billion) led a rescue to stop the flight — the same pattern seen in Korea three years later.',
+      src: [
+        { k: 'Research', d: 'Feb 23, 1996', by: 'U.S. General Accounting Office, GAO/GGD-96-56', t: 'Mexico\'s Financial Crisis: Origins, Awareness, Assistance, and Initial Efforts to Recover', s: 'On December 20, 1994 Mexico widened the peso\'s trading band, in effect devaluing it by about 15%, and floated it on December 22. The 1994 current account deficit was $29.4 billion; the rescue included up to $20 billion from the U.S. and $17.8 billion from the IMF.', u: 'https://www.gao.gov/products/ggd-96-56' },
+        { k: 'News', d: 'Feb 1, 1995', by: 'International Monetary Fund', t: 'IMF Approves US$17.8 Billion Stand-By Credit for Mexico', s: 'An 18-month credit of about $17.8 billion, alongside $20 billion from the United States and $10 billion from other central banks.', u: 'https://www.imf.org/external/np/sec/pr/1995/pr9510.htm' }
+      ]
+    },
+    {
+      lab: '2018–19', m: /^Import quota or tariff/, when: '2018–2019 · United States', title: 'The 2018 tariffs: the trade deficit did not shrink',
       q: 'In 2018 the United States put tariffs on steel and aluminum and on about $250 billion of imports from China. In the model, a tariff does not change saving or investment, so NCO and net exports stay the same; only the real exchange rate rises. The U.S. trade deficit in goods and services was $498 billion in 2017. What was it in 2019?',
       opts: ['Smaller: about $400 billion', 'About the same: $500 billion', 'Larger: $535 billion'], ans: 2,
       v: 'As the model predicts, the tariffs did not shrink the trade deficit: $498 billion (2017) → $557 billion (2018) → $535 billion (2019) in today\'s revised data. The figures published at the time show the same thing: $552 billion → $621 billion → $617 billion.',
@@ -357,10 +394,23 @@
         { k: 'Research', d: 'Fall 2019', by: 'Amiti, Redding & Weinstein, Journal of Economic Perspectives 33(4)', t: 'The Impact of the 2018 Tariffs on Prices and Welfare', s: 'The 2018 tariffs were passed through almost completely into U.S. domestic prices, so U.S. buyers bore the cost; real income fell by about $1.4 billion a month by the end of 2018.', u: 'https://www.aeaweb.org/articles?id=10.1257/jep.33.4.187' },
         { k: 'News', d: 'Feb 5, 2020', by: 'U.S. Census Bureau and Bureau of Economic Analysis', t: 'U.S. International Trade in Goods and Services, December 2019', s: 'The 2019 goods and services deficit was $616.8 billion, against $627.7 billion in 2018; the goods deficit with China fell to $345.6 billion.', u: 'https://www.bea.gov/news/2020/us-international-trade-goods-and-services-december-2019' }
       ]
+    },
+    {
+      lab: '2025', m: /^Import quota or tariff/, when: '2025 · United States', title: 'The 2025 tariffs: the dollar fell instead of rising',
+      q: 'On April 2, 2025 the United States announced a 10% tariff on almost all imports, plus higher rates for many countries. By June the average tariff rate was 15.6%, the highest since 1937. In the model, a tariff leaves net exports unchanged and makes the currency appreciate. The broad dollar index stood at 126.4 on April 1, 2025. Where was it on June 30?',
+      opts: ['About 133 (+5%)', 'About 126 (unchanged)', '119.4 (−5.6%)'], ans: 2,
+      v: 'Unlike the model, the dollar fell: 126.4 → 119.4 by June 30, and 119.7 at the end of the year. The trade deficit did not shrink over the year: $932 billion in 2025 against $885 billion in 2024 in today\'s revised data (as first published: $901.5 billion against $903.5 billion).',
+      chart: { k: 'c32_tariff25', from: '2024-01', to: '2025-12', vline: ['2025-04', 'Tariffs'], marks: [['2025-03', 0, '−133', 'side'], ['2025-10', 0, '−37']], y: 'Trade balance, monthly, $ billion', cap: 'BOPGSTB (goods and services trade balance), monthly; dollar: DTWEXBGS' },
+      th: 'The net-exports half of the model held: ==over the whole year the trade deficit did not fall==. Its timing moved instead — importers rushed goods in before the tariffs (a $375 billion deficit in January–March 2025, against $189 billion a year earlier) and bought less afterwards ($557 billion in April–December, against $696 billion). The exchange-rate half failed. The model changes only trade policy; in 2025 investors\' willingness to hold U.S. assets seems to have changed too, and that pushes the dollar down (see "Capital flight").',
+      src: [
+        { k: 'News', d: 'Apr 2, 2025', by: 'The White House, Executive Order 14257', t: 'Regulating Imports with a Reciprocal Tariff to Rectify Trade Practices that Contribute to Large and Persistent Annual United States Goods Trade Deficits', s: 'An additional 10% duty on imports from April 5, 2025, with higher country-specific rates from April 9.', u: 'https://www.whitehouse.gov/presidential-actions/2025/04/regulating-imports-with-a-reciprocal-tariff-to-rectify-trade-practices-that-contribute-to-large-and-persistent-annual-united-states-goods-trade-deficits/' },
+        { k: 'News', d: 'Feb 19, 2026', by: 'U.S. Census Bureau and Bureau of Economic Analysis', t: 'U.S. International Trade in Goods and Services, December and Annual 2025', s: 'As first published, the 2025 goods and services deficit was $901.5 billion, $2.1 billion less than in 2024; the goods deficit grew by $25.5 billion.', u: 'https://www.bea.gov/news/2026/us-international-trade-goods-and-services-december-and-annual-2025' },
+        { k: 'Research', d: 'June 1, 2025', by: 'The Budget Lab at Yale', t: 'State of U.S. Tariffs: June 1, 2025', s: 'The average effective U.S. tariff rate reached 15.6%, the highest since 1937.', u: 'https://budgetlab.yale.edu/sites/default/files/page_to_pdf/828/publication_828.pdf' }
+      ]
     }
   ], '31x': [
     {
-      m: /^Bank of Korea expands money/, when: '2019–2025 · Türkiye', title: 'Türkiye: prices rose six times faster than in the U.S., and the lira fell sevenfold',
+      lab: '2019–25 · Türkiye', m: /^Bank of Korea expands money/, when: '2019–2025 · Türkiye', title: 'Türkiye: prices rose six times faster than in the U.S., and the lira fell sevenfold',
       q: 'From September 2021 Türkiye\'s central bank cut interest rates even though inflation was rising, and inflation reached 85.5% in October 2022. From January 2019 to April 2025, consumer prices in Türkiye rose 6.0 times as much as in the United States. PPP predicts that the exchange rate changes by the same factor. How many times more lira did one dollar cost in April 2025 than in January 2019?',
       opts: ['About 2 times', 'About 7 times', 'About 20 times'], ans: 1,
       v: 'Close to PPP: 7.1 times, against a price ratio of 6.0 times. The currency of the country with faster inflation depreciated by about as much as prices diverged.',
@@ -372,6 +422,17 @@
       ]
     },
     {
+      cc: 'DE', lab: '1923 · Germany', m: /^Bank of Korea expands money/, when: '1914–1923 · Germany', title: 'The German hyperinflation: prices and the dollar both rose a trillion-fold',
+      q: 'After World War I Germany paid its bills by printing money. By December 1923 wholesale prices were 1.26 trillion times their 1913 level. PPP predicts that the exchange rate changes by the same factor as prices. Before the war one U.S. dollar cost 4.2 marks. About how many marks did a dollar cost in November 1923?',
+      opts: ['4.2 million', '4.2 billion', '4.2 trillion'], ans: 2,
+      v: 'Close to PPP: 4.2 trillion marks — a trillion times the pre-war rate, the same order as the rise in prices.',
+      th: 'The most extreme test of PPP, and it passes: ==when money growth dwarfs everything else, prices and the exchange rate move together==. It is the example Mankiw uses for both the quantity theory (Ch30) and PPP (Ch31). The inflation ended in November 1923 with a new currency, the Rentenmark, worth one trillion paper marks.',
+      src: [
+        { k: 'Research', d: '1982', by: 'Thomas J. Sargent, in Hall (ed.), Inflation: Causes and Effects (NBER)', t: 'The Ends of Four Big Inflations', s: 'German wholesale prices in December 1923 were 1.26 trillion times their 1913 level; the mark\'s gold parity had been about 4.2 per dollar, and one Rentenmark replaced one trillion paper marks.', u: 'https://www.nber.org/system/files/chapters/c11452/c11452.pdf' },
+        { k: 'Research', d: 'Oct 2023', by: 'Deutscher Bundestag (in German)', t: 'Hyperinflation in Deutschland 1923', s: 'At the peak in November 1923 one U.S. dollar cost 4.2 trillion marks.', u: 'https://www.bundestag.de/parlament/geschichte/100-jahre-weimar/hyperinflation-970722' }
+      ]
+    },
+    {
       m: /^Big Mac/, when: 'July 2026 · Korea and the United States', title: 'The Big Mac index: a Korean Big Mac costs $3.84',
       q: 'In July 2026 a Big Mac cost 5,700 won in Korea and $6.22 in the United States, and the exchange rate was 1,486 won per dollar. If PPP held for Big Macs, what would the exchange rate be?',
       opts: ['About 916 won per dollar', 'About 1,486 won per dollar', 'About 2,000 won per dollar'], ans: 0,
@@ -379,6 +440,40 @@
       th: 'PPP does not hold for a Big Mac, and the theory says why: ==arbitrage needs goods that can be traded==. Nobody can buy burgers in Seoul and resell them in New York, and much of the price is local wages and rent. PPP works better for traded goods and over long periods (see "Bank of Korea expands money (PPP)").',
       src: [
         { k: 'Data', d: 'July 2026', by: 'The Economist', t: 'The Big Mac index', s: 'Compares the price of a Big Mac across countries as a rough test of purchasing-power parity. July 2026: Korea 5,700 won, United States $6.22; the won 38.3% below its Big Mac PPP rate.', u: 'https://www.economist.com/big-mac-index' }
+      ]
+    },
+    {
+      m: /^The won appreciates/, when: '2016–2018 · United Kingdom', title: 'The Brexit vote: the pound fell 18%, the trade balance barely moved',
+      q: 'This is the event in reverse — a depreciation. On June 23, 2016 the U.K. voted to leave the European Union. The pound fell from $1.480 to $1.364 the next day and to $1.22 by October. In the model, a depreciation makes a country\'s goods cheaper abroad, so net exports rise. The U.K. trade deficit was 1.2% of GDP in 2015. What was it in 2017?',
+      opts: ['It turned into a surplus', 'About the same: 1.2%', 'It doubled to 2.4%'], ans: 1,
+      v: 'Much less than the model suggests: the deficit was 1.6% of GDP in 2016, 1.2% in 2017 and 1.0% in 2018 (current ONS data).',
+      chart: { k: 'c31_brexit', from: '2016-01-04', to: '2016-12-30', fit: true, vline: ['2016-06-23', 'Referendum'], marks: [['2016-06-23', 0, '$1.480', 'left'], ['2016-10-28', 0, '$1.216', 'below']], y: 'U.S. dollars per pound', cap: 'DEXUSUK, daily (lower = weaker pound)' },
+      th: 'The direction is right but slow and small. ==Exporters mostly kept their foreign-currency prices and took higher profits in pounds== — the sterling prices of U.K. goods exports rose 12% during 2016 — so foreign buyers saw little change. Imports kept rising too. And the cause of the fall mattered: firms that expected worse access to the EU market had less reason to expand exports. The real exchange rate ε moves net exports only when prices abroad actually change.',
+      src: [
+        { k: 'News', d: 'Mar 23, 2017', by: 'Ben Broadbent, Bank of England Deputy Governor', t: 'Brexit and the pound', s: 'The fall in sterling followed the referendum result and created a "sweet spot" for exporters; the sterling prices of goods exports rose 12% through 2016.', u: 'https://www.bankofengland.co.uk/-/media/boe/files/speech/2017/brexit-and-the-pound.pdf' },
+        { k: 'Data', d: 'July 31, 2018', by: 'Office for National Statistics', t: 'UK Balance of Payments, The Pink Book: 2018', s: 'The trade deficit narrowed from 1.6% to 1.3% of GDP between 2016 and 2017 (later data: 1.6% and 1.2%).', u: 'https://www.ons.gov.uk/economy/nationalaccounts/balanceofpayments/bulletins/unitedkingdombalanceofpaymentsthepinkbook/2018' }
+      ]
+    }
+  ], '31f': [
+    {
+      m: /^National saving rises/, when: '2024 · Korea', title: 'Korea 2024: a $99 billion surplus, and $95 billion of foreign assets bought',
+      q: 'In 2024 Korea\'s current account surplus was $99.0 billion (Bank of Korea, first release) — the country sold far more abroad than it bought. In the model NX = NCO: what a country earns from net exports it must use to buy foreign assets. By how much did Korea\'s net holdings of foreign assets rise in 2024 (the financial account)?',
+      opts: ['About $10 billion', 'About $50 billion', '$95.2 billion'], ans: 2,
+      v: 'As the identity says: $95.2 billion, almost the same as the $99.0 billion surplus. The gap is statistical error and small items. (The surplus was later revised to $99.97 billion.)',
+      th: 'NX = NCO is not a prediction that can fail; it is accounting, and the data show it. ==Every dollar Korea earned from selling more than it bought ended up as a foreign asset== — U.S. stocks bought by households and the national pension fund, factories built abroad, foreign bonds and deposits. It also means S > I: Korea saved more than it invested at home. One difference from the textbook: the current account is a little broader than NX, because it adds income earned abroad, such as dividends and interest.',
+      src: [
+        { k: 'News', d: 'Feb 6, 2025', by: 'Bank of Korea', t: 'Balance of Payments during December 2024 (preliminary)', s: 'The current account surplus was $99.04 billion for 2024, and net assets in the financial account increased by $95.21 billion.', u: 'https://www.bok.or.kr/eng/bbs/E0000634/view.do?nttId=10089673&menuNo=400423' }
+      ]
+    },
+    {
+      m: /^Hyundai builds a plant/, when: '2022–2025 · Korea and the United States', title: 'Hyundai\'s Georgia plant: $5.5 billion of foreign direct investment',
+      q: 'In May 2022 Hyundai Motor Group announced a $5.54 billion electric-vehicle and battery plant in the U.S. state of Georgia; production began in October 2024. How does this investment enter Korea\'s accounts?',
+      opts: ['Korea\'s NCO rises — foreign direct investment', 'Korea\'s NCO falls — capital flows into Korea', 'Korean exports rise by $5.54 billion; NCO is unchanged'], ans: 0,
+      v: 'A Korean firm acquires an asset abroad, so Korea\'s net capital outflow rises. Because Hyundai owns and runs the plant, it is foreign direct investment, not portfolio investment.',
+      th: 'The same transaction is seen from both sides: ==Korea\'s NCO rises and the United States\' NCO falls by the same amount== (for the U.S. it is a capital inflow). If a Korean had instead bought shares of a U.S. carmaker without running it, that would be portfolio investment — NCO rises just the same. The state of Georgia now puts the project at $7.59 billion.',
+      src: [
+        { k: 'News', d: 'May 20, 2022', by: 'Office of the Governor of Georgia', t: 'Gov. Kemp: Hyundai Motor Group to Invest $5.54 Billion in Georgia at First Fully Dedicated Electric Vehicle and Battery Manufacturing Facility', s: 'A $5.54 billion investment with about 8,100 jobs and capacity for 300,000 vehicles a year.', u: 'https://gov.georgia.gov/press-releases/2022-05-20/gov-kemp-hyundai-motor-group-invest-554-billion-georgia-first-fully' },
+        { k: 'News', d: 'Mar 27, 2025', by: 'Hyundai Motor Group', t: 'Hyundai Motor Group Metaplant America Celebrates Grand Opening, Powering U.S. Economic Growth', s: 'Production began on October 3, 2024; capacity of 300,000 vehicles a year is to be raised to 500,000.', u: 'https://www.hyundai.com/worldwide/en/newsroom/detail/0000000920' }
       ]
     }
   ] };
@@ -433,6 +528,10 @@
     [/repo rate/, "Repo rate: the interest rate at which the central bank lends to banks for a short period against securities — Türkiye's policy rate."],
     [/\bPPP\b/, "PPP (purchasing-power parity): the theory that a unit of currency should buy the same amount of goods in every country."],
     [/arbitrage/, "Arbitrage: buying where something is cheap and selling where it is dear, which pushes the two prices together."],
+    [/\bHICP\b/, "HICP (Harmonised Index of Consumer Prices): the consumer price index measured the same way in every EU country; the ECB's inflation target is defined on it."],
+    [/foreign direct investment/, "Foreign direct investment: buying or building a business abroad and running it, as opposed to portfolio investment (buying stocks or bonds without control)."],
+    [/financial account/, "Financial account: the part of the balance of payments that records purchases and sales of assets across borders. Its net balance is the data counterpart of NCO."],
+    [/broad dollar index/, "Broad dollar index: the Fed's average of the dollar's value against the currencies of U.S. trading partners, weighted by trade (January 2006 = 100)."],
     [/\bBLS\b/, "BLS (Bureau of Labor Statistics): the U.S. government agency that publishes jobs, wages and price data."]
   ];
   const KO = document.documentElement.lang === 'ko' && window.RW_KO;
@@ -442,11 +541,11 @@
   const UI = KO ? {
     tag: '현실 연결', pick: '<b class="rwchip">현실</b> 표시가 붙은 사건을 고르면 모형을 미국·한국 실제 데이터와 맞춰 볼 수 있다.', cc: { US: '미국', KR: '한국' }, ccLabel: '나라', sourceKr: '출처: 한국은행 ECOS — ',
     skip: '바로 보기', right: '✓ 정답.', wrong: '✗ 오답.', theory: '이론과 현실',
-    source: '출처: FRED — ', got: ' · 받은 날 ', band: ' · 노란 칸: 사건 기간', hl: ' · 초록 선: 정답', ans: '정답', prevQ: '이전', nextQ: '다음', qWord: ' 문제', nodata: '데이터를 불러오지 못했다.', mode: '모드', basic: '기본', rw: '현실 연결'
+    source: '출처: FRED — ', got: ' · 받은 날 ', band: ' · 노란 칸: 사건 기간', hl: ' · 초록 선: 정답', ans: '정답', prevQ: '이전', nextQ: '다음', qWord: ' 문제', nodata: '데이터를 불러오지 못했다.', steps: '▲ 단계 보기', mon: (y, m, full) => (full ? y + '년 ' : '') + (m + 1) + '월', mode: '모드', basic: '기본', rw: '현실 연결'
   } : {
     tag: 'Real world', pick: 'Pick an event marked <b class="rwchip">REAL</b> to test the model against U.S. and Korean data.', cc: { US: 'U.S.', KR: 'Korea' }, ccLabel: 'Country', sourceKr: 'Source: Bank of Korea ECOS — ',
     skip: 'Just show me', right: '✓ Right.', wrong: '✗ Not quite.', theory: 'Theory vs reality',
-    source: 'Source: FRED — ', got: ' · retrieved ', band: ' · shaded: event period', hl: ' · green line: answer', ans: 'Answer', prevQ: 'Prev', nextQ: 'Next', qWord: ' question', nodata: 'Data could not be loaded.', mode: 'Mode', basic: 'Basic', rw: 'Real world'
+    source: 'Source: FRED — ', got: ' · retrieved ', band: ' · shaded: event period', hl: ' · green line: answer', ans: 'Answer', prevQ: 'Prev', nextQ: 'Next', qWord: ' question', nodata: 'Data could not be loaded.', steps: '▲ Show steps', mon: (y, m, full) => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m] + (full ? ' ' + y : ''), mode: 'Mode', basic: 'Basic', rw: 'Real world'
   };
 
   const W = 640, R = 18, B = 30;
@@ -457,27 +556,31 @@
   function chart(c, data) {
     const rows = data[c.k].filter((r) => r[0] >= c.from && r[0] <= c.to);
     const n = rows[0].length - 1, xs = rows.map((r) => yr(r[0]));
-    let ymax = 0, ymin = 0; rows.forEach((r) => { for (let j = 1; j <= n; j++) { ymax = Math.max(ymax, r[j]); ymin = Math.min(ymin, r[j]); } });
-    const step = nice((ymax - ymin) * 1.08), top = Math.ceil(ymax * 1.15 / step) * step, bot = -Math.ceil(-ymin * 1.08 / step) * step;
+    let ymax = c.fit ? -Infinity : 0, ymin = c.fit ? Infinity : 0; rows.forEach((r) => { for (let j = 1; j <= n; j++) { ymax = Math.max(ymax, r[j]); ymin = Math.min(ymin, r[j]); } });
+    // fit: 0 을 포함하지 않고 자료 범위에 맞춘다(환율처럼 0 에서 먼 값의 작은 변화를 볼 때)
+    const step = nice((ymax - ymin) * (c.fit ? 1.3 : 1.08)), top = c.fit ? Math.ceil((ymax + step * 0.35) / step) * step : Math.ceil(ymax * 1.15 / step) * step, bot = c.fit ? Math.floor((ymin - step * 0.2) / step) * step : -Math.ceil(-ymin * 1.08 / step) * step;
 
-    const T = c.hl ? 72 : 30, H = 260 + T;
+    const T = c.hl ? 46 : 30, H = 260 + T;
     const x0 = Math.min(xs[0], c.hl ? yr(c.hl[0]) : Infinity), x1 = Math.max(xs[xs.length - 1], c.hl ? yr(c.hl[c.hl.length - 1]) : -Infinity);
-    const L = Math.max(52, 14 + 13 * Math.max(String(top).length, String(bot).length));
+    const L = Math.max(52, 14 + 13 * Math.max(String(+top.toFixed(2)).length, String(+bot.toFixed(2)).length));
     const X =(x) => L + (x - x0) / (x1 - x0) * (W - L - R), Y = (y) => T + (top - y) / (top - bot) * (H - T - B);
     let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(c.y) + '">';
     if (c.band) s += '<rect x="' + X(yr(c.band[0])) + '" y="' + T + '" width="' + (X(yr(c.band[1])) - X(yr(c.band[0]))) + '" height="' + (H - T - B) + '" fill="#fff3b0" opacity=".7"/>';
     for (let v = bot; v <= top + 1e-9; v += step) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + (bot < 0 && Math.abs(v) < 1e-9 ? '#8d93a0' : '#e3e6ea') + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 6) + '" text-anchor="end" class="ax">' + (+v.toFixed(2)) + '</text>';
     const span = x1 - x0, ys = span > 40 ? 10 : span > 12 ? 4 : span > 6 ? 2 : 1;
-    for (let y = Math.ceil(x0); y <= x1; y++) if (y % ys === 0) s += '<line x1="' + X(y) + '" x2="' + X(y) + '" y1="' + (H - B) + '" y2="' + (H - B + 5) + '" stroke="#8d93a0"/><text x="' + X(y) + '" y="' + (H - 6) + '" text-anchor="' + (X(y) - 30 < L ? 'start' : X(y) + 30 > W ? 'end' : 'middle') + '" class="ax">' + y + '</text>';
+    // 1년 반이 안 되는 짧은 구간은 달 눈금(첫 눈금과 1월에는 연도를 붙인다)
+    if (span < 1.5) { const ms = span < 0.6 ? 1 : 2, m0 = Math.ceil(x0 * 12 - 1e-6); let first = true;
+      for (let m = m0; m / 12 <= x1 + 1e-6; m++) { if ((m - m0) % ms) continue; const yy = Math.floor(m / 12), mm = m % 12, px = X(m / 12), lab = UI.mon(yy, mm, first || mm === 0); first = false;
+        s += '<line x1="' + px + '" x2="' + px + '" y1="' + (H - B) + '" y2="' + (H - B + 5) + '" stroke="#8d93a0"/><text x="' + px + '" y="' + (H - 6) + '" text-anchor="' + (px - 40 < L ? 'start' : px + 40 > W ? 'end' : 'middle') + '" class="ax">' + lab + '</text>'; } }
+    else for (let y = Math.ceil(x0); y <= x1; y++) if (y % ys === 0) s += '<line x1="' + X(y) + '" x2="' + X(y) + '" y1="' + (H - B) + '" y2="' + (H - B + 5) + '" stroke="#8d93a0"/><text x="' + X(y) + '" y="' + (H - 6) + '" text-anchor="' + (X(y) - 30 < L ? 'start' : X(y) + 30 > W ? 'end' : 'middle') + '" class="ax">' + y + '</text>';
     s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#1f2537" stroke-width="1.5"/>';
     if (c.vline) { const vx = X(yr(c.vline[0])); s += '<line x1="' + vx + '" x2="' + vx + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#c8352e" stroke-width="2" stroke-dasharray="5 4"/><text x="' + (vx + 6) + '" y="' + (T + 14) + '" class="vl">' + esc(c.vline[1]) + '</text>'; }
 
     if (c.hl) {
-      const a = X(yr(c.hl[0])), b = X(yr(c.hl[c.hl.length - 1])), top = T - 7, lw = tw(UI.ans) + 8;
-      const mid = Math.max(L + lw / 2, Math.min(W - R - lw / 2, (a + b) / 2));
-      [a, b].filter((x, k) => k === 0 || b - a > 1).forEach((x) => { s += '<line x1="' + x + '" x2="' + x + '" y1="' + top + '" y2="' + (H - B) + '" stroke="' + ANS + '" stroke-width="2.5"/>'; });
-      if (b - a > 1) s += '<line x1="' + a + '" x2="' + b + '" y1="' + top + '" y2="' + top + '" stroke="' + ANS + '" stroke-width="2.5"/>';
-      s += '<text x="' + mid + '" y="' + (T - 15) + '" text-anchor="middle" class="an">' + esc(UI.ans) + '</text>';
+      // 정답 구간은 위 · 아래 선까지 닫힌 직사각형(한 시점이면 세로선 하나). 글자 표지는 두지 않는다 — 그림 설명 줄이 "초록 선: 정답"을 알려 준다
+      const a = X(yr(c.hl[0])), b = X(yr(c.hl[c.hl.length - 1])), top = T - 7;
+      if (b - a > 1) s += '<rect x="' + a + '" y="' + top + '" width="' + (b - a) + '" height="' + (H - B - top) + '" fill="none" stroke="' + ANS + '" stroke-width="2.5"/>';
+      else s += '<line x1="' + a + '" x2="' + a + '" y1="' + top + '" y2="' + (H - B) + '" stroke="' + ANS + '" stroke-width="2.5"/>';
     }
     for (let j = 1; j <= n; j++) s += '<polyline fill="none" stroke="' + COL[j - 1] + '" stroke-width="' + (j === 1 ? 3 : 2.5) + '" stroke-linejoin="round" points="' + rows.map((r, i) => X(xs[i]).toFixed(1) + ',' + Y(r[j]).toFixed(1)).join(' ') + '"/>';
 
@@ -559,7 +662,7 @@
     if (!c) { card.innerHTML = '<p class="rwnote"><span class="rwtag">' + UI.tag + '</span>' + UI.pick + '</p>'; return; }
     if (c === 'none') { card.innerHTML = ''; return; }
     const used = new Set(), q = gloss(esc(c.q), used), vh = gloss(esc(c.v), used);
-    const cc = list && list.length > 1 ? '<span class="rwcc" role="group" aria-label="' + UI.ccLabel + '">' + list.map((x, i) => '<button type="button" data-c="' + i + '" aria-pressed="' + (x === c) + '">' + UI.cc[x.cc || 'US'] + '</button>').join('') + '</span>' : '';
+    const cc = list && list.length > 1 ? '<span class="rwcc" role="group" aria-label="' + UI.ccLabel + '">' + list.map((x, i) => '<button type="button" data-c="' + i + '" aria-pressed="' + (x === c) + '">' + esc(x.lab || UI.cc[x.cc || 'US']) + '</button>').join('') + '</span>' : '';
     const ecos = c.chart && c.chart.src === 'ecos';
     card.innerHTML =
       '<div class="rwhd"><span class="rwtag">' + UI.tag + '</span>' + cc + '<span class="rwwhen">' + esc(c.when) + '</span></div>' +
@@ -583,7 +686,7 @@
     card.querySelectorAll('.rwcc button').forEach((b) => b.addEventListener('click', () => card.dispatchEvent(new CustomEvent('rwcountry', { detail: list[+b.getAttribute('data-c')] }))));
   }
 
-  const SPOT = { 35: ['#c35 .fig', '#c35 .side'], '31x': ['#p31x .fig', '#o31x'], 32: ['#c32 .fig', '#c32 .side'], 29: ['#c29 .fig', '#o29'], 30: ['#c30 .fig', '#o30'], 33: ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'] };
+  const SPOT = { '31f': ['#p31f .fig', '#o31f'], 35: ['#c35 .fig', '#c35 .side'], '31x': ['#p31x .fig', '#o31x'], 32: ['#c32 .fig', '#c32 .side'], 29: ['#c29 .fig', '#o29'], 30: ['#c30 .fig', '#o30'], 33: ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'] };
 
   const redo = [];
 
@@ -607,7 +710,7 @@
     const sync = () => {
 
       if (!player || host.hidden || !ch.classList.contains('on')) return;
-      const h = player.offsetHeight, on = wide.matches && host.classList.contains('rwdock') && !player.classList.contains('idle');
+      const low = host.classList.contains('rwlow'), h = player.offsetHeight, on = wide.matches && host.classList.contains('rwdock') && !player.classList.contains('idle') && !low;
       host.style.setProperty('--dockh', (wide.matches ? h : player.scrollHeight) + 'px');
 
       host.style.setProperty('--dockv', wide.matches ? (on ? h : 64) + 'px' : '0px');
@@ -627,6 +730,11 @@
 
       const pb = $('.pbar', player);
       pb.insertBefore(qbtn(1), pb.firstChild); pb.insertBefore(qbtn(-1), pb.firstChild);
+      // 답을 누르면 하단 단계 탭을 내려 카드(문제 · 정답 · 그래프)에 자리를 준다. 막대의 '단계 보기'로 다시 올린다
+      const up = document.createElement('button'); up.type = 'button'; up.className = 'spdb rwup'; up.textContent = UI.steps;
+      up.addEventListener('click', () => { host.classList.remove('rwlow'); sync(); });
+      pb.appendChild(up);
+      card.addEventListener('rwanswer', () => { if (!player.classList.contains('idle')) { host.classList.add('rwlow'); sync(); } });
       if (window.ResizeObserver) new ResizeObserver(sync).observe(player);
       new MutationObserver(sync).observe(player, { childList: true, subtree: true });
       wide.addEventListener && wide.addEventListener('change', sync);
@@ -634,7 +742,7 @@
 
     const place = () => { if (wide.matches || !player) { if (card.parentNode !== fig) fig.appendChild(card); } else { const u = fig.closest('.panel') || fig.closest('.ch'); if (card.parentNode !== u) u.appendChild(card); } };
     place(); wide.addEventListener && wide.addEventListener('change', place);
-    const dock = () => { if (!host) return; host.classList.toggle('rwdock', !!cur); requestAnimationFrame(sync); };
+    const dock = () => { if (!host) return; host.classList.remove('rwlow'); host.classList.toggle('rwdock', !!cur); requestAnimationFrame(sync); };
 
     const read = () => {
       const b = Array.prototype.find.call(scope.querySelectorAll('button[aria-pressed="true"]'), (x) => !x.closest('[hidden]'));
@@ -650,7 +758,7 @@
   function init() {
     Object.keys(CS).forEach((k) => attach(k, CS[k]));
     if (/[?&]rwtest/.test(location.search)) window.RW_TEST = { cases: CS, chart: (c) => chart(c, data), ready: () => !!data };
-    fetch('/econ2/graphs/real-data.json?v=20261202a').then((r) => r.json()).then((d) => { data = d; redo.forEach((f) => f()); }).catch(() => {});
+    fetch('/econ2/graphs/real-data.json?v=20261204a').then((r) => r.json()).then((d) => { data = d; redo.forEach((f) => f()); }).catch(() => {});
 
     const links = $('.top .links'), tg = document.createElement('div');
     tg.className = 'rwtog'; tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', UI.mode);

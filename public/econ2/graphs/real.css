@@ -110,3 +110,11 @@ html[lang="ko"] .rwchip{letter-spacing:0}
 .player.idle .pbar{display:flex;pointer-events:auto}
 .player .pbar .rwqp{order:-2}
 .player .pbar [data-a="spd"]{order:-1}
+
+/* 답을 누른 뒤: 하단 단계 탭을 화면 아래로 내리고 막대만 남긴다 */
+.player .pbar .rwup{display:none}
+@media (min-width:901px){
+  .rwdock.rwlow .player{bottom:calc(0px - var(--dockh,320px));pointer-events:none;box-shadow:none}
+  .rwdock.rwlow .player .pbar{pointer-events:auto}
+  .rwdock.rwlow .pbar .rwup{display:inline-flex}
+}

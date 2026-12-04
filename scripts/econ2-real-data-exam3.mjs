@@ -31,6 +31,19 @@ const out = { c35_great: pc('1961-01', '1971-12'), c35_volcker: pc('1978-01', '1
 { const T = ym(tcpi), L = ym(lira), k0 = '2019-01';
   out.c31_ppp = keysIn(T, k0, '2025-04').filter((k) => L.has(k) && CPI.has(k)).map((k) => [k, Math.round(L.get(k) / L.get(k0) * 100), Math.round(T.get(k) / T.get(k0) / (CPI.get(k) / CPI.get(k0)) * 100)]); }
 
+// ── 2차(2026-12-04): 국제적으로 큰 사건들
+//   c35_oil86(1984–88): 미국 CPI 상승률 · 실업률 / c35_euro22(2021-01–2023-01): 유로존 HICP 상승률 · 실업률(실업률 계열이 2023-01 에서 끝남)
+//   c32_peso(1994-01–1996-06): 페소/달러 월평균 / c32_gbp22(2022-08–11) · c31_brexit(2016): 달러/파운드 일별
+//   c32_tariff25(2024–25): 미국 재화 · 서비스 무역수지, 월별(십억 달러)
+{ const [hicp, ezu, peso, gbp] = await Promise.all(['CP0000EZ19M086NEST', 'LRHUTTTTEZM156S', 'EXMXUS', 'DEXUSUK'].map(get));
+  out.c35_oil86 = pc('1984-01', '1988-12');
+  const H = ym(hicp), U = ym(ezu);
+  out.c35_euro22 = keysIn(U, '2021-01', '2023-01').map((k) => [k, r1((H.get(k) / H.get(prevY(k)) - 1) * 100), r1(U.get(k))]);
+  const P = ym(peso); out.c32_peso = keysIn(P, '1994-01', '1996-06').map((k) => [k, Math.round(P.get(k) * 100) / 100]);
+  const day = (a, b) => gbp.filter(([d]) => d >= a && d <= b).map(([d, v]) => [d, Math.round(v * 1000) / 1000]);
+  out.c32_gbp22 = day('2022-08-01', '2022-11-30'); out.c31_brexit = day('2016-01-04', '2016-12-30');
+  const B = ym(bal); out.c32_tariff25 = keysIn(B, '2024-01', '2025-12').map((k) => [k, Math.round(B.get(k) / 100) / 10]); }
+
 const all = JSON.parse(readFileSync(FILE, 'utf8'));
 Object.assign(all, out, { fetched_exam3: new Date().toISOString().slice(0, 10) });
 writeFileSync(FILE, JSON.stringify(all));
