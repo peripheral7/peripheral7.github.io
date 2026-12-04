@@ -296,10 +296,10 @@ window.RW_KO = { cases: { 29: [
       opts: ['인플레이션 10.6%, 실업률 9%', '인플레이션 10.6%, 실업률 6.6%', '인플레이션 3%, 실업률 9%'], ans: 1,
       v: '절반만 이론대로다. 인플레이션은 유로 출범 이후 가장 높은 10.6% 까지 올랐지만, 실업률은 6.6% 로 내려가 사상 최저였다.',
       chart: { k: 'c35_euro22', from: '2021-01', to: '2023-01', hl: ['2022-01', '2022-10'], vline: ['2022-02', '침공'], marks: [['2022-10', 0, '10.6%', 'left'], ['2022-10', 1, '6.6%', 'below']], names: ['인플레이션 (HICP)', '실업률'], y: '% (인플레이션: 전년 같은 달 대비)', cap: 'CP0000EZ19M086NEST(HICP, 전년 같은 달 대비 %)와 LRHUTTTTEZM156S, 월별' },
-      th: '물가는 모형대로 움직였고 실업률은 그렇지 않았다. ==공급 충격이 실업률을 올리는 것은 수요가 그대로일 때다==. 2022년에는 수요도 움직였다. 팬데믹 뒤 경제가 다시 열리던 때라, 비용이 오르는 동안에도 기업은 고용을 늘렸다. 같은 종류의 충격에 그런 상쇄가 없었던 1973년에는 실업률이 거의 두 배가 되었다.',
+      th: '물가는 모형대로 움직였고 실업률은 그렇지 않았다. ==공급 충격이 실업률을 올리는 것은 수요가 그대로일 때다==. 2022년에는 수요도 움직였다. 팬데믹 뒤 경제가 다시 열리던 때라 서비스 소비가 크게 늘었고, 일손이 모자란 기업들은 비용이 오르는 동안에도 고용을 늘렸다. 같은 종류의 충격에 그런 상쇄가 없었던 1973년에는 실업률이 거의 두 배가 되었다.',
       src: [
         { k: '뉴스', d: '2022년 11월 17일', by: 'Eurostat (유럽연합 통계청)', t: 'Annual inflation up to 10.6% in the euro area', s: '2022년 10월 유로존 인플레이션율은 10.6% 로, 9월의 9.9%, 1년 전의 4.1% 보다 높았다. 에너지 가격은 1년 전보다 41.5% 올랐다.', u: 'https://ec.europa.eu/eurostat/web/products-euro-indicators/-/2-17112022-ap' },
-        { k: '연구', d: '2022년 12월', by: '유럽중앙은행 (ECB)', t: 'Economic Bulletin, Issue 8/2022', s: '2022년 10월 실업률은 사상 최저를 다시 썼고 인플레이션은 10% 안팎에 머물렀다. 우크라이나 전쟁이 물가 압력을 더했다.', u: 'https://www.ecb.europa.eu/pub/economic-bulletin/html/eb202208.en.html' }
+        { k: '연구', d: '2022년 12월', by: '유럽중앙은행 (ECB)', t: 'Economic Bulletin, Issue 8/2022', s: '2022년 상반기에는 경제가 다시 열리면서 서비스 소비를 중심으로 성장률이 높았다. 노동시장은 견조했고, 일손 부족 속에 기업들이 인력을 붙잡아 두어 10월 실업률은 사상 최저를 다시 썼다.', u: 'https://www.ecb.europa.eu/pub/economic-bulletin/html/eb202208.en.html' }
       ]
     },
     {
@@ -308,10 +308,11 @@ window.RW_KO = { cases: { 29: [
       opts: ['인플레이션 1.2%, 실업률 6.6%', '인플레이션 1.2%, 실업률 9%', '인플레이션 6%, 실업률 6.6%'], ans: 0,
       v: '유리한 공급 충격에 대한 이론대로다. 인플레이션은 1.2% 로, 실업률은 6.6% 로 내려갔다. 실업률이 오르지 않은 채 인플레이션이 내렸다.',
       chart: { k: 'c35_oil86', from: '1984-01', to: '1988-12', hl: ['1985-11', '1986-12'], marks: [['1986-12', 0, '1.2%', 'below'], ['1986-12', 1, '6.6%']], names: ['CPI 인플레이션', '실업률'], y: '% (인플레이션: 전년 같은 달 대비)', cap: 'CPIAUCSL(전년 같은 달 대비 %)과 UNRATE, 월별; 유가: WTISPLC' },
-      th: '1973년을 뒤집은 사건이다. ==그때 값을 올렸던 산유국들이 이번에는 값이 떨어지게 두었고, SRPC 는 왼쪽으로 이동했다==. 두 가지는 주의해야 한다. 실업률은 바로 내려가지 않았다. 1986년 봄에는 7.2% 였고, 효과는 물가에 먼저 나타났다. 그리고 이동은 일시적이었다. 유가가 17달러로 회복되자 인플레이션은 1987년 12월 4.3% 로 돌아갔다. 한국 같은 석유 수입국에는 저유가가 1986~88년 호황을 만든 "3저"(저유가 · 저금리 · 저달러)의 하나였다.',
+      th: '1973년을 뒤집은 사건이다. ==그때 값을 올렸던 산유국들이 이번에는 값이 떨어지게 두었고, SRPC 는 왼쪽으로 이동했다==. 두 가지는 주의해야 한다. 실업률은 바로 내려가지 않았다. 1986년 봄에는 7.2% 였고, 효과는 물가에 먼저 나타났다. 그리고 이동은 일시적이었다. 유가가 17달러로 회복되자 인플레이션은 1987년 12월 4.3% 로 돌아갔다. 한국 같은 석유 수입국에는 저유가가 1986~88년의 대규모 경상수지 흑자를 만든 "3저"(저유가 · 국제 저금리 · 저달러)의 하나였다.',
       src: [
         { k: '연구', d: '1986년', by: 'Dermot Gately, Brookings Papers on Economic Activity 1986:2', t: 'Lessons from the 1986 Oil Price Collapse', s: '사우디아라비아가 1985년 11월부터 할당량 전부를 시장 연동 가격으로 팔기 시작한 뒤, 원유 가격은 1986년 상반기 배럴당 약 12달러로 떨어져 1974년 수준으로 돌아갔다.', u: 'https://www.brookings.edu/articles/lessons-from-the-1986-oil-price-collapse/' },
-        { k: '데이터', d: '1946년부터 월별', by: '세인트루이스 연방준비은행 (FRED)', t: 'Spot Crude Oil Price: West Texas Intermediate (WTISPLC)', s: '월별 유가. 1985년 11월 30.81달러, 1986년 7월 11.58달러, 1987년 12월 17.24달러.', u: 'https://fred.stlouisfed.org/series/WTISPLC' }
+        { k: '데이터', d: '1946년부터 월별', by: '세인트루이스 연방준비은행 (FRED)', t: 'Spot Crude Oil Price: West Texas Intermediate (WTISPLC)', s: '월별 유가. 1985년 11월 30.81달러, 1986년 7월 11.58달러, 1987년 12월 17.24달러.', u: 'https://fred.stlouisfed.org/series/WTISPLC' },
+        { k: '연구', d: '1994년', by: 'Bon Ho Koo · Won-Am Park, Ito · Krueger 편, Macroeconomic Linkage (NBER / University of Chicago Press)', t: 'Perspectives on Korea\'s External Adjustment: Comparison with Japan and Taiwan', s: '한국은 1986~88년에 큰 경상수지 흑자를 냈고, 그 원인은 대부분 "3저"(저달러 · 저유가 · 국제 저금리)였다. 흑자는 1989년 이후 사라졌다.', u: 'https://www.nber.org/system/files/chapters/c8528/c8528.pdf' }
       ]
     },
     {
@@ -356,10 +357,12 @@ window.RW_KO = { cases: { 29: [
       opts: ['약 950원', '약 1,200원', '약 1,700원'], ans: 2,
       v: '이론대로다. 1998년 1월 달러당 1,707원으로, 석 달 만에 원화의 달러 가치가 약 46% 떨어졌다. 3개월 은행간 금리는 13.8% 에서 23.1% 로 올랐고, 경상수지는 −108억 달러(1997년)에서 +401억 달러(1998년)로 돌아섰다.',
       chart: { k: 'c32_won', from: '1996-01', to: '1999-12', hl: ['1997-10', '1998-01'], marks: [['1997-10', 0, '929', 'left'], ['1998-01', 0, '1,707']], y: '원/달러 환율', cap: 'EXKOUS, 월평균(높을수록 원화 약세)' },
-      th: '세 시장이 모두 모형대로 움직였다. ==NCO ↑ → 이자율 ↑ · 원화 ↓ → 순수출 ↑==. 모형에 없는 것은 왜 그렇게 고통스러웠는가이다. 한국의 은행과 기업은 달러로 빌린 단기 부채가 많아서 원화가 약해지자 빚 부담이 커졌고, 무역수지가 좋아진 것도 깊은 침체로 수입이 급감한 영향이 컸다. 1997년 12월 4일 IMF 는 210억 달러 대출을 승인했고, 이는 550억 달러가 넘는 구제금융의 일부였다.',
+      th: '세 시장이 모두 모형대로 움직였다. ==NCO ↑ → 이자율 ↑ · 원화 ↓ → 순수출 ↑==. 모형에 없는 것은 왜 그렇게 고통스러웠는가이다. 한국의 은행과 기업은 달러로 빌린 단기 부채가 많아서 원화가 약해지자 빚 부담이 커졌고, 무역수지가 좋아진 것도 내수가 위축되어 수입이 급감한 영향이 컸다. 1997년 12월 4일 IMF 는 210억 달러 대출을 승인했고, 이는 모두 550억 달러로 발표된 구제금융의 일부였다.',
       src: [
         { k: '뉴스', d: '1997년 12월 4일', by: '국제통화기금 (IMF)', t: 'IMF Approves SDR 15.5 Billion Stand-by Credit for Korea', s: '3년간 약 210억 달러의 대기성 차관. 여기에 세계은행 최대 100억 달러, 아시아개발은행 40억 달러, 다른 나라들의 200억 달러가 넘는 2선 지원이 더해졌다.', u: 'https://www.imf.org/en/News/Articles/2015/09/14/01/49/pr9755' },
-        { k: '연구', d: '2013년 11월 22일', by: 'Carson & Clark, Federal Reserve History', t: 'Asian Financial Crisis', s: '1997년 7월 2일 태국이 바트화를 절하한 뒤 동아시아로 들어오던 자본이 거꾸로 빠져나갔다. 한국은 채무불이행 직전까지 갔다가, 12월 말 외국 은행들이 단기 대출의 만기를 연장하기로 하면서 고비를 넘겼다.', u: 'https://www.federalreservehistory.org/essays/asian-financial-crisis' }
+        { k: '연구', d: '2013년 11월 22일', by: 'Carson & Clark, Federal Reserve History', t: 'Asian Financial Crisis', s: '1997년 7월 2일 태국이 바트화를 절하한 뒤 동아시아로 들어오던 자본이 거꾸로 빠져나갔다. 한국은 채무불이행 직전까지 갔다가, 12월 말 외국 은행들이 단기 대출의 만기를 연장하기로 하면서 고비를 넘겼다.', u: 'https://www.federalreservehistory.org/essays/asian-financial-crisis' },
+        { k: '연구', d: '1999년 11월', by: '호주중앙은행 (RBA), Statement on Monetary Policy, Box A', t: 'Recent Developments in Asian Trade', s: '위기를 겪은 동아시아 나라들의 경상수지는 처음에 주로 수입의 급감으로 조정되었고, 이는 대부분 내수 위축 때문이었다.', u: 'https://www.rba.gov.au/publications/smp/1999/nov/pdf/box-a.pdf' },
+        { k: '연구', d: '2003년', by: 'IMF 독립평가실 (IEO), The IMF and Recent Capital Account Crises, Annex 2', t: 'Korea', s: '1997년 12월 4일 발표된 지원 규모는 550억 달러였고, 여기에는 200억 달러가 넘는 2선 지원이 들어 있었다.', u: 'https://www.imf.org/external/np/ieo/2003/cac/pdf/Kor.pdf' }
       ]
     },
     {
@@ -392,11 +395,12 @@ window.RW_KO = { cases: { 29: [
       opts: ['약 133 (+5%)', '약 126 (그대로)', '119.4 (−5.6%)'], ans: 2,
       v: '모형과 달리 달러는 내렸다. 6월 30일 119.4, 연말 119.7 이었다. 한 해 무역적자는 줄지 않았다. 지금의 개정 통계로 2024년 8,850억 달러, 2025년 9,320억 달러다(처음 발표된 수치로는 9,035억 달러와 9,015억 달러).',
       chart: { k: 'c32_tariff25', from: '2024-01', to: '2025-12', vline: ['2025-04', '관세'], marks: [['2025-03', 0, '−133', 'side'], ['2025-10', 0, '−37']], y: '무역수지, 월별, 십억 달러', cap: 'BOPGSTB(재화 · 서비스 무역수지), 월별; 달러: DTWEXBGS' },
-      th: '순수출에 대한 예측은 맞았다. ==한 해 전체로 보면 무역적자는 줄지 않았다==. 달라진 것은 시점이다. 수입업자들이 관세 전에 물건을 서둘러 들여왔고(2025년 1~3월 적자 3,750억 달러, 1년 전 1,890억 달러), 그 뒤에는 덜 샀다(4~12월 5,570억 달러, 1년 전 6,960억 달러). 환율에 대한 예측은 빗나갔다. 모형은 무역정책만 바꾼다. 2025년에는 미국 자산을 보유하려는 투자자들의 의향도 함께 바뀐 것으로 보이며, 이는 달러를 끌어내린다("자본 도피" 참고).',
+      th: '순수출에 대한 예측은 맞았다. ==한 해 전체로 보면 무역적자는 줄지 않았다==. 달라진 것은 시점이다. 수입업자들이 관세 전에 물건을 서둘러 들여왔고(2025년 1~3월 적자 3,750억 달러, 1년 전 1,890억 달러), 그 뒤에는 덜 샀다(4~12월 5,570억 달러, 1년 전 6,960억 달러). 환율에 대한 예측은 빗나갔다. 모형은 무역정책만 바꾼다. 2025년에는 다른 것도 함께 움직였다. 국제결제은행(BIS)에 따르면 달러 증권을 가진 미국 밖 투자자들이 환위험을 줄이려고(환헤지) 달러를 팔았고, 이 매도가 달러를 끌어내렸다.',
       src: [
         { k: '뉴스', d: '2025년 4월 2일', by: '백악관, 행정명령 14257호', t: 'Regulating Imports with a Reciprocal Tariff to Rectify Trade Practices that Contribute to Large and Persistent Annual United States Goods Trade Deficits', s: '2025년 4월 5일부터 수입품에 10% 관세를 더 매기고, 4월 9일부터 나라별로 더 높은 세율을 적용한다.', u: 'https://www.whitehouse.gov/presidential-actions/2025/04/regulating-imports-with-a-reciprocal-tariff-to-rectify-trade-practices-that-contribute-to-large-and-persistent-annual-united-states-goods-trade-deficits/' },
         { k: '뉴스', d: '2026년 2월 19일', by: '미국 센서스국 · 경제분석국 (BEA)', t: 'U.S. International Trade in Goods and Services, December and Annual 2025', s: '처음 발표된 수치로 2025년 재화 · 서비스 무역적자는 9,015억 달러였고 2024년보다 21억 달러 적었다. 재화 적자는 255억 달러 늘었다.', u: 'https://www.bea.gov/news/2026/us-international-trade-goods-and-services-december-and-annual-2025' },
-        { k: '연구', d: '2025년 6월 1일', by: 'The Budget Lab at Yale', t: 'State of U.S. Tariffs: June 1, 2025', s: '미국의 평균 실효 관세율은 15.6% 로 1937년 이후 가장 높았다.', u: 'https://budgetlab.yale.edu/sites/default/files/page_to_pdf/828/publication_828.pdf' }
+        { k: '연구', d: '2025년 6월 1일', by: 'The Budget Lab at Yale', t: 'State of U.S. Tariffs: June 1, 2025', s: '미국의 평균 실효 관세율은 15.6% 로 1937년 이후 가장 높았다.', u: 'https://budgetlab.yale.edu/sites/default/files/page_to_pdf/828/publication_828.pdf' },
+        { k: '연구', d: '2025년 6월 20일', by: 'Shin · Wooldridge · Xia, 국제결제은행 (BIS), BIS Bulletin No 105', t: 'US dollar\'s slide in April 2025: the role of FX hedging', s: '달러 증권을 가진 미국 밖 투자자들의 환헤지가 2025년 4~5월 달러 약세에 크게 기여한 것으로 보인다. 달러는 아시아 거래 시간대에 가장 많이 떨어졌다.', u: 'https://www.bis.org/publ/bisbull105.htm' }
       ]
     }
   ], '31x': [

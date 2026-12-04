@@ -111,10 +111,17 @@ html[lang="ko"] .rwchip{letter-spacing:0}
 .player .pbar .rwqp{order:-2}
 .player .pbar [data-a="spd"]{order:-1}
 
-/* 답을 누른 뒤: 하단 단계 탭을 화면 아래로 내리고 막대만 남긴다 */
-.player .pbar .rwup{display:none}
+/* 하단 단계 탭 내리기: 답을 누른 뒤(rwlow)와 손잡이로 내려 둔 상태(nodock). 막대와 손잡이만 남는다 */
+.player .dockh{display:none}
 @media (min-width:901px){
-  .rwdock.rwlow .player{bottom:calc(0px - var(--dockh,320px));pointer-events:none;box-shadow:none}
-  .rwdock.rwlow .player .pbar{pointer-events:auto}
-  .rwdock.rwlow .pbar .rwup{display:inline-flex}
+  .rwdock.rwlow .player,.nodock .rwdock .player{bottom:calc(0px - var(--dockh,320px));pointer-events:none;box-shadow:none}
+  .rwdock.rwlow .player .pbar,.nodock .rwdock .player .pbar{pointer-events:auto}
+  .rwdock .player:not(.idle) .dockh{display:flex;position:absolute;right:24px;top:1px;transform:translateY(-100%);align-items:center;justify-content:center;width:52px;height:22px;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:#fff;color:var(--soft);cursor:pointer;pointer-events:auto;box-shadow:0 -5px 12px rgba(31,37,55,.07)}
+  .rwdock #pl28s .dockh{display:none}
+  .dockh svg{width:18px;height:11px;transition:transform .2s ease}
+  .dockh.low svg{transform:rotate(180deg)}
+  .dockh:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
 }
+@media (min-width:901px) and (hover:hover){.dockh:hover{color:var(--ink);border-color:var(--ink)}}
+@media (min-width:901px) and (pointer:coarse){.rwdock .player:not(.idle) .dockh{width:64px;height:30px}}
+@media (prefers-reduced-motion:reduce){.dockh svg{transition:none}}

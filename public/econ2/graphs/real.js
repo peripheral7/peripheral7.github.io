@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
-  const KEY = 'econ2.mode';
+  const KEY = 'econ2.mode', DK = 'econ2.dock', root = document.documentElement;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const put = (v) => { try { localStorage.setItem(KEY, v); } catch (e) {  } };
@@ -305,10 +305,10 @@
       opts: ['Inflation 10.6%, unemployment 9%', 'Inflation 10.6%, unemployment 6.6%', 'Inflation 3%, unemployment 9%'], ans: 1,
       v: 'Only half like the model: inflation reached 10.6%, the highest since the euro began, but unemployment fell to 6.6% — a record low.',
       chart: { k: 'c35_euro22', from: '2021-01', to: '2023-01', hl: ['2022-01', '2022-10'], vline: ['2022-02', 'Invasion'], marks: [['2022-10', 0, '10.6%', 'left'], ['2022-10', 1, '6.6%', 'below']], names: ['Inflation (HICP)', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CP0000EZ19M086NEST (HICP, % change from a year earlier) and LRHUTTTTEZM156S, monthly' },
-      th: 'The price half fits the model; the unemployment half does not. ==A supply shock raises unemployment only if demand does not move==, and in 2022 it did: economies were still reopening after the pandemic, so firms kept hiring while costs rose. Compare 1973, when the same kind of shock came with no such offset and unemployment almost doubled.',
+      th: 'The price half fits the model; the unemployment half does not. ==A supply shock raises unemployment only if demand does not move==, and in 2022 it did: the economy was still reopening after the pandemic, spending on services rose sharply, and firms that were short of workers kept hiring while costs rose. Compare 1973, when the same kind of shock came with no such offset and unemployment almost doubled.',
       src: [
         { k: 'News', d: 'Nov 17, 2022', by: 'Eurostat', t: 'Annual inflation up to 10.6% in the euro area', s: 'Euro-area annual inflation was 10.6% in October 2022, up from 9.9% in September and 4.1% a year earlier; energy prices were 41.5% higher than a year before.', u: 'https://ec.europa.eu/eurostat/web/products-euro-indicators/-/2-17112022-ap' },
-        { k: 'Research', d: 'Dec 2022', by: 'European Central Bank', t: 'Economic Bulletin, Issue 8/2022', s: 'Unemployment reached a new historical low in October 2022 while inflation stayed near 10%, with the war in Ukraine adding to price pressure.', u: 'https://www.ecb.europa.eu/pub/economic-bulletin/html/eb202208.en.html' }
+        { k: 'Research', d: 'Dec 2022', by: 'European Central Bank', t: 'Economic Bulletin, Issue 8/2022', s: 'Growth was strong in the first half of 2022 as the economy reopened, led by spending on services. The labour market stayed robust, with firms holding on to workers amid labour shortages, and unemployment reached a new historical low in October.', u: 'https://www.ecb.europa.eu/pub/economic-bulletin/html/eb202208.en.html' }
       ]
     },
     {
@@ -317,10 +317,11 @@
       opts: ['Inflation 1.2%, unemployment 6.6%', 'Inflation 1.2%, unemployment 9%', 'Inflation 6%, unemployment 6.6%'], ans: 0,
       v: 'As the model predicts for a favorable supply shock: inflation fell to 1.2% and unemployment to 6.6% — lower inflation with no rise in unemployment.',
       chart: { k: 'c35_oil86', from: '1984-01', to: '1988-12', hl: ['1985-11', '1986-12'], marks: [['1986-12', 0, '1.2%', 'below'], ['1986-12', 1, '6.6%']], names: ['CPI inflation', 'Unemployment rate'], y: '% (inflation: change from a year earlier)', cap: 'CPIAUCSL (% change from a year earlier) and UNRATE, monthly; oil price: WTISPLC' },
-      th: 'The mirror image of 1973: ==the same producers who raised prices then let them fall, and the SRPC shifted left==. Two cautions. Unemployment did not fall at once — it was 7.2% in the spring of 1986 — so the gain showed up first in prices. And the shift was temporary: as oil recovered to $17, inflation was back at 4.3% by December 1987. For oil importers such as Korea, cheap oil was one of the "three lows" (low oil prices, low interest rates, a low dollar) behind the boom of 1986–88.',
+      th: 'The mirror image of 1973: ==the same producers who raised prices then let them fall, and the SRPC shifted left==. Two cautions. Unemployment did not fall at once — it was 7.2% in the spring of 1986 — so the gain showed up first in prices. And the shift was temporary: as oil recovered to $17, inflation was back at 4.3% by December 1987. For oil importers such as Korea, cheap oil was one of the "three lows" (low oil prices, low international interest rates, a low dollar) behind the large current account surpluses of 1986–88.',
       src: [
         { k: 'Research', d: '1986', by: 'Dermot Gately, Brookings Papers on Economic Activity 1986:2', t: 'Lessons from the 1986 Oil Price Collapse', s: 'Crude fell to about $12 a barrel in the first half of 1986, back to its 1974 level, after Saudi Arabia began in November 1985 to sell its full quota at market-related prices.', u: 'https://www.brookings.edu/articles/lessons-from-the-1986-oil-price-collapse/' },
-        { k: 'Data', d: 'monthly since 1946', by: 'Federal Reserve Bank of St. Louis (FRED)', t: 'Spot Crude Oil Price: West Texas Intermediate (WTISPLC)', s: 'Monthly oil price: $30.81 in November 1985, $11.58 in July 1986, $17.24 in December 1987.', u: 'https://fred.stlouisfed.org/series/WTISPLC' }
+        { k: 'Data', d: 'monthly since 1946', by: 'Federal Reserve Bank of St. Louis (FRED)', t: 'Spot Crude Oil Price: West Texas Intermediate (WTISPLC)', s: 'Monthly oil price: $30.81 in November 1985, $11.58 in July 1986, $17.24 in December 1987.', u: 'https://fred.stlouisfed.org/series/WTISPLC' },
+        { k: 'Research', d: '1994', by: 'Bon Ho Koo and Won-Am Park, in Ito and Krueger (eds.), Macroeconomic Linkage (NBER / University of Chicago Press)', t: 'Perspectives on Korea\'s External Adjustment: Comparison with Japan and Taiwan', s: 'Korea ran large current account surpluses in 1986–88, due mostly to the "three lows": a low dollar, low oil prices and low international interest rates. The surpluses faded after 1989.', u: 'https://www.nber.org/system/files/chapters/c8528/c8528.pdf' }
       ]
     },
     {
@@ -365,10 +366,12 @@
       opts: ['About 950 won', 'About 1,200 won', 'About 1,700 won'], ans: 2,
       v: 'As the model predicts: 1,707 won per dollar in January 1998, so the won lost about 46% of its dollar value in three months. The 3-month interbank rate rose from 13.8% to 23.1%, and the current account swung from −$10.8 billion (1997) to +$40.1 billion (1998).',
       chart: { k: 'c32_won', from: '1996-01', to: '1999-12', hl: ['1997-10', '1998-01'], marks: [['1997-10', 0, '929', 'left'], ['1998-01', 0, '1,707']], y: 'Won per U.S. dollar', cap: 'EXKOUS, monthly average (higher = weaker won)' },
-      th: 'All three markets moved as in the model: ==NCO ↑ → interest rate ↑ and won ↓ → net exports ↑==. What the model leaves out is why it hurt so much. Korean banks and firms owed short-term debt in dollars, so the weaker won made those debts heavier, and the trade balance improved largely because imports collapsed in a deep recession. On December 4, 1997 the IMF approved a $21 billion loan, part of a rescue of more than $55 billion.',
+      th: 'All three markets moved as in the model: ==NCO ↑ → interest rate ↑ and won ↓ → net exports ↑==. What the model leaves out is why it hurt so much. Korean banks and firms owed short-term debt in dollars, so the weaker won made those debts heavier, and the trade balance improved largely because imports fell sharply as domestic demand contracted. On December 4, 1997 the IMF approved a $21 billion loan, part of a rescue package announced as $55 billion.',
       src: [
         { k: 'News', d: 'Dec 4, 1997', by: 'International Monetary Fund', t: 'IMF Approves SDR 15.5 Billion Stand-by Credit for Korea', s: 'A three-year credit of about $21 billion, with up to $10 billion from the World Bank, $4 billion from the Asian Development Bank, and a second line of more than $20 billion from other countries.', u: 'https://www.imf.org/en/News/Articles/2015/09/14/01/49/pr9755' },
-        { k: 'Research', d: 'Nov 22, 2013', by: 'Carson & Clark, Federal Reserve History', t: 'Asian Financial Crisis', s: 'Capital inflows to East Asia reversed after Thailand devalued the baht on July 2, 1997. Korea came to the brink of default until foreign banks agreed in late December to roll over their short-term loans.', u: 'https://www.federalreservehistory.org/essays/asian-financial-crisis' }
+        { k: 'Research', d: 'Nov 22, 2013', by: 'Carson & Clark, Federal Reserve History', t: 'Asian Financial Crisis', s: 'Capital inflows to East Asia reversed after Thailand devalued the baht on July 2, 1997. Korea came to the brink of default until foreign banks agreed in late December to roll over their short-term loans.', u: 'https://www.federalreservehistory.org/essays/asian-financial-crisis' },
+        { k: 'Research', d: 'Nov 1999', by: 'Reserve Bank of Australia, Statement on Monetary Policy, Box A', t: 'Recent Developments in Asian Trade', s: 'In the crisis economies of East Asia, much of the first adjustment of current accounts came through a sharp decline in imports, mainly because domestic demand contracted.', u: 'https://www.rba.gov.au/publications/smp/1999/nov/pdf/box-a.pdf' },
+        { k: 'Research', d: '2003', by: 'IMF Independent Evaluation Office, The IMF and Recent Capital Account Crises, Annex 2', t: 'Korea', s: 'The package announced on December 4, 1997 was $55 billion, including a second line of defense of more than $20 billion.', u: 'https://www.imf.org/external/np/ieo/2003/cac/pdf/Kor.pdf' }
       ]
     },
     {
@@ -401,11 +404,12 @@
       opts: ['About 133 (+5%)', 'About 126 (unchanged)', '119.4 (−5.6%)'], ans: 2,
       v: 'Unlike the model, the dollar fell: 126.4 → 119.4 by June 30, and 119.7 at the end of the year. The trade deficit did not shrink over the year: $932 billion in 2025 against $885 billion in 2024 in today\'s revised data (as first published: $901.5 billion against $903.5 billion).',
       chart: { k: 'c32_tariff25', from: '2024-01', to: '2025-12', vline: ['2025-04', 'Tariffs'], marks: [['2025-03', 0, '−133', 'side'], ['2025-10', 0, '−37']], y: 'Trade balance, monthly, $ billion', cap: 'BOPGSTB (goods and services trade balance), monthly; dollar: DTWEXBGS' },
-      th: 'The net-exports half of the model held: ==over the whole year the trade deficit did not fall==. Its timing moved instead — importers rushed goods in before the tariffs (a $375 billion deficit in January–March 2025, against $189 billion a year earlier) and bought less afterwards ($557 billion in April–December, against $696 billion). The exchange-rate half failed. The model changes only trade policy; in 2025 investors\' willingness to hold U.S. assets seems to have changed too, and that pushes the dollar down (see "Capital flight").',
+      th: 'The net-exports half of the model held: ==over the whole year the trade deficit did not fall==. Its timing moved instead — importers rushed goods in before the tariffs (a $375 billion deficit in January–March 2025, against $189 billion a year earlier) and bought less afterwards ($557 billion in April–December, against $696 billion). The exchange-rate half failed. The model changes only trade policy. In 2025 something else moved as well: according to the BIS, investors outside the United States who held dollar securities sold dollars to hedge their currency exposure, and that selling pushed the dollar down.',
       src: [
         { k: 'News', d: 'Apr 2, 2025', by: 'The White House, Executive Order 14257', t: 'Regulating Imports with a Reciprocal Tariff to Rectify Trade Practices that Contribute to Large and Persistent Annual United States Goods Trade Deficits', s: 'An additional 10% duty on imports from April 5, 2025, with higher country-specific rates from April 9.', u: 'https://www.whitehouse.gov/presidential-actions/2025/04/regulating-imports-with-a-reciprocal-tariff-to-rectify-trade-practices-that-contribute-to-large-and-persistent-annual-united-states-goods-trade-deficits/' },
         { k: 'News', d: 'Feb 19, 2026', by: 'U.S. Census Bureau and Bureau of Economic Analysis', t: 'U.S. International Trade in Goods and Services, December and Annual 2025', s: 'As first published, the 2025 goods and services deficit was $901.5 billion, $2.1 billion less than in 2024; the goods deficit grew by $25.5 billion.', u: 'https://www.bea.gov/news/2026/us-international-trade-goods-and-services-december-and-annual-2025' },
-        { k: 'Research', d: 'June 1, 2025', by: 'The Budget Lab at Yale', t: 'State of U.S. Tariffs: June 1, 2025', s: 'The average effective U.S. tariff rate reached 15.6%, the highest since 1937.', u: 'https://budgetlab.yale.edu/sites/default/files/page_to_pdf/828/publication_828.pdf' }
+        { k: 'Research', d: 'June 1, 2025', by: 'The Budget Lab at Yale', t: 'State of U.S. Tariffs: June 1, 2025', s: 'The average effective U.S. tariff rate reached 15.6%, the highest since 1937.', u: 'https://budgetlab.yale.edu/sites/default/files/page_to_pdf/828/publication_828.pdf' },
+        { k: 'Research', d: 'June 20, 2025', by: 'Shin, Wooldridge and Xia, Bank for International Settlements, BIS Bulletin No 105', t: 'US dollar\'s slide in April 2025: the role of FX hedging', s: 'Currency hedging by non-U.S. investors holding U.S. dollar securities appears to have contributed importantly to the dollar\'s weakness in April and May 2025. The largest falls came during Asian trading hours.', u: 'https://www.bis.org/publ/bisbull105.htm' }
       ]
     }
   ], '31x': [
@@ -541,11 +545,11 @@
   const UI = KO ? {
     tag: '현실 연결', pick: '<b class="rwchip">현실</b> 표시가 붙은 사건을 고르면 모형을 미국·한국 실제 데이터와 맞춰 볼 수 있다.', cc: { US: '미국', KR: '한국' }, ccLabel: '나라', sourceKr: '출처: 한국은행 ECOS — ',
     skip: '바로 보기', right: '✓ 정답.', wrong: '✗ 오답.', theory: '이론과 현실',
-    source: '출처: FRED — ', got: ' · 받은 날 ', band: ' · 노란 칸: 사건 기간', hl: ' · 초록 선: 정답', ans: '정답', prevQ: '이전', nextQ: '다음', qWord: ' 문제', nodata: '데이터를 불러오지 못했다.', steps: '▲ 단계 보기', mon: (y, m, full) => (full ? y + '년 ' : '') + (m + 1) + '월', mode: '모드', basic: '기본', rw: '현실 연결'
+    source: '출처: FRED — ', got: ' · 받은 날 ', band: ' · 노란 칸: 사건 기간', hl: ' · 초록 선: 정답', ans: '정답', prevQ: '이전', nextQ: '다음', qWord: ' 문제', nodata: '데이터를 불러오지 못했다.', dockHide: '단계 해설 내리기', dockShow: '단계 해설 올리기', qz: '퀴즈', mon: (y, m, full) => (full ? y + '년 ' : '') + (m + 1) + '월', mode: '모드', basic: '기본', rw: '현실 연결'
   } : {
     tag: 'Real world', pick: 'Pick an event marked <b class="rwchip">REAL</b> to test the model against U.S. and Korean data.', cc: { US: 'U.S.', KR: 'Korea' }, ccLabel: 'Country', sourceKr: 'Source: Bank of Korea ECOS — ',
     skip: 'Just show me', right: '✓ Right.', wrong: '✗ Not quite.', theory: 'Theory vs reality',
-    source: 'Source: FRED — ', got: ' · retrieved ', band: ' · shaded: event period', hl: ' · green line: answer', ans: 'Answer', prevQ: 'Prev', nextQ: 'Next', qWord: ' question', nodata: 'Data could not be loaded.', steps: '▲ Show steps', mon: (y, m, full) => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m] + (full ? ' ' + y : ''), mode: 'Mode', basic: 'Basic', rw: 'Real world'
+    source: 'Source: FRED — ', got: ' · retrieved ', band: ' · shaded: event period', hl: ' · green line: answer', ans: 'Answer', prevQ: 'Prev', nextQ: 'Next', qWord: ' question', nodata: 'Data could not be loaded.', dockHide: 'Hide the steps', dockShow: 'Show the steps', qz: 'Quiz', mon: (y, m, full) => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m] + (full ? ' ' + y : ''), mode: 'Mode', basic: 'Basic', rw: 'Real world'
   };
 
   const W = 640, R = 18, B = 30;
@@ -707,13 +711,15 @@
 
     const host = fig.closest('.panel') || fig.closest('.ch'), ch = fig.closest('.ch'), player = host && $('.player', host);
     const wide = window.matchMedia('(min-width:901px)');
+    let hd = null;
     const sync = () => {
 
       if (!player || host.hidden || !ch.classList.contains('on')) return;
-      const low = host.classList.contains('rwlow'), h = player.offsetHeight, on = wide.matches && host.classList.contains('rwdock') && !player.classList.contains('idle') && !low;
+      const qz = root.classList.contains('qz'), low = host.classList.contains('rwlow') || root.classList.contains('nodock'), h = player.offsetHeight, on = wide.matches && host.classList.contains('rwdock') && !player.classList.contains('idle') && !low;
+      if (hd) { hd.classList.toggle('low', low); hd.setAttribute('aria-label', low ? UI.dockShow : UI.dockHide); hd.title = low ? UI.dockShow : UI.dockHide; }
       host.style.setProperty('--dockh', (wide.matches ? h : player.scrollHeight) + 'px');
 
-      host.style.setProperty('--dockv', wide.matches ? (on ? h : 64) + 'px' : '0px');
+      host.style.setProperty('--dockv', wide.matches && !qz ? (on ? h : 64) + 'px' : '0px');
     };
 
     const navQ = (d) => {
@@ -731,9 +737,17 @@
       const pb = $('.pbar', player);
       pb.insertBefore(qbtn(1), pb.firstChild); pb.insertBefore(qbtn(-1), pb.firstChild);
       // 답을 누르면 하단 단계 탭을 내려 카드(문제 · 정답 · 그래프)에 자리를 준다. 막대의 '단계 보기'로 다시 올린다
-      const up = document.createElement('button'); up.type = 'button'; up.className = 'spdb rwup'; up.textContent = UI.steps;
-      up.addEventListener('click', () => { host.classList.remove('rwlow'); sync(); });
-      pb.appendChild(up);
+      // 손잡이: 하단 단계 탭의 오른쪽 위. 내리면 다른 예시 · 다른 챕터에서도 내려간 채로 있다(localStorage)
+      hd = document.createElement('button'); hd.type = 'button'; hd.className = 'dockh';
+      hd.innerHTML = '<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M3 3l7 6 7-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      hd.addEventListener('click', () => {
+        const low = host.classList.contains('rwlow') || root.classList.contains('nodock');
+        host.classList.remove('rwlow'); root.classList.toggle('nodock', !low);
+        try { localStorage.setItem(DK, low ? 'show' : 'hide'); } catch (e) { }
+        document.dispatchEvent(new Event('econ2dock'));
+      });
+      player.appendChild(hd);
+      document.addEventListener('econ2dock', sync); document.addEventListener('econ2mode', sync);
       card.addEventListener('rwanswer', () => { if (!player.classList.contains('idle')) { host.classList.add('rwlow'); sync(); } });
       if (window.ResizeObserver) new ResizeObserver(sync).observe(player);
       new MutationObserver(sync).observe(player, { childList: true, subtree: true });
@@ -756,20 +770,24 @@
     redo.push(() => { if (cur && cur !== 'none' && $('.rwans', card).hidden) render(card, cur, list); });
   }
   function init() {
+    try { if (localStorage.getItem(DK) === 'hide') root.classList.add('nodock'); } catch (e) { }
     Object.keys(CS).forEach((k) => attach(k, CS[k]));
     if (/[?&]rwtest/.test(location.search)) window.RW_TEST = { cases: CS, chart: (c) => chart(c, data), ready: () => !!data };
     fetch('/econ2/graphs/real-data.json?v=20261204a').then((r) => r.json()).then((d) => { data = d; redo.forEach((f) => f()); }).catch(() => {});
 
     const links = $('.top .links'), tg = document.createElement('div');
     tg.className = 'rwtog'; tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', UI.mode);
-    tg.innerHTML = '<button type="button" data-m="basic">' + UI.basic + '</button><button type="button" data-m="rw">' + UI.rw + '</button>';
+    tg.innerHTML = '<button type="button" data-m="basic">' + UI.basic + '</button><button type="button" data-m="rw">' + UI.rw + '</button><button type="button" data-m="qz">' + UI.qz + '</button>';
     links.parentNode.insertBefore(tg, links);
     const set = (m) => {
-      document.documentElement.classList.toggle('rw', m === 'rw');
+      root.classList.toggle('rw', m === 'rw'); root.classList.toggle('qz', m === 'qz');
       tg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === m)));
     };
-    tg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = b.getAttribute('data-m'); put(m); set(m); });
-    set(get() === 'rw' ? 'rw' : 'basic');
+    tg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = b.getAttribute('data-m'); put(m); set(m); document.dispatchEvent(new Event('econ2mode')); });
+    // ?mode=quiz 로 들어오면 퀴즈 모드로 열고, 주소에서는 그 표시를 지운다(새로 고쳐도 사용자가 고른 모드가 남게)
+    if (/[?&]mode=quiz/.test(location.search)) { put('qz'); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]mode=quiz/, '').replace(/^&/, '?') + location.hash); } catch (e) { } }
+    const m0 = get();
+    set(m0 === 'rw' || m0 === 'qz' ? m0 : 'basic');
   }
   init();
 })();

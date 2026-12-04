@@ -427,6 +427,9 @@
     };
     self.clear = () => { clearTimeout(timer); playing = false; fin = false; beats = []; i = -1; idle(); };
     self.index = () => i;
+    self.len = () => beats.length;
+    self.end = () => { if (beats.length) { playing = false; clearTimeout(timer); go(beats.length - 1, false); } };
+    host._pl = self;
     self.redrawSpeed = () => { draw(); if (playing) schedule(); };
     const step = (dk) => { if (!beats.length) return; playing = false; go(i + dk, true); };
     $('[data-a="prev"]', host).addEventListener('click', () => step(-1));
