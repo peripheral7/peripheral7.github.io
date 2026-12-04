@@ -63,14 +63,15 @@ ul.easy{margin:0 0 12px}ul.easy li{margin:4px 0}
 .scroll th,.scroll td{overflow-wrap:normal}   /* 표 칸은 낱말 중간에서 끊지 않는다 — 넘치면 표가 가로로 스크롤(전에는 날짜가 한 글자씩 세로로 쌓였다) */
 td.d{white-space:nowrap}
 @media (max-width:640px){.rb-row{grid-template-columns:1fr}.yr{display:none}}   /* 휴대폰: 날짜 칸은 월-일만(연도는 제목의 기간에 있다) */
-.links{display:flex;gap:14px;justify-content:flex-end;margin-top:2px}.links a{color:var(--sub);text-decoration:none}.links a:hover{color:var(--ink);text-decoration:underline}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:flex-end;margin-top:6px}.links a{color:var(--sub);text-decoration:none}.links a:hover{color:var(--ink);text-decoration:underline}
+.links a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;background:var(--accent);color:var(--card);font-size:14px;font-weight:700}.links a.btn:hover{color:var(--card);filter:brightness(1.1)}
 footer{margin-top:18px;color:var(--sub);font-size:12px;line-height:1.7}
 .note{background:var(--bg);padding:8px 12px;font-size:13px;color:var(--sub);margin-top:8px}
 @media (max-width:860px){.grid{grid-template-columns:1fr}main{padding:12px}}
 .sg{--attack:#1f7a5a;--neutral:#9a6400;--defense:#5b4b8a;--sg-soft:rgb(127 127 127 / .16);margin:0 0 14px}.sg .scale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0 0 8px;padding:0;border:1px solid rgb(127 127 127 / .35)}.sg .scale li{display:grid;place-items:center;min-height:34px;font-size:13px;opacity:.7;border-left:1px solid rgb(127 127 127 / .35)}.sg .scale li:first-child{border-left:0}.sg .scale li.on{opacity:1;font-weight:700;font-size:16px;color:#fff;background:var(--sc)}.sg .scale .attack{--sc:var(--attack)}.sg .scale .neutral{--sc:var(--neutral)}.sg .scale .defense{--sc:var(--defense)}.sg .sg-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;opacity:.8;margin:0 0 6px}.g-wrap{position:relative;padding:0 0 26px}.g-track{position:relative;height:12px;background:var(--soft,var(--sg-soft));overflow:hidden}.g-zone{position:absolute;top:0;bottom:0}.g-zone.defense{background:var(--defense);opacity:.28}.g-zone.attack{background:var(--attack);opacity:.28}.g-mark{position:absolute;top:-5px;width:4px;height:22px;margin-left:-2px;background:currentColor}.g-val{position:absolute;top:20px;transform:translateX(-50%);font-weight:700;font-size:14px;white-space:nowrap}.g-val.attack{color:var(--attack)}.g-val.neutral{color:var(--neutral)}.g-val.defense{color:var(--defense)}.g-ticks{position:relative;height:18px;font-size:11px;opacity:.75}.g-ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.g-ticks .l{transform:none}.g-ticks .r{transform:translateX(-100%)}</style></head><body><main>
 <header class="top"><div><h1>SEPA 주간 보드</h1><div class="sub">추세추종(SEPA) 규칙으로 본 시장 · 주도 업종 · 감시 종목 요약</div></div>
 <div class="sub">주간 리포트 2026-12-02 (자료 2026-12-02) · 모의투자 · 매일 장 마감 뒤 갱신(주간 리포트는 월 · 수 아침)
-<nav class="links" aria-label="이동"><a href="/sepa/">SEPA 예시 화면</a><a href="/sepa/about.html">SEPA란?</a><a href="/">홈</a></nav></div></header>
+<nav class="links" aria-label="이동"><a class="btn" href="/sepa/strategy.html">매매 전략 보기</a><a href="/sepa/">SEPA 예시 화면</a><a href="/sepa/about.html">SEPA란?</a><a href="/">홈</a></nav></div></header>
 <div class="grid">
 <section class="card span2"><h2>다음 리포트까지 태세 제안</h2>
 <div class="hero"><ol class="scale" aria-label="매매 태세 단계(방어 · 중립 · 공격) — 지금 방어"><li class="defense on" aria-current="true">방어</li><li class="neutral">중립</li><li class="attack">공격</li></ol>
