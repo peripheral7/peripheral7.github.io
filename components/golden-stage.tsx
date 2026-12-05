@@ -19,6 +19,8 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
 
 // 데스크톱(768px 이상): 스크롤하면 사진이 왼쪽부터 하나씩 위→아래로 드러난다(아퀴 보드와 같은 방식). 사진 한 장당 스크롤 길이(화면 높이 대비 %).
 const RUN_PER_PHOTO = 55
+// 들어오자마자 첫 사진은 다 보이고 둘째 사진이 반쯤 드러난 상태(휠 두세 번 내린 정도)에서 시작한다(2026-12-06)
+const HEAD_START_PHOTOS = 1.5
 const STEPS = 4
 const FADE = 80
 
@@ -61,7 +63,7 @@ export function GoldenStage({ title, date, photos }: { title: string; date: stri
       if (!wide.matches || reduced.matches) return clear()
       // 스크롤 길이의 92% 지점에서 마지막 사진까지 다 드러나고, 나머지는 그대로 머문다
       const range = (box.offsetHeight - window.innerHeight) * 0.92
-      const progress = range > 0 ? Math.min(1, Math.max(0, -box.getBoundingClientRect().top / range)) : 1
+      const progress = range > 0 ? Math.min(1, Math.max(0, -box.getBoundingClientRect().top / range + HEAD_START_PHOTOS / n)) : 1
       frames.current.forEach((el, i) => {
         if (!el) return
         const step = Math.floor(Math.min(1, Math.max(0, progress * n - i)) * STEPS + 0.001)

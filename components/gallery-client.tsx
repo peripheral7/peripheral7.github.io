@@ -34,7 +34,8 @@ export function GalleryClient({ config }: { config: any }) {
           }
         })
       },
-      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
+      // 화면 아래 280px(휠 두세 번) 앞에서 미리 드러내 들어오자마자 빈칸이 보이지 않게
+      { threshold: 0, rootMargin: "0px 0px 280px 0px" }
     )
 
     const items = containerRef.current.querySelectorAll(".gallery-item")

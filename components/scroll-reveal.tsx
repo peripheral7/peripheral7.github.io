@@ -10,6 +10,8 @@ const STEPS = 4
 const FADE = 80
 /** 앞 사진보다 이만큼(진행도) 늦게 따라온다 — 같은 높이에 있어도 하나씩 나타나게 */
 const LAG = 0.5
+/** 처음부터 이만큼(px, 휠 두세 번) 스크롤한 것처럼 그린다 — 들어오자마자 빈 화면이 아니라 첫 사진들이 보이게(2026-12-06) */
+const HEAD_START = 280
 
 type Item = { el: HTMLDivElement; shown: number }
 const items = new Set<Item>()
@@ -36,8 +38,8 @@ const tick = () => {
   raf = 0
   const vh = window.innerHeight
   const atBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 2
-  // 처음 화면(스크롤 0)에서는 아무것도 보이지 않고, 조금 내려가야 나타난다
-  const byScroll = window.scrollY / (vh * 0.35)
+  // 처음 화면(스크롤 0)에서도 HEAD_START 만큼 스크롤한 상태로 시작한다
+  const byScroll = (window.scrollY + HEAD_START) / (vh * 0.35)
   const list = [...items].map((item) => ({ item, rect: item.el.getBoundingClientRect() }))
   // 위→아래, 같은 높이면 왼쪽→오른쪽 순서로 하나씩
   list.sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left)
@@ -45,7 +47,7 @@ const tick = () => {
   for (const { item, rect } of list) {
     // 사진 윗변이 화면 아래에서 15% 위로 올라온 뒤부터 시작, 화면 높이의 90%(또는 사진 높이)만큼 올라오면 1
     const span = Math.max(1, Math.min(rect.height, vh * 0.9))
-    const byPos = (vh * 0.85 - rect.top) / span
+    const byPos = (vh * 0.85 + HEAD_START - rect.top) / span
     // 앞 사진을 기다리다 화면 위로 빠져나가지 않게, 윗변이 화면 위쪽 25% 안으로 들어오면 기다리지 않는다
     const wait = rect.top < vh * 0.25 ? Infinity : prev - LAG
     const raw = Math.min(byPos, byScroll, wait)
