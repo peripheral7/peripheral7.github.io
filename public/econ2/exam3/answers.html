@@ -331,6 +331,8 @@ body{line-height:1.45}
 /* no Top button (tap the open chapter tab instead); the bottom bar stays centered on phones too */
 .top{display:none!important}
 @media (max-width:640px){ .hlb{left:50%;translate:-50% 0} }
+/* the status box keeps one width whatever it says, so the bar and its buttons do not move */
+.hlb .hls{min-width:7.4em;justify-content:center;white-space:nowrap}
 /* text size: rem everywhere in the page, so the root size makes text bigger on phones and touch tablets */
 html{font-size:16px}
 @media (min-width:641px) and (hover:none){ html{font-size:17px} }
@@ -696,7 +698,7 @@ html{font-size:16px}
     document.querySelectorAll('.q').forEach(q => setFlag(q, 0));
     filter();
     localStorage.removeItem(KEY);
-    dirty = false; status('Reset'); setTimeout(() => status(), 1400);
+    dirty = false; status('Cleared'); setTimeout(() => status(), 1400);
   });
   addEventListener('pagehide', () => { if(dirty) save(true); });
 
