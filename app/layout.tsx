@@ -41,9 +41,8 @@ const hahmlet = Hahmlet({
 })
 
 export const metadata: Metadata = {
-  title: 'THE FIELD FILE — Land, Light & Machines',
-  description:
-    'A working notebook: research on land evaluation and photography. Filed, pinned, and cross-referenced.',
+  title: 'Field File',
+  description: '부동산, 공원, 현장조사. 그 외 모멘텀 투자, 맨큐의 경제학 학습자료.',
   generator: 'v0.app',
   // 핀터레스트 저장(Pin it) 버튼·확장 프로그램이 이 사이트의 이미지에 뜨지 않게 한다.
   other: { pinterest: 'nopin' },

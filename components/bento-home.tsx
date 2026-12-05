@@ -143,7 +143,7 @@ export function BentoHome({ posts }: { posts: Post[] }) {
       className={`bento bento-${theme} min-h-svh bg-[var(--b-page)] p-[var(--b-gap)] text-[var(--b-ink)]`}
       style={{ ["--b-gap" as string]: `${shape.gap}px`, ["--b-radius" as string]: `${shape.radius}px` }}
     >
-      <h1 className="sr-only">Moon — The Field File</h1>
+      <h1 className="sr-only">Field File</h1>
 
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActiveSlot(null)}>
         <div className="bento-grid">
@@ -196,12 +196,12 @@ function Controls({
   part: "edit" | "style"; editing: boolean; theme: ThemeId; shape: Shape
   onEdit: () => void; onReset: () => void; onTheme: (t: ThemeId) => void; onShape: (s: Shape) => void
 }) {
-  const btn = "bento-press rounded-full px-3 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)]"
+  const btn = "bento-press rounded-[calc(var(--b-radius)*0.6)] px-3 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)]"
   return (
     <div
       onPointerDown={(e) => e.stopPropagation()}
       onTouchStart={(e) => e.stopPropagation()}
-      className="flex items-center gap-1 rounded-full bg-[var(--b-tile)]/85 p-1 text-[var(--b-ink)] shadow-sm ring-1 ring-[var(--b-line)] backdrop-blur-md"
+      className="flex items-center gap-1 rounded-[calc(var(--b-radius)*0.8)] bg-[var(--b-tile)]/85 p-1 text-[var(--b-ink)] shadow-sm ring-1 ring-[var(--b-line)] backdrop-blur-md"
     >
       {part === "edit" ? (
       <>
@@ -304,7 +304,7 @@ function ShapeButton({ shape, onShape }: { shape: Shape; onShape: (s: Shape) => 
         aria-haspopup="dialog"
         aria-label="여백과 모서리 조절"
         title="여백 · 모서리"
-        className={`bento-press grid h-7 w-7 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)] ${
+        className={`bento-press grid h-7 w-7 place-items-center rounded-[calc(var(--b-radius)*0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)] ${
           open ? "bg-[var(--b-soft)]" : "hover:bg-[var(--b-soft)]"
         }`}
       >
@@ -476,12 +476,12 @@ function BrandTile({ controls }: { controls: BrandControls }) {
       <div className="flex flex-col items-start gap-3">
         <div className="relative z-30">{controls.edit}</div>
         <p className="max-w-[16ch] text-[clamp(1.5rem,2.4vw,2.4rem)] font-medium leading-[0.95] tracking-[-0.045em]">
-          The Field File. Land, light and machines.
+          Field File
         </p>
       </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="max-w-[30ch] text-[0.8rem] leading-snug opacity-75">
-          Moon의 작업 노트입니다. 감정평가 연구와 사진, 직접 만든 도구를 모았습니다.
+          부동산, 공원, 현장조사. 그 외 모멘텀 투자, 맨큐의 경제학 학습자료.
         </p>
         <div className="relative z-30">{controls.style}</div>
       </div>
@@ -589,7 +589,7 @@ function PostTile({ post, size, onOpenPlaylist }: { post: Post; size: "s" | "m" 
       ) : (
         <div className="absolute inset-0 bg-[var(--b-soft)]" />
       )}
-      <span className="absolute right-2.5 top-2.5 rounded-full bg-black/35 px-2 py-0.5 text-[0.68rem] font-medium text-white backdrop-blur-sm">
+      <span className="absolute right-2.5 top-2.5 rounded-[calc(var(--b-radius)/2)] bg-black/35 px-2 py-0.5 text-[0.68rem] font-medium text-white backdrop-blur-sm">
         {post.category === "PHOTOGRAPHY" ? "Photo" : post.category === "RESEARCH" ? "Research" : "Study"}
       </span>
       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-3 pt-12 text-left text-white sm:p-4 sm:pt-16">
