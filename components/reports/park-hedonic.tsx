@@ -56,7 +56,9 @@ export function ParkHedonicReport() {
           </div>
         </dl>
 
-        <div className="mt-12 flex items-center gap-2" role="tablist" aria-label="지도 종류">
+        {/* 각진 탭. 고른 탭은 색만 바뀌고 크기 · 굵기는 그대로다. 설명은 휴대폰에서 탭 아래 두 줄 자리를 늘 잡아 두어 탭을 바꿔도 아래 지도가 들썩이지 않는다. */}
+        <div className="mt-12 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex shrink-0 items-center gap-2" role="tablist" aria-label="지도 종류">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -64,7 +66,7 @@ export function ParkHedonicReport() {
               role="tab"
               aria-selected={t.id === tab}
               onClick={() => setTab(t.id)}
-              className={`rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
+              className={`min-h-9 shrink-0 rounded-none border px-4 font-mono text-xs uppercase tracking-wider transition-colors ${
                 t.id === tab
                   ? "border-accent bg-accent text-accent-foreground"
                   : "border-border text-muted-foreground hover:border-foreground hover:text-foreground"
@@ -73,7 +75,8 @@ export function ParkHedonicReport() {
               {t.label}
             </button>
           ))}
-          <span className="ml-2 text-xs text-muted-foreground">{current.note}</span>
+        </div>
+          <p className="min-h-[2.6em] text-xs leading-[1.3] text-muted-foreground sm:ml-2 sm:min-h-0">{current.note}</p>
         </div>
 
         <MapLightbox key={current.id} maps={current.maps} />

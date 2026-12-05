@@ -54,7 +54,7 @@ export function MapLightbox({ maps }: { maps: LightboxMap[] }) {
         {maps.map((m, i) => (
           <figure
             key={m.key}
-            className="overflow-hidden rounded border border-border bg-card"
+            className="overflow-hidden rounded-none border border-border bg-card"
           >
             <button
               type="button"
@@ -67,9 +67,9 @@ export function MapLightbox({ maps }: { maps: LightboxMap[] }) {
                 alt={`${m.label} 공원 및 상권 클러스터 지도`}
                 fill
                 sizes="(max-width: 640px) 100vw, 50vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                className="object-cover transition-[filter] duration-200 group-hover:brightness-95"
               />
-              <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/65 px-2 py-1 font-mono text-[0.6rem] uppercase tracking-wide text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span className="pointer-events-none absolute bottom-2 right-2 rounded-none bg-black/65 px-2 py-1 font-mono text-[0.6rem] uppercase tracking-wide text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 클릭하여 확대
               </span>
             </button>
@@ -106,7 +106,7 @@ export function MapLightbox({ maps }: { maps: LightboxMap[] }) {
                   step(-1)
                 }}
                 aria-label="이전 지도"
-                className="rounded border border-white/25 px-2.5 py-1 font-mono text-xs text-white/85 transition-colors hover:border-white/60 hover:text-white"
+                className="rounded-none border border-white/25 px-2.5 py-1 font-mono text-xs text-white/85 transition-colors hover:border-white/60 hover:text-white"
               >
                 ←
               </button>
@@ -117,7 +117,7 @@ export function MapLightbox({ maps }: { maps: LightboxMap[] }) {
                   step(1)
                 }}
                 aria-label="다음 지도"
-                className="rounded border border-white/25 px-2.5 py-1 font-mono text-xs text-white/85 transition-colors hover:border-white/60 hover:text-white"
+                className="rounded-none border border-white/25 px-2.5 py-1 font-mono text-xs text-white/85 transition-colors hover:border-white/60 hover:text-white"
               >
                 →
               </button>
@@ -126,7 +126,7 @@ export function MapLightbox({ maps }: { maps: LightboxMap[] }) {
                 type="button"
                 onClick={close}
                 aria-label="닫기"
-                className="rounded border border-white/25 px-2.5 py-1 font-mono text-xs text-white/85 transition-colors hover:border-white/60 hover:text-white"
+                className="rounded-none border border-white/25 px-2.5 py-1 font-mono text-xs text-white/85 transition-colors hover:border-white/60 hover:text-white"
               >
                 닫기 ✕
               </button>
