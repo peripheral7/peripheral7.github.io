@@ -272,7 +272,7 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
-/* ───── 홈 개편 시안(/home-draft, components/bento-home.tsx) ───── */
+/* ───── 메인 홈 벤토(/, components/bento-home.tsx) ───── */
 .bento {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
