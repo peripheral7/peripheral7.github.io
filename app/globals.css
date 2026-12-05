@@ -273,35 +273,81 @@
   mask-composite: exclude;
 }
 /* ───── 홈 개편 시안(/home-draft, components/bento-home.tsx) ───── */
+.bento {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --b-radius: 6px;
+}
 .bento-cream {
   --b-page: #ececea;
   --b-tile: #ffffff;
   --b-soft: #e4e6ea;
-  --b-cream: #f8e6d6;
+  --b-brand: #f8e6d6;
+  --b-brand-ink: #e8501a;
   --b-ink: #1c1c1c;
-  --b-mute: #8a8a8a;
-  --b-line: #e2e2e2;
+  --b-mute: #7d7d7d;
+  --b-line: #e4e4e4;
   --b-accent: #ff5a1f;
   --b-on-accent: #ffffff;
-  --b-radius: 4px;
 }
 .bento-noir {
-  --b-page: #0f0f0f;
-  --b-tile: #1a1a1a;
-  --b-soft: #232323;
-  --b-cream: #141414;
+  --b-page: #000000;
+  --b-tile: #161616;
+  --b-soft: #222222;
+  --b-brand: #161616;
+  --b-brand-ink: #ffd400;
   --b-ink: #f2f2f2;
   --b-mute: #8d8d8d;
   --b-line: #2c2c2c;
   --b-accent: #ffd400;
   --b-on-accent: #111111;
-  --b-radius: 4px;
+}
+/* 물까치(logo-magpie.svg)의 푸른 회색 날개 #6E8399 에서 잡은 색 */
+.bento-magpie {
+  --b-page: #e6ebf0;
+  --b-tile: #ffffff;
+  --b-soft: #dbe3eb;
+  --b-brand: #d3dfea;
+  --b-brand-ink: #24476b;
+  --b-ink: #18222d;
+  --b-mute: #687685;
+  --b-line: #dce3ea;
+  --b-accent: #3d6a96;
+  --b-on-accent: #ffffff;
+}
+/* 누르면 살짝 눌리는 느낌(모든 눌리는 칸 · 단추) */
+.bento-press {
+  transition: transform 160ms var(--ease-out);
+}
+.bento-press:active {
+  transform: scale(0.985);
+}
+button.bento-press:active,
+[role="radio"].bento-press:active {
+  transform: scale(0.94);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento-press,
+  .bento-press:active {
+    transform: none;
+    transition: none;
+  }
+}
+/* 배치 바꾸기 중인 칸: 안쪽 점선 테두리로 "옮길 수 있음"을 보인다 */
+.bento-editing::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1.5px dashed color-mix(in srgb, var(--b-accent) 70%, transparent);
+  border-radius: calc(var(--b-radius) - 2px);
+  pointer-events: none;
+  z-index: 20;
 }
 .bento-grid {
   display: grid;
   gap: 0.5rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(9rem, auto);
+  grid-auto-rows: minmax(9.5rem, auto);
   grid-template-areas:
     "brand  brand"
     "hero   hero"
@@ -309,11 +355,10 @@
     "big    big"
     "big    big"
     "p1     p2"
-    "clock  p3"
-    "magpie magpie"
+    "p3     magpie"
     "sepa   sepa"
     "sepa   sepa"
-    "num    feat";
+    "feat   feat";
 }
 /* 넓은 화면: 화면 한 장(가로 6칸 × 세로 4칸)을 꽉 채운다 */
 @media (min-width: 1024px) {
@@ -324,9 +369,96 @@
     grid-template-rows: repeat(4, minmax(0, 1fr));
     grid-auto-rows: unset;
     grid-template-areas:
-      "brand brand p1    p2   magpie magpie"
-      "hero  hero  clock big  big    sepa"
-      "hero  hero  p3    big  big    sepa"
-      "hero  hero  num   feat feat   sepa";
+      "brand brand p1   p2   magpie magpie"
+      "hero  hero  big  big  sepa   sepa"
+      "hero  hero  big  big  sepa   sepa"
+      "hero  hero  p3   feat feat   feat";
+  }
+}
+
+/* Playlist 창: 애플 시트처럼 흐린 배경 위로 떠오른다. 열림 260ms, 닫힘 180ms(닫힘이 더 빠르게). */
+.bento-sheet {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(460px, calc(100vw - 1.5rem));
+  width: 100%;
+  overflow: visible;
+  color: #1d1d1f;
+}
+.bento-sheet::backdrop {
+  background: rgb(0 0 0 / 0.28);
+  backdrop-filter: blur(10px) saturate(140%);
+  transition: opacity 260ms ease;
+}
+.bento-sheet-panel {
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.86);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.12),
+    0 24px 60px -12px rgb(0 0 0 / 0.35);
+  transform-origin: center;
+  transition:
+    transform 260ms var(--ease-out),
+    opacity 260ms var(--ease-out);
+}
+.bento-sheet[open] .bento-sheet-panel {
+  @starting-style {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+.bento-sheet[open]::backdrop {
+  @starting-style {
+    opacity: 0;
+  }
+}
+.bento-sheet[data-closing] .bento-sheet-panel {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+  transition-duration: 180ms;
+}
+.bento-sheet[data-closing]::backdrop {
+  opacity: 0;
+  transition-duration: 180ms;
+}
+/* 휴대폰: 아래에서 올라오는 시트 */
+@media (max-width: 640px) {
+  .bento-sheet {
+    margin: auto auto 0;
+    max-width: 100vw;
+  }
+  .bento-sheet-panel {
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    transition-timing-function: var(--ease-drawer);
+    transition-duration: 380ms;
+  }
+  .bento-sheet[open] .bento-sheet-panel {
+    @starting-style {
+      transform: translateY(100%);
+      opacity: 1;
+    }
+  }
+  .bento-sheet[data-closing] .bento-sheet-panel {
+    transform: translateY(100%);
+    opacity: 1;
+    transition-duration: 240ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento-sheet-panel {
+    transition: opacity 200ms ease;
+  }
+  .bento-sheet[open] .bento-sheet-panel {
+    @starting-style {
+      transform: none;
+    }
+  }
+  .bento-sheet[data-closing] .bento-sheet-panel {
+    transform: none;
   }
 }
