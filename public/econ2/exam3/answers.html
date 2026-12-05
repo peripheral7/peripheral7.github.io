@@ -313,7 +313,7 @@ body{line-height:1.45}
 .sol .tw{margin-top:.5em}
 .qx p{margin:0 0 .2em}
 .qh{margin-bottom:.25em}
-.q{padding:1.1em 0 1.2em;border-bottom:1px solid #9a9a9a}
+.q{padding:1.7em 0 1.8em;border-bottom:1px solid #9a9a9a}
 .gp{margin-top:.9em}
 /* phones and tablets: contents is a full-height drawer on the left edge, opened by the button or a swipe to the right */
 @media (max-width:860px), (hover:none){
@@ -330,6 +330,7 @@ body{line-height:1.45}
 }
 /* text size: rem everywhere in the page, so the root size (bigger on phones, pinch to change) scales only the text */
 html{font-size:16px;touch-action:pan-x pan-y}
+@media (min-width:641px) and (hover:none){ html{font-size:17px} }
 @media (max-width:640px){
   html{font-size:18px}
   .tabs .tab,.tabs-fill > span{font-size:13px}.toc-btn{font-size:13px}.hlb button{font-size:13px}.hlb .hls{font-size:11px}.top{font-size:13px}
@@ -712,13 +713,13 @@ html{font-size:16px;touch-action:pan-x pan-y}
 
 <script>
 (() => {
-  const R = document.documentElement, KEY = 'econ2-e3-text', mq = matchMedia('(max-width:640px)');
+  const R = document.documentElement, KEY = 'econ2-e3-text', mq = matchMedia('(max-width:640px)'), tab = matchMedia('(min-width:641px) and (hover:none)');
   const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
                   set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} } };
   let k = +store.get() || 1, raf = 0;
   const clamp = v => Math.min(1.5, Math.max(.85, v));
   const apply = () => {
-    R.style.fontSize = (mq.matches ? 18 : 16) * k + 'px';
+    R.style.fontSize = (mq.matches ? 18 : tab.matches ? 17 : 16) * k + 'px';
     const h = [...document.querySelectorAll('.qh')].find(e => e.offsetParent), t = h && h.querySelector('.qt');
     if (t) {   // the mark circle sits on the middle of the title's first line
       R.style.setProperty('--qt-lh', parseFloat(getComputedStyle(t).lineHeight) || 24);
@@ -730,7 +731,7 @@ html{font-size:16px;touch-action:pan-x pan-y}
   };
   const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; apply(); }); };
   const save = () => store.set(k);
-  apply(); mq.addEventListener('change', apply); addEventListener('load', apply);
+  apply(); mq.addEventListener('change', apply); tab.addEventListener('change', apply); addEventListener('load', apply);
   document.addEventListener('click', e => { if (e.target.closest('.tab, .tabs button, [role=tab]')) setTimeout(apply, 50); });
   const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
   let d0 = 0, k0 = 1;
@@ -745,7 +746,9 @@ html{font-size:16px;touch-action:pan-x pan-y}
   const toc = document.querySelector('.toc'), pn = toc && toc.querySelector('.toc-panel');
   const drawer = matchMedia('(max-width:860px), (hover:none)');
   let sw = null;
-  if (toc) toc.addEventListener('click', e => { if (e.target === toc) toc.classList.remove('open'); });   // tap on the dimmed page
+  if (toc) toc.addEventListener('click', e => {   // tap on the dimmed page, or pick an item: close the drawer (mouse too)
+    if (e.target === toc || (drawer.matches && e.target.closest('a'))) setTimeout(() => toc.classList.remove('open'), 0);
+  });
   addEventListener('touchstart', e => {
     if (!pn || !drawer.matches || e.touches.length !== 1 || document.body.classList.contains('hl-on')) { sw = null; return; }
     const t = e.touches[0], open = toc.classList.contains('open');
