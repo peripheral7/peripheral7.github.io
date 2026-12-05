@@ -272,3 +272,61 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
+/* ───── 홈 개편 시안(/home-draft, components/bento-home.tsx) ───── */
+.bento-cream {
+  --b-page: #ececea;
+  --b-tile: #ffffff;
+  --b-soft: #e4e6ea;
+  --b-cream: #f8e6d6;
+  --b-ink: #1c1c1c;
+  --b-mute: #8a8a8a;
+  --b-line: #e2e2e2;
+  --b-accent: #ff5a1f;
+  --b-on-accent: #ffffff;
+  --b-radius: 4px;
+}
+.bento-noir {
+  --b-page: #0f0f0f;
+  --b-tile: #1a1a1a;
+  --b-soft: #232323;
+  --b-cream: #141414;
+  --b-ink: #f2f2f2;
+  --b-mute: #8d8d8d;
+  --b-line: #2c2c2c;
+  --b-accent: #ffd400;
+  --b-on-accent: #111111;
+  --b-radius: 4px;
+}
+.bento-grid {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(9rem, auto);
+  grid-template-areas:
+    "brand  brand"
+    "hero   hero"
+    "hero   hero"
+    "big    big"
+    "big    big"
+    "p1     p2"
+    "clock  p3"
+    "magpie magpie"
+    "sepa   sepa"
+    "sepa   sepa"
+    "num    feat";
+}
+/* 넓은 화면: 화면 한 장(가로 6칸 × 세로 4칸)을 꽉 채운다 */
+@media (min-width: 1024px) {
+  .bento-grid {
+    height: calc(100svh - 1.5rem);
+    min-height: 40rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: unset;
+    grid-template-areas:
+      "brand brand p1    p2   magpie magpie"
+      "hero  hero  clock big  big    sepa"
+      "hero  hero  p3    big  big    sepa"
+      "hero  hero  num   feat feat   sepa";
+  }
+}

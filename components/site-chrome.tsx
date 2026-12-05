@@ -15,7 +15,7 @@ export function SiteChrome({
   const pathname = usePathname() ?? "/"
 
   // 검은 배경 전용 페이지: 흰 상단바가 화면을 가르지 않도록 상단바는 숨긴다(왼쪽 가장자리 호버 목차는 그대로).
-  const hideTopbar = pathname.startsWith("/board/golden-smoking-hour")
+  const hideTopbar = pathname.startsWith("/board/golden-smoking-hour") || pathname.startsWith("/home-draft")
 
   return (
     <>
