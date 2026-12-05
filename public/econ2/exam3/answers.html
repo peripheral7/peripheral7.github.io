@@ -328,6 +328,9 @@ body{line-height:1.45}
   .toc.open::before{opacity:1;pointer-events:auto}
   .toc.drag::before{opacity:var(--dp,0);transition:none}
 }
+/* no Top button (tap the open chapter tab instead); the bottom bar stays centered on phones too */
+.top{display:none!important}
+@media (max-width:640px){ .hlb{left:50%;translate:-50% 0} }
 /* text size: rem everywhere in the page, so the root size (bigger on phones, pinch to change) scales only the text */
 html{font-size:16px;touch-action:pan-x pan-y}
 @media (min-width:641px) and (hover:none){ html{font-size:17px} }
@@ -777,6 +780,10 @@ html{font-size:16px;touch-action:pan-x pan-y}
     toc.classList.toggle('open', open);
     sw = null;
   });
+  // tapping the chapter that is already open goes back to its top (another chapter opens where you left it)
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    if (t.getAttribute('aria-selected') === 'true') setTimeout(() => scrollTo({ top: 0, behavior: 'smooth' }), 0);
+  }, true));
   addEventListener('wheel', e => {
     if (!e.ctrlKey) return;
     e.preventDefault(); k = clamp(k * Math.exp(-e.deltaY * .01)); later(); clearTimeout(save.t); save.t = setTimeout(save, 300);
