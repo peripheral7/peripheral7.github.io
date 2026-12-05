@@ -315,6 +315,19 @@ body{line-height:1.45}
 .qh{margin-bottom:.25em}
 .q{padding:1.1em 0 1.2em;border-bottom:1px solid #9a9a9a}
 .gp{margin-top:.9em}
+/* phones and tablets: contents is a full-height drawer on the left edge, opened by the button or a swipe to the right */
+@media (max-width:860px), (hover:none){
+  .toc{top:0;left:0;padding:0;transform:none;z-index:40}
+  .toc-panel{position:fixed;left:0;top:0;bottom:0;height:auto;max-height:none;width:min(300px,84vw);translate:none;opacity:1;
+    transform:translateX(-102%);border:0;border-right:1px solid var(--rule);box-shadow:0 0 40px -12px rgba(0,0,0,.35);
+    padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 24px);pointer-events:none;
+    transition:transform 280ms var(--ease-out)}
+  .toc.open .toc-panel{transform:none;pointer-events:auto;transition:transform 280ms var(--ease-out)}
+  .toc.drag .toc-panel{transition:none;pointer-events:auto}
+  .toc::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity 240ms ease}
+  .toc.open::before{opacity:1;pointer-events:auto}
+  .toc.drag::before{opacity:var(--dp,0);transition:none}
+}
 /* text size: rem everywhere in the page, so the root size (bigger on phones, pinch to change) scales only the text */
 html{font-size:16px;touch-action:pan-x pan-y}
 @media (max-width:640px){
@@ -728,6 +741,39 @@ html{font-size:16px;touch-action:pan-x pan-y}
   }, { passive: false });
   addEventListener('touchend', e => { if (d0 && e.touches.length < 2) { d0 = 0; save(); } });
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => addEventListener(t, e => e.preventDefault(), { passive: false }));
+  // swipe right from the left half of the screen opens the contents drawer; swipe left closes it
+  const toc = document.querySelector('.toc'), pn = toc && toc.querySelector('.toc-panel');
+  const drawer = matchMedia('(max-width:860px), (hover:none)');
+  let sw = null;
+  if (toc) toc.addEventListener('click', e => { if (e.target === toc) toc.classList.remove('open'); });   // tap on the dimmed page
+  addEventListener('touchstart', e => {
+    if (!pn || !drawer.matches || e.touches.length !== 1 || document.body.classList.contains('hl-on')) { sw = null; return; }
+    const t = e.touches[0], open = toc.classList.contains('open');
+    if (!open && t.clientX > innerWidth * .5) { sw = null; return; }
+    sw = { x: t.clientX, y: t.clientY, open, w: pn.offsetWidth, on: false, dx: 0, t: Date.now() };
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!sw || e.touches.length !== 1) { sw = null; return; }
+    const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+    if (!sw.on) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+      if ((sw.open ? -dx : dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      sw.on = true; toc.classList.add('drag');
+    }
+    e.preventDefault();
+    sw.dx = dx;
+    const x = Math.min(0, Math.max(-sw.w, (sw.open ? 0 : -sw.w) + dx));
+    pn.style.transform = 'translateX(' + x + 'px)';
+    toc.style.setProperty('--dp', 1 + x / sw.w);
+  }, { passive: false });
+  addEventListener('touchend', () => {
+    if (!sw || !sw.on) { sw = null; return; }
+    const fast = Math.abs(sw.dx) / (Date.now() - sw.t) > .5;
+    const open = sw.open ? !(sw.dx < -sw.w * .3 || (fast && sw.dx < 0)) : (sw.dx > sw.w * .3 || (fast && sw.dx > 0));
+    toc.classList.remove('drag'); pn.style.transform = ''; toc.style.removeProperty('--dp');
+    toc.classList.toggle('open', open);
+    sw = null;
+  });
   addEventListener('wheel', e => {
     if (!e.ctrlKey) return;
     e.preventDefault(); k = clamp(k * Math.exp(-e.deltaY * .01)); later(); clearTimeout(save.t); save.t = setTimeout(save, 300);
