@@ -126,9 +126,8 @@ export function BentoHome({ posts }: { posts: Post[] }) {
 
   const postById = useMemo(() => new Map(posts.map((p) => [`post:${p.id}`, p])), [posts])
   const playlist = posts.find((p) => p.id === PLAYLIST_ID)
-  const controls = (
-    <Controls editing={editing} theme={theme} shape={shape} onEdit={() => setEditing((v) => !v)} onReset={reset} onTheme={pickTheme} onShape={changeShape} />
-  )
+  const controlProps = { editing, theme, shape, onEdit: () => setEditing((v) => !v), onReset: reset, onTheme: pickTheme, onShape: changeShape }
+  const controls = { edit: <Controls part="edit" {...controlProps} />, style: <Controls part="style" {...controlProps} /> }
   const tileFor = (slot: Slot) => (
     <Tile
       tileId={layout[slot]}
@@ -189,11 +188,12 @@ function Cell({ slot, editing, children }: { slot: Slot; editing: boolean; child
   )
 }
 
-// 브랜드 칸 아래 도구: 배치 바꾸기 · 처음대로 · 색 두 벌 · 여백/모서리 조절. 끄는 중에도 눌리도록 pointerdown 이 칸으로 올라가지 않게 막는다.
+// 브랜드 칸 도구 두 묶음: part="edit" 배치 바꾸기 · 처음대로(왼쪽 위), part="style" 색 두 벌 · 여백/모서리 조절(오른쪽 아래).
+// 끄는 중에도 눌리도록 pointerdown 이 칸으로 올라가지 않게 막는다.
 function Controls({
-  editing, theme, shape, onEdit, onReset, onTheme, onShape,
+  part, editing, theme, shape, onEdit, onReset, onTheme, onShape,
 }: {
-  editing: boolean; theme: ThemeId; shape: Shape
+  part: "edit" | "style"; editing: boolean; theme: ThemeId; shape: Shape
   onEdit: () => void; onReset: () => void; onTheme: (t: ThemeId) => void; onShape: (s: Shape) => void
 }) {
   const btn = "bento-press rounded-full px-3 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)]"
@@ -203,6 +203,8 @@ function Controls({
       onTouchStart={(e) => e.stopPropagation()}
       className="flex items-center gap-1 rounded-full bg-[var(--b-tile)]/85 p-1 text-[var(--b-ink)] shadow-sm ring-1 ring-[var(--b-line)] backdrop-blur-md"
     >
+      {part === "edit" ? (
+      <>
       <button
         type="button"
         onClick={onEdit}
@@ -216,7 +218,11 @@ function Controls({
           처음대로
         </button>
       )}
-      <span role="radiogroup" aria-label="색" className="flex items-center gap-1 px-1.5">
+      </>
+      ) : (
+      <>
+      {/* 고른 색은 얇은 테(1.5px)를 2px 띄워 두르고, 원 사이를 10px 띄워 테가 옆 원에 닿지 않게 한다 */}
+      <span role="radiogroup" aria-label="색" className="flex items-center gap-2.5 px-2">
         {THEMES.map((t) => (
           <button
             key={t.id}
@@ -227,13 +233,15 @@ function Controls({
             title={t.name}
             onClick={() => onTheme(t.id)}
             className={`bento-press h-4 w-4 rounded-full ring-offset-2 ring-offset-[var(--b-tile)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)] ${
-              theme === t.id ? "ring-2 ring-[var(--b-ink)]/60" : "ring-1 ring-black/10"
+              theme === t.id ? "ring-[1.5px] ring-[var(--b-ink)]/55" : "ring-1 ring-black/10 ring-offset-0"
             }`}
             style={{ background: t.swatch }}
           />
         ))}
       </span>
       <ShapeButton shape={shape} onShape={onShape} />
+      </>
+      )}
     </div>
   )
 }
@@ -413,7 +421,7 @@ function PlaylistWindow({ post, open, onClose }: { post: Post; open: boolean; on
             </svg>
           </button>
         </header>
-        <div className="relative grid place-items-center overflow-hidden px-4 pb-4">
+        <div className="bento-sheet-body relative grid place-items-center overflow-hidden px-4 pb-4">
           <Image
             src={post.image ?? "/placeholder.svg"}
             alt=""
@@ -421,14 +429,14 @@ function PlaylistWindow({ post, open, onClose }: { post: Post; open: boolean; on
             sizes="460px"
             className="scale-110 object-cover opacity-90 blur-[2px]"
           />
-          <div className="relative h-[352px] w-full overflow-hidden rounded-xl bg-black/20 shadow-xl">
+          <div className="bento-sheet-player relative h-[352px] w-full overflow-hidden rounded-xl bg-black/20 shadow-xl">
             {loaded && (
               <iframe
                 title="Spotify 플레이리스트"
                 src={SPOTIFY_SRC}
                 width="100%"
-                height="352"
-                className="block border-0"
+                height="100%"
+                className="block h-full border-0"
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 loading="lazy"
               />
@@ -444,7 +452,7 @@ function PlaylistWindow({ post, open, onClose }: { post: Post; open: boolean; on
 
 function Tile({
   tileId, size, post, controls, onOpenPlaylist,
-}: { tileId: string; size: "s" | "m" | "l"; post?: Post; controls: React.ReactNode; onOpenPlaylist: () => void }) {
+}: { tileId: string; size: "s" | "m" | "l"; post?: Post; controls: BrandControls; onOpenPlaylist: () => void }) {
   if (post) return <PostTile post={post} size={size} onOpenPlaylist={onOpenPlaylist} />
   switch (tileId) {
     case "brand": return <BrandTile controls={controls} />
@@ -459,17 +467,23 @@ function Tile({
 const tileLink =
   "bento-press group relative block h-full w-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--b-accent)]"
 
-function BrandTile({ controls }: { controls: React.ReactNode }) {
+type BrandControls = { edit: React.ReactNode; style: React.ReactNode }
+
+// 배치 바꾸기는 왼쪽 위(제목 위), 색 · 여백/모서리는 오른쪽 아래.
+function BrandTile({ controls }: { controls: BrandControls }) {
   return (
-    <div className="relative flex h-full w-full flex-col justify-between gap-6 bg-[var(--b-brand)] p-4 text-[var(--b-brand-ink)] sm:p-5">
-      <p className="max-w-[16ch] text-[clamp(1.5rem,2.4vw,2.4rem)] font-medium leading-[0.95] tracking-[-0.045em]">
-        The Field File. Land, light and machines.
-      </p>
+    <div className="relative flex h-full w-full flex-col justify-between gap-4 bg-[var(--b-brand)] p-4 text-[var(--b-brand-ink)] sm:p-5">
+      <div className="flex flex-col items-start gap-3">
+        <div className="relative z-30">{controls.edit}</div>
+        <p className="max-w-[16ch] text-[clamp(1.5rem,2.4vw,2.4rem)] font-medium leading-[0.95] tracking-[-0.045em]">
+          The Field File. Land, light and machines.
+        </p>
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="max-w-[30ch] text-[0.8rem] leading-snug opacity-75">
           Moon의 작업 노트입니다. 감정평가 연구와 사진, 직접 만든 도구를 모았습니다.
         </p>
-        <div className="relative z-30">{controls}</div>
+        <div className="relative z-30">{controls.style}</div>
       </div>
     </div>
   )
@@ -500,13 +514,13 @@ function MagpieTile() {
       href="https://magpielabs.kr/"
       target="_blank"
       rel="noopener noreferrer"
-      className={`${tileLink} flex flex-col justify-between bg-[var(--b-accent)] p-4 text-[var(--b-on-accent)] sm:p-5`}
+      className={`${tileLink} flex flex-col justify-between bg-[#3f5368] p-4 text-[#f7f3ee] sm:p-5`}
     >
       <svg viewBox="0 0 12 12" className="ml-auto h-3 w-3 opacity-80 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden>
         <path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className="flex items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f7f3ee]">
           <Image src="/images/whereto/logo-magpie.svg" alt="" width={28} height={28} className="h-7 w-7" />
         </span>
         <span>

@@ -434,17 +434,36 @@ button.bento-press:active,
   opacity: 0;
   transition-duration: 180ms;
 }
-/* 휴대폰: 아래에서 올라오는 시트 */
+/* 창이 열려 있는 동안 뒤 페이지는 스크롤되지 않는다(휴대폰에서 시트를 끌어도 뒤가 따라 움직이지 않게) */
+html:has(.bento-sheet[open]) {
+  overflow: hidden;
+}
+.bento-sheet {
+  overscroll-behavior: contain;
+}
+/* 휴대폰: 아래에서 올라오는 시트. 화면 높이의 88% 까지 올라오고, 플레이어가 남는 높이를 채운다(곡 목록이 더 길게 보인다). */
 @media (max-width: 640px) {
   .bento-sheet {
     margin: auto auto 0;
     max-width: 100vw;
+    max-height: 100svh;
   }
   .bento-sheet-panel {
+    display: flex;
+    flex-direction: column;
+    height: 88svh;
     border-radius: 20px 20px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
     transition-timing-function: var(--ease-drawer);
     transition-duration: 380ms;
+  }
+  .bento-sheet-body {
+    flex: 1;
+    min-height: 0;
+    touch-action: pan-y;
+  }
+  .bento-sheet-player {
+    height: 100%;
   }
   .bento-sheet[open] .bento-sheet-panel {
     @starting-style {
