@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Econ 2 Exam 3 Problem Sets: Answers</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -331,8 +331,8 @@ body{line-height:1.45}
 /* no Top button (tap the open chapter tab instead); the bottom bar stays centered on phones too */
 .top{display:none!important}
 @media (max-width:640px){ .hlb{left:50%;translate:-50% 0} }
-/* text size: rem everywhere in the page, so the root size (bigger on phones, pinch to change) scales only the text */
-html{font-size:16px;touch-action:pan-x pan-y}
+/* text size: rem everywhere in the page, so the root size makes text bigger on phones and touch tablets */
+html{font-size:16px}
 @media (min-width:641px) and (hover:none){ html{font-size:17px} }
 @media (max-width:640px){
   html{font-size:18px}
@@ -716,13 +716,8 @@ html{font-size:16px;touch-action:pan-x pan-y}
 
 <script>
 (() => {
-  const R = document.documentElement, KEY = 'econ2-e3-text', mq = matchMedia('(max-width:640px)'), tab = matchMedia('(min-width:641px) and (hover:none)');
-  const store = { get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } },
-                  set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} } };
-  let k = +store.get() || 1, raf = 0;
-  const clamp = v => Math.min(1.5, Math.max(.85, v));
+  const R = document.documentElement, mq = matchMedia('(max-width:640px)'), tab = matchMedia('(min-width:641px) and (hover:none)');
   const apply = () => {
-    R.style.fontSize = (mq.matches ? 18 : tab.matches ? 17 : 16) * k + 'px';
     const h = [...document.querySelectorAll('.qh')].find(e => e.offsetParent), t = h && h.querySelector('.qt');
     if (t) {   // the mark circle sits on the middle of the title's first line
       R.style.setProperty('--qt-lh', parseFloat(getComputedStyle(t).lineHeight) || 24);
@@ -732,19 +727,8 @@ html{font-size:16px;touch-action:pan-x pan-y}
       R.style.setProperty('--qt-off', t.getBoundingClientRect().top + lh / 2 - (d.top + d.height / 2));
     }
   };
-  const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; apply(); }); };
-  const save = () => store.set(k);
   apply(); mq.addEventListener('change', apply); tab.addEventListener('change', apply); addEventListener('load', apply);
   document.addEventListener('click', e => { if (e.target.closest('.tab, .tabs button, [role=tab]')) setTimeout(apply, 50); });
-  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-  let d0 = 0, k0 = 1;
-  addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); k0 = k; } }, { passive: true });
-  addEventListener('touchmove', e => {
-    if (e.touches.length < 2 || !d0) return;
-    e.preventDefault(); k = clamp(k0 * dist(e.touches) / d0); later();
-  }, { passive: false });
-  addEventListener('touchend', e => { if (d0 && e.touches.length < 2) { d0 = 0; save(); } });
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => addEventListener(t, e => e.preventDefault(), { passive: false }));
   // swipe right from the left half of the screen opens the contents drawer; swipe left closes it
   const toc = document.querySelector('.toc'), pn = toc && toc.querySelector('.toc-panel');
   const drawer = matchMedia('(max-width:860px), (hover:none)');
@@ -784,10 +768,6 @@ html{font-size:16px;touch-action:pan-x pan-y}
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
     if (t.getAttribute('aria-selected') === 'true') setTimeout(() => scrollTo({ top: 0, behavior: 'smooth' }), 0);
   }, true));
-  addEventListener('wheel', e => {
-    if (!e.ctrlKey) return;
-    e.preventDefault(); k = clamp(k * Math.exp(-e.deltaY * .01)); later(); clearTimeout(save.t); save.t = setTimeout(save, 300);
-  }, { passive: false });
 })();
 </script>
 </body>
