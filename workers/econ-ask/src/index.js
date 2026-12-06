@@ -12,7 +12,7 @@ const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS 
 const IP_DAY = 40, ALL_DAY = 600;
 
 const cache = { notes: ['', 0], page: ['', 0] };
-let autoModel = '';
+let autoModel = '', modelErr = '';
 
 const cors = origin => ({
   'Access-Control-Allow-Origin': ORIGINS.has(origin) ? origin : 'https://peripheral7.github.io',
@@ -54,7 +54,7 @@ async function getModel(env) {
   if (env.MODEL) return env.MODEL;
   if (autoModel) return autoModel;
   const r = await fetch(GW + '/models/', { headers: { 'x-api-key': env.BAZE_API_KEY } });
-  if (!r.ok) return '';
+  if (!r.ok) { modelErr = 'models ' + r.status + ': ' + (await r.text()).slice(0, 160); return ''; }
   const j = await r.json();
   const ids = (Array.isArray(j) ? j : (j.data || j.models || [])).map(m => typeof m === 'string' ? m : (m.id || m.name)).filter(Boolean);
   const v = id => (id.match(/\d+/g) || []).map(Number);
@@ -115,6 +115,10 @@ async function usage(env, ip) {
   const get = k => rows.find(r => r.k === k)?.n || 0;
   return { ip: { used: get('ip:' + d + ':' + ip), limit: IP_DAY }, all: { used: get('all:' + d), limit: ALL_DAY } };
 }
+async function refund(env, ip) {
+  const d = today();
+  await env.DB.batch(['all:' + d, 'ip:' + d + ':' + ip].map(k => env.DB.prepare('UPDATE quota SET n = MAX(n - 1, 0) WHERE k = ?1').bind(k)));
+}
 async function bump(env, ip) {
   const d = today();
   const up = k => env.DB.prepare('INSERT INTO quota (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(k).first('n');
@@ -131,7 +135,7 @@ export default {
     if (pathname === '/status' && req.method === 'GET') {
       if (!env.BAZE_API_KEY) return json({ ready: false }, 200, origin);
       const [model, quota] = await Promise.all([getModel(env), env.DB ? usage(env, ip) : null]);
-      return json({ ready: true, model, quota }, 200, origin);
+      return json({ ready: true, model, quota, ...(model ? {} : { error: modelErr }) }, 200, origin);
     }
     if (pathname !== '/ask' || req.method !== 'POST') return json({ error: 'not found' }, 404, origin);
     if (!ORIGINS.has(origin)) return json({ error: 'origin not allowed' }, 403, origin);
@@ -149,6 +153,8 @@ export default {
     if (!ctx || !notes) return json({ error: 'Unknown question.' }, 400, origin);
     if (!(await signedHistory(env, qid, messages))) return json({ error: 'This conversation could not be verified. Clear it and ask again.', code: 'sig' }, 400, origin);
 
+    const model = await getModel(env);
+    if (!model) return json({ error: 'The gateway refused the shared key (' + (modelErr || 'no model') + ').', code: 'gateway' }, 502, origin);
     const pre = await usage(env, ip);
     if (pre.all.used >= ALL_DAY) return json({ error: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.', code: 'all', quota: pre }, 429, origin);
     if (pre.ip.used >= IP_DAY) return json({ error: `You have used all ${IP_DAY} questions for today. It resets at 09:00 KST.`, code: 'ip', quota: pre }, 429, origin);
@@ -156,8 +162,6 @@ export default {
     if (quota.all.used > ALL_DAY) return json({ error: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.', code: 'all', quota }, 429, origin);
     if (quota.ip.used > IP_DAY) return json({ error: `You have used all ${IP_DAY} questions for today. It resets at 09:00 KST.`, code: 'ip', quota }, 429, origin);
 
-    const model = await getModel(env);
-    if (!model) return json({ error: 'No model available on the gateway.' }, 502, origin);
     const msgs = messages.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\nChapter: ${CHAPTER[qid.slice(0, 2)]}\n${ctx}\n"""\n\nMy question: ${m.content}` }));
     const up = await fetch(GW + '/claude/v1/messages', {
       method: 'POST',
@@ -166,6 +170,7 @@ export default {
     });
     const qh = { 'x-quota': JSON.stringify(quota) };
     if (!up.ok) {
+      await refund(env, ip);
       let t = await up.text();
       try { const j = JSON.parse(t); t = j.error?.message || j.detail?.message || t; } catch {}
       return json({ error: `Gateway ${up.status}: ${String(t).slice(0, 200)}`, code: 'gateway' }, up.status === 401 ? 502 : up.status, origin, qh);
