@@ -3,7 +3,7 @@
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206m';
+  const V = '20261206n';
   const EX = window.ASK_EX || {};
 
   let notes = null;
