@@ -176,6 +176,32 @@ async function signedHistory(env, qid, msgs) {
   return true;
 }
 
+// GPT(OpenAI chat/completions SSE) 응답을 Claude Messages SSE 모양으로 바꾼다 → 페이지와 signStream 은 한 가지 형식만 읽으면 된다.
+const OAI_STOP = { stop: 'end_turn', length: 'max_tokens', content_filter: 'refusal' };
+function oaiToClaude(body) {
+  const dec = new TextDecoder();
+  let buf = '', ended = false;
+  const ev = (ctl, o) => ctl.enqueue(enc.encode('event: ' + o.type + '\ndata: ' + JSON.stringify(o) + '\n\n'));
+  return body.pipeThrough(new TransformStream({
+    start(ctl) { ev(ctl, { type: 'message_start', message: { role: 'assistant', content: [] } }); },
+    transform(chunk, ctl) {
+      buf += dec.decode(chunk, { stream: true }).replace(/\r\n/g, '\n');
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim();
+        if (data === '[DONE]') { if (!ended) { ended = true; ev(ctl, { type: 'message_stop' }); } continue; }
+        let j; try { j = JSON.parse(data); } catch { continue; }
+        if (j.error) { ev(ctl, { type: 'error', error: { message: String(j.error.message || j.error) } }); continue; }
+        const c = j.choices?.[0];
+        if (c?.delta?.content) ev(ctl, { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: c.delta.content } });
+        if (c?.finish_reason) ev(ctl, { type: 'message_delta', delta: { stop_reason: OAI_STOP[c.finish_reason] || c.finish_reason } });
+      }
+    },
+    flush(ctl) { if (!ended) ev(ctl, { type: 'message_stop' }); },
+  }));
+}
 function signStream(env, qid, body) {
   const dec = new TextDecoder();
   let buf = '', text = '';
@@ -312,7 +338,7 @@ export default {
       if (env.DB && ORIGINS.has(origin) && !(await cidOk(env, cid)) && (!env.LIMIT_NET || (await env.LIMIT_NET.limit({ key: 'i:' + (await ipHash(env, ip)) })).success)) { issued = await newCid(env); cid = issued; }
       const [relay, quota] = await Promise.all([env.DB ? relayUrl(env) : '', env.DB ? usage(env, await whoOf(env, ip, cid)) : null]);
       const model = relay ? await getModel(env) : '';
-      return json({ ready: true, model, quota, ...(issued ? { cid: issued } : {}), passUntil: ps.until, passExpired: ps.expired, offline: !relay, ...(relay && !model ? { error: 'gateway_unavailable', status: modelErr } : {}) }, 200, origin);
+      return json({ ready: true, model, gpt: env.GPT_MODEL || '', quota, ...(issued ? { cid: issued } : {}), passUntil: ps.until, passExpired: ps.expired, offline: !relay, ...(relay && !model ? { error: 'gateway_unavailable', status: modelErr } : {}) }, 200, origin);
     }
     if (pathname === '/stats' && req.method === 'GET') return new Response(STATS_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex', 'cache-control': 'no-store',
       'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
@@ -392,11 +418,20 @@ export default {
     if (o) { await refund(env, who); return json({ error: MSG[o], code: o, quota }, 429, origin); }
 
     const msgs = messages.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\nChapter: ${chapterOf(qid)}\n${ctx}\n"""\n\nMy question: ${m.content}` }));
-    const up = await gw(env, '/claude/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: [{ type: 'text', text: notes, cache_control: { type: 'ephemeral' } }, { type: 'text', text: (body?.len === 'long' ? LEN_LONG : LEN_SHORT) + (ALANG[body?.lang] ? ' ' + ALANG[body?.lang] : '') }], messages: msgs }),
-    });
+    const howTo = (body?.len === 'long' ? LEN_LONG : LEN_SHORT) + (ALANG[body?.lang] ? ' ' + ALANG[body?.lang] : '');
+    // 설정에서 GPT 를 고르면 같은 노트·지시로 OpenAI 형식 경로에 보낸다(한도는 Claude 와 함께 셈). 추론은 짧게(low), 추론 토큰도 한도에 들어가므로 넉넉히.
+    const gpt = body?.prov === 'gpt' && env.GPT_MODEL ? env.GPT_MODEL : '';
+    const up = gpt
+      ? await gw(env, '/chat/completions/', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.BAZE_API_KEY },
+        body: JSON.stringify({ model: gpt, stream: true, max_completion_tokens: 8000, reasoning_effort: 'low', messages: [{ role: 'system', content: notes + '\n\n' + howTo }, ...msgs] }),
+      })
+      : await gw(env, '/claude/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: [{ type: 'text', text: notes, cache_control: { type: 'ephemeral' } }, { type: 'text', text: howTo }], messages: msgs }),
+      });
     const qh = { 'x-quota': JSON.stringify(quota) };
     if (!up) { await refund(env, who); return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin, qh); }
     if (!up.ok) {
@@ -407,8 +442,8 @@ export default {
     }
     ec.waitUntil(countAsk(env, qid, messages.length === 1, who));
     const h = new Headers({ ...cors(origin), ...qh });
-    h.set('content-type', up.headers.get('content-type') || 'text/event-stream');
+    h.set('content-type', gpt ? 'text/event-stream' : (up.headers.get('content-type') || 'text/event-stream'));
     h.set('cache-control', 'no-store');
-    return new Response(signStream(env, qid, up.body), { status: 200, headers: h });
+    return new Response(signStream(env, qid, gpt ? oaiToClaude(up.body) : up.body), { status: 200, headers: h });
   },
 };

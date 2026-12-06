@@ -8,6 +8,8 @@ crons = ["10 0 * * *"]
 
 [vars]
 MODEL = "claude-sonnet-5-5"
+# 질문 창 설정에서 GPT 를 고르면 쓰는 모델(Sonnet 과 같은 중간 등급: 게이트웨이 대체표에서 gpt-5.4 → gpt-6.1-terra)
+GPT_MODEL = "gpt-6.1-terra"
 PASS = "econ2"
 PASS_UNTIL = "2026-12-13T00:00:00+09:00"
 # 이 시각 전까지 늘린 하루 한도(1인 60·같은 네트워크 1200·전체 1500), 이후 40·500·600

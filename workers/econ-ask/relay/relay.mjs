@@ -14,7 +14,7 @@ const PORT = 8791;
 const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
 const WORKER = 'https://econ-ask.maverickway.workers.dev';
 const SECRET = readFileSync(join(homedir(), '.econ-ask', 'relay-secret'), 'utf8').trim();
-const ALLOW = new Set(['GET /models/', 'POST /claude/v1/messages']);
+const ALLOW = new Set(['GET /models/', 'POST /claude/v1/messages', 'POST /chat/completions/']);   // chat/completions = GPT(OpenAI 형식, Bearer 인증)
 const log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a);
 
 const server = http.createServer(async (req, res) => {
@@ -27,7 +27,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const up = await fetch(GW + path, {
       method: req.method, body, signal: ctrl.signal,
-      headers: Object.fromEntries(['content-type', 'x-api-key', 'anthropic-version'].filter(h => req.headers[h]).map(h => [h, req.headers[h]])),
+      headers: Object.fromEntries(['content-type', 'x-api-key', 'authorization', 'anthropic-version'].filter(h => req.headers[h]).map(h => [h, req.headers[h]])),
     });
     log(req.method, path, up.status);
     res.writeHead(up.status, { 'content-type': up.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' });

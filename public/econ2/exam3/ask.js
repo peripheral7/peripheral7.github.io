@@ -1,7 +1,7 @@
 (() => {
   const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
-  const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass', K_LEN = 'econ2.exam3.len', K_ALANG = 'econ2.exam3.alang';
+  const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass', K_LEN = 'econ2.exam3.len', K_ALANG = 'econ2.exam3.alang', K_PROV = 'econ2.exam3.prov';
   const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
@@ -9,6 +9,8 @@
   const alang = () => { const v = localStorage.getItem(K_ALANG); return v === 'ko' || v === 'en' ? v : 'auto'; };
   const ALANG = { ko: 'Answer language: KOREAN. Write the whole answer in Korean even if the question is in English, keeping standard terms and symbols in English.',
     en: 'Answer language: ENGLISH. Write the whole answer in English even if the question is in Korean.' };
+  // 모델: claude(기본) / gpt — 공용 키로 물을 때만(내 키는 Claude)
+  const prov = () => localStorage.getItem(K_PROV) === 'gpt' ? 'gpt' : 'claude';
   const PASS_DEFAULT = 'econ2';
   const V = '20261207u';
   const EX = window.ASK_EX || {};
@@ -113,7 +115,7 @@
           messages: msgs.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\n${context(a)}\n"""\n\nMy question: ${m.content}` })) }),
       });
     } else {
-      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: PAGE, qid: a.id, pass: pass(), cid: cid(), len: len(), lang: alang(), messages: msgs }) });
+      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: PAGE, qid: a.id, pass: pass(), cid: cid(), len: len(), lang: alang(), prov: prov(), messages: msgs }) });
     }
     const qh = res.headers.get('x-quota');
     if (qh) { try { onEvent('quota', JSON.parse(qh)); } catch {} }
@@ -154,10 +156,11 @@
     if (!dlg) {
       dlg = $('dialog', 'askset', `<form method="dialog">
         <p class="asks-h">${L('Ask settings', '질문 설정')}</p>
+        <div class="asks-opt"><span class="asks-lab">${L('Model', '모델')}</span><span class="asks-seg" role="group" aria-label="${L('Model', '모델')}"><button type="button" data-prov="claude">Claude</button><button type="button" data-prov="gpt">GPT</button></span></div>
         <div class="asks-opt"><span class="asks-lab">${L('Answer language', '답변 언어')}</span><span class="asks-seg" role="group" aria-label="${L('Answer language', '답변 언어')}"><button type="button" data-alang="auto">${L('Same as question', '질문 따라')}</button><button type="button" data-alang="ko">한국어</button><button type="button" data-alang="en">English</button></span></div>
         <div class="asks-opt"><span class="asks-lab">${L('Answer length', '답변 길이')}</span><span class="asks-seg" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span></div>
         <p class="asks-sep">${L('Your own key (optional)', '내 키 쓰기(선택)')}</p>
-        <p class="asks-note">${L('Paste your BAZE API key and press Enter. A Claude Sonnet model is applied automatically. The key stays in this browser only.', 'BAZE API 키를 붙여 넣고 Enter 를 누르세요. Claude Sonnet 모델이 자동으로 적용됩니다. 키는 이 브라우저에만 저장됩니다.')}</p>
+        <p class="asks-note">${L('Paste your BAZE API key and press Enter. A Claude Sonnet model is applied automatically (the Model choice above is for the shared key). The key stays in this browser only.', 'BAZE API 키를 붙여 넣고 Enter 를 누르세요. Claude Sonnet 모델이 자동으로 적용됩니다(위 모델 선택은 공용 키에만). 키는 이 브라우저에만 저장됩니다.')}</p>
         <label>BAZE API key<input type="password" name="k" autocomplete="off" spellcheck="false" placeholder="baze_…  then press Enter"></label>
         <p class="asks-st"></p>
         <div class="asks-row end"><button type="button" class="asks-forget">${L('Remove key', '키 지우기')}</button><button value="cancel" formnovalidate>${L('Cancel', '취소')}</button><button value="ok" class="pri">${L('Save', '저장')}</button></div>
@@ -183,6 +186,7 @@
       // 답변 언어·길이: 누르면 바로 적용(저장 단추 필요 없음)
       dlg.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { localStorage.setItem(K_LEN, b.dataset.len); syncOpts(); });
       dlg.querySelectorAll('[data-alang]').forEach(b => b.onclick = () => { localStorage.setItem(K_ALANG, b.dataset.alang); syncOpts(); });
+      dlg.querySelectorAll('[data-prov]').forEach(b => b.onclick = () => { localStorage.setItem(K_PROV, b.dataset.prov); syncOpts(); syncLabel(); });
     }
     const f = dlg.querySelector('form');
     f.k.value = key();
@@ -195,6 +199,7 @@
     if (!dlg) return;
     dlg.querySelectorAll('[data-len]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.len === len())));
     dlg.querySelectorAll('[data-alang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.alang === alang())));
+    dlg.querySelectorAll('[data-prov]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.prov === prov())));
   }
 
 
@@ -259,7 +264,7 @@
     if (s.offline) { mEl.textContent = L('Question server is offline right now', '지금은 질문 서버가 꺼져 있습니다'); syncQuota(); return; }
     if (s.passExpired) { mEl.textContent = L('The passcode period has ended', '암호 사용 기간이 끝났습니다'); syncQuota(); return; }
     if (s.error) { mEl.textContent = L('Shared key unavailable right now (gateway ', '지금은 공용 키를 쓸 수 없습니다(게이트웨이 ') + (s.status || '?') + ')'; syncQuota(); return; }
-    let t = esc((s.model || '').replace(/^claude-/, ''));   // 줄을 한 줄에 맞추려고 '공용 · '·'claude-' 는 뺌(내 키일 때만 '내 키 ·')
+    let t = esc(((prov() === 'gpt' && s.gpt) || s.model || '').replace(/^claude-/, ''));   // 줄을 한 줄에 맞추려고 '공용 · '·'claude-' 는 뺌(내 키일 때만 '내 키 ·')
     mEl.title = L('Shared key', '공용 키');
     if (quota) {
       // 내 몫은 고리(쓴 만큼 참, 남은 10% 미만이면 붉게)와 숫자로, 전체 사용량은 그 옆에 숫자로 바로 보인다.
