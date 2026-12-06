@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207d';
+  const V = '20261207e';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -178,10 +178,10 @@
   P.hidden = true;
   P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
   P.innerHTML = `<div class="askp-grab" aria-hidden="true"></div><div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
-    <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span><button type="button" class="askp-set">${L('Settings', '설정')}</button><button type="button" class="askp-clr">${L('Clear', '지우기')}</button></span></div>
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
     <div class="askp-st" role="status" hidden></div>
+    <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span><button type="button" class="askp-set">${L('Settings', '설정')}</button><button type="button" class="askp-clr">${L('Clear', '지우기')}</button></span></div>
     <form class="askp-pw" hidden><p class="askp-pw-h">${L('Enter the passcode to ask questions', '질문하려면 암호를 입력하세요')}</p><div class="askp-pw-row"><input name="p" autocomplete="off" spellcheck="false" aria-label="${L('Passcode', '암호')}"><button>${L('Unlock', '열기')}</button></div><p class="askp-pw-n">${L('Press Enter. The passcode is already filled in.', 'Enter 를 누르세요. 암호는 이미 입력되어 있습니다.')}</p></form>
     <form class="askp-f"><textarea rows="3" maxlength="1500"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">${L('Use example', '예시 쓰기')}</button><button class="askp-go">${L('Send', '보내기')}</button></div></form>`;
   const qEl = P.querySelector('.askp-q'), log = P.querySelector('.askp-log'), ta = P.querySelector('textarea'), go = P.querySelector('.askp-go'), mEl = P.querySelector('.askp-m'), hint = P.querySelector('.askp-hint'), exB = P.querySelector('.askp-ex');
@@ -379,11 +379,11 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       an.onfinish = () => { done(); an.cancel(); };
     } else done();
   }
-  // 모바일: 창 위쪽(손잡이·제목·버튼 줄)을 아래로 끌면 따라 내려가다가, 충분히(창 높이 25%) 끌었거나 빠르게 튕기면 닫힘,
+  // 모바일: 창 위쪽(손잡이·제목 줄)을 아래로 끌면 따라 내려가다가, 충분히(창 높이 25%) 끌었거나 빠르게 튕기면 닫힘,
   // 아니면 제자리로. 위로 끌면 저항. 대화 영역에는 손대지 않는다(터치 처리기를 달면 스크롤이 버벅임).
   {
     let sy = null, sx = 0, dy = 0, t0 = 0, dir = null;
-    const head = [P.querySelector('.askp-grab'), P.querySelector('.askp-top'), P.querySelector('.askp-sub')];
+    const head = [P.querySelector('.askp-grab'), P.querySelector('.askp-top')];
     const onStart = e => {
       sy = null;
       if (!sheet.matches || e.touches.length > 1) return;   // 두 손가락째는 무시

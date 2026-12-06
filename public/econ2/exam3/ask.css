@@ -149,3 +149,7 @@ article.q.ask-sel{margin-inline:-12px;padding-inline:12px;background:#fdfbfb;bor
 @media (min-width:861px) and (hover:hover){ article.q > :not(.qh){padding-right:72px} }
 /* 정답 표시는 보기 글자 바로 뒤(12px 간격). 보기가 길면 글자가 줄바꿈되고 표시는 그 오른쪽에 남는다 */
 article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-content,1fr)}
+/* 모델·남은 질문·답변 길이·설정·지우기 줄은 입력창 바로 위(제목 줄 아래는 바로 대화) */
+.askp-top{border-bottom:.5px solid var(--hair);padding-bottom:8px}
+.askp-sub{border-bottom:0;border-top:.5px solid var(--hair);padding:7px 12px}
+.askp-ring::after{top:auto;bottom:calc(100% + 6px)}
