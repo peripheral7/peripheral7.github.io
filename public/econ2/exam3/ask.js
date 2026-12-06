@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207e';
+  const V = '20261207h';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -141,7 +141,7 @@
     if (!dlg) {
       dlg = $('dialog', 'askset', `<form method="dialog">
         <p class="asks-h">${L('Ask settings', '질문 설정')}</p>
-        <p class="asks-note">${L('Paste your BAZE API key and press Enter. A Claude Sonnet model is chosen for you. The key stays in this browser only.', 'BAZE API 키를 붙여 넣고 Enter 를 누르세요. Claude Sonnet 모델이 자동으로 골라집니다. 키는 이 브라우저에만 저장됩니다.')}</p>
+        <p class="asks-note">${L('Paste your BAZE API key and press Enter. A Claude Sonnet model is applied automatically. The key stays in this browser only.', 'BAZE API 키를 붙여 넣고 Enter 를 누르세요. Claude Sonnet 모델이 자동으로 적용됩니다. 키는 이 브라우저에만 저장됩니다.')}</p>
         <label>BAZE API key<input type="password" name="k" autocomplete="off" spellcheck="false" placeholder="baze_…  then press Enter"></label>
         <p class="asks-st"></p>
         <div class="asks-row end"><button type="button" class="asks-forget">${L('Remove key', '키 지우기')}</button><button value="cancel" formnovalidate>${L('Cancel', '취소')}</button><button value="ok" class="pri">${L('Save', '저장')}</button></div>
@@ -178,10 +178,10 @@
   P.hidden = true;
   P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
   P.innerHTML = `<div class="askp-grab" aria-hidden="true"></div><div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
+    <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span><button type="button" class="askp-set askp-ic" aria-label="${L('Settings', '설정')}" title="${L('Settings', '설정')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><button type="button" class="askp-clr askp-ic" aria-label="${L('Clear this conversation', '이 대화 지우기')}" title="${L('Clear this conversation', '이 대화 지우기')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></span></div>
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
     <div class="askp-st" role="status" hidden></div>
-    <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span><button type="button" class="askp-set">${L('Settings', '설정')}</button><button type="button" class="askp-clr">${L('Clear', '지우기')}</button></span></div>
     <form class="askp-pw" hidden><p class="askp-pw-h">${L('Enter the passcode to ask questions', '질문하려면 암호를 입력하세요')}</p><div class="askp-pw-row"><input name="p" autocomplete="off" spellcheck="false" aria-label="${L('Passcode', '암호')}"><button>${L('Unlock', '열기')}</button></div><p class="askp-pw-n">${L('Press Enter. The passcode is already filled in.', 'Enter 를 누르세요. 암호는 이미 입력되어 있습니다.')}</p></form>
     <form class="askp-f"><textarea rows="3" maxlength="1500"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">${L('Use example', '예시 쓰기')}</button><button class="askp-go">${L('Send', '보내기')}</button></div></form>`;
   const qEl = P.querySelector('.askp-q'), log = P.querySelector('.askp-log'), ta = P.querySelector('textarea'), go = P.querySelector('.askp-go'), mEl = P.querySelector('.askp-m'), hint = P.querySelector('.askp-hint'), exB = P.querySelector('.askp-ex');
@@ -223,14 +223,15 @@
     return blocked;
   }
   async function syncLabel() {
-    if (own()) { mEl.textContent = L('Your key · ', '내 키 · ') + model(); limEl.hidden = true; if (!busy) go.disabled = false; return; }
+    if (own()) { mEl.textContent = L('Your key · ', '내 키 · ') + model().replace(/^claude-/, ''); limEl.hidden = true; if (!busy) go.disabled = false; return; }
     const s = await getShared();
     if (s.quota && !quota) quota = s.quota;
     if (!s.ready) { mEl.textContent = L('Shared key not set up yet', '공용 키가 아직 설정되지 않았습니다'); syncQuota(); return; }
     if (s.offline) { mEl.textContent = L('Question server is offline right now', '지금은 질문 서버가 꺼져 있습니다'); syncQuota(); return; }
     if (s.passExpired) { mEl.textContent = L('The passcode period has ended', '암호 사용 기간이 끝났습니다'); syncQuota(); return; }
     if (s.error) { mEl.textContent = L('Shared key unavailable right now (gateway ', '지금은 공용 키를 쓸 수 없습니다(게이트웨이 ') + (s.status || '?') + ')'; syncQuota(); return; }
-    let t = L('Shared · ', '공용 · ') + esc(s.model || '');
+    let t = esc((s.model || '').replace(/^claude-/, ''));   // 줄을 한 줄에 맞추려고 '공용 · '·'claude-' 는 뺌(내 키일 때만 '내 키 ·')
+    mEl.title = L('Shared key', '공용 키');
     if (quota) {
       // 남은 양은 절반 이상 썼을 때부터 고리로(호가 남은 비율), 10% 미만이면 붉게. 숫자는 마우스를 올리면 뜬다.
       const part = (who, q) => {
@@ -379,11 +380,11 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       an.onfinish = () => { done(); an.cancel(); };
     } else done();
   }
-  // 모바일: 창 위쪽(손잡이·제목 줄)을 아래로 끌면 따라 내려가다가, 충분히(창 높이 25%) 끌었거나 빠르게 튕기면 닫힘,
+  // 모바일: 창 위쪽(손잡이·제목·설정 줄)을 아래로 끌면 따라 내려가다가, 충분히(창 높이 25%) 끌었거나 빠르게 튕기면 닫힘,
   // 아니면 제자리로. 위로 끌면 저항. 대화 영역에는 손대지 않는다(터치 처리기를 달면 스크롤이 버벅임).
   {
     let sy = null, sx = 0, dy = 0, t0 = 0, dir = null;
-    const head = [P.querySelector('.askp-grab'), P.querySelector('.askp-top')];
+    const head = [P.querySelector('.askp-grab'), P.querySelector('.askp-top'), P.querySelector('.askp-sub')];
     const onStart = e => {
       sy = null;
       if (!sheet.matches || e.touches.length > 1) return;   // 두 손가락째는 무시
@@ -426,7 +427,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   syncLen();
   P.querySelector('.askp-x').onclick = close;
   P.querySelector('.askp-set').onclick = settings;
-  P.querySelector('.askp-clr').onclick = () => { if (busy || !art) return; msgs = []; save(art.id, msgs); render(); art.querySelector('.askb')?.classList.remove('has'); };
+  P.querySelector('.askp-clr').onclick = () => { if (busy || !art) return; msgs = []; save(art.id, msgs); render(); syncHint(); art.querySelector('.askb')?.classList.remove('has'); };   // 지우면 예시 질문이 다시 입력창에
   let enterOnce = false;
   ta.addEventListener('input', syncHint);
   ta.addEventListener('blur', () => { enterOnce = false; });
