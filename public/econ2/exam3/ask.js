@@ -12,7 +12,7 @@
   // 모델: claude(기본) / gpt — 공용 키로 물을 때만(내 키는 Claude)
   const prov = () => localStorage.getItem(K_PROV) === 'gpt' ? 'gpt' : 'claude';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207u';
+  const V = '20261207v';
   const EX = window.ASK_EX || {};
   // 어느 페이지의 문항인지(서버가 그 페이지의 문항·노트를 읽는다). 기본은 이 폴더의 Exam 3 해설, /study/final/ 은 data-page="final"
   const PAGE = document.currentScript?.dataset.page || 'exam3';
@@ -20,8 +20,10 @@
   const KO = (document.documentElement.lang || '').startsWith('ko');
   const L = (en, ko) => KO ? ko : en;
 
-  let notes = null;
-  const getNotes = async () => notes ?? (notes = await fetch('ask-notes.md?v=' + V).then(r => r.ok ? r.text() : ''));
+  // 내 키 모드의 시스템 지시: 강의 노트는 워커 안에만 있어(공개하지 않음) 여기서는 짧은 기본 지시만 쓴다
+  const getNotes = async () => PAGE === 'final'
+    ? 'You are a tutor for Kyung Hee University finance courses (Business Finance, Investment Analysis). Explain the question from the answer key the student pastes, using the course conventions in it. Start with the conclusion in bold, then the reason. Write formulas with ^ and _ (braces for more than one character). Be concise and do not repeat yourself.'
+    : 'You are a tutor for an introductory macroeconomics course (Mankiw, Principles: Ch31 open-economy basics, Ch32 open-economy theory, Ch35 the inflation-unemployment trade-off). Explain the question from the answer key the student pastes. Start with the conclusion in bold, then the causal chain. Be concise and do not repeat yourself.';
   let shared = null;
   // 브라우저 id: 서버가 만들어 서명해 준 값을 받아 둔다(개인 하루 한도를 IP 대신 이걸로 센다 — 학교 와이파이처럼 여럿이 한 IP 를 써도 각자). 개인 정보는 담지 않는다.
   const K_CID = 'econ2.exam3.cid';

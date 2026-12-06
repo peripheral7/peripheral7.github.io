@@ -1,19 +1,22 @@
 // econ-ask — Econ2 Exam3 해설 페이지의 Ask 질문을 BAZE 게이트웨이로 넘기는 프록시.
-// 키(BAZE_API_KEY)는 Worker 시크릿에만 있다. 시스템 프롬프트(ask-notes.md)와 문항 내용(answers.html)은
-// 서버가 사이트에서 직접 읽어 붙이고, 페이지는 문항 id 와 학생 질문만 보낸다. 이전 답변은 서버 서명으로 확인한다.
+// 키(BAZE_API_KEY)는 Worker 시크릿에만 있다. 시스템 프롬프트(notes/*.md, 공개 저장소에 없음 — 워커에 묶여 배포)를 붙이고
+// 문항 내용(answers.html)은 서버가 사이트에서 직접 읽어 붙이고, 페이지는 문항 id 와 학생 질문만 보낸다. 이전 답변은 서버 서명으로 확인한다.
 //  GET  /status  {ready, model, quota:{ip:{used,limit}, all:{used,limit}}}
 //  POST /ask     {qid, pass, messages:[{role, content, sig?}]} → Anthropic Messages SSE + 끝에 econ_sig 이벤트
 //  POST /relay/register  {url} (X-Relay-Key) — 이 Worker 는 KHU 키의 IP 허용 목록에 없어 게이트웨이를 직접 못 부른다.
 //       그래서 허용된 PC 에서 relay/relay.mjs 가 빠른 터널을 열고 주소를 여기에 알린다. 게이트웨이 호출은 그 터널을 거친다.
 //  암호: vars PASS / PASS_UNTIL(이 시각 이후 거절). 페이지에는 기본값으로 미리 들어 있다.
 
+import NOTES_EXAM3 from '../notes/exam3.md';
+import NOTES_FINAL from '../notes/final.md';
+
 const SITE = 'https://peripheral7.github.io/econ2/exam3/';
 const ORIGINS = new Set(['https://peripheral7.github.io', 'http://127.0.0.1:8765', 'http://localhost:3000']);
 const CHAPTER = { t1: 'Ch35', t2: 'Ch31', t3: 'Ch32' };
-// 질문을 받는 페이지들: 페이지는 page 이름만 보내고, 서버가 그 페이지의 문항(HTML)과 노트(ask-notes.md)를 읽는다.
+// 질문을 받는 페이지들: 페이지는 page 이름만 보내고, 서버가 그 페이지의 문항(HTML)을 읽고 그 페이지의 노트를 붙인다.
 const PAGES = {
-  exam3: { base: SITE, file: 'answers.html', re: /^t[123]-q\d{1,2}(-\d)?$/, ch: CHAPTER },   // -1, -2: sub-questions placed after a question (O/X sets, added problems)
-  final: { base: 'https://peripheral7.github.io/study/final/', file: 'index.html', re: /^(bf|ia)-q\d{1,3}(-\d)?$/, ch: { bf: 'Business Finance', ia: 'Investment Analysis' } },
+  exam3: { base: SITE, file: 'answers.html', re: /^t[123]-q\d{1,2}(-\d)?$/, ch: CHAPTER, notes: NOTES_EXAM3 },   // -1, -2: sub-questions placed after a question (O/X sets, added problems)
+  final: { base: 'https://peripheral7.github.io/study/final/', file: 'index.html', re: /^(bf|ia)-q\d{1,3}(-\d)?$/, ch: { bf: 'Business Finance', ia: 'Investment Analysis' }, notes: NOTES_FINAL },
 };
 const chapterOf = qid => { const k = qid.split('-')[0]; for (const P of Object.values(PAGES)) if (P.ch[k]) return P.ch[k]; return ''; };
 const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS = 2000;
@@ -396,7 +399,7 @@ export default {
     const messages = body?.messages;
     const PG = PAGES[String(body?.page || 'exam3')];
     if (!PG || !PG.re.test(qid) || !valid(messages)) return json({ error: 'Question too long or malformed.' }, 400, origin);
-    const [page, notes] = await Promise.all([site(PG.base + PG.file), site(PG.base + 'ask-notes.md')]);
+    const page = await site(PG.base + PG.file), notes = PG.notes;
     const ctx = questionText(page, qid);
     if (!ctx || !notes) return json({ error: 'Unknown question.' }, 400, origin);
     if (!(await signedHistory(env, qid, messages))) return json({ error: 'This conversation could not be verified. Clear it and ask again.', code: 'sig' }, 400, origin);

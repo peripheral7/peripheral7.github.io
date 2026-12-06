@@ -36,3 +36,9 @@ namespace_id = "3108"
 binding = "DB"
 database_name = "econ-ask"
 database_id = "2d1a5ed6-0779-4613-80a3-6e13ddcfeabf"
+
+# Ask 노트(notes/*.md)를 문자열로 묶음 — 저장소에는 없고(.gitignore) 배포할 때 이 PC 의 파일이 들어간다
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true

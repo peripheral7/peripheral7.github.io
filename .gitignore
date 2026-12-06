@@ -39,3 +39,6 @@ tools/location-compare/server/.work/
 tools/location-compare/server/cache/
 tools/location-compare/server/.usage.json
 tools/location-compare/server/server.log
+
+# Ask 노트(시스템 프롬프트): 공개 저장소에 올리지 않고 워커에만 묶어 배포(wrangler deploy). 사본은 desktop\! ECON II\Ask Notes
+workers/econ-ask/notes/
