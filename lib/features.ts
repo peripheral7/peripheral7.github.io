@@ -6,7 +6,6 @@
 export type Feature = { label: string; href: string }
 
 export const FEATURES: Feature[] = [
-  { label: "커피 레시피", href: "/coffee/" },
   { label: "슬라이드", href: "/slides/" },
   { label: "Econ2 Exam2 TA Session", href: "/econ2/" },
   { label: "Econ 2 Interactive", href: "/econ2/graphs/" },
