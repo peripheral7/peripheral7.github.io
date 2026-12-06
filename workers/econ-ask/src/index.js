@@ -12,8 +12,8 @@ const ORIGINS = new Set(['https://peripheral7.github.io', 'http://127.0.0.1:8765
 const CHAPTER = { t1: 'Ch35', t2: 'Ch31', t3: 'Ch32' };
 // 질문을 받는 페이지들: 페이지는 page 이름만 보내고, 서버가 그 페이지의 문항(HTML)과 노트(ask-notes.md)를 읽는다.
 const PAGES = {
-  exam3: { base: SITE, file: 'answers.html', re: /^t[123]-q\d{1,2}$/, ch: CHAPTER },
-  final: { base: 'https://peripheral7.github.io/study/final/', file: 'index.html', re: /^(bf|ia)-q\d{1,3}$/, ch: { bf: 'Business Finance', ia: 'Investment Analysis' } },
+  exam3: { base: SITE, file: 'answers.html', re: /^t[123]-q\d{1,2}(-\d)?$/, ch: CHAPTER },   // -1, -2: sub-questions placed after a question (O/X sets, added problems)
+  final: { base: 'https://peripheral7.github.io/study/final/', file: 'index.html', re: /^(bf|ia)-q\d{1,3}(-\d)?$/, ch: { bf: 'Business Finance', ia: 'Investment Analysis' } },
 };
 const chapterOf = qid => { const k = qid.split('-')[0]; for (const P of Object.values(PAGES)) if (P.ch[k]) return P.ch[k]; return ''; };
 const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS = 2000;
