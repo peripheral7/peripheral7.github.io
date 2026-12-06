@@ -477,22 +477,86 @@ function BrandTile({ controls }: { controls: BrandControls }) {
   )
 }
 
+// 누르면 뒤 화면을 흐리게 덮고 사진을 가운데 크게 띄운다. Esc · 바깥 누르기 · 닫기 단추로 닫는다.
 function HeroTile() {
+  const [open, setOpen] = useState(false)
   return (
-    <figure className="relative h-full w-full bg-[var(--b-soft)]">
-      <Image
-        src="/images/hero-tree.jpg"
-        alt="저녁 하늘 아래 숲 위로 가지를 뻗은 나무"
-        fill
-        priority
-        sizes="(max-width: 1024px) 100vw, 34vw"
-        className="object-cover"
-      />
-      <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/45 to-transparent px-4 pb-3 pt-12 text-[0.75rem] text-white/90 tabular-nums">
-        <span>2023.10.09</span>
-        <span>Fig. 1</span>
-      </figcaption>
-    </figure>
+    <>
+      <button
+        type="button"
+        data-tile-action
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-label="나무 사진 크게 보기"
+        className={`${tileLink} cursor-zoom-in bg-[var(--b-soft)] text-left`}
+      >
+        <Image
+          src="/images/hero-tree.jpg"
+          alt="저녁 하늘 아래 숲 위로 가지를 뻗은 나무"
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 34vw"
+          className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+        <span className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/45 to-transparent px-4 pb-3 pt-12 text-[0.75rem] text-white/90 tabular-nums">
+          <span>2023.10.09</span>
+          <span className="grid [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:text-right [&>*]:transition-opacity [&>*]:duration-200">
+            <span className="group-hover:opacity-0">Fig. 1</span>
+            <span aria-hidden className="opacity-0 group-hover:opacity-100">크게 보기 ↗</span>
+          </span>
+        </span>
+      </button>
+      <PhotoZoom open={open} onClose={() => setOpen(false)} src="/images/hero-tree.jpg" alt="저녁 하늘 아래 숲 위로 가지를 뻗은 나무" />
+    </>
+  )
+}
+
+function PhotoZoom({ open, onClose, src, alt }: { open: boolean; onClose: () => void; src: string; alt: string }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const [closing, setClosing] = useState(false)
+
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) {
+      setClosing(false)
+      d.showModal()
+    } else if (!open && d.open) {
+      setClosing(true)
+      const t = setTimeout(() => {
+        d.close()
+        setClosing(false)
+      }, 180)
+      return () => clearTimeout(t)
+    }
+  }, [open])
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label="나무 사진 크게 보기"
+      data-closing={closing || undefined}
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      // 사진 바깥 어디를 눌러도 닫힌다(사진을 눌러도 닫힌다 — 확대 창에서 할 일이 닫기뿐이라)
+      onClick={onClose}
+      className="bento-zoom"
+    >
+      {/* 1000×1500 세로 사진: 화면 높이 88% · 폭 92% 안에서 비율대로 */}
+      <img src={src} alt={alt} className="bento-zoom-img" />
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="닫기"
+        className="bento-press fixed right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/85 text-black/70 shadow-md hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden>
+          <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </button>
+    </dialog>
   )
 }
 
@@ -550,8 +614,9 @@ function SepaTile() {
 function FeaturesTile() {
   return (
     <nav aria-labelledby="feat-title" className="flex h-full w-full flex-col justify-between gap-3 bg-[var(--b-tile)] p-4 sm:p-5">
-      <h2 id="feat-title" className="text-xs font-medium text-[var(--b-mute)]">기능모음</h2>
-      <ul className="grid">
+      <h2 id="feat-title" className="shrink-0 text-xs font-medium text-[var(--b-mute)]">기능모음</h2>
+      {/* 항목이 칸보다 길면 목록만 안에서 스크롤된다(페이지로 스크롤이 넘어가지 않게 overscroll-contain) */}
+      <ul className="bento-feat-list grid min-h-0 overflow-y-auto overscroll-contain">
         {FEATURES.map((f) => (
           <li key={f.href}>
             <a
