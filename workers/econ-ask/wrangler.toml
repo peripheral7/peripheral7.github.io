@@ -6,6 +6,8 @@ compatibility_date = "2026-09-01"
 MODEL = "claude-sonnet-5-5"
 PASS = "econ2"
 PASS_UNTIL = "2026-12-13T00:00:00+09:00"
+# 이 시각 전까지 늘린 하루 한도(1인 60·같은 네트워크 300·전체 1500), 이후 40·200·600
+BOOST_UNTIL = "2026-12-10T00:00:00+09:00"
 
 [[ratelimits]]
 name = "LIMIT"
@@ -13,6 +15,14 @@ namespace_id = "3107"
 
   [ratelimits.simple]
   limit = 8
+  period = 60
+
+[[ratelimits]]
+name = "LIMIT_NET"
+namespace_id = "3108"
+
+  [ratelimits.simple]
+  limit = 40
   period = 60
 
 

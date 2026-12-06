@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207j';
+  const V = '20261207k';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -15,7 +15,9 @@
   let notes = null;
   const getNotes = async () => notes ?? (notes = await fetch('ask-notes.md?v=' + V).then(r => r.ok ? r.text() : ''));
   let shared = null;
-  const getShared = async () => shared ?? (shared = await fetch(PROXY + '/status').then(r => r.json()).catch(() => ({ ready: false })));
+  // 브라우저마다 임의 id 하나(개인 하루 한도를 IP 대신 이걸로 센다 — 같은 와이파이를 여럿이 써도 각자). 개인 정보는 담지 않는다.
+  const cid = () => { let v = localStorage.getItem('econ2.exam3.cid'); if (!v) { v = crypto.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)); localStorage.setItem('econ2.exam3.cid', v); } return v; };
+  const getShared = async () => shared ?? (shared = await fetch(PROXY + '/status?cid=' + encodeURIComponent(cid())).then(r => r.json()).catch(() => ({ ready: false })));
 
   const $ = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -100,7 +102,7 @@
           messages: msgs.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\n${context(a)}\n"""\n\nMy question: ${m.content}` })) }),
       });
     } else {
-      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qid: a.id, pass: pass(), len: len(), messages: msgs }) });
+      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qid: a.id, pass: pass(), cid: cid(), len: len(), messages: msgs }) });
     }
     const qh = res.headers.get('x-quota');
     if (qh) { try { onEvent('quota', JSON.parse(qh)); } catch {} }
@@ -208,12 +210,16 @@
   let art = null, msgs = [], busy = false, ctrl = null, quota = null;
 
   const left = q => q ? Math.max(0, q.limit - q.used) : null;
-  const IP_TXT = () => quota ? quota.ip.used + '/' + quota.ip.limit + L(' used by you today', ' 오늘 내가 사용') : L('40 questions per person', '1인 40회');
-  const ALL_TXT = () => quota ? quota.all.used + '/' + quota.all.limit + L(' used by all visitors today', ' 오늘 전체 사용') : L('600 questions for everyone', '전체 600회');
+  const IP_TXT = () => quota ? quota.ip.used + '/' + quota.ip.limit + L(' used by you today', ' 오늘 내가 사용') : L('your daily limit', '개인 하루 한도');
+  const ALL_TXT = () => quota ? quota.all.used + '/' + quota.all.limit + L(' used by all visitors today', ' 오늘 전체 사용') : L("everyone's daily limit", '전체 하루 한도');
   function syncQuota() {
-    const blocked = !own() && quota && (left(quota.ip) === 0 || left(quota.all) === 0);
+    const netFull = !!quota?.net && left(quota.net) === 0;
+    const blocked = !own() && quota && (left(quota.ip) === 0 || left(quota.all) === 0 || netFull);
     limEl.hidden = !blocked;
-    if (blocked) limEl.innerHTML = KO ? (left(quota.all) === 0
+    if (blocked && netFull && left(quota.all) > 0 && left(quota.ip) > 0) limEl.innerHTML = KO
+      ? `<b>한도 도달: 같은 네트워크 하루 한도.</b> 지금 쓰는 와이파이·인터넷 연결에서 오늘 ${quota.net.limit}회를 다 썼습니다(여러 사람이 같은 연결을 쓰면 함께 셉니다). 다른 연결(휴대폰 데이터 등)에서는 질문할 수 있습니다. 오전 9시(KST)에 초기화됩니다. <a href="#" class="askp-limset">설정</a>에서 개인 BAZE 키로도 계속 질문할 수 있습니다.`
+      : `<b>Limit reached: this network's daily limit.</b> Your Wi-Fi or connection has used today's ${quota.net.limit} questions (people on the same connection share it). You can still ask from another connection such as mobile data. It resets at 09:00 KST. You can also ask with your own BAZE key in <a href="#" class="askp-limset">Settings</a>.`;
+    else if (blocked) limEl.innerHTML = KO ? (left(quota.all) === 0
       ? `<b>한도 도달: 전체 하루 한도.</b> 오늘 모든 방문자가 함께 쓰는 ${quota.all.limit}회를 다 써서 초기화 전까지 아무도 질문할 수 없습니다. 내 사용: ${quota.ip.used}/${quota.ip.limit}.`
       : `<b>한도 도달: 개인 하루 한도.</b> 오늘 내 질문 ${quota.ip.limit}회를 다 썼습니다. 다른 사람은 아직 질문할 수 있습니다(전체 ${left(quota.all)}회 남음).`) + ' 두 한도 모두 오전 9시(KST)에 초기화됩니다. <a href="#" class="askp-limset">설정</a>에서 개인 BAZE 키로는 계속 질문할 수 있습니다.' : (left(quota.all) === 0
       ? `<b>Limit reached: everyone's daily total.</b> All visitors together have used today's ${quota.all.limit} questions, so no one can ask until the reset. Your own count: ${quota.ip.used}/${quota.ip.limit}.`
@@ -240,7 +246,7 @@
         const tip = KO ? `${who}: 오늘 ${n}/${q.limit}회 남음` : `${who}: ${n}/${q.limit} left today`;
         return ` · <span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/></svg></span>`;
       };
-      const extra = part(L('You', '나'), quota.ip) + part(L('Everyone', '전체'), quota.all);
+      const extra = part(L('You', '나'), quota.ip) + (quota.net ? part(L('Network', '네트워크'), quota.net) : '') + part(L('Everyone', '전체'), quota.all);
       if (extra) t += extra;
     }
     mEl.innerHTML = t;
@@ -462,6 +468,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   function explain(err) {
     if (err.name === 'AbortError') return '';
     if (err.code === 'ip') return L('Limit reached: your personal daily limit (', '한도 도달: 개인 하루 한도(') + IP_TXT() + L('). It resets at 09:00 KST.', '). 오전 9시(KST)에 초기화됩니다.');
+    if (err.code === 'net') return L("Limit reached: this network's daily limit (people on the same Wi-Fi share it). Try another connection such as mobile data; it resets at 09:00 KST.", '한도 도달: 같은 네트워크 하루 한도(같은 와이파이를 쓰는 사람들이 함께 셉니다). 휴대폰 데이터 등 다른 연결로는 질문할 수 있고, 오전 9시(KST)에 초기화됩니다.');
     if (err.code === 'all') return L("Limit reached: everyone's daily total (", '한도 도달: 전체 하루 한도(') + ALL_TXT() + L('). It resets at 09:00 KST.', '). 오전 9시(KST)에 초기화됩니다.');
     if (err.code === 'minute') return L('Limit reached: per-minute limit. Each person can send up to 8 questions a minute. Wait a moment, then press Send again. Your daily count is not affected.', '한도 도달: 분당 한도. 한 사람당 1분에 8번까지 보낼 수 있습니다. 잠시 뒤 다시 보내기를 누르세요. 하루 횟수는 줄지 않습니다.');
     if (err.code === 'sig') return err.message;
@@ -529,7 +536,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
         if (!ta.value) ta.value = q;
       }
       if (err.code === 'pass' || err.code === 'pass_expired') { localStorage.removeItem(K_PASS); msgs.length && msgs[msgs.length - 1].role === 'user' && msgs.pop(); ta.value = q; syncLock(err.message); status(''); }
-      else if (err.code === 'ip' || err.code === 'all') status(''); else status(aborted ? L('Stopped. Your question is back in the box — press Send to try again.', '멈췄습니다. 질문은 입력창에 돌려 두었습니다 — 다시 보내려면 보내기를 누르세요.') : L('Something went wrong. Your question is back in the box — press Send to try again.', '문제가 생겼습니다. 질문은 입력창에 돌려 두었습니다 — 다시 보내려면 보내기를 누르세요.'), 'err');
+      else if (err.code === 'ip' || err.code === 'all' || err.code === 'net') status(''); else status(aborted ? L('Stopped. Your question is back in the box — press Send to try again.', '멈췄습니다. 질문은 입력창에 돌려 두었습니다 — 다시 보내려면 보내기를 누르세요.') : L('Something went wrong. Your question is back in the box — press Send to try again.', '문제가 생겼습니다. 질문은 입력창에 돌려 두었습니다 — 다시 보내려면 보내기를 누르세요.'), 'err');
       syncHint();
     }
     clearInterval(tick);

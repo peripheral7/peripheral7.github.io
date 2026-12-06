@@ -11,7 +11,10 @@ const SITE = 'https://peripheral7.github.io/econ2/exam3/';
 const ORIGINS = new Set(['https://peripheral7.github.io', 'http://127.0.0.1:8765', 'http://localhost:3000']);
 const CHAPTER = { t1: 'Ch35', t2: 'Ch31', t3: 'Ch32' };
 const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS = 2000;
-const IP_DAY = 40, ALL_DAY = 600;
+// 하루 한도. 개인 = 브라우저(페이지가 만든 임의 id) 기준 — 학교·기숙사 와이파이처럼 여럿이 한 IP 를 써도 각자 센다.
+// 같은 IP(네트워크) 한도는 남용 상한으로만 둔다. vars BOOST_UNTIL 전까지는 늘린 한도(시험 전 기간).
+const LIM_NORMAL = { me: 40, net: 200, all: 600 }, LIM_BOOST = { me: 60, net: 300, all: 1500 };
+const lim = env => { const t = Date.parse(env.BOOST_UNTIL || ''); return t && Date.now() < t ? LIM_BOOST : LIM_NORMAL; };
 // 답변 길이(페이지의 짧게/자세히): 노트(캐시) 뒤에 붙는 짧은 지시. 기본은 짧게.
 const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
 const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
@@ -112,6 +115,8 @@ function same(a, b) {
 }
 // IP 는 원래 값 대신 해시로만 센다(D1 에 IP 를 남기지 않음)
 const ipHash = async (env, ip) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('econ-ask-ip:' + (env.RELAY_SECRET || '') + ':' + ip))))).slice(0, 22);
+// 브라우저 id(페이지가 localStorage 에 만든 임의 값)가 없거나 이상하면 IP 해시로 대신한다
+const whoOf = async (env, ip, cid) => { const net = await ipHash(env, ip); return { net, me: /^[A-Za-z0-9-]{16,64}$/.test(cid || '') ? (await ipHash(env, 'cid:' + cid)) : net }; };
 // 이틀 지난 한도 기록 지우기(요청 100번에 한 번꼴)
 const sweep = env => { const old = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
   return env.DB.prepare("DELETE FROM quota WHERE substr(k, instr(k, ':') + 1, 10) < ?1").bind(old).run().catch(e => console.error('sweep', e.message)); };
@@ -147,21 +152,21 @@ function signStream(env, qid, body) {
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
-async function usage(env, ip) {
-  const d = today();
-  const rows = (await env.DB.prepare('SELECT k, n FROM quota WHERE k IN (?1, ?2)').bind('all:' + d, 'ip:' + d + ':' + ip).all()).results || [];
+// who = { me: 브라우저 id 해시, net: IP 해시 }. 응답의 quota.ip 는 '나'(브라우저) 한도 — 페이지가 이 이름으로 읽는다.
+const qkeys = (d, who) => ['all:' + d, 'id:' + d + ':' + who.me, 'ip:' + d + ':' + who.net];
+async function usage(env, who) {
+  const d = today(), [ka, km, kn] = qkeys(d, who), L = lim(env);
+  const rows = (await env.DB.prepare('SELECT k, n FROM quota WHERE k IN (?1, ?2, ?3)').bind(ka, km, kn).all()).results || [];
   const get = k => rows.find(r => r.k === k)?.n || 0;
-  return { ip: { used: get('ip:' + d + ':' + ip), limit: IP_DAY }, all: { used: get('all:' + d), limit: ALL_DAY } };
+  return { ip: { used: get(km), limit: L.me }, net: { used: get(kn), limit: L.net }, all: { used: get(ka), limit: L.all } };
 }
-async function refund(env, ip) {
-  const d = today();
-  await env.DB.batch(['all:' + d, 'ip:' + d + ':' + ip].map(k => env.DB.prepare('UPDATE quota SET n = MAX(n - 1, 0) WHERE k = ?1').bind(k)));
+async function refund(env, who) {
+  await env.DB.batch(qkeys(today(), who).map(k => env.DB.prepare('UPDATE quota SET n = MAX(n - 1, 0) WHERE k = ?1').bind(k)));
 }
-async function bump(env, ip) {
-  const d = today();
+async function bump(env, who) {
   const up = k => env.DB.prepare('INSERT INTO quota (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(k).first('n');
-  const [all, mine] = await Promise.all([up('all:' + d), up('ip:' + d + ':' + ip)]);
-  return { ip: { used: mine, limit: IP_DAY }, all: { used: all, limit: ALL_DAY } };
+  const [all, me, net] = await Promise.all(qkeys(today(), who).map(up)), L = lim(env);
+  return { ip: { used: me, limit: L.me }, net: { used: net, limit: L.net }, all: { used: all, limit: L.all } };
 }
 
 // 어떤 문항을 어려워하는지: 문항·날짜별 질문 수만 센다(질문 내용·IP 는 남기지 않음). n = 보낸 질문 수, t = 새로 시작한 대화 수.
@@ -218,7 +223,7 @@ export default {
     if (pathname === '/status' && req.method === 'GET') {
       if (!env.BAZE_API_KEY) return json({ ready: false }, 200, origin);
       const ps = passState(env);
-      const [relay, quota] = await Promise.all([env.DB ? relayUrl(env) : '', env.DB ? usage(env, await ipHash(env, ip)) : null]);
+      const [relay, quota] = await Promise.all([env.DB ? relayUrl(env) : '', env.DB ? usage(env, await whoOf(env, ip, new URL(req.url).searchParams.get('cid'))) : null]);
       const model = relay ? await getModel(env) : '';
       return json({ ready: true, model, quota, passUntil: ps.until, passExpired: ps.expired, offline: !relay, ...(relay && !model ? { error: 'gateway_unavailable', status: modelErr } : {}) }, 200, origin);
     }
@@ -244,7 +249,10 @@ export default {
     const ps = passState(env);
     if (!same(body?.pass, env.PASS)) return json({ error: 'That passcode is not right. Check it and press Enter again.', code: 'pass' }, 401, origin);
     if (ps.expired) return json({ error: 'This passcode has expired. Ask the site owner for a new one.', code: 'pass_expired' }, 403, origin);
-    if (!(await env.LIMIT.limit({ key: ip })).success) return json({ error: 'Too many questions in a minute. Wait a moment and try again.', code: 'minute' }, 429, origin);
+    const who = await whoOf(env, ip, String(body?.cid || ''));
+    // 분당 한도: 브라우저마다 8회, 같은 IP 전체는 40회(여럿이 한 와이파이를 써도 서로 막지 않게)
+    if (!(await env.LIMIT.limit({ key: 'm:' + who.me })).success) return json({ error: 'Too many questions in a minute. Wait a moment and try again.', code: 'minute' }, 429, origin);
+    if (env.LIMIT_NET && !(await env.LIMIT_NET.limit({ key: 'n:' + who.net })).success) return json({ error: 'Too many questions from this network in a minute. Wait a moment and try again.', code: 'minute' }, 429, origin);
 
     const qid = String(body?.qid || '');
     const messages = body?.messages;
@@ -257,14 +265,17 @@ export default {
     if (!(await relayUrl(env))) return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin);
     const model = await getModel(env);
     if (!model) return json({ error: 'The AI gateway is not accepting the shared key right now (status ' + (modelErr || 'unknown') + '). Please tell the site owner.', code: 'gateway' }, 502, origin);
-    const ih = await ipHash(env, ip);
     if (Math.random() < 0.01) ec.waitUntil(sweep(env));
-    const pre = await usage(env, ih);
-    if (pre.all.used >= ALL_DAY) return json({ error: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.', code: 'all', quota: pre }, 429, origin);
-    if (pre.ip.used >= IP_DAY) return json({ error: `You have used all ${IP_DAY} questions for today. It resets at 09:00 KST.`, code: 'ip', quota: pre }, 429, origin);
-    const quota = await bump(env, ih);
-    if (quota.all.used > ALL_DAY) return json({ error: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.', code: 'all', quota }, 429, origin);
-    if (quota.ip.used > IP_DAY) return json({ error: `You have used all ${IP_DAY} questions for today. It resets at 09:00 KST.`, code: 'ip', quota }, 429, origin);
+    const over = q => q.all.used > q.all.limit ? 'all' : q.net.used > q.net.limit ? 'net' : q.ip.used > q.ip.limit ? 'ip' : '';
+    const MSG = { all: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.',
+      net: 'Your network (the same Wi-Fi or connection) has used its daily limit. It resets at 09:00 KST.',
+      ip: 'You have used all your questions for today. It resets at 09:00 KST.' };
+    const pre = await usage(env, who);
+    const full = pre.all.used >= pre.all.limit ? 'all' : pre.net.used >= pre.net.limit ? 'net' : pre.ip.used >= pre.ip.limit ? 'ip' : '';
+    if (full) return json({ error: MSG[full], code: full, quota: pre }, 429, origin);
+    const quota = await bump(env, who);
+    const o = over(quota);
+    if (o) { await refund(env, who); return json({ error: MSG[o], code: o, quota }, 429, origin); }
 
     const msgs = messages.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\nChapter: ${CHAPTER[qid.slice(0, 2)]}\n${ctx}\n"""\n\nMy question: ${m.content}` }));
     const up = await gw(env, '/claude/v1/messages', {
@@ -273,9 +284,9 @@ export default {
       body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: [{ type: 'text', text: notes, cache_control: { type: 'ephemeral' } }, { type: 'text', text: body?.len === 'long' ? LEN_LONG : LEN_SHORT }], messages: msgs }),
     });
     const qh = { 'x-quota': JSON.stringify(quota) };
-    if (!up) { await refund(env, ih); return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin, qh); }
+    if (!up) { await refund(env, who); return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin, qh); }
     if (!up.ok) {
-      await refund(env, ih);
+      await refund(env, who);
       console.error('gateway', up.status, (await up.text()).slice(0, 300));
       const busy = up.status === 429 || up.status >= 500;
       return json({ error: busy ? 'The AI service is busy right now. Try again in a minute.' : `The AI gateway refused the request (status ${up.status}). Please tell the site owner.`, code: 'gateway', status: up.status }, 502, origin, qh);
