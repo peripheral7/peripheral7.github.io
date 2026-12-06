@@ -12,7 +12,7 @@ const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS 
 const IP_DAY = 40, ALL_DAY = 600;
 
 const cache = { notes: ['', 0], page: ['', 0] };
-let autoModel = '', modelErr = '';
+let autoModel = '', modelErr = 0;
 
 const cors = origin => ({
   'Access-Control-Allow-Origin': ORIGINS.has(origin) ? origin : 'https://peripheral7.github.io',
@@ -54,7 +54,7 @@ async function getModel(env) {
   if (env.MODEL) return env.MODEL;
   if (autoModel) return autoModel;
   const r = await fetch(GW + '/models/', { headers: { 'x-api-key': env.BAZE_API_KEY } });
-  if (!r.ok) { modelErr = 'models ' + r.status + ': ' + (await r.text()).slice(0, 160); return ''; }
+  if (!r.ok) { modelErr = r.status; console.error('models', r.status, (await r.text()).slice(0, 300)); return ''; }
   const j = await r.json();
   const ids = (Array.isArray(j) ? j : (j.data || j.models || [])).map(m => typeof m === 'string' ? m : (m.id || m.name)).filter(Boolean);
   const v = id => (id.match(/\d+/g) || []).map(Number);
@@ -135,7 +135,7 @@ export default {
     if (pathname === '/status' && req.method === 'GET') {
       if (!env.BAZE_API_KEY) return json({ ready: false }, 200, origin);
       const [model, quota] = await Promise.all([getModel(env), env.DB ? usage(env, ip) : null]);
-      return json({ ready: true, model, quota, ...(model ? {} : { error: modelErr }) }, 200, origin);
+      return json({ ready: true, model, quota, ...(model ? {} : { error: 'gateway_unavailable', status: modelErr }) }, 200, origin);
     }
     if (pathname !== '/ask' || req.method !== 'POST') return json({ error: 'not found' }, 404, origin);
     if (!ORIGINS.has(origin)) return json({ error: 'origin not allowed' }, 403, origin);
@@ -154,7 +154,7 @@ export default {
     if (!(await signedHistory(env, qid, messages))) return json({ error: 'This conversation could not be verified. Clear it and ask again.', code: 'sig' }, 400, origin);
 
     const model = await getModel(env);
-    if (!model) return json({ error: 'The gateway refused the shared key (' + (modelErr || 'no model') + ').', code: 'gateway' }, 502, origin);
+    if (!model) return json({ error: 'The AI gateway is not accepting the shared key right now (status ' + (modelErr || 'unknown') + '). Please tell the site owner.', code: 'gateway' }, 502, origin);
     const pre = await usage(env, ip);
     if (pre.all.used >= ALL_DAY) return json({ error: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.', code: 'all', quota: pre }, 429, origin);
     if (pre.ip.used >= IP_DAY) return json({ error: `You have used all ${IP_DAY} questions for today. It resets at 09:00 KST.`, code: 'ip', quota: pre }, 429, origin);
@@ -171,9 +171,9 @@ export default {
     const qh = { 'x-quota': JSON.stringify(quota) };
     if (!up.ok) {
       await refund(env, ip);
-      let t = await up.text();
-      try { const j = JSON.parse(t); t = j.error?.message || j.detail?.message || t; } catch {}
-      return json({ error: `Gateway ${up.status}: ${String(t).slice(0, 200)}`, code: 'gateway' }, up.status === 401 ? 502 : up.status, origin, qh);
+      console.error('gateway', up.status, (await up.text()).slice(0, 300));
+      const busy = up.status === 429 || up.status >= 500;
+      return json({ error: busy ? 'The AI service is busy right now. Try again in a minute.' : `The AI gateway refused the request (status ${up.status}). Please tell the site owner.`, code: 'gateway', status: up.status }, 502, origin, qh);
     }
     const h = new Headers({ ...cors(origin), ...qh });
     h.set('content-type', up.headers.get('content-type') || 'text/event-stream');
