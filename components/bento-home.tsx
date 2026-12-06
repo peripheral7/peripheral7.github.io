@@ -5,11 +5,10 @@
 // - "배치 바꾸기"를 켜면 칸을 끌어 다른 칸에 놓아 서로 자리를 바꾼다(휴대폰은 길게 눌러 끈다). 배치는 이 브라우저의 localStorage 에만 저장된다.
 // - 사진 글(갤러리)은 기본 배치에서 작은 칸에 둔다. 큰 칸으로 끌어 놓으면 크게 보인다.
 // - Playlist 는 페이지를 옮기지 않고 이 화면 위에 창(<dialog>)으로 연다. /playlist 페이지는 바로가기용으로 그대로 둔다.
-// - 색은 두 벌: Magpie(물까치 로고의 푸른 회색, 기본) · Noir(검정·노랑). 색 옆 조절 단추로 칸 사이 여백과 모서리 둥글기를 바꾼다.
+// - 색은 Noir(검정·노랑) 하나로 고정, 여백·모서리도 고정(SHAPE).
 
 import Image from "next/image"
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { createPortal } from "react-dom"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
   DndContext,
   DragOverlay,
@@ -26,21 +25,12 @@ import type { Post } from "@/lib/posts"
 import { FEATURES } from "@/lib/features"
 
 const STORAGE_KEY = "home-bento-layout-v2"
-const THEME_KEY = "home-bento-theme-v1"
 const PLAYLIST_ID = "05-playlist"
 const SPOTIFY_SRC =
   "https://open.spotify.com/embed/playlist/4RuCo76AS11MiS9cpbnEqP?utm_source=generator&theme=0&si=38fb8c4cc6f04b79"
 
-const THEMES = [
-  { id: "magpie", name: "Magpie", swatch: "#3d6a96" },
-  { id: "noir", name: "Noir", swatch: "#ffd400" },
-] as const
-const SHAPE_KEY = "home-bento-shape-v1"
-type Shape = { gap: number; radius: number }
-const DEFAULT_SHAPE: Shape = { gap: 8, radius: 6 }
-const GAP_MAX = 24
-const RADIUS_MAX = 28
-type ThemeId = (typeof THEMES)[number]["id"]
+// 색 · 여백 · 모서리는 고정(2026-12-06): Noir(검정·노랑), 여백 8px, 모서리 0. 조절 단추는 없앴다.
+const SHAPE = { gap: 8, radius: 0 }
 
 // 칸 이름 = grid-area 이름. size 는 그 칸에 들어간 글을 얼마나 자세히 그릴지 정한다.
 const SLOTS = ["brand", "p1", "p2", "magpie", "hero", "big", "sepa", "p3", "feat"] as const
@@ -74,8 +64,6 @@ export function BentoHome({ posts }: { posts: Post[] }) {
   const def = useMemo(() => defaultLayout(posts), [posts])
   const [layout, setLayout] = useState<Layout>(def)
   const [editing, setEditing] = useState(false)
-  const [theme, setTheme] = useState<ThemeId>("magpie")
-  const [shape, setShape] = useState<Shape>(DEFAULT_SHAPE)
   const [activeSlot, setActiveSlot] = useState<Slot | null>(null)
   const [playlistOpen, setPlaylistOpen] = useState(false)
 
@@ -83,12 +71,6 @@ export function BentoHome({ posts }: { posts: Post[] }) {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null")
       if (isValidLayout(saved, def)) setLayout(saved)
-      const t = localStorage.getItem(THEME_KEY)
-      if (THEMES.some((x) => x.id === t)) setTheme(t as ThemeId)
-      const sh = JSON.parse(localStorage.getItem(SHAPE_KEY) ?? "null")
-      if (sh && typeof sh.gap === "number" && typeof sh.radius === "number") {
-        setShape({ gap: Math.min(GAP_MAX, Math.max(0, sh.gap)), radius: Math.min(RADIUS_MAX, Math.max(0, sh.radius)) })
-      }
     } catch {}
   }, [def])
 
@@ -115,33 +97,22 @@ export function BentoHome({ posts }: { posts: Post[] }) {
     localStorage.removeItem(STORAGE_KEY)
     setLayout(def)
   }
-  function changeShape(next: Shape) {
-    localStorage.setItem(SHAPE_KEY, JSON.stringify(next))
-    setShape(next)
-  }
-  function pickTheme(t: ThemeId) {
-    localStorage.setItem(THEME_KEY, t)
-    setTheme(t)
-  }
 
   const postById = useMemo(() => new Map(posts.map((p) => [`post:${p.id}`, p])), [posts])
   const playlist = posts.find((p) => p.id === PLAYLIST_ID)
-  const controlProps = { editing, theme, shape, onEdit: () => setEditing((v) => !v), onReset: reset, onTheme: pickTheme, onShape: changeShape }
-  const controls = { edit: <Controls part="edit" {...controlProps} />, style: <Controls part="style" {...controlProps} /> }
   const tileFor = (slot: Slot) => (
     <Tile
       tileId={layout[slot]}
       size={SLOT_SIZE[slot]}
       post={postById.get(layout[slot])}
-      controls={controls}
       onOpenPlaylist={() => setPlaylistOpen(true)}
     />
   )
 
   return (
     <main
-      className={`bento bento-${theme} min-h-svh bg-[var(--b-page)] p-[var(--b-gap)] text-[var(--b-ink)]`}
-      style={{ ["--b-gap" as string]: `${shape.gap}px`, ["--b-radius" as string]: `${shape.radius}px` }}
+      className={`bento bento-noir min-h-svh bg-[var(--b-page)] p-[var(--b-gap)] text-[var(--b-ink)]`}
+      style={{ ["--b-gap" as string]: `${SHAPE.gap}px`, ["--b-radius" as string]: `${SHAPE.radius}px` }}
     >
       <h1 className="sr-only">Field File</h1>
 
@@ -185,169 +156,6 @@ function Cell({ slot, editing, children }: { slot: Slot; editing: boolean; child
     >
       {children}
     </div>
-  )
-}
-
-// 브랜드 칸 도구 두 묶음: part="edit" 배치 바꾸기 · 처음대로(왼쪽 위), part="style" 색 두 벌 · 여백/모서리 조절(오른쪽 아래).
-// 끄는 중에도 눌리도록 pointerdown 이 칸으로 올라가지 않게 막는다.
-function Controls({
-  part, editing, theme, shape, onEdit, onReset, onTheme, onShape,
-}: {
-  part: "edit" | "style"; editing: boolean; theme: ThemeId; shape: Shape
-  onEdit: () => void; onReset: () => void; onTheme: (t: ThemeId) => void; onShape: (s: Shape) => void
-}) {
-  const btn = "bento-press rounded-[calc(var(--b-radius)*0.6)] px-3 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)]"
-  return (
-    <div
-      onPointerDown={(e) => e.stopPropagation()}
-      onTouchStart={(e) => e.stopPropagation()}
-      className="flex items-center gap-1 rounded-[calc(var(--b-radius)*0.8)] bg-[var(--b-tile)]/85 p-1 text-[var(--b-ink)] shadow-sm ring-1 ring-[var(--b-line)] backdrop-blur-md"
-    >
-      {part === "edit" ? (
-      <>
-      <button
-        type="button"
-        onClick={onEdit}
-        aria-pressed={editing}
-        className={`${btn} ${editing ? "bg-[var(--b-accent)] text-[var(--b-on-accent)]" : "hover:bg-[var(--b-soft)]"}`}
-      >
-        {editing ? "완료" : "배치 바꾸기"}
-      </button>
-      {editing && (
-        <button type="button" onClick={onReset} className={`${btn} hover:bg-[var(--b-soft)]`}>
-          처음대로
-        </button>
-      )}
-      </>
-      ) : (
-      <>
-      {/* 고른 색은 얇은 테(1.5px)를 2px 띄워 두르고, 원 사이를 10px 띄워 테가 옆 원에 닿지 않게 한다 */}
-      <span role="radiogroup" aria-label="색" className="flex items-center gap-2.5 px-2">
-        {THEMES.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="radio"
-            aria-checked={theme === t.id}
-            aria-label={t.name}
-            title={t.name}
-            onClick={() => onTheme(t.id)}
-            className={`bento-press h-4 w-4 rounded-full ring-offset-2 ring-offset-[var(--b-tile)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)] ${
-              theme === t.id ? "ring-[1.5px] ring-[var(--b-ink)]/55" : "ring-1 ring-black/10 ring-offset-0"
-            }`}
-            style={{ background: t.swatch }}
-          />
-        ))}
-      </span>
-      <ShapeButton shape={shape} onShape={onShape} />
-      </>
-      )}
-    </div>
-  )
-}
-
-// 색 바로 옆 조절 단추: 누르면 단추 아래에 작은 창(여백 · 모서리 슬라이더)이 단추 쪽에서 펼쳐진다.
-// 칸이 overflow-hidden 이라 창은 <main> 으로 옮겨(portal) 단추 위치에 고정으로 띄운다. 바깥 누르기 · Esc 로 닫는다.
-function ShapeButton({ shape, onShape }: { shape: Shape; onShape: (s: Shape) => void }) {
-  const btnRef = useRef<HTMLButtonElement>(null)
-  const popRef = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useState(false)
-  const [pos, setPos] = useState<{ top: number; left: number; origin: string } | null>(null)
-
-  useLayoutEffect(() => {
-    if (!open) return
-    const place = () => {
-      const r = btnRef.current?.getBoundingClientRect()
-      if (!r) return
-      const w = 248
-      const left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w))
-      // 창이 단추 쪽에서 펼쳐지도록 변형 기준점을 단추 가운데 위로 둔다
-      setPos({ top: r.bottom + 8, left, origin: `${Math.round(r.left + r.width / 2 - left)}px 0` })
-    }
-    place()
-    window.addEventListener("resize", place)
-    window.addEventListener("scroll", place, true)
-    return () => {
-      window.removeEventListener("resize", place)
-      window.removeEventListener("scroll", place, true)
-    }
-  }, [open, shape.gap])   // 여백을 바꾸면 단추가 움직이니 창도 따라간다
-
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: PointerEvent) => {
-      const t = e.target as Node
-      if (!popRef.current?.contains(t) && !btnRef.current?.contains(t)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false)
-        btnRef.current?.focus()
-      }
-    }
-    document.addEventListener("pointerdown", onDown, true)
-    document.addEventListener("keydown", onKey)
-    return () => {
-      document.removeEventListener("pointerdown", onDown, true)
-      document.removeEventListener("keydown", onKey)
-    }
-  }, [open])
-
-  return (
-    <>
-      <button
-        ref={btnRef}
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        aria-label="여백과 모서리 조절"
-        title="여백 · 모서리"
-        className={`bento-press grid h-7 w-7 place-items-center rounded-[calc(var(--b-radius)*0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--b-accent)] ${
-          open ? "bg-[var(--b-soft)]" : "hover:bg-[var(--b-soft)]"
-        }`}
-      >
-        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
-          <path d="M2 4.5h7M12.5 4.5H14M2 11.5h2M7.5 11.5H14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-          <circle cx="10.75" cy="4.5" r="1.75" fill="none" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="5.75" cy="11.5" r="1.75" fill="none" stroke="currentColor" strokeWidth="1.4" />
-        </svg>
-      </button>
-      {open &&
-        pos &&
-        createPortal(
-          <div
-            ref={popRef}
-            role="dialog"
-            aria-label="여백과 모서리"
-            className="bento-pop fixed z-[60] grid w-[208px] gap-2.5 rounded-[calc(var(--b-radius)+4px)] bg-[var(--b-tile)]/90 px-3.5 py-3 text-[var(--b-ink)] shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_16px_40px_-12px_rgb(0_0_0/0.35)] backdrop-blur-xl"
-            style={{ top: pos.top, left: pos.left, transformOrigin: pos.origin }}
-          >
-            <ShapeSlider label="여백" value={shape.gap} max={GAP_MAX} onChange={(gap) => onShape({ ...shape, gap })} />
-            <ShapeSlider label="모서리" value={shape.radius} max={RADIUS_MAX} onChange={(radius) => onShape({ ...shape, radius })} />
-          </div>,
-          // 테마 색 변수(--b-*)를 이어받도록 body 가 아니라 화면 최상위 <main class="bento"> 안에 띄운다
-          document.querySelector<HTMLElement>("main.bento") ?? document.body,
-        )}
-    </>
-  )
-}
-
-function ShapeSlider({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
-  return (
-    <label className="flex items-center gap-3 text-xs">
-      <span className="w-9 shrink-0 text-[var(--b-mute)]">{label}</span>
-      <input
-        type="range"
-        min={0}
-        max={max}
-        step={1}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        aria-label={`${label} ${value}px`}
-        className="bento-range min-w-0 flex-1"
-      />
-    </label>
   )
 }
 
@@ -440,11 +248,11 @@ function PlaylistWindow({ post, open, onClose }: { post: Post; open: boolean; on
 /* ───────── 칸 안에 그리는 것들 ───────── */
 
 function Tile({
-  tileId, size, post, controls, onOpenPlaylist,
-}: { tileId: string; size: "s" | "m" | "l"; post?: Post; controls: BrandControls; onOpenPlaylist: () => void }) {
+  tileId, size, post, onOpenPlaylist,
+}: { tileId: string; size: "s" | "m" | "l"; post?: Post; onOpenPlaylist: () => void }) {
   if (post) return <PostTile post={post} size={size} onOpenPlaylist={onOpenPlaylist} />
   switch (tileId) {
-    case "brand": return <BrandTile controls={controls} />
+    case "brand": return <BrandTile />
     case "hero": return <HeroTile />
     case "magpie": return <MagpieTile />
     case "sepa": return <SepaTile />
@@ -456,23 +264,16 @@ function Tile({
 const tileLink =
   "bento-press group relative block h-full w-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--b-accent)]"
 
-type BrandControls = { edit: React.ReactNode; style: React.ReactNode }
-
-// 색 · 여백/모서리는 오른쪽 아래. 배치 바꾸기 단추는 뺐다(2026-12-06) — 저장해 둔 배치는 그대로 쓴다.
-function BrandTile({ controls }: { controls: BrandControls }) {
+// 제목은 크게, 설명은 두 줄(「그 외 …」부터 둘째 줄). 낱말 중간에서 끊기지 않게 keep-all.
+function BrandTile() {
   return (
     <div className="relative flex h-full w-full flex-col justify-between gap-4 bg-[var(--b-brand)] p-4 text-[var(--b-brand-ink)] sm:p-5">
-      <div className="flex flex-col items-start gap-3">
-        <p className="max-w-[16ch] text-[clamp(1.5rem,2.4vw,2.4rem)] font-medium leading-[0.95] tracking-[-0.045em]">
-          Field File
-        </p>
-      </div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="max-w-[30ch] text-[0.8rem] leading-snug opacity-75">
-          부동산, 공원, 현장조사. 그 외 모멘텀 투자, 맨큐의 경제학 학습자료.
-        </p>
-        <div className="relative z-30">{controls.style}</div>
-      </div>
+      <p className="text-[clamp(2.75rem,5.2vw,5.5rem)] font-medium leading-[0.9] tracking-[-0.05em]">Field File</p>
+      <p className="text-[0.85rem] leading-snug opacity-75 [word-break:keep-all]">
+        부동산, 공원, 현장조사.
+        <br />
+        그 외 모멘텀 투자, 맨큐의 경제학 학습자료.
+      </p>
     </div>
   )
 }
