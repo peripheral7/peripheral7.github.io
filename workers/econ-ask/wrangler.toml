@@ -1,0 +1,14 @@
+name = "econ-ask"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+
+[vars]
+MODEL = ""
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "3107"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60
