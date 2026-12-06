@@ -3,7 +3,7 @@
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206o';
+  const V = '20261206s';
   const EX = window.ASK_EX || {};
 
   let notes = null;
@@ -221,11 +221,19 @@
     if (s.offline) { mEl.textContent = 'Question server is offline right now'; syncQuota(); return; }
     if (s.passExpired) { mEl.textContent = 'The passcode period has ended'; syncQuota(); return; }
     if (s.error) { mEl.textContent = 'Shared key unavailable right now (gateway ' + (s.status || '?') + ')'; syncQuota(); return; }
-    let t = 'Shared · ' + (s.model || '');
+    let t = 'Shared · ' + esc(s.model || '');
     if (quota) {
-      t += ` · You ${left(quota.ip)}/${quota.ip.limit} left · Everyone ${left(quota.all)}/${quota.all.limit} left today`;
+      // 남은 양은 절반 이상 썼을 때부터 고리로(호가 남은 비율), 10% 미만이면 붉게. 숫자는 마우스를 올리면 뜬다.
+      const part = (who, q) => {
+        if (q.used < q.limit / 2) return '';
+        const n = left(q), f = n / q.limit, low = n < q.limit * 0.1, C = 2 * Math.PI * 5.5;
+        const tip = `${who === 'You' ? 'You' : 'Everyone'}: ${n}/${q.limit} left today`;
+        return ` · <span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/></svg></span>`;
+      };
+      const extra = part('You', quota.ip) + part('Everyone', quota.all);
+      if (extra) t += extra;
     }
-    mEl.textContent = t;
+    mEl.innerHTML = t;
     syncQuota();
   }
   function status(text, kind = '') {
@@ -274,6 +282,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   function open(a, focus = true) {
     if (!a || (busy && a !== art)) return;
     if (art && art !== a) drafts[art.id] = ta.value;
+    const swap = !focus && art && art !== a && !P.hidden;
     if (art !== a) ta.value = drafts[a.id] || '';
     document.querySelectorAll('.askb[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
     art = a;
@@ -287,6 +296,9 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     document.documentElement.classList.add('askp-on');
     place(); requestAnimationFrame(place);
     const locked = syncLock();
+    // 스크롤로 문항이 바뀔 때는 제목·대화만 살짝 페이드(움직임 줄이기 설정이면 생략)
+    if (swap && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      [qEl, log].forEach(el => el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' }));
     if (focus) (locked ? pwF.p : ta).focus({ preventScroll: true });
   }
   function close() {

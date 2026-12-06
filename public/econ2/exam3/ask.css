@@ -1,6 +1,6 @@
 :root{--askw:clamp(300px, calc(100vw - max(240px, (100vw - 760px) / 2) - 760px + 16px), 420px)}
 @media (min-width:861px) and (hover:hover){
-  html.askp-on body > main{max-width:min(760px, calc(100vw - max(240px, (100vw - 760px) / 2) - var(--askw) - 16px))}
+  body > main{max-width:min(760px, calc(100vw - max(240px, (100vw - 760px) / 2) - var(--askw) - 16px))}
 }
 .askb{appearance:none;font:inherit;letter-spacing:inherit;flex:none;align-self:center;display:inline-flex;align-items:center;gap:6px;
   padding:3px 9px 3px 5px;font-size:0.75rem;font-weight:600;line-height:1.4;color:var(--muted);background:#fff;border:1px solid var(--hair);cursor:pointer;white-space:nowrap;
@@ -100,9 +100,21 @@ p.asks-st{margin:0}
 .askp-pw{border-top:1px solid var(--ink);padding:12px 12px 10px;display:grid;gap:6px}
 .askp-pw[hidden],.askp-f[hidden]{display:none}
 .askp-pw-h{margin:0;font-size:0.8125rem;font-weight:700}
-.askp-pw-row{display:flex;gap:8px}
+.askp-pw{grid-template-columns:minmax(0,1fr)}
+.askp-pw-row{display:flex;gap:8px;min-width:0}
+.askp-pw button{flex:none}
 .askp-pw input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:6px 8px;border:1px solid var(--faint);border-radius:0;color:var(--ink);background:#fff}
 .askp-pw input:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
 .askp-pw button{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;color:#fff;background:var(--ink);border:0;padding:6px 16px;cursor:pointer}
 .askp-pw-n{margin:0;font-size:0.75rem;color:var(--faint)}
 .askp-pw-n.err{color:var(--accent)}
+@media (min-width:861px) and (hover:hover) and (prefers-reduced-motion:no-preference){ .askp{transition:top 320ms cubic-bezier(.2,.7,.2,1),height 320ms cubic-bezier(.2,.7,.2,1)} }
+.askp-ring{position:relative;display:inline-flex;align-items:center;gap:4px;vertical-align:-3px;cursor:default;outline:0}
+.askp-ring svg{width:14px;height:14px;transform:rotate(-90deg)}
+.askp-ring circle{fill:none;stroke:var(--hair);stroke-width:2.2}
+.askp-ring circle.arc{stroke:var(--ink);stroke-linecap:round}
+.askp-ring.low{color:var(--accent)}
+.askp-ring.low circle.arc{stroke:var(--accent)}
+.askp-ring::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);translate:-50% 0;z-index:5;white-space:nowrap;
+  padding:4px 8px;font-size:0.75rem;font-weight:600;color:#fff;background:var(--ink);opacity:0;pointer-events:none;transition:opacity 120ms ease}
+.askp-ring:hover::after,.askp-ring:focus-visible::after{opacity:1}
