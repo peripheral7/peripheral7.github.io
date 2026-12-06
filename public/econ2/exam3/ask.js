@@ -3,7 +3,7 @@
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206k';
+  const V = '20261206m';
   const EX = window.ASK_EX || {};
 
   let notes = null;
@@ -201,12 +201,14 @@
   let art = null, msgs = [], busy = false, ctrl = null, quota = null;
 
   const left = q => q ? Math.max(0, q.limit - q.used) : null;
+  const IP_TXT = () => quota ? quota.ip.used + '/' + quota.ip.limit + ' used by you today' : '40 questions per person';
+  const ALL_TXT = () => quota ? quota.all.used + '/' + quota.all.limit + ' used by all visitors today' : '600 questions for everyone';
   function syncQuota() {
     const blocked = !own() && quota && (left(quota.ip) === 0 || left(quota.all) === 0);
     limEl.hidden = !blocked;
     if (blocked) limEl.innerHTML = (left(quota.all) === 0
-      ? `<b>Today's shared limit for everyone (${quota.all.limit} questions) is used up.</b>`
-      : `<b>You have used all ${quota.ip.limit} of your questions for today.</b>`) + ' It resets at 09:00 KST. You can still ask with your own BAZE key in <a href="#" class="askp-limset">Settings</a>.';
+      ? `<b>Limit reached: everyone's daily total.</b> All visitors together have used today's ${quota.all.limit} questions, so no one can ask until the reset. Your own count: ${quota.ip.used}/${quota.ip.limit}.`
+      : `<b>Limit reached: your personal daily limit.</b> You have used all ${quota.ip.limit} of your questions today. Others can still ask (${left(quota.all)} left for everyone).`) + ' Both reset at 09:00 KST. You can still ask with your own BAZE key in <a href="#" class="askp-limset">Settings</a>.';
     limEl.querySelector('.askp-limset')?.addEventListener('click', e => { e.preventDefault(); settings(); });
     if (!busy) go.disabled = !!blocked;
     return blocked;
@@ -221,8 +223,7 @@
     if (s.error) { mEl.textContent = 'Shared key unavailable right now (gateway ' + (s.status || '?') + ')'; syncQuota(); return; }
     let t = 'Shared · ' + (s.model || '');
     if (quota) {
-      t += ` · ${left(quota.ip)}/${quota.ip.limit} left today`;
-      if (left(quota.all) < 100) t += ` · ${left(quota.all)} left for everyone`;
+      t += ` · You ${left(quota.ip)}/${quota.ip.limit} left · Everyone ${left(quota.all)}/${quota.all.limit} left today`;
     }
     mEl.textContent = t;
     syncQuota();
@@ -235,7 +236,7 @@
   const bubble = (role, html) => { const b = $('div', 'am ' + (role === 'user' ? 'u' : 'a'), html); log.append(b); log.scrollTop = log.scrollHeight; return b; };
   const render = () => { log.innerHTML = ''; msgs.forEach(m => bubble(m.role, m.role === 'user' ? esc(m.content).replace(/\n/g, '<br>') : md(m.content))); };
   const example = () => (art && EX[art.id]) || '';
-  const syncHint = () => { const ex = example(); ta.placeholder = ex; hint.textContent = ex && !ta.value ? 'Tab or → to use the example' : 'Ctrl+Enter to send'; exB.hidden = !ex || !!ta.value; };
+  const syncHint = () => { const ex = example(); ta.placeholder = ex; hint.textContent = ex && !ta.value ? 'Tab or → to use the example' : 'Enter twice to send'; exB.hidden = !ex || !!ta.value; };
 exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
 
   // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 문항 옆에 떠서 따라간다. 모바일·터치는 CSS 하단 시트.
@@ -257,8 +258,23 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
   sheet.addEventListener?.('change', schedule);
-  function open(a) {
-    if (busy && a !== art) return;
+  // PC: 패널은 처음부터 열려 있고, 스크롤로 화면 속 문항이 바뀌면 패널은 그대로 두고 내용만 그 문항으로 바꾼다.
+  // 답을 받는 중이거나 입력창에 쓰던 글이 있으면 바꾸지 않는다. X 로 닫으면 Ask 를 다시 누를 때까지 따라가지 않는다.
+  const drafts = {};
+  let userClosed = false;
+  function follow() {
+    if (sheet.matches || userClosed || busy) return;
+    if (document.activeElement === ta && ta.value.trim()) return;
+    const c = current();
+    if (c && (c !== art || P.hidden)) open(c, false);
+  }
+  let fraf = 0;
+  addEventListener('scroll', () => { if (!fraf) fraf = requestAnimationFrame(() => { fraf = 0; follow(); }); }, { passive: true });
+  document.addEventListener('click', e => { if (e.target.closest?.('.tab, .toc a, [role="tab"]')) setTimeout(follow, 120); });
+  function open(a, focus = true) {
+    if (!a || (busy && a !== art)) return;
+    if (art && art !== a) drafts[art.id] = ta.value;
+    if (art !== a) ta.value = drafts[a.id] || '';
     document.querySelectorAll('.askb[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
     art = a;
     a.querySelector('.askb')?.setAttribute('aria-expanded', 'true');
@@ -270,9 +286,11 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     P.hidden = false;
     document.documentElement.classList.add('askp-on');
     place(); requestAnimationFrame(place);
-    if (syncLock()) pwF.p.focus({ preventScroll: true }); else ta.focus({ preventScroll: true });
+    const locked = syncLock();
+    if (focus) (locked ? pwF.p : ta).focus({ preventScroll: true });
   }
   function close() {
+    userClosed = true;
     P.hidden = true;
     document.documentElement.classList.remove('askp-on');
     document.querySelectorAll('.askb[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
@@ -280,19 +298,31 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   P.querySelector('.askp-x').onclick = close;
   P.querySelector('.askp-set').onclick = settings;
   P.querySelector('.askp-clr').onclick = () => { if (busy || !art) return; msgs = []; save(art.id, msgs); render(); art.querySelector('.askb')?.classList.remove('has'); };
+  let enterOnce = false;
   ta.addEventListener('input', syncHint);
+  ta.addEventListener('blur', () => { enterOnce = false; });
   ta.addEventListener('keydown', e => {
     if (!ta.value && (e.key === 'Tab' && !e.shiftKey || e.key === 'ArrowRight') && example()) {
       e.preventDefault(); e.stopPropagation(); ta.value = example(); syncHint(); return;
     }
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); askF.requestSubmit(); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); askF.requestSubmit(); return; }
+    // Enter 한 번은 줄바꿈, 아무것도 안 치고 바로 한 번 더 누르면 보낸다(남은 줄바꿈은 지움)
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      const end = ta.selectionStart === ta.value.length && ta.selectionEnd === ta.value.length;
+      if (enterOnce && end && ta.value.endsWith('\n') && ta.value.trim()) {
+        e.preventDefault(); ta.value = ta.value.replace(/\n+$/, ''); enterOnce = false; askF.requestSubmit(); return;
+      }
+      enterOnce = true; return;
+    }
+    if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) enterOnce = false;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
   });
   const dots = '<p class="ask-wait"><span class="askdots"><i></i><i></i><i></i></span></p>';
   function explain(err) {
     if (err.name === 'AbortError') return '';
-    if (err.code === 'ip' || err.code === 'all') return err.message;
-    if (err.code === 'minute') return 'Too many questions in a minute. Wait a moment, then press Send again.';
+    if (err.code === 'ip') return 'Limit reached: your personal daily limit (' + IP_TXT() + '). It resets at 09:00 KST.';
+    if (err.code === 'all') return "Limit reached: everyone's daily total (" + ALL_TXT() + '). It resets at 09:00 KST.';
+    if (err.code === 'minute') return 'Limit reached: per-minute limit. Each person can send up to 8 questions a minute. Wait a moment, then press Send again. Your daily count is not affected.';
     if (err.code === 'sig') return err.message;
     if (err.code === 'pass' || err.code === 'pass_expired') return err.message;
     if (err.code === 'offline') return err.message;
@@ -377,7 +407,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       b.title = 'Ask about this question';
       b.setAttribute('aria-expanded', 'false');
       if (load(a.id).length) b.classList.add('has');
-      b.onclick = () => (art === a && !P.hidden) ? close() : open(a);
+      b.onclick = () => { if (art === a && !P.hidden) close(); else { userClosed = false; open(a); } };
       a.querySelector('.qh')?.append(b);
     });
     const fab = $('button', 'askfab', '<span aria-hidden="true">?</span>Ask');
@@ -385,6 +415,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     fab.title = 'Ask about the question on screen';
     fab.onclick = () => P.hidden ? open(current()) : close();
     document.body.append(fab);
+    if (!sheet.matches) open(current(), false);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

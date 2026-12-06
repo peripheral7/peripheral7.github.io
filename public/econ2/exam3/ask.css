@@ -12,9 +12,6 @@
 .askb:active{transform:scale(.96)}
 .askb:focus-visible,.askfab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){ .askb:not([aria-expanded="true"]):hover{color:var(--ink);border-color:var(--ink)} }
-@media (min-width:1280px) and (hover:hover){
-  html:not(.askp-on) .askb{position:absolute;left:calc(100% + 64px);top:50%;translate:0 -50%}
-}
 
 .askfab{display:none;position:fixed;right:14px;bottom:72px;z-index:40;appearance:none;font:inherit;align-items:center;gap:7px;
   padding:10px 14px 10px 11px;font-size:0.875rem;font-weight:700;color:#fff;background:var(--ink);border:0;cursor:pointer;
@@ -40,9 +37,9 @@
 @media (hover:hover) and (pointer:fine){ .askp-sub button:hover,.askp-x:hover{color:var(--accent)} }
 .askp-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .am{padding:10px 12px;font-size:0.875rem;line-height:1.62;border-bottom:.5px solid var(--hair);overflow-wrap:anywhere}
-.am p{margin:0 0 6px}.am p:last-child{margin-bottom:0}
-.am ul,.am ol{margin:4px 0 6px;padding-left:20px}
-.am li{margin:2px 0}
+.am p{margin:0 0 11px}.am p:last-child{margin-bottom:0}
+.am ul,.am ol{margin:4px 0 11px;padding-left:20px}
+.am li{margin:4px 0}
 .am code{font-size:.92em;background:#f3f3f3;padding:0 3px}
 .am .ah{font-weight:700}
 .am.u{background:#f7f7f7;font-weight:500}
