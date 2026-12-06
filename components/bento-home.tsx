@@ -293,7 +293,6 @@ function ShapeButton({ shape, onShape }: { shape: Shape; onShape: (s: Shape) => 
     }
   }, [open])
 
-  const isDefault = shape.gap === DEFAULT_SHAPE.gap && shape.radius === DEFAULT_SHAPE.radius
   return (
     <>
       <button
@@ -321,19 +320,11 @@ function ShapeButton({ shape, onShape }: { shape: Shape; onShape: (s: Shape) => 
             ref={popRef}
             role="dialog"
             aria-label="여백과 모서리"
-            className="bento-pop fixed z-[60] w-[248px] rounded-2xl bg-[var(--b-tile)]/90 p-4 text-[var(--b-ink)] shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_16px_40px_-12px_rgb(0_0_0/0.35)] backdrop-blur-xl"
+            className="bento-pop fixed z-[60] grid w-[208px] gap-2.5 rounded-[calc(var(--b-radius)+4px)] bg-[var(--b-tile)]/90 px-3.5 py-3 text-[var(--b-ink)] shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_16px_40px_-12px_rgb(0_0_0/0.35)] backdrop-blur-xl"
             style={{ top: pos.top, left: pos.left, transformOrigin: pos.origin }}
           >
             <ShapeSlider label="여백" value={shape.gap} max={GAP_MAX} onChange={(gap) => onShape({ ...shape, gap })} />
             <ShapeSlider label="모서리" value={shape.radius} max={RADIUS_MAX} onChange={(radius) => onShape({ ...shape, radius })} />
-            <button
-              type="button"
-              disabled={isDefault}
-              onClick={() => onShape(DEFAULT_SHAPE)}
-              className="bento-press mt-1 w-full rounded-lg py-1.5 text-xs font-medium text-[var(--b-accent)] hover:bg-[var(--b-soft)] disabled:text-[var(--b-mute)] disabled:hover:bg-transparent"
-            >
-              기본값으로
-            </button>
           </div>,
           // 테마 색 변수(--b-*)를 이어받도록 body 가 아니라 화면 최상위 <main class="bento"> 안에 띄운다
           document.querySelector<HTMLElement>("main.bento") ?? document.body,
@@ -344,11 +335,8 @@ function ShapeButton({ shape, onShape }: { shape: Shape; onShape: (s: Shape) => 
 
 function ShapeSlider({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
   return (
-    <label className="mb-3 block">
-      <span className="mb-1.5 flex items-baseline justify-between text-xs">
-        <span className="font-medium">{label}</span>
-        <span className="tabular-nums text-[var(--b-mute)]">{value}px</span>
-      </span>
+    <label className="flex items-center gap-3 text-xs">
+      <span className="w-9 shrink-0 text-[var(--b-mute)]">{label}</span>
       <input
         type="range"
         min={0}
@@ -356,7 +344,8 @@ function ShapeSlider({ label, value, max, onChange }: { label: string; value: nu
         step={1}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="bento-range w-full"
+        aria-label={`${label} ${value}px`}
+        className="bento-range min-w-0 flex-1"
       />
     </label>
   )
@@ -364,7 +353,7 @@ function ShapeSlider({ label, value, max, onChange }: { label: string; value: nu
 
 /* ───────── Playlist 창 ───────── */
 
-// 애플 시트처럼: 화면을 살짝 흐리게 덮고, 가운데(휴대폰은 아래)에서 떠오르는 둥근 창. Esc · 바깥 누르기 · 닫기 단추로 닫는다.
+// 애플 시트처럼: 화면을 살짝 어둡게 덮고(흐리지 않음), 가운데(휴대폰은 아래)에서 떠오르는 둥근 창. Esc · 바깥 누르기 · 닫기 단추로 닫는다.
 // <dialog>.showModal() 이 포커스 가두기 · Esc · 배경 스크롤을 맡는다. Spotify 는 창을 처음 열 때만 불러온다.
 function PlaylistWindow({ post, open, onClose }: { post: Post; open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -426,10 +415,10 @@ function PlaylistWindow({ post, open, onClose }: { post: Post; open: boolean; on
             src={post.image ?? "/placeholder.svg"}
             alt=""
             fill
-            sizes="460px"
-            className="scale-110 object-cover opacity-90 blur-[2px]"
+            sizes="680px"
+            className="object-cover"
           />
-          <div className="bento-sheet-player relative h-[352px] w-full overflow-hidden rounded-xl bg-black/20 shadow-xl">
+          <div className="bento-sheet-player relative h-[min(560px,66svh)] w-full overflow-hidden rounded-xl bg-black/20 shadow-xl">
             {loaded && (
               <iframe
                 title="Spotify 플레이리스트"
@@ -469,12 +458,11 @@ const tileLink =
 
 type BrandControls = { edit: React.ReactNode; style: React.ReactNode }
 
-// 배치 바꾸기는 왼쪽 위(제목 위), 색 · 여백/모서리는 오른쪽 아래.
+// 색 · 여백/모서리는 오른쪽 아래. 배치 바꾸기 단추는 뺐다(2026-12-06) — 저장해 둔 배치는 그대로 쓴다.
 function BrandTile({ controls }: { controls: BrandControls }) {
   return (
     <div className="relative flex h-full w-full flex-col justify-between gap-4 bg-[var(--b-brand)] p-4 text-[var(--b-brand-ink)] sm:p-5">
       <div className="flex flex-col items-start gap-3">
-        <div className="relative z-30">{controls.edit}</div>
         <p className="max-w-[16ch] text-[clamp(1.5rem,2.4vw,2.4rem)] font-medium leading-[0.95] tracking-[-0.045em]">
           Field File
         </p>

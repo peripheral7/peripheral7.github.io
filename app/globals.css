@@ -363,7 +363,7 @@ button.bento-press:active,
       "brand brand p1   p2   magpie magpie"
       "hero  hero  big  big  sepa   sepa"
       "hero  hero  big  big  sepa   sepa"
-      "hero  hero  p3   feat feat   feat";
+      "hero  hero  p3   p3   feat   feat";
   }
 }
 
@@ -382,10 +382,35 @@ button.bento-press:active,
     }
   }
 }
+/* 얇은 선 위의 작은 점 하나 — 숫자 없이 끌어서 맞춘다 */
 .bento-range {
-  accent-color: var(--b-accent);
-  height: 1.25rem;
+  appearance: none;
+  height: 1.5rem;
+  background: transparent;
   cursor: pointer;
+}
+.bento-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--b-line);
+}
+.bento-range::-moz-range-track {
+  height: 2px;
+  background: var(--b-line);
+}
+.bento-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--b-ink);
+}
+.bento-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--b-ink);
 }
 /* Playlist 창: 애플 시트처럼 흐린 배경 위로 떠오른다. 열림 260ms, 닫힘 180ms(닫힘이 더 빠르게). */
 .bento-sheet {
@@ -393,14 +418,13 @@ button.bento-press:active,
   padding: 0;
   border: 0;
   background: transparent;
-  max-width: min(460px, calc(100vw - 1.5rem));
+  max-width: min(680px, calc(100vw - 1.5rem));
   width: 100%;
   overflow: visible;
   color: #1d1d1f;
 }
 .bento-sheet::backdrop {
-  background: rgb(0 0 0 / 0.28);
-  backdrop-filter: blur(10px) saturate(140%);
+  background: rgb(0 0 0 / 0.32);   /* 뒤 화면은 흐리지 않고 살짝 어둡게만(2026-12-06) */
   transition: opacity 260ms ease;
 }
 .bento-sheet-panel {
