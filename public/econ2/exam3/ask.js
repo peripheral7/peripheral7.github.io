@@ -3,7 +3,7 @@
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206v';
+  const V = '20261206w';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');

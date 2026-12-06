@@ -109,8 +109,8 @@ p.asks-st{margin:0}
 .askp-pw-n{margin:0;font-size:0.75rem;color:var(--faint)}
 .askp-pw-n.err{color:var(--accent)}
 @media (min-width:861px) and (hover:hover) and (prefers-reduced-motion:no-preference){ .askp{transition:top 320ms cubic-bezier(.2,.7,.2,1),height 320ms cubic-bezier(.2,.7,.2,1)} }
-.askp-ring{position:relative;display:inline-flex;align-items:center;gap:4px;vertical-align:-3px;cursor:default;outline:0}
-.askp-ring svg{width:14px;height:14px;transform:rotate(-90deg)}
+.askp-ring{position:relative;display:inline-flex;align-items:center;gap:5px;margin:0 2px;line-height:inherit;vertical-align:bottom;cursor:default;outline:0}
+.askp-ring svg{flex:none;width:13px;height:13px;transform:rotate(-90deg)}
 .askp-ring circle{fill:none;stroke:var(--hair);stroke-width:2.2}
 .askp-ring circle.arc{stroke:var(--ink);stroke-linecap:round}
 .askp-ring.low{color:var(--accent)}
