@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Econ 2 Exam 3 Problem Sets: Answers</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ask.css?v=20261206k">
 <style>
 :root{
   --ink:#1b1b1b; --muted:#6b6b6b; --faint:#a3a3a3; --hair:#e2e2e2; --rule:#1b1b1b; --accent:#7a1f1f;--mark:#d9a520;
@@ -202,11 +201,13 @@ td.ans{color:var(--accent);font-weight:600}
   border:1px solid var(--ink);transition:transform 140ms var(--ease-out),background-color 160ms ease,color 160ms ease,border-color 160ms ease}
 .oxb button{width:34px;height:28px;font-size:0.8125rem;font-weight:600}
 .oxb button+button{border-left:0}
-.oxall{font-size:0.78125rem;font-weight:600;padding:4px 10px}
+.oxall{font-size:0.78125rem;font-weight:600;padding:4px 10px;display:inline-grid;justify-items:center}
+.oxall > span{grid-area:1 / 1}   /* both labels in one cell: the button keeps its size */
+.oxall .l2,.oxall.all .l1{visibility:hidden}
+.oxall.all .l2{visibility:visible}
 .oxb button:active,.oxall:active,.hlb button:active{transform:scale(.97)}
 .oxb button:focus-visible,.oxall:focus-visible,.hlb button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (hover:hover) and (pointer:fine){ .oxi:not(.done) .oxb button:hover{background:#f3f3f3} }
-.oxi.done .oxb button{cursor:default}
+@media (hover:hover) and (pointer:fine){ .oxi:not(.done) .oxb button:hover,.oxi.done .oxb button:not(.pick):hover{background:#f3f3f3} }
 .oxi.done .oxb button.pick{background:var(--ink);color:#fff}
 .oxi.done.right .oxb button.pick{background:var(--accent);border-color:var(--accent)}
 .oxi.done .oxb button.key:not(.pick){color:var(--accent);font-weight:700}
@@ -329,9 +330,16 @@ body{line-height:1.45}
   .toc.open::before{opacity:1;pointer-events:auto}
   .toc.drag::before{opacity:var(--dp,0);transition:none}
 }
-/* chapter tabs: the open tab is filled edge to edge (no sliding overlay, which could leave a thin white gap) */
+/* chapter tabs: one black block slides under the open tab. It overlaps the black border by 1px on every side,
+   so no white gap shows at any zoom; the labels sit above it and turn white. */
 .tabs-fill{display:none}
-.tabs .tab[aria-selected="true"]{background:var(--ink);color:#fff}
+.tabs{isolation:isolate}
+.tabs-ind{position:absolute;top:-1px;bottom:-1px;left:0;width:0;background:var(--ink);z-index:0;pointer-events:none;
+  transition:transform 320ms var(--ease-io),width 320ms var(--ease-io)}
+.tabs-ind.still{transition:none}
+.tabs .tab{z-index:1;background:transparent;transition:transform 140ms var(--ease-out),color 220ms ease}
+.tabs .tab[aria-selected="true"],.tabs .tab[aria-selected="true"]:hover{background:transparent;color:#fff}
+.tabs .tab .c{transition:color 220ms ease}
 .tabs .tab[aria-selected="true"] .c{color:rgba(255,255,255,.62)}
 /* no Top button (tap the open chapter tab instead); the bottom bar stays centered on phones too */
 .top{display:none!important}
@@ -512,8 +520,14 @@ html{font-size:16px}
 
 /* ---------- O/X sub-questions ---------- */
 (() => {
+  /* the same button again clears the item; the other button changes the answer */
+  function clear(li){
+    li.classList.remove('done', 'right', 'wrong'); delete li.dataset.v;
+    li.querySelectorAll('button').forEach(b => { b.classList.remove('pick', 'key'); b.removeAttribute('aria-pressed'); });
+  }
   function answer(li, v){
-    if(li.classList.contains('done')) return;
+    if(li.dataset.v === v) return;
+    clear(li);
     const a = li.dataset.a, right = v === a;
     li.classList.add('done', right ? 'right' : 'wrong');
     li.querySelectorAll('.oxb button').forEach(b => { b.classList.toggle('pick', b.dataset.v === v); b.classList.toggle('key', b.dataset.v === a); b.setAttribute('aria-pressed', b.dataset.v === v); });
@@ -524,17 +538,27 @@ html{font-size:16px}
   function count(q){
     const all = q.querySelectorAll('.oxi'), done = q.querySelectorAll('.oxi.done'), ok = q.querySelectorAll('.oxi.right');
     q.querySelector('.oxs').textContent = done.length ? `${ok.length} / ${all.length} correct · ${done.length} answered` : `0 / ${all.length}`;
+    const allB = q.querySelector('.oxall'), full = done.length === all.length;
+    allB.classList.toggle('all', full); allB.setAttribute('aria-label', full ? 'Hide all' : 'Show all answers');
   }
   function reset(q){
-    q.querySelectorAll('.oxi').forEach(li => { li.classList.remove('done', 'right', 'wrong'); delete li.dataset.v;
-      li.querySelectorAll('button').forEach(b => { b.classList.remove('pick', 'key'); b.removeAttribute('aria-pressed'); }); });
+    q.querySelectorAll('.oxi').forEach(clear);
     count(q);
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('.oxb button');
-    if(b){ answer(b.closest('.oxi'), b.dataset.v); return; }
+    if(b){
+      const li = b.closest('.oxi');
+      if(li.dataset.v === b.dataset.v){ clear(li); count(li.closest('.q')); document.dispatchEvent(new CustomEvent('frs:change')); }
+      else answer(li, b.dataset.v);
+      return;
+    }
     const all = e.target.closest('.oxall');
-    if(all){ all.closest('.q').querySelectorAll('.oxi:not(.done)').forEach(li => answer(li, li.dataset.a)); }
+    if(all){
+      const q = all.closest('.q');
+      if(all.classList.contains('all')){ reset(q); document.dispatchEvent(new CustomEvent('frs:change')); }   /* second press: clear them all */
+      else q.querySelectorAll('.oxi:not(.done)').forEach(li => answer(li, li.dataset.a));
+    }
   });
   window.FRS_OX = {
     state: () => Object.fromEntries([...document.querySelectorAll('.oxi.done')].map(li => [li.id, li.dataset.v])),
@@ -771,13 +795,32 @@ html{font-size:16px}
     toc.classList.toggle('open', open);
     sw = null;
   });
+  // sliding black block under the open chapter tab
+  const tabsEl = document.querySelector('.tabs');
+  if (tabsEl) {
+    const ind = document.createElement('span');
+    ind.className = 'tabs-ind still'; ind.setAttribute('aria-hidden', 'true');
+    tabsEl.prepend(ind);
+    const place = still => {
+      const t = tabsEl.querySelector('.tab[aria-selected="true"]');
+      if (!t) return;
+      const box = tabsEl.getBoundingClientRect(), r = t.getBoundingClientRect(), bl = tabsEl.clientLeft;
+      if (still) ind.classList.add('still');
+      ind.style.transform = 'translateX(' + (r.left - box.left - bl - 1) + 'px)';
+      ind.style.width = (r.width + 2) + 'px';
+      if (still) { void ind.offsetWidth; ind.classList.remove('still'); }   // apply the jump, then turn sliding back on
+    };
+    place(true);
+    new MutationObserver(() => place(false)).observe(tabsEl, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+    addEventListener('resize', () => place(true));
+    addEventListener('load', () => place(true));
+    document.fonts && document.fonts.ready.then(() => place(true));
+  }
   // tapping the chapter that is already open goes back to its top (another chapter opens where you left it)
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
     if (t.getAttribute('aria-selected') === 'true') setTimeout(() => scrollTo({ top: 0, behavior: 'smooth' }), 0);
   }, true));
 })();
 </script>
-<script src="ask-examples.js?v=20261206k" defer></script>
-<script src="ask.js?v=20261206k" defer></script>
 </body>
 </html>
