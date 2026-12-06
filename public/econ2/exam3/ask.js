@@ -3,7 +3,7 @@
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206h';
+  const V = '20261206i';
   const EX = window.ASK_EX || {};
 
   let notes = null;
@@ -238,6 +238,25 @@
   const syncHint = () => { const ex = example(); ta.placeholder = ex; hint.textContent = ex && !ta.value ? 'Tab or → to use the example' : 'Ctrl+Enter to send'; exB.hidden = !ex || !!ta.value; };
 exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
 
+  // PC: 패널 높이 = 문항 높이(짧으면 MIN_H), 화면 안에서 문항 옆에 붙어 따라간다. 모바일·터치는 CSS 하단 시트 그대로.
+  const sheet = matchMedia('(max-width:860px), (hover:none)');
+  const MIN_H = 460;
+  let raf = 0;
+  function place() {
+    raf = 0;
+    if (P.hidden || !art) return;
+    if (sheet.matches) { P.style.top = P.style.height = P.style.bottom = ''; return; }
+    const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
+    const r = art.getBoundingClientRect();
+    const minTop = bar + 12, avail = innerHeight - minTop - 12;
+    const h = Math.min(avail, Math.max(MIN_H, r.height));
+    const top = Math.min(Math.max(r.top, minTop), innerHeight - 12 - h);
+    P.style.top = top + 'px'; P.style.height = h + 'px'; P.style.bottom = 'auto';
+  }
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(place); };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  sheet.addEventListener?.('change', schedule);
   function open(a) {
     if (busy && a !== art) return;
     document.querySelectorAll('.askb[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
@@ -250,6 +269,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     render(); syncHint(); syncLabel(); status('');
     P.hidden = false;
     document.documentElement.classList.add('askp-on');
+    place(); requestAnimationFrame(place);
     if (syncLock()) pwF.p.focus({ preventScroll: true }); else ta.focus({ preventScroll: true });
   }
   function close() {
