@@ -141,9 +141,11 @@ p.asks-st{margin:0}
 .askp-ring:hover::after,.askp-ring:focus-visible::after{translate:-50% 0}
 /* 질문 창에 열린 문항: 위아래 구분선을 강조색으로, 바탕은 아주 옅게(글자 자리는 그대로, 좌우로 12px 넓혀 칠함) */
 article.q{transition:background-color 200ms ease,border-color 200ms ease,box-shadow 200ms ease}
-article.q.ask-sel{margin-inline:-12px;padding-inline:12px;background:#fbf6f6;border-bottom-color:var(--accent);box-shadow:0 -1px 0 var(--accent),0 .5px 0 var(--accent)}
+article.q.ask-sel{margin-inline:-12px;padding-inline:12px;background:#fdfbfb;border-bottom-color:var(--accent);box-shadow:0 -1px 0 var(--accent),0 .5px 0 var(--accent)}
 @media print{ article.q.ask-sel{margin-inline:0;padding-inline:0;background:none;box-shadow:none;border-bottom-color:#9a9a9a} }
 /* 모바일 시트 뒤 흰 판: 화면 전체(위아래로 넉넉히)를 덮어, 키보드가 화면을 밀어도 뒤 페이지가 보이지 않게 */
 .askp-bg{display:none;position:fixed;left:0;right:0;top:-50vh;bottom:-50vh;z-index:44;background:#fff}
 /* PC: 문제·보기·해설·그림은 오른쪽 '질문' 단추 왼쪽 선까지만(제목 줄만 단추와 같은 줄) */
 @media (min-width:861px) and (hover:hover){ article.q > :not(.qh){padding-right:72px} }
+/* 정답 표시는 보기 글자 바로 뒤(12px 간격). 보기가 길면 글자가 줄바꿈되고 표시는 그 오른쪽에 남는다 */
+article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-content,1fr)}
