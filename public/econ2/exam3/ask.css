@@ -28,7 +28,8 @@
   display:flex;flex-direction:column;background:#fff;border:1px solid var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.08);color:var(--ink)}
 .askp[hidden]{display:none}
 .askp-top{display:flex;align-items:flex-start;gap:8px;padding:10px 8px 6px 12px}
-.askp-q{margin:0;flex:1;min-width:0;font-size:0.8125rem;font-weight:700;line-height:1.45;white-space:pre-wrap}
+.askp-q{margin:0;flex:1;min-width:0;font-size:0.8125rem;font-weight:700;line-height:1.45;white-space:pre-wrap;
+  height:2.9em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}  /* 제목은 늘 두 줄 높이: 문항이 바뀌어도 창 머리 크기가 그대로 */
 .askp-x{appearance:none;flex:none;width:28px;height:28px;margin:-4px -2px 0 0;border:0;background:none;font-size:1.25rem;line-height:1;color:var(--muted);cursor:pointer}
 .askp-sub{display:flex;align-items:center;gap:10px;padding:0 12px 8px;border-bottom:.5px solid var(--hair)}
 .askp-m{flex:1;min-width:0;font-size:0.75rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
@@ -59,7 +60,7 @@
      아래로 끌면 닫힘. 시트 아래로 흰 판을 이어 붙여, 끌어 올리거나 키보드 높이 맞춤이 늦을 때도 뒤가 비치지 않게 */
   .askp{left:0;right:0;top:0;bottom:auto;width:auto;height:100dvh;border:0;box-shadow:none}
   .askp::after{content:"";position:absolute;left:0;right:0;top:100%;height:100vh;background:#fff}
-  .askp.kb{box-shadow:0 0 0 100vmax #fff}
+  html.askp-on .askp-bg{display:block}
   .askp-grab{display:block;height:14px;flex:none;cursor:grab}
   .askp-grab::before{content:"";display:block;width:36px;height:4px;margin:6px auto 0;border-radius:2px;background:#d4d4d4}
   .askp-top{padding-top:4px}
@@ -87,7 +88,7 @@
 .asks-forget{border-color:var(--hair)!important;color:var(--muted)!important}
 .asks-st{font-size:0.75rem;color:var(--muted);overflow-wrap:anywhere}
 .asks-st.err{color:var(--accent)}
-@media print{ .askb,.askp,.askfab{display:none!important} }
+@media print{ .askb,.askp,.askfab,.askp-bg{display:none!important} }
 .askp-st{padding:6px 12px;font-size:0.75rem;color:var(--muted);border-top:.5px solid var(--hair);background:#fafafa}
 .askp-st.warn{color:#8a5a00;background:#fdf6e3}
 .askp-st.err{color:var(--accent);background:#fbf1f1}
@@ -138,3 +139,11 @@ p.asks-st{margin:0}
 .askp-go:not(:disabled):active,.askp-ex:active,.askp-pw button:active,.askp-sub button:active,.askp-x:active{transform:scale(.97)}
 .askp-ring::after{translate:-50% 2px;transition:opacity 125ms var(--ease-out),translate 125ms var(--ease-out)}
 .askp-ring:hover::after,.askp-ring:focus-visible::after{translate:-50% 0}
+/* 질문 창에 열린 문항: 위아래 구분선을 강조색으로, 바탕은 아주 옅게(글자 자리는 그대로, 좌우로 12px 넓혀 칠함) */
+article.q{transition:background-color 200ms ease,border-color 200ms ease,box-shadow 200ms ease}
+article.q.ask-sel{margin-inline:-12px;padding-inline:12px;background:#fbf6f6;border-bottom-color:var(--accent);box-shadow:0 -1px 0 var(--accent),0 .5px 0 var(--accent)}
+@media print{ article.q.ask-sel{margin-inline:0;padding-inline:0;background:none;box-shadow:none;border-bottom-color:#9a9a9a} }
+/* 모바일 시트 뒤 흰 판: 화면 전체(위아래로 넉넉히)를 덮어, 키보드가 화면을 밀어도 뒤 페이지가 보이지 않게 */
+.askp-bg{display:none;position:fixed;left:0;right:0;top:-50vh;bottom:-50vh;z-index:44;background:#fff}
+/* PC: 문제·보기·해설·그림은 오른쪽 '질문' 단추 왼쪽 선까지만(제목 줄만 단추와 같은 줄) */
+@media (min-width:861px) and (hover:hover){ article.q > :not(.qh){padding-right:72px} }

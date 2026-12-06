@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207a';
+  const V = '20261207c';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -174,6 +174,7 @@
 
 
   const P = $('aside', 'askp');
+  const BG = $('div', 'askp-bg');   // 모바일 시트 뒤를 덮는 흰 판
   P.hidden = true;
   P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
   P.innerHTML = `<div class="askp-grab" aria-hidden="true"></div><div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
@@ -268,8 +269,6 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       // 키보드가 올라오면 보이는 영역(visualViewport)이 줄어든다 → 창을 그 영역에 맞춰 입력창이 늘 키보드 바로 위에 있게
       const vv = window.visualViewport;
       P.style.top = (vv ? vv.offsetTop : 0) + 'px'; P.style.height = (vv ? vv.height : innerHeight) + 'px'; P.style.bottom = 'auto';
-      // 키보드가 떠 있으면 창 둘레를 흰색으로 덮어, iOS 가 보이는 영역을 밀거나 높이 맞춤이 늦어도 뒤 페이지가 비치지 않게
-      P.classList.toggle('kb', !!vv && innerHeight - vv.height > 80);
       return;
     }
     const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
@@ -319,7 +318,9 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     const swap = !focus && art && art !== a && !P.hidden;
     if (art !== a) ta.value = drafts[a.id] || '';
     document.querySelectorAll('.askb[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    document.querySelectorAll('article.q.ask-sel').forEach(x => x !== a && x.classList.remove('ask-sel'));
     art = a;
+    a.classList.add('ask-sel');   // 지금 질문 창에 열린 문항 표시(위아래 선 색·옅은 바탕)
     a.querySelector('.askb')?.setAttribute('aria-expanded', 'true');
     const n = a.querySelector('.qn')?.textContent.trim(), t = a.querySelector('.qt')?.textContent.trim();
     const ch = a.closest('.panel')?.querySelector('h1')?.textContent || '';
@@ -330,6 +331,8 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     P.hidden = false;
     document.documentElement.classList.add('askp-on');
     // 모바일: 아래에서 올라오는 시트
+    if (sheet.matches) lockBody(true);
+    if (appear) BG.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm() ? 150 : 380, easing: 'ease' });
     if (appear) calm() ? P.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease' }) : P.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 380, easing: DRAWER });
     place(); requestAnimationFrame(place);
     const locked = syncLock();
@@ -339,13 +342,30 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     if (focus) (locked ? pwF.p : ta).focus({ preventScroll: true });
   }
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 모바일 시트가 열려 있는 동안: 뒤 페이지를 제자리에 고정(iOS 는 overflow:hidden 만으로는 뒤가 스크롤됨)하고,
+  // 화면 전체를 흰 판(BG)으로 덮어 키보드가 화면을 밀어도 뒤 내용이 보이지 않게. 닫으면 원래 스크롤 위치로.
+  let lockY = null;
+  function lockBody(on) {
+    const b = document.body.style;
+    if (on && lockY == null) {
+      lockY = scrollY;
+      Object.assign(b, { position: 'fixed', top: -lockY + 'px', left: '0', right: '0', width: '100%' });
+    } else if (!on && lockY != null) {
+      Object.assign(b, { position: '', top: '', left: '', right: '', width: '' });
+      const h = document.documentElement, sb = h.style.scrollBehavior;
+      h.style.scrollBehavior = 'auto'; scrollTo(0, lockY); h.style.scrollBehavior = sb;
+      lockY = null;
+    }
+  }
   const DRAWER = 'cubic-bezier(.32,.72,0,1)';   // iOS 시트 곡선
   function close() {
     userClosed = true;
     const done = () => {
-      P.hidden = true; P.style.transform = '';
+      P.hidden = true; P.style.transform = ''; BG.style.opacity = '';
+      lockBody(false);
       document.documentElement.classList.remove('askp-on');
       document.querySelectorAll('.askb[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      document.querySelectorAll('article.q.ask-sel').forEach(x => x.classList.remove('ask-sel'));
     };
     if (P.contains(document.activeElement)) document.activeElement.blur();   // 키보드 내리기
     if (sheet.matches && !P.hidden) {
@@ -355,53 +375,51 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       const an = calm()
         ? P.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease', fill: 'forwards' })
         : P.animate([{ transform: from }, { transform: 'translateY(100%)' }], { duration: 240, easing: DRAWER, fill: 'forwards' });
+      BG.animate([{ opacity: getComputedStyle(BG).opacity }, { opacity: 0 }], { duration: 240, easing: 'ease', fill: 'forwards' }).onfinish = function () { this.cancel(); };
       an.onfinish = () => { done(); an.cancel(); };
     } else done();
   }
-  // 모바일: 창 위쪽(제목·버튼 줄)이나, 맨 위까지 올라간 대화에서 아래로 끌면 따라 내려가다가
-  // 충분히(창 높이 25%) 끌었거나 빠르게 튕기면 닫힘, 아니면 제자리로. 위로 끌면 저항을 줘서 조금만 움직인다.
+  // 모바일: 창 위쪽(손잡이·제목·버튼 줄)을 아래로 끌면 따라 내려가다가, 충분히(창 높이 25%) 끌었거나 빠르게 튕기면 닫힘,
+  // 아니면 제자리로. 위로 끌면 저항. 대화 영역에는 손대지 않는다(터치 처리기를 달면 스크롤이 버벅임).
   {
     let sy = null, sx = 0, dy = 0, t0 = 0, dir = null;
-    const kbOpen = () => P.classList.contains('kb');
-    P.addEventListener('touchstart', e => {
+    const head = [P.querySelector('.askp-grab'), P.querySelector('.askp-top'), P.querySelector('.askp-sub')];
+    const onStart = e => {
       sy = null;
       if (!sheet.matches || e.touches.length > 1) return;   // 두 손가락째는 무시
-      const t = e.target;
-      if (t.closest('textarea, input, .askp-f, .askp-pw')) return;
-      if (t.closest('.askp-log') && log.scrollTop > 0) return;
       const p = e.touches[0];
       sy = p.clientY; sx = p.clientX; dy = 0; dir = null; t0 = performance.now();
-    }, { passive: true });
-    P.addEventListener('touchmove', e => {
-      if (!sheet.matches) return;
-      const inLog = e.target.closest('.askp-log, textarea');
-      if (sy == null) {
-        // 대화·입력칸 밖에서 손가락을 움직여도 iOS 가 화면(보이는 영역)을 밀어 뒤 페이지가 드러나지 않게
-        if (!inLog) e.preventDefault();
-        return;
-      }
+    };
+    const onMove = e => {
+      if (sy == null) return;
       const p = e.touches[0], my = p.clientY - sy, mx = p.clientX - sx;
       if (!dir) {
-        if (Math.abs(my) < 6 && Math.abs(mx) < 6) { if (!inLog) e.preventDefault(); return; }
-        dir = Math.abs(my) > Math.abs(mx) && (my > 0 || !inLog) ? 'y' : 'x';
-        if (dir === 'y' && kbOpen()) document.activeElement?.blur?.();
+        if (Math.abs(my) < 6 && Math.abs(mx) < 6) return;
+        dir = Math.abs(my) > Math.abs(mx) ? 'y' : 'x';
+        if (dir === 'y' && P.contains(document.activeElement)) document.activeElement.blur();
       }
       if (dir !== 'y') { sy = null; return; }
       e.preventDefault();
       dy = my > 0 ? my : -Math.sqrt(-my) * 2;   // 위로는 저항
       P.style.transform = `translateY(${dy}px)`;
-    }, { passive: false });
-    const end = () => {
+      BG.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / P.offsetHeight));
+    };
+    const onEnd = () => {
       if (sy == null) return;
       sy = null;
       if (dir !== 'y') return;
       const v = dy / Math.max(1, performance.now() - t0);
       if (dy > P.offsetHeight * 0.25 || (v > 0.11 && dy > 30)) { close(); return; }
-      const from = P.style.transform; P.style.transform = '';
+      const from = P.style.transform; P.style.transform = ''; BG.style.opacity = '';
       if (!calm()) P.animate([{ transform: from }, { transform: 'none' }], { duration: 300, easing: DRAWER });
     };
-    P.addEventListener('touchend', end);
-    P.addEventListener('touchcancel', end);
+    head.forEach(el => {
+      if (!el) return;
+      el.addEventListener('touchstart', onStart, { passive: true });
+      el.addEventListener('touchmove', onMove, { passive: false });
+      el.addEventListener('touchend', onEnd);
+      el.addEventListener('touchcancel', onEnd);
+    });
   }
   const syncLen = () => P.querySelectorAll('.askp-len button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.len === len())));
   P.querySelectorAll('.askp-len button').forEach(b => b.onclick = () => { localStorage.setItem(K_LEN, b.dataset.len); syncLen(); });
@@ -517,7 +535,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   }
 
   function init() {
-    document.body.append(P);
+    document.body.append(BG, P);
     document.querySelectorAll('article.q').forEach(a => {
       const b = $('button', 'askb', '<span aria-hidden="true">?</span><i>' + L('Ask', '질문') + '</i>');
       b.type = 'button';
