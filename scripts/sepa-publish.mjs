@@ -15,8 +15,8 @@ const ROOT = resolve(import.meta.dirname, '..')
 const AGENT = resolve(process.env.SEPA_AGENT_DIR || join(ROOT, '..', 'sepa_agent'))
 const OUT = join(ROOT, 'public', 'sepa')
 const SEPA = join(AGENT, '.venv', process.platform === 'win32' ? 'Scripts/sepa.exe' : 'bin/sepa')
-// 탭 줄 오른쪽 링크: 소개 페이지(public/sepa/about.html — 사이트에서 직접 쓰는 정적 페이지)와 홈
-const LINKS = ['SEPA란?=/sepa/about.html', 'peripheral7 홈=/']
+// 탭 줄 오른쪽 링크: 소개 · 매매 전략 페이지(public/sepa/strategy.html — 사이트에서 직접 쓰는 정적 페이지, about.html 은 여기로 넘김)와 홈
+const LINKS = ['SEPA 소개 · 매매 전략=/sepa/strategy.html', 'peripheral7 홈=/']
 // 예전 판(터미널 · 카드 · 일지 3안)이 남긴 파일 — 화면을 하나로 합쳐 지금은 쓰지 않는다
 const STALE = ['cards.html', 'journal.html']
 

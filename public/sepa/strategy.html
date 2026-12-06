@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0b0d10">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
-<title>SEPA 에이전트 매매 전략</title>
-<meta name="description" content="SEPA 에이전트가 어떤 종목을 고르고 언제 사고파는지 정리한 한 장짜리 소개입니다.">
+<title>SEPA 에이전트 — 소개와 매매 전략</title>
+<meta name="description" content="SEPA 에이전트가 무엇인지, 어떤 종목을 고르고 언제 사고파는지 한 장에 정리했습니다.">
 <style>
 @font-face{font-family:"Pretendard";src:url("/fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-style:normal;font-display:swap}
 :root{--bg:#0b0d10;--line:#232a32;--line2:#39424d;--text:#e9ebee;--sub:#a2aab4;--faint:#858e99;--down:#4f9cff;--warn:#f2b441;
@@ -34,16 +34,34 @@ ul{margin:10px 0;padding-left:1.2em}
 li{margin:4px 0}
 .muted{color:var(--sub);font-size:15px}
 .note{border-left:2px solid var(--warn);padding-left:14px;color:var(--sub);font-size:14.5px}
-@media (max-width:520px){th,td{display:block;width:auto;padding-right:0}th{border-bottom:0;padding-bottom:0}td{padding-top:2px}}
+.day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.day h3{font-size:15px;font-weight:600;margin:0 0 6px}
+.day p{font-size:15px;color:var(--sub);margin:0}
+.tabs{margin:0;padding:0;list-style:none}
+.tabs li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 12px;margin:0;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tabs a{font-weight:600}
+.tabs span{color:var(--sub)}
+.toc{display:flex;flex-wrap:wrap;gap:4px 16px;margin:20px 0 0;padding:0;list-style:none;font-size:14px}
+.toc a{color:var(--sub)}
+@media (max-width:520px){.day{grid-template-columns:minmax(0,1fr);gap:16px}.tabs li{grid-template-columns:84px minmax(0,1fr)}th,td{display:block;width:auto;padding-right:0}th{border-bottom:0;padding-bottom:0}td{padding-top:2px}}
 </style>
 </head>
 <body>
-<header class="top"><b>SEPA 에이전트</b><nav aria-label="이동"><a href="/sepa/weekly/">매매 보드</a><a href="/">peripheral7 홈</a></nav></header>
+<header class="top"><b>SEPA 에이전트</b><nav aria-label="이동"><a href="/sepa/weekly/">매매 보드</a><a href="/sepa/">예시 화면</a><a href="/">peripheral7 홈</a></nav></header>
 <main>
-<h1>SEPA 에이전트 매매 전략</h1>
-<p class="lead">오르고 있는 강한 종목이 잠시 쉰 뒤 거래량을 늘리며 다시 오를 때 삽니다. 예상이 틀리면 작게 잃고 팝니다. 대상은 코스피 · 코스닥 주식이며 현재는 모의투자로만 운용합니다.</p>
+<h1>SEPA 에이전트<br>소개와 매매 전략</h1>
+<p class="lead">마크 미너르비니의 <strong>SEPA</strong>(Specific Entry Point Analysis) 방식으로 주식을 고르고 사고파는 연습용 프로그램입니다. 오르고 있는 강한 종목이 잠시 쉰 뒤 거래량을 늘리며 다시 오를 때 사고, 예상이 틀리면 작게 잃고 팝니다. 대상은 코스피 · 코스닥 주식이며 현재는 모의투자로만 운용합니다.</p>
+<ul class="toc" aria-label="이 페이지 차례">
+<li><a href="#how">돌아가는 방식</a></li><li><a href="#pick">고르는 조건</a></li><li><a href="#buy">사는 때</a></li><li><a href="#sell">파는 때</a></li><li><a href="#size">수량과 한도</a></li><li><a href="#tabs">예시 화면</a></li>
+</ul>
 
-<h2>고르는 조건</h2>
+<h2 id="how">돌아가는 방식</h2>
+<div class="day">
+  <div><h3>장 마감 뒤 (한 번)</h3><p>일봉을 받아 아래 조건으로 후보를 고른 뒤 다음 거래일의 매매 계획으로 저장합니다.</p></div>
+  <div><h3>장중 (계속)</h3><p>실시간 체결가를 보면서 손절과 청산을 먼저 처리하고 계획에 있는 종목의 돌파를 기다립니다. 모든 주문은 위험 점검(RiskGate)을 통과해야 나갑니다.</p></div>
+</div>
+
+<h2 id="pick">고르는 조건</h2>
 <p class="muted">아래 조건을 모두 통과해야 매수 후보가 됩니다.</p>
 <table>
 <tr><th>상승 추세</th><td>50일선은 150일선보다, 150일선은 200일선보다 높아야 합니다. 주가는 52주 저점보다 <b>30% 이상</b> 높고 52주 고점에서 <b>25% 이내</b>여야 합니다. 주가가 50 · 150 · 200일선 위에 있고 200일선이 최근 한 달 동안 오른 종목을 고릅니다.</td></tr>
@@ -61,7 +79,7 @@ li{margin:4px 0}
 </ul>
 <p class="note">주가가 낮은 종목(동전주), 시가총액이 작은 종목, 적자 기업은 따로 거르지 않습니다. 실적 조건과 언어 모델 검토는 현재 운용에 적용하지 않습니다. 상태코드별 뜻은 증권사 코드표와 아직 대조하지 못했습니다.</p>
 
-<h2>사는 때</h2>
+<h2 id="buy">사는 때</h2>
 <table>
 <tr><th>신호</th><td>09:05~15:15에 주가가 피벗을 넘고, 거래량이 평소(50일 평균)의 <b>1.5배</b> 속도 이상일 때 삽니다.</td></tr>
 <tr><th>추격 금지</th><td>피벗보다 <b>5%</b> 넘게 오른 가격에는 사지 않습니다.</td></tr>
@@ -69,14 +87,14 @@ li{margin:4px 0}
 <tr><th>지수 조건</th><td>코스피 · 코스닥의 추세는 참고로 보여 줄 뿐, 현재는 매수를 막지 않습니다.</td></tr>
 </table>
 
-<h2>파는 때</h2>
+<h2 id="sell">파는 때</h2>
 <table>
 <tr><th>손절</th><td>산 값에서 <b>5% 이내</b>에 손절선을 둡니다. 패턴의 저점이 더 가까우면 그 가격이 손절선입니다.</td></tr>
 <tr><th>추세 이탈</th><td>종가가 <b>20일선</b> 아래로 마감하면 다음 거래일에 팝니다.</td></tr>
 </table>
 <p class="muted">나눠 팔기와 본전 손절은 쓰지 않습니다. 갭 하락, 하한가, 거래정지 때는 손실이 5%를 넘을 수 있습니다.</p>
 
-<h2>수량과 한도</h2>
+<h2 id="size">수량과 한도</h2>
 <table>
 <tr><th>거래당 위험</th><td>손절됐을 때의 손실이 계좌의 <b>1.25%</b>가 되도록 수량을 정합니다. 손절폭이 5%이면 한 종목 비중은 대략 22~24%입니다.</td></tr>
 <tr><th>비중 한도</th><td>한 종목 <b>25%</b>, 주식 전체 <b>80%</b>, 최대 8종목입니다. 빚은 쓰지 않습니다.</td></tr>
@@ -84,9 +102,19 @@ li{margin:4px 0}
 <tr><th>주간 태세</th><td>주간 리포트가 공격 · 중립 · 방어를 제안합니다. 사람이 승인한 경우에만 적용하며 위험을 줄이는 방향으로만 바뀝니다.</td></tr>
 </table>
 
+<h2 id="tabs">예시 화면의 탭</h2>
+<p class="muted"><a href="/sepa/">예시 화면</a>은 프로그램 화면을 가짜 자료로 보여 줍니다. 매주 실제로 갱신하는 것은 <a href="/sepa/weekly/">매매 보드</a>입니다.</p>
+<ul class="tabs">
+  <li><a href="/sepa/#today">오늘</a><span>계좌 · 노출 · 손실 한도 숫자, 오늘 살 후보, 보유 종목, 최근 판단</span></li>
+  <li><a href="/sepa/#chart">종목·차트</a><span>후보 · 주도주 차트와 피벗 · 손절선, 필수 조건 통과 여부</span></li>
+  <li><a href="/sepa/#risk">보유·위험</a><span>보유 · 계획 표, 수량과 손실을 직접 계산하는 베팅 검토</span></li>
+  <li><a href="/sepa/#perf">성과·복기</a><span>백테스트 · 모의 · 실전 성과, 거래별 차트 복기</span></li>
+  <li><a href="/sepa/#log">기록</a><span>스캔부터 청산까지의 시간순 기록과 거절 · 청산 사유</span></li>
+</ul>
+
 <h2>알아 둘 점</h2>
-<p class="note">기준 수치의 상당수는 출발값으로 정한 가정이며 책 원문과 대조하지 못했습니다. 백테스트에는 상장폐지 종목이 빠져 있어 결과가 실제보다 좋게 나올 수 있습니다. 이 글은 투자 권유가 아니며 수익을 보장하지 않습니다.</p>
-<p class="muted">2026년 12월 4일 기준입니다.</p>
+<p class="note">예시 화면의 종목 · 가격 · 거래 · 손익은 모두 만든 자료이며 성과가 아닙니다. 기준 수치의 상당수는 출발값으로 정한 가정이며 책 원문과 대조하지 못했습니다. 백테스트에는 상장폐지 종목이 빠져 있어 결과가 실제보다 좋게 나올 수 있습니다. 이 글은 투자 권유가 아니며 수익을 보장하지 않습니다.</p>
+<p class="muted">2026년 12월 6일 기준입니다. 예전 「SEPA란?」 소개 페이지는 이 페이지로 합쳤습니다.</p>
 </main>
 </body>
 </html>
