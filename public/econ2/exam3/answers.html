@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Econ 2 Exam 3 Problem Sets: Answers</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ask.css?v=20261206f">
 <style>
 :root{
   --ink:#1b1b1b; --muted:#6b6b6b; --faint:#a3a3a3; --hair:#e2e2e2; --rule:#1b1b1b; --accent:#7a1f1f;--mark:#d9a520;
@@ -329,6 +328,10 @@ body{line-height:1.45}
   .toc.open::before{opacity:1;pointer-events:auto}
   .toc.drag::before{opacity:var(--dp,0);transition:none}
 }
+/* chapter tabs: the open tab is filled edge to edge (no sliding overlay, which could leave a thin white gap) */
+.tabs-fill{display:none}
+.tabs .tab[aria-selected="true"]{background:var(--ink);color:#fff}
+.tabs .tab[aria-selected="true"] .c{color:rgba(255,255,255,.62)}
 /* no Top button (tap the open chapter tab instead); the bottom bar stays centered on phones too */
 .top{display:none!important}
 @media (max-width:640px){ .hlb{left:50%;translate:-50% 0} }
@@ -773,7 +776,5 @@ html{font-size:16px}
   }, true));
 })();
 </script>
-<script src="ask-examples.js?v=20261206f" defer></script>
-<script src="ask.js?v=20261206f" defer></script>
 </body>
 </html>
