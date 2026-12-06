@@ -2,7 +2,7 @@
   const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.';
-  const V = '20261206c';
+  const V = '20261206d';
   const EX = window.ASK_EX || {};
 
   let notes = null;
@@ -15,7 +15,7 @@
   const key = () => localStorage.getItem(K_KEY) || '';
   const model = () => localStorage.getItem(K_MODEL) || '';
   const own = () => !!(key() && model());
-  const load = id => { try { return JSON.parse(localStorage.getItem(K_T + id)) || []; } catch { return []; } };
+  const load = id => { try { return (JSON.parse(localStorage.getItem(K_T + id)) || []).map(m => m.q ? { role: m.role, content: m.q } : m); } catch { return []; } };
   const save = (id, m) => m.length ? localStorage.setItem(K_T + id, JSON.stringify(m)) : localStorage.removeItem(K_T + id);
 
   function md(s) {
@@ -74,16 +74,17 @@
     return `${res.status} ${typeof t === 'string' ? t : JSON.stringify(t)}`.slice(0, 300);
   };
 
-  async function ask(msgs, onText) {
+  async function ask(a, msgs, onText) {
     let res;
     if (own()) {
       res = await fetch(GW + '/claude/v1/messages', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-api-key': key(), 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: model(), max_tokens: 4000, stream: true, system: [{ type: 'text', text: await getNotes(), cache_control: { type: 'ephemeral' } }], messages: msgs }),
+        body: JSON.stringify({ model: model(), max_tokens: 4000, stream: true, system: [{ type: 'text', text: await getNotes(), cache_control: { type: 'ephemeral' } }],
+          messages: msgs.map((m, i) => i ? m : { role: 'user', content: `Question from the answer key:\n"""\n${context(a)}\n"""\n\nMy question: ${m.content}` }) }),
       });
     } else {
-      res = await fetch(PROXY + '/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs }) });
+      res = await fetch(PROXY + '/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qid: a.id, messages: msgs }) });
     }
     if (!res.ok) throw new Error(await errText(res));
     let text = '';
@@ -158,7 +159,7 @@
   P.innerHTML = `<div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="Close">×</button></div>
     <div class="askp-sub"><span class="askp-m"></span><button type="button" class="askp-set">Settings</button><button type="button" class="askp-clr">Clear</button></div>
     <div class="askp-log" aria-live="polite"></div>
-    <form class="askp-f"><textarea rows="3" maxlength="2000"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">Use example</button><button class="askp-go">Send</button></div></form>`;
+    <form class="askp-f"><textarea rows="3" maxlength="1500"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">Use example</button><button class="askp-go">Send</button></div></form>`;
   const qEl = P.querySelector('.askp-q'), log = P.querySelector('.askp-log'), ta = P.querySelector('textarea'), go = P.querySelector('.askp-go'), mEl = P.querySelector('.askp-m'), hint = P.querySelector('.askp-hint'), exB = P.querySelector('.askp-ex');
   let art = null, msgs = [], busy = false;
 
@@ -168,7 +169,7 @@
     mEl.textContent = s.ready ? 'Shared · ' + (s.model || '') : 'Shared key not set up';
   }
   const bubble = (role, html) => { const b = $('div', 'am ' + (role === 'user' ? 'u' : 'a'), html); log.append(b); log.scrollTop = log.scrollHeight; return b; };
-  const render = () => { log.innerHTML = ''; msgs.forEach((m, i) => bubble(m.role, m.role === 'user' ? esc(i === 0 ? m.q : m.content).replace(/\n/g, '<br>') : md(m.content))); };
+  const render = () => { log.innerHTML = ''; msgs.forEach(m => bubble(m.role, m.role === 'user' ? esc(m.content).replace(/\n/g, '<br>') : md(m.content))); };
   const example = () => (art && EX[art.id]) || '';
   const syncHint = () => { const ex = example(); ta.placeholder = ex; hint.textContent = ex && !ta.value ? 'Tab or → to use the example' : 'Ctrl+Enter to send'; exB.hidden = !ex || !!ta.value; };
 exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
@@ -209,12 +210,11 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     if (!q || busy || !art) return;
     const a = art;
     busy = true; go.disabled = true; ta.value = ''; syncHint();
-    const um = !msgs.length ? { role: 'user', q, content: `Question from the answer key:\n"""\n${context(a)}\n"""\n\nMy question: ${q}` } : { role: 'user', content: q };
-    msgs.push(um);
+    msgs.push({ role: 'user', content: q });
     bubble('user', esc(q).replace(/\n/g, '<br>'));
     const out = bubble('assistant', '<p class="ask-wait">Thinking…</p>');
     try {
-      const text = await ask(msgs.map(m => ({ role: m.role, content: m.content })), t => { out.innerHTML = md(t) || '<p class="ask-wait">Thinking…</p>'; log.scrollTop = log.scrollHeight; });
+      const text = await ask(a, msgs.map(m => ({ role: m.role, content: m.content })), t => { out.innerHTML = md(t) || '<p class="ask-wait">Thinking…</p>'; log.scrollTop = log.scrollHeight; });
       msgs.push({ role: 'assistant', content: text || '(empty answer)' });
       save(a.id, msgs);
       a.querySelector('.askb')?.classList.add('has');
