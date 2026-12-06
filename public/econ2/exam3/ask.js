@@ -3,8 +3,11 @@
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206u';
+  const V = '20261206v';
   const EX = window.ASK_EX || {};
+  // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
+  const KO = (document.documentElement.lang || '').startsWith('ko');
+  const L = (en, ko) => KO ? ko : en;
 
   let notes = null;
   const getNotes = async () => notes ?? (notes = await fetch('ask-notes.md?v=' + V).then(r => r.ok ? r.text() : ''));
@@ -110,7 +113,7 @@
     for await (const ev of sse(res)) {
       onEvent('chunk');
       if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') { text += ev.delta.text; onText(text); }
-      else if (ev.type === 'error') { const e = new Error(ev.error?.message || 'The answer stream failed.'); e.partial = text; throw e; }
+      else if (ev.type === 'error') { const e = new Error(ev.error?.message || L('The answer stream failed.', '답변을 받는 중 끊겼습니다.')); e.partial = text; throw e; }
       else if (ev.type === 'message_delta' && ev.delta?.stop_reason) stop = ev.delta.stop_reason;
       else if (ev.type === 'econ_sig') sig = ev.sig;
     }
@@ -134,11 +137,11 @@
   function settings() {
     if (!dlg) {
       dlg = $('dialog', 'askset', `<form method="dialog">
-        <p class="asks-h">Ask settings</p>
-        <p class="asks-note">Paste your BAZE API key and press Enter. A Claude Sonnet model is chosen for you. The key stays in this browser only.</p>
+        <p class="asks-h">${L('Ask settings', '질문 설정')}</p>
+        <p class="asks-note">${L('Paste your BAZE API key and press Enter. A Claude Sonnet model is chosen for you. The key stays in this browser only.', 'BAZE API 키를 붙여 넣고 Enter 를 누르세요. Claude Sonnet 모델이 자동으로 골라집니다. 키는 이 브라우저에만 저장됩니다.')}</p>
         <label>BAZE API key<input type="password" name="k" autocomplete="off" spellcheck="false" placeholder="baze_…  then press Enter"></label>
         <p class="asks-st"></p>
-        <div class="asks-row end"><button type="button" class="asks-forget">Remove key</button><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="pri">Save</button></div>
+        <div class="asks-row end"><button type="button" class="asks-forget">${L('Remove key', '키 지우기')}</button><button value="cancel" formnovalidate>${L('Cancel', '취소')}</button><button value="ok" class="pri">${L('Save', '저장')}</button></div>
       </form>`);
       document.body.append(dlg);
       const f = dlg.querySelector('form'), st = dlg.querySelector('.asks-st');
@@ -149,11 +152,11 @@
         if (saving) return;
         const k = f.k.value.trim();
         if (!k) { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); dlg.close('ok'); syncLabel(); syncLock(); return; }
-        saving = true; st.className = 'asks-st'; st.textContent = 'Checking the key…';
+        saving = true; st.className = 'asks-st'; st.textContent = L('Checking the key…', '키 확인 중…');
         const err = await adoptKey(k);
         saving = false;
-        if (err) { st.className = 'asks-st err'; st.textContent = 'Saved, but the gateway did not answer: ' + err + ' — questions may fail from this network.'; syncLabel(); setTimeout(() => dlg.open && dlg.close('ok'), 2600); return; }
-        st.textContent = 'Saved · ' + model();
+        if (err) { st.className = 'asks-st err'; st.textContent = L('Saved, but the gateway did not answer: ' + err + ' — questions may fail from this network.', '저장했지만 게이트웨이가 응답하지 않았습니다: ' + err + ' — 이 네트워크에서는 질문이 안 될 수 있습니다.'); syncLabel(); setTimeout(() => dlg.open && dlg.close('ok'), 2600); return; }
+        st.textContent = L('Saved · ', '저장됨 · ') + model();
         syncLabel(); syncLock();
         setTimeout(() => dlg.open && dlg.close('ok'), 500);
       });
@@ -161,7 +164,7 @@
     }
     const f = dlg.querySelector('form');
     f.k.value = key();
-    dlg.querySelector('.asks-st').textContent = key() ? 'Current model: ' + model() : '';
+    dlg.querySelector('.asks-st').textContent = key() ? L('Current model: ', '현재 모델: ') + model() : '';
     dlg.showModal();
     f.k.focus(); f.k.select();
   }
@@ -169,14 +172,14 @@
 
   const P = $('aside', 'askp');
   P.hidden = true;
-  P.setAttribute('aria-label', 'Ask about a question');
-  P.innerHTML = `<div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="Close">×</button></div>
-    <div class="askp-sub"><span class="askp-m"></span><button type="button" class="askp-set">Settings</button><button type="button" class="askp-clr">Clear</button></div>
+  P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
+  P.innerHTML = `<div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
+    <div class="askp-sub"><span class="askp-m"></span><button type="button" class="askp-set">${L('Settings', '설정')}</button><button type="button" class="askp-clr">${L('Clear', '지우기')}</button></div>
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
     <div class="askp-st" role="status" hidden></div>
-    <form class="askp-pw" hidden><p class="askp-pw-h">Enter the passcode to ask questions</p><div class="askp-pw-row"><input name="p" autocomplete="off" spellcheck="false" aria-label="Passcode"><button>Unlock</button></div><p class="askp-pw-n">Press Enter. The passcode is already filled in.</p></form>
-    <form class="askp-f"><textarea rows="3" maxlength="1500"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">Use example</button><button class="askp-go">Send</button></div></form>`;
+    <form class="askp-pw" hidden><p class="askp-pw-h">${L('Enter the passcode to ask questions', '질문하려면 암호를 입력하세요')}</p><div class="askp-pw-row"><input name="p" autocomplete="off" spellcheck="false" aria-label="${L('Passcode', '암호')}"><button>${L('Unlock', '열기')}</button></div><p class="askp-pw-n">${L('Press Enter. The passcode is already filled in.', 'Enter 를 누르세요. 암호는 이미 입력되어 있습니다.')}</p></form>
+    <form class="askp-f"><textarea rows="3" maxlength="1500"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">${L('Use example', '예시 쓰기')}</button><button class="askp-go">${L('Send', '보내기')}</button></div></form>`;
   const qEl = P.querySelector('.askp-q'), log = P.querySelector('.askp-log'), ta = P.querySelector('textarea'), go = P.querySelector('.askp-go'), mEl = P.querySelector('.askp-m'), hint = P.querySelector('.askp-hint'), exB = P.querySelector('.askp-ex');
   const stEl = P.querySelector('.askp-st'), limEl = P.querySelector('.askp-lim');
   const pwF = P.querySelector('.askp-pw'), askF = P.querySelector('.askp-f'), pwN = P.querySelector('.askp-pw-n');
@@ -186,7 +189,7 @@
     if (locked) {
       if (!pwF.p.value) pwF.p.value = PASS_DEFAULT;
       pwN.className = 'askp-pw-n' + (msg ? ' err' : '');
-      pwN.textContent = msg || 'Press Enter. The passcode is already filled in.';
+      pwN.textContent = msg || L('Press Enter. The passcode is already filled in.', 'Enter 를 누르세요. 암호는 이미 입력되어 있습니다.');
     }
     return locked;
   }
@@ -201,12 +204,14 @@
   let art = null, msgs = [], busy = false, ctrl = null, quota = null;
 
   const left = q => q ? Math.max(0, q.limit - q.used) : null;
-  const IP_TXT = () => quota ? quota.ip.used + '/' + quota.ip.limit + ' used by you today' : '40 questions per person';
-  const ALL_TXT = () => quota ? quota.all.used + '/' + quota.all.limit + ' used by all visitors today' : '600 questions for everyone';
+  const IP_TXT = () => quota ? quota.ip.used + '/' + quota.ip.limit + L(' used by you today', ' 오늘 내가 사용') : L('40 questions per person', '1인 40회');
+  const ALL_TXT = () => quota ? quota.all.used + '/' + quota.all.limit + L(' used by all visitors today', ' 오늘 전체 사용') : L('600 questions for everyone', '전체 600회');
   function syncQuota() {
     const blocked = !own() && quota && (left(quota.ip) === 0 || left(quota.all) === 0);
     limEl.hidden = !blocked;
-    if (blocked) limEl.innerHTML = (left(quota.all) === 0
+    if (blocked) limEl.innerHTML = KO ? (left(quota.all) === 0
+      ? `<b>한도 도달: 전체 하루 한도.</b> 오늘 모든 방문자가 함께 쓰는 ${quota.all.limit}회를 다 써서 초기화 전까지 아무도 질문할 수 없습니다. 내 사용: ${quota.ip.used}/${quota.ip.limit}.`
+      : `<b>한도 도달: 개인 하루 한도.</b> 오늘 내 질문 ${quota.ip.limit}회를 다 썼습니다. 다른 사람은 아직 질문할 수 있습니다(전체 ${left(quota.all)}회 남음).`) + ' 두 한도 모두 오전 9시(KST)에 초기화됩니다. <a href="#" class="askp-limset">설정</a>에서 개인 BAZE 키로는 계속 질문할 수 있습니다.' : (left(quota.all) === 0
       ? `<b>Limit reached: everyone's daily total.</b> All visitors together have used today's ${quota.all.limit} questions, so no one can ask until the reset. Your own count: ${quota.ip.used}/${quota.ip.limit}.`
       : `<b>Limit reached: your personal daily limit.</b> You have used all ${quota.ip.limit} of your questions today. Others can still ask (${left(quota.all)} left for everyone).`) + ' Both reset at 09:00 KST. You can still ask with your own BAZE key in <a href="#" class="askp-limset">Settings</a>.';
     limEl.querySelector('.askp-limset')?.addEventListener('click', e => { e.preventDefault(); settings(); });
@@ -214,23 +219,23 @@
     return blocked;
   }
   async function syncLabel() {
-    if (own()) { mEl.textContent = 'Your key · ' + model(); limEl.hidden = true; if (!busy) go.disabled = false; return; }
+    if (own()) { mEl.textContent = L('Your key · ', '내 키 · ') + model(); limEl.hidden = true; if (!busy) go.disabled = false; return; }
     const s = await getShared();
     if (s.quota && !quota) quota = s.quota;
-    if (!s.ready) { mEl.textContent = 'Shared key not set up yet'; syncQuota(); return; }
-    if (s.offline) { mEl.textContent = 'Question server is offline right now'; syncQuota(); return; }
-    if (s.passExpired) { mEl.textContent = 'The passcode period has ended'; syncQuota(); return; }
-    if (s.error) { mEl.textContent = 'Shared key unavailable right now (gateway ' + (s.status || '?') + ')'; syncQuota(); return; }
-    let t = 'Shared · ' + esc(s.model || '');
+    if (!s.ready) { mEl.textContent = L('Shared key not set up yet', '공용 키가 아직 설정되지 않았습니다'); syncQuota(); return; }
+    if (s.offline) { mEl.textContent = L('Question server is offline right now', '지금은 질문 서버가 꺼져 있습니다'); syncQuota(); return; }
+    if (s.passExpired) { mEl.textContent = L('The passcode period has ended', '암호 사용 기간이 끝났습니다'); syncQuota(); return; }
+    if (s.error) { mEl.textContent = L('Shared key unavailable right now (gateway ', '지금은 공용 키를 쓸 수 없습니다(게이트웨이 ') + (s.status || '?') + ')'; syncQuota(); return; }
+    let t = L('Shared · ', '공용 · ') + esc(s.model || '');
     if (quota) {
       // 남은 양은 절반 이상 썼을 때부터 고리로(호가 남은 비율), 10% 미만이면 붉게. 숫자는 마우스를 올리면 뜬다.
       const part = (who, q) => {
         if (q.used < q.limit / 2) return '';
         const n = left(q), f = n / q.limit, low = n < q.limit * 0.1, C = 2 * Math.PI * 5.5;
-        const tip = `${who === 'You' ? 'You' : 'Everyone'}: ${n}/${q.limit} left today`;
+        const tip = KO ? `${who}: 오늘 ${n}/${q.limit}회 남음` : `${who}: ${n}/${q.limit} left today`;
         return ` · <span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/></svg></span>`;
       };
-      const extra = part('You', quota.ip) + part('Everyone', quota.all);
+      const extra = part(L('You', '나'), quota.ip) + part(L('Everyone', '전체'), quota.all);
       if (extra) t += extra;
     }
     mEl.innerHTML = t;
@@ -252,7 +257,7 @@
     const list = [EX[art.id], ...(msgs.length ? (art.querySelector('ol.opts') ? FOLLOW_MC : FOLLOW_PR) : [])].filter(Boolean);
     return (msgs.length ? list.slice(1) : list).find(q => !asked.has(q.trim())) || '';
   };
-  const syncHint = () => { const ex = example(); ta.placeholder = ex; hint.textContent = ex && !ta.value ? 'Tab or → to use the example' : 'Enter twice to send'; exB.hidden = !ex || !!ta.value; };
+  const syncHint = () => { const ex = example(); ta.placeholder = ex; hint.textContent = ex && !ta.value ? L('Tab or → to use the example', 'Tab 또는 → 로 예시 쓰기') : L('Enter twice to send', 'Enter 두 번이면 보내기'); exB.hidden = !ex || !!ta.value; };
 exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
 
   // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 문항 옆에 떠서 따라간다. 모바일·터치는 CSS 하단 시트.
@@ -356,16 +361,20 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   const dots = '<p class="ask-wait"><span class="askdots"><i></i><i></i><i></i></span></p>';
   function explain(err) {
     if (err.name === 'AbortError') return '';
-    if (err.code === 'ip') return 'Limit reached: your personal daily limit (' + IP_TXT() + '). It resets at 09:00 KST.';
-    if (err.code === 'all') return "Limit reached: everyone's daily total (" + ALL_TXT() + '). It resets at 09:00 KST.';
-    if (err.code === 'minute') return 'Limit reached: per-minute limit. Each person can send up to 8 questions a minute. Wait a moment, then press Send again. Your daily count is not affected.';
+    if (err.code === 'ip') return L('Limit reached: your personal daily limit (', '한도 도달: 개인 하루 한도(') + IP_TXT() + L('). It resets at 09:00 KST.', '). 오전 9시(KST)에 초기화됩니다.');
+    if (err.code === 'all') return L("Limit reached: everyone's daily total (", '한도 도달: 전체 하루 한도(') + ALL_TXT() + L('). It resets at 09:00 KST.', '). 오전 9시(KST)에 초기화됩니다.');
+    if (err.code === 'minute') return L('Limit reached: per-minute limit. Each person can send up to 8 questions a minute. Wait a moment, then press Send again. Your daily count is not affected.', '한도 도달: 분당 한도. 한 사람당 1분에 8번까지 보낼 수 있습니다. 잠시 뒤 다시 보내기를 누르세요. 하루 횟수는 줄지 않습니다.');
     if (err.code === 'sig') return err.message;
+    if (KO && err.code === 'pass') return '암호가 맞지 않습니다. 확인하고 Enter 를 다시 누르세요.';
+    if (KO && err.code === 'pass_expired') return '이 암호는 기간이 끝났습니다. 사이트 운영자에게 새 암호를 물어보세요.';
+    if (KO && err.code === 'offline') return '지금은 질문 서버가 꺼져 있습니다. 나중에 다시 시도해 주세요.';
+    if (KO && err.code === 'sig') return '이 대화를 확인할 수 없습니다. 지우기를 누르고 다시 질문하세요.';
     if (err.code === 'pass' || err.code === 'pass_expired') return err.message;
     if (err.code === 'offline') return err.message;
-    if (err.code === 'nokey') return 'The shared key is not set up yet. You can ask with your own BAZE key in Settings.';
-    if (err.status === 401 || /invalid api key|authentication/i.test(err.message)) return own() ? 'Your BAZE key was rejected. Check it in Settings.' : 'The shared key was rejected by the gateway. Please tell the site owner.';
-    if (err instanceof TypeError) return 'Could not reach the server. Check your connection and try again.';
-    return 'Could not get an answer: ' + err.message;
+    if (err.code === 'nokey') return L('The shared key is not set up yet. You can ask with your own BAZE key in Settings.', '공용 키가 아직 설정되지 않았습니다. 설정에서 개인 BAZE 키로 질문할 수 있습니다.');
+    if (err.status === 401 || /invalid api key|authentication/i.test(err.message)) return own() ? L('Your BAZE key was rejected. Check it in Settings.', '내 BAZE 키가 거절되었습니다. 설정에서 확인하세요.') : L('The shared key was rejected by the gateway. Please tell the site owner.', '게이트웨이가 공용 키를 거절했습니다. 사이트 운영자에게 알려 주세요.');
+    if (err instanceof TypeError) return L('Could not reach the server. Check your connection and try again.', '서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.');
+    return L('Could not get an answer: ', '답변을 받지 못했습니다: ') + err.message;
   }
   askF.onsubmit = async e => {
     e.preventDefault();
@@ -374,7 +383,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     if (!q || !art || syncQuota()) return;
     const a = art;
     busy = true; ta.value = '';
-    go.textContent = 'Stop'; go.classList.add('stop'); go.disabled = false;
+    go.textContent = L('Stop', '멈춤'); go.classList.add('stop'); go.disabled = false;
     msgs.push({ role: 'user', content: q });
     syncHint();
     bubble('user', esc(q).replace(/\n/g, '<br>'));
@@ -384,13 +393,13 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     let opened = false, last = Date.now(), text = '', stalled = false, timedOut = false;
     const tick = setInterval(() => {
       const s = Math.round((Date.now() - t0) / 1000), idle = Math.round((Date.now() - last) / 1000);
-      if (!opened) status(s < 3 ? 'Sending your question…' : `Waiting for the server… ${s}s`, s > 30 ? 'warn' : '');
-      else if (!text) status(`Thinking… ${s}s`, s > 45 ? 'warn' : '');
-      else if (idle >= 15) { stalled = true; status(`No new text for ${idle}s. Still waiting — press Stop to end here.`, 'warn'); }
-      else status(stalled ? 'Writing again…' : 'Writing…');
+      if (!opened) status(s < 3 ? L('Sending your question…', '질문 보내는 중…') : L(`Waiting for the server… ${s}s`, `서버 기다리는 중… ${s}초`), s > 30 ? 'warn' : '');
+      else if (!text) status(L(`Thinking… ${s}s`, `생각하는 중… ${s}초`), s > 45 ? 'warn' : '');
+      else if (idle >= 15) { stalled = true; status(L(`No new text for ${idle}s. Still waiting — press Stop to end here.`, `${idle}초째 새 글이 없습니다. 계속 기다리는 중 — 여기서 끝내려면 멈춤을 누르세요.`), 'warn'); }
+      else status(stalled ? L('Writing again…', '다시 쓰는 중…') : L('Writing…', '쓰는 중…'));
       if ((!text && Date.now() - last > 120000) || (text && idle > 90)) { timedOut = true; ctrl.abort(); clearInterval(tick); }
     }, 500);
-    status('Sending your question…');
+    status(L('Sending your question…', '질문 보내는 중…'));
     let note = '';
     try {
       const r = await ask(a, msgs.map(m => m.role === 'assistant' && !own() ? { role: m.role, content: m.content, sig: m.sig || '' } : { role: m.role, content: m.content }), {
@@ -398,9 +407,9 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
         onText: t => { text = t; last = Date.now(); out.innerHTML = md(t) || dots; log.scrollTop = log.scrollHeight; },
         onEvent: (k, v) => { if (k === 'open') { opened = true; last = Date.now(); } else if (k === 'chunk') last = Date.now(); else if (k === 'quota') { quota = v; syncLabel(); } },
       });
-      if (r.stop === 'max_tokens') note = 'The answer hit the length limit and was cut off. Ask a follow-up to continue.';
-      else if (r.stop === 'refusal') note = 'The model declined to answer this.';
-      if (!r.text) throw Object.assign(new Error('The server returned an empty answer.'), { code: 'empty' });
+      if (r.stop === 'max_tokens') note = L('The answer hit the length limit and was cut off. Ask a follow-up to continue.', '답변이 길이 한도에 걸려 잘렸습니다. 이어서 질문하면 계속됩니다.');
+      else if (r.stop === 'refusal') note = L('The model declined to answer this.', '모델이 이 질문에 답하지 않았습니다.');
+      if (!r.text) throw Object.assign(new Error(L('The server returned an empty answer.', '서버가 빈 답변을 보냈습니다.')), { code: 'empty' });
       msgs.push({ role: 'assistant', content: r.text, ...(r.sig ? { sig: r.sig } : {}) });
       save(a.id, msgs);
       a.querySelector('.askb')?.classList.add('has');
@@ -410,22 +419,22 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       const aborted = err.name === 'AbortError';
       const partial = text || err.partial || '';
       if (partial) {
-        out.insertAdjacentHTML('beforeend', `<p class="ask-cut">${aborted ? (timedOut ? 'Stopped: no response for too long.' : 'Stopped.') : 'The answer was interrupted: ' + esc(err.message)}</p>`);
+        out.insertAdjacentHTML('beforeend', `<p class="ask-cut">${aborted ? (timedOut ? L('Stopped: no response for too long.', '멈춤: 너무 오래 응답이 없었습니다.') : L('Stopped.', '멈췄습니다.')) : L('The answer was interrupted: ', '답변이 중간에 끊겼습니다: ') + esc(err.message)}</p>`);
         msgs.pop();
         if (!ta.value) ta.value = q;
       } else {
         msgs.pop();
         out.className = 'am err';
-        out.textContent = aborted ? (timedOut ? 'No response for 2 minutes, so the request was stopped. Try again.' : 'Stopped before an answer arrived.') : explain(err);
+        out.textContent = aborted ? (timedOut ? L('No response for 2 minutes, so the request was stopped. Try again.', '2분 동안 응답이 없어 멈췄습니다. 다시 시도하세요.') : L('Stopped before an answer arrived.', '답변이 오기 전에 멈췄습니다.')) : explain(err);
         if (!ta.value) ta.value = q;
       }
       if (err.code === 'pass' || err.code === 'pass_expired') { localStorage.removeItem(K_PASS); msgs.length && msgs[msgs.length - 1].role === 'user' && msgs.pop(); ta.value = q; syncLock(err.message); status(''); }
-      else if (err.code === 'ip' || err.code === 'all') status(''); else status(aborted ? 'Stopped. Your question is back in the box — press Send to try again.' : 'Something went wrong. Your question is back in the box — press Send to try again.', 'err');
+      else if (err.code === 'ip' || err.code === 'all') status(''); else status(aborted ? L('Stopped. Your question is back in the box — press Send to try again.', '멈췄습니다. 질문은 입력창에 돌려 두었습니다 — 다시 보내려면 보내기를 누르세요.') : L('Something went wrong. Your question is back in the box — press Send to try again.', '문제가 생겼습니다. 질문은 입력창에 돌려 두었습니다 — 다시 보내려면 보내기를 누르세요.'), 'err');
       syncHint();
     }
     clearInterval(tick);
     busy = false; ctrl = null;
-    go.textContent = 'Send'; go.classList.remove('stop');
+    go.textContent = L('Send', '보내기'); go.classList.remove('stop');
     syncQuota();
   };
 
@@ -440,17 +449,17 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   function init() {
     document.body.append(P);
     document.querySelectorAll('article.q').forEach(a => {
-      const b = $('button', 'askb', '<span aria-hidden="true">?</span><i>Ask</i>');
+      const b = $('button', 'askb', '<span aria-hidden="true">?</span><i>' + L('Ask', '질문') + '</i>');
       b.type = 'button';
-      b.title = 'Ask about this question';
+      b.title = L('Ask about this question', '이 문항에 대해 질문하기');
       b.setAttribute('aria-expanded', 'false');
       if (load(a.id).length) b.classList.add('has');
       b.onclick = () => { if (art === a && !P.hidden) close(); else { userClosed = false; open(a); } };
       a.querySelector('.qh')?.append(b);
     });
-    const fab = $('button', 'askfab', '<span aria-hidden="true">?</span>Ask');
+    const fab = $('button', 'askfab', '<span aria-hidden="true">?</span>' + L('Ask', '질문'));
     fab.type = 'button';
-    fab.title = 'Ask about the question on screen';
+    fab.title = L('Ask about the question on screen', '화면 속 문항에 대해 질문하기');
     fab.onclick = () => P.hidden ? open(current()) : close();
     document.body.append(fab);
     if (!sheet.matches) open(current(), false);
