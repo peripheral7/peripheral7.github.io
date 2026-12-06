@@ -215,9 +215,15 @@ async function bump(env, who) {
 }
 
 // 어떤 문항을 어려워하는지: 문항·날짜별 질문 수만 센다(질문 내용·IP 는 남기지 않음). n = 보낸 질문 수, t = 새로 시작한 대화 수.
-function countAsk(env, qid, isNew) {
-  return env.DB.prepare('INSERT INTO asks (qid, d, n, t) VALUES (?1, ?2, 1, ?3) ON CONFLICT(qid, d) DO UPDATE SET n = n + 1, t = t + ?3')
-    .bind(qid, today(), isNew ? 1 : 0).run().catch(e => console.error('count', e.message));
+// 시간대별: 과목·시(UTC)별 질문 수만(누가 했는지는 없음). 사람·네트워크별: 한도 기록과 같은 해시로 'pn:날짜:사람:네트워크:과목' 을 세고 이틀 뒤 함께 지운다.
+const subjectOf = qid => ({ t: 'Econ2', bf: 'BF', ia: 'IA' })[qid.startsWith('t') ? 't' : qid.split('-')[0]] || '?';
+function countAsk(env, qid, isNew, who) {
+  const d = today(), h = new Date().toISOString().slice(0, 13), s = subjectOf(qid);
+  return env.DB.batch([
+    env.DB.prepare('INSERT INTO asks (qid, d, n, t) VALUES (?1, ?2, 1, ?3) ON CONFLICT(qid, d) DO UPDATE SET n = n + 1, t = t + ?3').bind(qid, d, isNew ? 1 : 0),
+    env.DB.prepare('INSERT INTO hourly (h, s, n) VALUES (?1, ?2, 1) ON CONFLICT(h, s) DO UPDATE SET n = n + 1').bind(h, s),
+    env.DB.prepare('INSERT INTO quota (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(`pn:${d}:${who.me}:${who.net}:${s}`),
+  ]).catch(e => console.error('count', e.message));
 }
 function titles(html) {
   const out = {};
@@ -225,31 +231,57 @@ function titles(html) {
   return out;
 }
 const STATS_PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Econ2 Exam3 Ask · questions per item</title>
-<style>body{font:15px/1.5 system-ui,sans-serif;margin:24px auto;max-width:880px;padding:0 16px;color:#1b1b1b}h1{font-size:20px}
-form{display:flex;gap:8px;margin:12px 0}input,select,button{font:inherit;padding:6px 10px;border:1px solid #1b1b1b;background:#fff}button{background:#1b1b1b;color:#fff}
-table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:6px 8px;border-bottom:1px solid #e2e2e2;text-align:left}td.r,th.r{text-align:right}
-.bar{height:8px;background:#7a1f1f;display:inline-block;vertical-align:middle}.m{color:#6b6b6b;font-size:13px}</style>
-<h1>Econ2 Exam3 Ask · questions per item</h1><p class="m">Counts only (no question text, no IP). "Questions" = every message sent; "threads" = new conversations started.</p>
-<form id="f"><input type="password" name="k" placeholder="stats key" autocomplete="current-password" required>
-<select name="days"><option value="7">last 7 days</option><option value="30">last 30 days</option><option value="0" selected>all time</option></select><button>Show</button></form>
-<p id="s" class="m"></p><h2 id="dh" hidden style="font-size:16px;margin-top:20px">By day <span class="m">(09:00–09:00 KST; people = browsers that asked, networks = distinct connections; people/networks start 2026-12-06)</span></h2>
-<table id="dt" hidden><thead><tr><th>Day (starts 09:00 KST)</th><th class="r">Questions</th><th class="r">Threads</th><th class="r">People</th><th class="r">Networks</th></tr></thead><tbody></tbody></table>
-<h2 id="ih" hidden style="font-size:16px;margin-top:20px">By item</h2><table id="t" hidden><thead><tr><th>#</th><th>Chapter · item</th><th class="r">Threads</th><th class="r">Questions</th><th></th></tr></thead><tbody></tbody></table>
+<title>Ask 사용 통계</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:24px auto;max-width:920px;padding:0 16px;color:#1b1b1b}h1{font-size:20px;margin-bottom:4px}
+h2{font-size:16px;margin:28px 0 4px;padding-top:12px;border-top:1px solid #1b1b1b}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}input,select,button{font:inherit;padding:6px 10px;border:1px solid #1b1b1b;background:#fff;border-radius:0}button{background:#1b1b1b;color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}th,td{padding:5px 8px;border-bottom:1px solid #e2e2e2;text-align:left}td.r,th.r{text-align:right}th{font-weight:600;font-size:13px;color:#6b6b6b}
+.bar{height:8px;background:#7a1f1f;display:inline-block;vertical-align:middle}.m{color:#6b6b6b;font-size:13px;margin:2px 0}
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.card{flex:1 1 150px;border:1px solid #e2e2e2;padding:10px 12px}.card b{display:block;font-size:22px}
+.tabs{display:flex;gap:6px;margin-top:8px}.tabs button{background:#fff;color:#1b1b1b;padding:3px 10px}.tabs button[aria-pressed=true]{background:#1b1b1b;color:#fff}</style>
+<h1>Ask 사용 통계</h1><p class="m">Econ2 · IA · BF 를 합친 수치입니다. 질문 내용과 IP 는 남기지 않고 횟수만 셉니다. 날짜는 한도 초기화와 같은 09:00 KST 부터 다음 날 09:00 까지.</p>
+<form id="f"><input type="password" name="k" placeholder="통계 키" autocomplete="current-password" required>
+<select name="days"><option value="1">오늘</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="0" selected>전체</option></select><button>보기</button></form>
+<p id="s" class="m"></p>
+<div id="out" hidden>
+<h2>과목별</h2><div class="cards" id="subj"></div>
+<h2>날짜별</h2><p class="m">사람 = 질문한 브라우저 수, 네트워크 = 서로 다른 인터넷 연결 수(2026-12-06 부터).</p><table id="day"><thead></thead><tbody></tbody></table>
+<h2>시간대별 (한국 시각)</h2><p class="m">고른 기간 동안 각 시간대에 들어온 질문 수의 합(2026-12-06 저녁부터).</p><table id="hour"><thead></thead><tbody></tbody></table>
+<h2>사람 · 네트워크별</h2><p class="m">최근 이틀만 남습니다(그 뒤 지움). P·N 번호는 그날 안에서만 같은 사람·연결을 뜻하고 날이 바뀌면 다시 매깁니다. 2026-12-06 저녁부터.</p>
+<div class="tabs" id="pd"></div><div id="pp"></div>
+<h2>문항별</h2><div class="tabs" id="is"></div><table id="item"><thead></thead><tbody></tbody></table>
+</div>
 <script>
-const f=document.getElementById('f'),s=document.getElementById('s'),t=document.getElementById('t'),tb=t.querySelector('tbody');
+const SUBJ=['Econ2','IA','BF'],$=id=>document.getElementById(id),f=$('f'),s=$('s');
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const bar=(n,max,w)=>{const b=el('span',null,'bar');b.style.width=Math.round(n/Math.max(1,max)*(w||140))+'px';return b};
+function table(t,head,rows){const th=t.querySelector('thead'),tb=t.querySelector('tbody');th.innerHTML='';tb.innerHTML='';
+  const hr=el('tr');head.forEach(h=>{const c=el('th',h[0]);if(h[1])c.className='r';hr.append(c)});th.append(hr);
+  rows.forEach(r=>{const tr=el('tr');r.forEach((v,k)=>{const c=el('td');if(v instanceof Node)c.append(v);else c.textContent=v;if(head[k]&&head[k][1])c.className='r';tr.append(c)});tb.append(tr)})}
+function tabs(box,list,cur,on){box.innerHTML='';list.forEach(x=>{const b=el('button',x[1]);b.type='button';b.setAttribute('aria-pressed',String(x[0]===cur));b.onclick=()=>on(x[0]);box.append(b)})}
+let J=null;
+function people(d){const D=J.people.find(x=>x.d===d);tabs($('pd'),J.people.map(x=>[x.d,x.d]),d,people);const box=$('pp');box.innerHTML='';if(!D){box.append(el('p','기록 없음','m'));return}
+  const nt=el('table');nt.innerHTML='<thead></thead><tbody></tbody>';const mx=Math.max(...D.nets.map(x=>x.n));
+  table(nt,[['네트워크'],['사람',1],['질문',1],['']],D.nets.map(x=>[x.id,x.people,x.n,bar(x.n,mx)]));
+  const pt=el('table');pt.innerHTML='<thead></thead><tbody></tbody>';const mp=Math.max(...D.people.map(x=>x.n));
+  table(pt,[['사람'],['네트워크'],...SUBJ.map(x=>[x,1]),['합계',1],['']],D.people.map(x=>[x.id+(x.anon?' *':''),x.net,...SUBJ.map(k=>x.by[k]||''),x.n,bar(x.n,mp)]));
+  box.append(el('p','네트워크 '+D.nets.length+'개 · 사람 '+D.people.length+'명','m'),nt,pt);
+  if(D.people.some(x=>x.anon))box.append(el('p','* 브라우저 번호가 없어 네트워크 단위로 센 경우(새 번호 상한을 넘었거나 저장소가 막힌 브라우저).','m'))}
+function items(sj){tabs($('is'),[['','전체'],...SUBJ.map(x=>[x,x])],sj,items);const rows=J.items.filter(x=>!sj||x.s===sj),mx=Math.max(1,...rows.map(x=>x.n));
+  table($('item'),[['#'],['과목'],['문항'],['대화',1],['질문',1],['']],rows.map((x,i)=>[i+1,x.s,'Q'+x.no+'  '+x.title,x.t,x.n,bar(x.n,mx)]))}
 f.k.value=sessionStorage.getItem('sk')||'';
-f.onsubmit=async e=>{e.preventDefault();s.textContent='Loading…';
+f.onsubmit=async e=>{e.preventDefault();s.textContent='불러오는 중…';
   const r=await fetch('/stats.json?days='+f.days.value,{headers:{'x-stats-key':f.k.value}});
-  if(!r.ok){s.textContent=r.status===403?'Wrong key.':'Error '+r.status;t.hidden=true;return}
-  sessionStorage.setItem('sk',f.k.value);const j=await r.json();const max=Math.max(1,...j.rows.map(x=>x.n));
-  tb.innerHTML='';j.rows.forEach((x,i)=>{const tr=document.createElement('tr');
-    const cells=[i+1,x.ch+' · Q'+x.no+'  '+x.title,x.t,x.n];cells.forEach((v,k)=>{const td=document.createElement('td');td.textContent=v;if(k>1)td.className='r';tr.append(td)});
-    const td=document.createElement('td');const b=document.createElement('span');b.className='bar';b.style.width=Math.round(x.n/max*160)+'px';td.append(b);tr.append(td);tb.append(tr)});
-  s.textContent=j.total+' questions, '+j.threads+' threads'+(j.days?' in the last '+j.days+' days':' in total')+' · '+j.rows.length+' items asked about';t.hidden=false;
-  const dt=document.getElementById('dt'),db=dt.querySelector('tbody');db.innerHTML='';(j.daily||[]).forEach(x=>{const tr=document.createElement('tr');
-    [x.d,x.n,x.t,x.users??'–',x.nets??'–'].forEach((v,k)=>{const td=document.createElement('td');td.textContent=v;if(k)td.className='r';tr.append(td)});db.append(tr)});
-  dt.hidden=document.getElementById('dh').hidden=!(j.daily||[]).length;document.getElementById('ih').hidden=false};
+  if(!r.ok){s.textContent=r.status===403?'키가 맞지 않습니다.':'오류 '+r.status;$('out').hidden=true;return}
+  sessionStorage.setItem('sk',f.k.value);J=await r.json();
+  s.textContent=(J.days===1?'오늘':J.days?'최근 '+J.days+'일':'전체 기간')+' · 질문 '+J.total+'회 · 대화 '+J.threads+'개';
+  const sb=$('subj');sb.innerHTML='';SUBJ.forEach(k=>{const x=J.subjects.find(y=>y.s===k)||{n:0,t:0,items:0};const c=el('div',null,'card');c.append(el('span',k,'m'),el('b',x.n+'회'),el('span','대화 '+x.t+' · 문항 '+x.items+'개','m'));sb.append(c)});
+  const md=Math.max(1,...J.daily.map(x=>x.n));
+  table($('day'),[['날짜'],...SUBJ.map(x=>[x,1]),['질문',1],['대화',1],['사람',1],['네트워크',1],['']],J.daily.map(x=>[x.d,...SUBJ.map(k=>x.by[k]||''),x.n,x.t,x.users==null?'–':x.users,x.nets==null?'–':x.nets,bar(x.n,md,100)]));
+  const mh=Math.max(1,...J.hours.map(x=>x.n));
+  table($('hour'),[['시'],...SUBJ.map(x=>[x,1]),['합계',1],['']],J.hours.map(x=>[String(x.h).padStart(2,'0')+':00',...SUBJ.map(k=>x.by[k]||''),x.n||'',bar(x.n,mh,200)]));
+  if(J.people.length)people(J.people[0].d);else{$('pd').innerHTML='';$('pp').innerHTML='';$('pp').append(el('p','아직 기록 없음','m'))}
+  items('');$('out').hidden=false};
 if(f.k.value)f.requestSubmit();
 </script>`;
 
@@ -290,15 +322,35 @@ export default {
       if (!same(req.headers.get('x-stats-key'), env.STATS_KEY)) return json({ error: 'forbidden' }, 403, origin);
       const days = Math.max(0, Math.min(365, parseInt(new URL(req.url).searchParams.get('days') || '0', 10) || 0));
       const since = days ? new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10) : '0000';
-      const rows = (await env.DB.prepare('SELECT qid, SUM(n) AS n, SUM(t) AS t FROM asks WHERE d >= ?1 GROUP BY qid ORDER BY n DESC, t DESC').bind(since).all()).results || [];
+      const all = async (q, ...b) => (await env.DB.prepare(q).bind(...b).all()).results || [];
       const tt = Object.assign({}, ...(await Promise.all(Object.values(PAGES).map(P => site(P.base + P.file).then(titles)))));
-      const out = rows.map(r => ({ qid: r.qid, ch: chapterOf(r.qid), no: tt[r.qid]?.n || r.qid.split('-q')[1], title: tt[r.qid]?.t || '', n: r.n, t: r.t }));
+      const items = (await all('SELECT qid, SUM(n) AS n, SUM(t) AS t FROM asks WHERE d >= ?1 GROUP BY qid ORDER BY n DESC, t DESC', since))
+        .map(r => ({ s: subjectOf(r.qid), no: tt[r.qid]?.n || r.qid.split('-q')[1], title: tt[r.qid]?.t || '', n: r.n, t: r.t }));
+      // 과목별 합계
+      const subj = {};
+      for (const r of items) { const o = subj[r.s] ??= { s: r.s, n: 0, t: 0, items: 0 }; o.n += r.n; o.t += r.t; o.items++; }
+      // 날짜별(과목별 질문 수 + 그날 사람·네트워크 수)
       await rollup(env).catch(e => console.error('rollup', e.message));   // 오늘 것까지 최신으로
-      const daily = (await env.DB.prepare(`SELECT a.d AS d, a.n AS n, a.t AS t, y.total AS total, y.users AS users, y.nets AS nets
-        FROM (SELECT d, SUM(n) AS n, SUM(t) AS t FROM asks WHERE d >= ?1 GROUP BY d) a LEFT JOIN daily y ON y.d = a.d
-        UNION SELECT y.d, 0, 0, y.total, y.users, y.nets FROM daily y WHERE y.d >= ?1 AND y.d NOT IN (SELECT d FROM asks)
-        ORDER BY d DESC`).bind(since).all()).results || [];
-      return json({ days, total: out.reduce((a, r) => a + r.n, 0), threads: out.reduce((a, r) => a + r.t, 0), rows: out, daily }, 200, origin, { 'cache-control': 'no-store' });
+      const dmap = {};
+      for (const r of await all('SELECT d, qid, n, t FROM asks WHERE d >= ?1', since)) { const o = dmap[r.d] ??= { d: r.d, n: 0, t: 0, by: {} }; o.n += r.n; o.t += r.t; o.by[subjectOf(r.qid)] = (o.by[subjectOf(r.qid)] || 0) + r.n; }
+      for (const r of await all('SELECT d, users, nets FROM daily WHERE d >= ?1', since)) Object.assign(dmap[r.d] ??= { d: r.d, n: 0, t: 0, by: {} }, { users: r.users, nets: r.nets });
+      const daily = Object.values(dmap).sort((a, b) => b.d.localeCompare(a.d));
+      // 시간대별: 한국 시각 0–23시, 과목별
+      const hours = Array.from({ length: 24 }, (_, k) => ({ h: k, n: 0, by: {} }));
+      for (const r of await all('SELECT h, s, n FROM hourly WHERE h >= ?1', since)) { const o = hours[(+r.h.slice(11, 13) + 9) % 24]; o.n += r.n; o.by[r.s] = (o.by[r.s] || 0) + r.n; }
+      // 사람·네트워크별(최근 이틀만 남음): 해시 대신 그날 안에서만 통하는 P1·N1 이름으로
+      const pdays = {};
+      for (const r of await all("SELECT k, n FROM quota WHERE k LIKE 'pn:%'")) {
+        const [, d, me, net, s] = r.k.split(':'); const D = pdays[d] ??= { d, p: {}, nt: {} };
+        const P = D.p[me] ??= { me, net, n: 0, by: {}, anon: me === net }; P.n += r.n; P.by[s] = (P.by[s] || 0) + r.n;
+        const N = D.nt[net] ??= { net, n: 0, ppl: new Set() }; N.n += r.n; N.ppl.add(me);
+      }
+      const people = Object.values(pdays).sort((a, b) => b.d.localeCompare(a.d)).map(D => {
+        const nets = Object.values(D.nt).sort((a, b) => b.n - a.n), nl = Object.fromEntries(nets.map((x, k) => [x.net, 'N' + (k + 1)]));
+        return { d: D.d, nets: nets.map(x => ({ id: nl[x.net], n: x.n, people: x.ppl.size })),
+          people: Object.values(D.p).sort((a, b) => b.n - a.n).map((x, k) => ({ id: 'P' + (k + 1), net: nl[x.net], n: x.n, by: x.by, anon: x.anon })) };
+      });
+      return json({ days, total: items.reduce((a, r) => a + r.n, 0), threads: items.reduce((a, r) => a + r.t, 0), subjects: Object.values(subj), daily, hours, people, items }, 200, origin, { 'cache-control': 'no-store' });
     }
     if (pathname !== '/ask' || req.method !== 'POST') return json({ error: 'not found' }, 404, origin);
     if (!ORIGINS.has(origin)) return json({ error: 'origin not allowed' }, 403, origin);
@@ -353,7 +405,7 @@ export default {
       const busy = up.status === 429 || up.status >= 500;
       return json({ error: busy ? 'The AI service is busy right now. Try again in a minute.' : `The AI gateway refused the request (status ${up.status}). Please tell the site owner.`, code: 'gateway', status: up.status }, 502, origin, qh);
     }
-    ec.waitUntil(countAsk(env, qid, messages.length === 1));
+    ec.waitUntil(countAsk(env, qid, messages.length === 1, who));
     const h = new Headers({ ...cors(origin), ...qh });
     h.set('content-type', up.headers.get('content-type') || 'text/event-stream');
     h.set('cache-control', 'no-store');
