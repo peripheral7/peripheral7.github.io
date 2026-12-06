@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207h';
+  const V = '20261207i';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -255,7 +255,7 @@
   const render = () => { log.innerHTML = ''; msgs.forEach(m => bubble(m.role, m.role === 'user' ? esc(m.content).replace(/\n/g, '<br>') : md(m.content))); };
   // 예시 질문은 대화 시작 전 문항별 예시 하나만. 대화가 시작되면 예시 없이 일반 안내 문구만 둔다.
   const example = () => (art && !msgs.length && EX[art.id]) || '';
-  const syncHint = () => { const ex = example(); ta.placeholder = ex || (msgs.length ? L('Ask a follow-up if anything is still unclear', '더 궁금한 점이 있으면 이어서 물어보세요') : L('Type your question about this item', '이 문항에 대해 궁금한 점을 입력하세요')); hint.textContent = ex && !ta.value ? L('Tab or → to use the example', 'Tab 또는 → 로 예시 쓰기') : L('Enter twice to send', 'Enter 두 번이면 보내기'); exB.hidden = !ex || !!ta.value; };
+  const syncHint = () => { const ex = example(); ta.placeholder = ex || (msgs.length ? L('Ask a follow-up if anything is still unclear', '더 궁금한 점이 있으면 이어서 물어보세요') : L('Type your question about this item', '이 문항에 대해 궁금한 점을 입력하세요')); hint.textContent = ex && !ta.value ? L('Tab or → to use the example', 'Tab 또는 → 로 예시 쓰기') : L('Enter twice to send', 'Enter 두 번으로 보내기'); exB.hidden = !ex || !!ta.value; };
 exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
 
   // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 문항 옆에 떠서 따라간다. 모바일·터치는 아래에서 올라오는 전체 높이 시트(키보드 위까지, 배경 스크롤 잠금).
