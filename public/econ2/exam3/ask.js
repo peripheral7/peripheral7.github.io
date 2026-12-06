@@ -1,12 +1,16 @@
 (() => {
   const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
-  const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass', K_LEN = 'econ2.exam3.len';
+  const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass', K_LEN = 'econ2.exam3.len', K_ALANG = 'econ2.exam3.alang';
   const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
+  // 답변 언어: auto = 질문 언어를 따름(기본), ko/en = 질문 언어와 관계없이 고정
+  const alang = () => { const v = localStorage.getItem(K_ALANG); return v === 'ko' || v === 'en' ? v : 'auto'; };
+  const ALANG = { ko: 'Answer language: KOREAN. Write the whole answer in Korean even if the question is in English, keeping standard terms and symbols in English.',
+    en: 'Answer language: ENGLISH. Write the whole answer in English even if the question is in Korean.' };
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207s';
+  const V = '20261207u';
   const EX = window.ASK_EX || {};
   // 어느 페이지의 문항인지(서버가 그 페이지의 문항·노트를 읽는다). 기본은 이 폴더의 Exam 3 해설, /study/final/ 은 data-page="final"
   const PAGE = document.currentScript?.dataset.page || 'exam3';
@@ -38,7 +42,11 @@
   const save = (id, m) => m.length ? localStorage.setItem(K_T + id, JSON.stringify(m)) : localStorage.removeItem(K_T + id);
 
   function md(s) {
-    const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    // 수식: ^ 는 위첨자, _ 는 아래첨자(σ^2, (1 + r)^t, r_f, E(r_P), 여러 글자는 ^{−t} _{AB}). 글자·괄호 바로 뒤에 붙은 것만 바꾼다
+    const math = t => t.replace(/\^\{([^{}]{1,24})\}/g, '<sup>$1</sup>').replace(/_\{([^{}]{1,24})\}/g, '<sub>$1</sub>')
+      .replace(/([A-Za-zͰ-Ͽ0-9)\]])\^([−-]?[0-9.]+|[A-Za-zͰ-Ͽ]{1,2}(?![A-Za-zͰ-Ͽ])|\*)/g, '$1<sup>$2</sup>')
+      .replace(/([A-Za-zͰ-Ͽ])_([A-Za-zͰ-Ͽ]|[0-9]{1,2})/g, '$1<sub>$2</sub>');   // 중괄호 없으면 한 글자(또는 숫자 두 자리)까지
+    const inl = t => math(esc(t)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
     const out = []; let list = null;
     const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
     for (const raw of s.split('\n')) {
@@ -101,11 +109,11 @@
       res = await fetch(GW + '/claude/v1/messages', {
         method: 'POST', signal,
         headers: { 'content-type': 'application/json', 'x-api-key': key(), 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: model(), max_tokens: 4000, stream: true, system: [{ type: 'text', text: await getNotes(), cache_control: { type: 'ephemeral' } }, { type: 'text', text: len() === 'long' ? LEN_LONG : LEN_SHORT }],
+        body: JSON.stringify({ model: model(), max_tokens: 4000, stream: true, system: [{ type: 'text', text: await getNotes(), cache_control: { type: 'ephemeral' } }, { type: 'text', text: (len() === 'long' ? LEN_LONG : LEN_SHORT) + (ALANG[alang()] ? ' ' + ALANG[alang()] : '') }],
           messages: msgs.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\n${context(a)}\n"""\n\nMy question: ${m.content}` })) }),
       });
     } else {
-      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: PAGE, qid: a.id, pass: pass(), cid: cid(), len: len(), messages: msgs }) });
+      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: PAGE, qid: a.id, pass: pass(), cid: cid(), len: len(), lang: alang(), messages: msgs }) });
     }
     const qh = res.headers.get('x-quota');
     if (qh) { try { onEvent('quota', JSON.parse(qh)); } catch {} }
@@ -146,6 +154,9 @@
     if (!dlg) {
       dlg = $('dialog', 'askset', `<form method="dialog">
         <p class="asks-h">${L('Ask settings', '질문 설정')}</p>
+        <div class="asks-opt"><span class="asks-lab">${L('Answer language', '답변 언어')}</span><span class="asks-seg" role="group" aria-label="${L('Answer language', '답변 언어')}"><button type="button" data-alang="auto">${L('Same as question', '질문 따라')}</button><button type="button" data-alang="ko">한국어</button><button type="button" data-alang="en">English</button></span></div>
+        <div class="asks-opt"><span class="asks-lab">${L('Answer length', '답변 길이')}</span><span class="asks-seg" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span></div>
+        <p class="asks-sep">${L('Your own key (optional)', '내 키 쓰기(선택)')}</p>
         <p class="asks-note">${L('Paste your BAZE API key and press Enter. A Claude Sonnet model is applied automatically. The key stays in this browser only.', 'BAZE API 키를 붙여 넣고 Enter 를 누르세요. Claude Sonnet 모델이 자동으로 적용됩니다. 키는 이 브라우저에만 저장됩니다.')}</p>
         <label>BAZE API key<input type="password" name="k" autocomplete="off" spellcheck="false" placeholder="baze_…  then press Enter"></label>
         <p class="asks-st"></p>
@@ -169,12 +180,21 @@
         setTimeout(() => dlg.open && dlg.close('ok'), 500);
       });
       dlg.querySelector('.asks-forget').onclick = () => { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); f.k.value = ''; dlg.close('cancel'); syncLabel(); syncLock(); };
+      // 답변 언어·길이: 누르면 바로 적용(저장 단추 필요 없음)
+      dlg.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { localStorage.setItem(K_LEN, b.dataset.len); syncOpts(); });
+      dlg.querySelectorAll('[data-alang]').forEach(b => b.onclick = () => { localStorage.setItem(K_ALANG, b.dataset.alang); syncOpts(); });
     }
     const f = dlg.querySelector('form');
     f.k.value = key();
     dlg.querySelector('.asks-st').textContent = key() ? L('Current model: ', '현재 모델: ') + model() : '';
+    syncOpts();
     dlg.showModal();
-    f.k.focus(); f.k.select();
+    dlg.querySelector('.asks-seg [aria-pressed="true"]')?.focus();   // 키 칸에 바로 들어가지 않게(모바일 키보드)
+  }
+  function syncOpts() {
+    if (!dlg) return;
+    dlg.querySelectorAll('[data-len]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.len === len())));
+    dlg.querySelectorAll('[data-alang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.alang === alang())));
   }
 
 
@@ -183,7 +203,7 @@
   P.hidden = true;
   P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
   P.innerHTML = `<div class="askp-grab" aria-hidden="true"></div><div class="askp-top"><p class="askp-q"></p><span class="askp-info"><button type="button" class="askp-i" aria-label="${L('Privacy', '개인정보 안내')}" aria-describedby="askp-itip" aria-expanded="false">?</button><span class="askp-itip" id="askp-itip" role="tooltip">${L('<b>We collect no personal information.</b><ul><li>No name, email or sign-in.</li><li>Your question is sent to the AI model only to write the answer; we do not store it.</li><li>The conversation is saved only in this browser (trash icon clears it).</li><li>For daily limits we count a random browser number and a scrambled (hashed) network address, deleted after 2 days.</li><li>We count how many questions each item gets, nothing more.</li></ul>', '<b>개인정보는 모으지 않습니다.</b><ul><li>이름·이메일·로그인이 없습니다.</li><li>질문은 답을 만들 때만 AI 모델로 보내고 저장하지 않습니다.</li><li>대화 기록은 이 브라우저에만 남습니다(휴지통으로 지움).</li><li>하루 한도를 세려고 임의 브라우저 번호와 알아볼 수 없게 바꾼(해시) 네트워크 주소만 쓰고, 이틀 뒤 지웁니다.</li><li>문항별 질문 횟수만 셉니다.</li></ul>')}</span></span><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
-    <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Long', '자세히')}</button></span><button type="button" class="askp-set askp-ic" aria-label="${L('Settings', '설정')}" title="${L('Settings', '설정')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><button type="button" class="askp-clr askp-ic" aria-label="${L('Clear this conversation', '이 대화 지우기')}" title="${L('Clear this conversation', '이 대화 지우기')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></span></div>
+    <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><button type="button" class="askp-set askp-ic" aria-label="${L('Settings', '설정')}" title="${L('Settings', '설정')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><button type="button" class="askp-clr askp-ic" aria-label="${L('Clear this conversation', '이 대화 지우기')}" title="${L('Clear this conversation', '이 대화 지우기')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></span></div>
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
     <div class="askp-st" role="status" hidden></div>
@@ -273,10 +293,9 @@
   const syncHint = () => { const ex = example(); ta.placeholder = ex || (msgs.length ? L('Ask a follow-up if anything is still unclear', '더 궁금한 점이 있으면 이어서 물어보세요') : L('Type your question about this item', '이 문항에 대해 궁금한 점을 입력하세요')); hint.textContent = ex && !ta.value ? L('Tab or → to use the example', 'Tab 또는 → 로 예시 쓰기') : L('Enter twice to send', 'Enter 두 번으로 보내기'); exB.hidden = !ex || !!ta.value; };
 exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
 
-  // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 문항 옆에 떠서 따라간다. 모바일·터치는 아래에서 올라오는 전체 높이 시트(키보드 위까지, 배경 스크롤 잠금).
+  // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 화면 세로 가운데에 고정한다. 모바일·터치는 아래에서 올라오는 전체 높이 시트(키보드 위까지, 배경 스크롤 잠금).
   const sheet = matchMedia('(max-width:860px), (hover:none)');
   const MAX_H = 1300;
-  let pinTop = null;
   let raf = 0;
   function place() {
     raf = 0;
@@ -294,26 +313,12 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
     const minTop = bar + 12, avail = innerHeight - minTop - 12;
     const h = Math.min(avail, MAX_H);
-    // 높은 화면: 문항마다 따라가지 않고, 마지막으로 누른 문항이 자리 잡은 높이(없으면 남는 공간 1:2 지점)에 고정
-    const want = h < avail ? (pinTop ?? minTop + (avail - h) / 3) : minTop;
+    // 높은 화면: 문항을 눌러도 따라가지 않고 늘 화면 세로 가운데(위 막대와 겹치지 않는 범위에서)
+    const want = h < avail ? (innerHeight - h) / 2 : minTop;
     const top = Math.min(Math.max(want, minTop), innerHeight - 12 - h);
     P.style.top = top + 'px'; P.style.height = h + 'px'; P.style.bottom = 'auto';
   }
   const schedule = () => { if (!raf) raf = requestAnimationFrame(place); };
-  // 문항(본문·목차)을 누르면 페이지가 그 문항을 옮긴 뒤, 그 문항 윗변 높이를 패널 자리로 기억
-  document.addEventListener('click', e => {
-    if (sheet.matches || e.target.closest?.('.askp, .askb, button, a:not(.toc a)')) return;
-    const link = e.target.closest?.('.toc a[href^="#"]');
-    const el = link ? document.getElementById(link.getAttribute('href').slice(1)) : e.target.closest?.('article.q');
-    if (!el) return;
-    // 스크롤이 멈출 때까지(0.1초 간격으로 두 번 같은 위치, 최대 2.5초) 기다렸다가 잰다
-    let last = -1, same = 0, n = 0;
-    const tick = () => {
-      same = scrollY === last ? same + 1 : 0; last = scrollY;
-      if (same >= 2 || ++n > 25) { pinTop = el.getBoundingClientRect().top; schedule(); } else setTimeout(tick, 100);
-    };
-    setTimeout(tick, 150);
-  });
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
   window.visualViewport?.addEventListener('resize', schedule);
@@ -449,9 +454,6 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       el.addEventListener('touchcancel', onEnd);
     });
   }
-  const syncLen = () => P.querySelectorAll('.askp-len button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.len === len())));
-  P.querySelectorAll('.askp-len button').forEach(b => b.onclick = () => { localStorage.setItem(K_LEN, b.dataset.len); syncLen(); });
-  syncLen();
   P.querySelector('.askp-x').onclick = close;
   { const ib = P.querySelector('.askp-i'), box = ib.parentNode;   // 터치 기기는 호버가 없어 눌러서 열고 닫음
     const set = on => { box.classList.toggle('on', on); ib.setAttribute('aria-expanded', on); };

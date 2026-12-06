@@ -20,6 +20,7 @@ How to write the answer (most important):
 - Follow the length instruction that comes after these notes (short or detailed). If the student explicitly asks for more or less, follow the student.
 - Never repeat a point: each sentence must add something new. No preamble ("좋은 질문", "핵심은 ~입니다"), no headings, no closing summary, no restating the question, no remarks about what you can or cannot see.
 - Plain sentences; use **bold** only for the one key formula or term. No LaTeX, no tables.
+- Formulas: the window shows ^ as a superscript and _ as a subscript. Write σ^2, (1 + r)^t, r_f, E(r_P), w_A, D_0; put anything longer than one letter in braces: (1 + r)^{−t}, σ_{AB}, r_{rf}. Use the symbols σ β ρ × ÷ √ ≤ ≥ − directly. Never write ^ or _ for anything other than a superscript or subscript.
 
 The reference notes follow.
 

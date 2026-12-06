@@ -26,6 +26,9 @@ const lim = env => { const t = Date.parse(env.BOOST_UNTIL || ''); return t && Da
 // 답변 길이(페이지의 짧게/자세히): 노트(캐시) 뒤에 붙는 짧은 지시. 기본은 짧게.
 const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
 const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
+// 답변 언어(페이지 설정의 질문 따라/한국어/English): auto 면 아무것도 붙이지 않음(노트대로 질문 언어를 따름)
+const ALANG = { ko: 'Answer language: KOREAN. Write the whole answer in Korean even if the question is in English, keeping standard terms and symbols in English.',
+  en: 'Answer language: ENGLISH. Write the whole answer in English even if the question is in Korean.' };
 
 const cache = {};
 let autoModel = '', modelErr = 0;
@@ -319,7 +322,7 @@ export default {
     const up = await gw(env, '/claude/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: [{ type: 'text', text: notes, cache_control: { type: 'ephemeral' } }, { type: 'text', text: body?.len === 'long' ? LEN_LONG : LEN_SHORT }], messages: msgs }),
+      body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: [{ type: 'text', text: notes, cache_control: { type: 'ephemeral' } }, { type: 'text', text: (body?.len === 'long' ? LEN_LONG : LEN_SHORT) + (ALANG[body?.lang] ? ' ' + ALANG[body?.lang] : '') }], messages: msgs }),
     });
     const qh = { 'x-quota': JSON.stringify(quota) };
     if (!up) { await refund(env, who); return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin, qh); }

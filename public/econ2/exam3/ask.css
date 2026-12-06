@@ -194,3 +194,13 @@ article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-c
 }
 /* PC 에서 질문 창이 오른쪽을 차지하므로, 넓은 화면의 오른쪽 여백 동그라미(표시 단추)는 제목 줄 안, 질문 단추 바로 왼쪽으로 */
 @media (min-width:861px) and (hover:hover){ article.q .qh .qd{position:static;translate:none;margin:-4px 0} }
+/* 답변 속 수식의 위·아래 첨자: 줄 간격을 벌리지 않게 */
+.askp-log sup,.askp-log sub{font-size:.72em;line-height:0}
+/* 설정 창: 답변 언어·길이(누르면 바로 적용), 그 아래 내 키 */
+.asks-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.asks-lab{font-size:0.8125rem;font-weight:600}
+.asks-seg{display:inline-flex;border:1px solid var(--ink)}
+.askset .asks-seg button{border:0;padding:5px 11px;font-weight:600;transition:background-color 160ms ease,color 160ms ease}
+.askset .asks-seg button+button{border-left:1px solid var(--ink)}
+.askset .asks-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.asks-sep{margin:6px 0 -4px;padding-top:10px;border-top:1px solid var(--hair);font-size:0.8125rem;font-weight:600}
