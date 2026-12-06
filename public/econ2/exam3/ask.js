@@ -2,7 +2,7 @@
   const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.';
-  const V = '20261206e';
+  const V = '20261206f';
   const EX = window.ASK_EX || {};
 
   let notes = null;
@@ -189,6 +189,7 @@
     const s = await getShared();
     if (s.quota && !quota) quota = s.quota;
     if (!s.ready) { mEl.textContent = 'Shared key not set up yet'; syncQuota(); return; }
+    if (s.error) { mEl.textContent = 'Shared key unavailable right now (gateway ' + (s.status || '?') + ')'; syncQuota(); return; }
     let t = 'Shared · ' + (s.model || '');
     if (quota) {
       t += ` · ${left(quota.ip)}/${quota.ip.limit} left today`;
