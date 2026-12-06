@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206z';
+  const V = '20261207a';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -176,7 +176,7 @@
   const P = $('aside', 'askp');
   P.hidden = true;
   P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
-  P.innerHTML = `<div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
+  P.innerHTML = `<div class="askp-grab" aria-hidden="true"></div><div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
     <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span><button type="button" class="askp-set">${L('Settings', '설정')}</button><button type="button" class="askp-clr">${L('Clear', '지우기')}</button></span></div>
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
@@ -256,7 +256,7 @@
   const syncHint = () => { const ex = example(); ta.placeholder = ex || (msgs.length ? L('Ask a follow-up if anything is still unclear', '더 궁금한 점이 있으면 이어서 물어보세요') : L('Type your question about this item', '이 문항에 대해 궁금한 점을 입력하세요')); hint.textContent = ex && !ta.value ? L('Tab or → to use the example', 'Tab 또는 → 로 예시 쓰기') : L('Enter twice to send', 'Enter 두 번이면 보내기'); exB.hidden = !ex || !!ta.value; };
 exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
 
-  // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 문항 옆에 떠서 따라간다. 모바일·터치는 위쪽부터 키보드 위까지 채우는 창(배경 스크롤 잠금).
+  // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 문항 옆에 떠서 따라간다. 모바일·터치는 아래에서 올라오는 전체 높이 시트(키보드 위까지, 배경 스크롤 잠금).
   const sheet = matchMedia('(max-width:860px), (hover:none)');
   const MAX_H = 1300;
   let pinTop = null;
@@ -268,6 +268,8 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       // 키보드가 올라오면 보이는 영역(visualViewport)이 줄어든다 → 창을 그 영역에 맞춰 입력창이 늘 키보드 바로 위에 있게
       const vv = window.visualViewport;
       P.style.top = (vv ? vv.offsetTop : 0) + 'px'; P.style.height = (vv ? vv.height : innerHeight) + 'px'; P.style.bottom = 'auto';
+      // 키보드가 떠 있으면 창 둘레를 흰색으로 덮어, iOS 가 보이는 영역을 밀거나 높이 맞춤이 늦어도 뒤 페이지가 비치지 않게
+      P.classList.toggle('kb', !!vv && innerHeight - vv.height > 80);
       return;
     }
     const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
@@ -324,11 +326,11 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     qEl.textContent = `${ch} · Q${n}  ${t || ''}`;
     msgs = load(a.id);
     render(); syncHint(); syncLabel(); status('');
-    const appear = P.hidden && sheet.matches && !calm();
+    const appear = P.hidden && sheet.matches;
     P.hidden = false;
     document.documentElement.classList.add('askp-on');
-    // 모바일: 새 화면처럼 오른쪽에서 밀려 들어옴
-    if (appear) P.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    // 모바일: 아래에서 올라오는 시트
+    if (appear) calm() ? P.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease' }) : P.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 380, easing: DRAWER });
     place(); requestAnimationFrame(place);
     const locked = syncLock();
     // 스크롤로 문항이 바뀔 때는 제목·대화만 살짝 페이드(움직임 줄이기 설정이면 생략)
@@ -337,6 +339,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     if (focus) (locked ? pwF.p : ta).focus({ preventScroll: true });
   }
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DRAWER = 'cubic-bezier(.32,.72,0,1)';   // iOS 시트 곡선
   function close() {
     userClosed = true;
     const done = () => {
@@ -345,44 +348,57 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       document.querySelectorAll('.askb[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
     };
     if (P.contains(document.activeElement)) document.activeElement.blur();   // 키보드 내리기
-    // 모바일: 새 화면처럼 오른쪽으로 밀려 나가며 닫힘(지금 손가락으로 끌어 둔 자리에서 이어서)
-    if (sheet.matches && !P.hidden && !calm()) {
+    if (sheet.matches && !P.hidden) {
+      // 모바일: 아래로 내려가며 닫힘(손가락으로 끌어 둔 자리에서 이어서, 여는 것보다 빠르게). 움직임 줄이기 설정이면 흐려지기만
       const from = P.style.transform || 'none';
       P.style.transform = '';
-      const an = P.animate([{ transform: from }, { transform: 'translateX(100%)' }], { duration: 220, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+      const an = calm()
+        ? P.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease', fill: 'forwards' })
+        : P.animate([{ transform: from }, { transform: 'translateY(100%)' }], { duration: 240, easing: DRAWER, fill: 'forwards' });
       an.onfinish = () => { done(); an.cancel(); };
     } else done();
   }
-  // 모바일: 창 왼쪽 부분에서 오른쪽으로 밀면 따라 움직이다가, 충분히 밀었거나 빠르게 밀면 닫힘(아니면 제자리로)
+  // 모바일: 창 위쪽(제목·버튼 줄)이나, 맨 위까지 올라간 대화에서 아래로 끌면 따라 내려가다가
+  // 충분히(창 높이 25%) 끌었거나 빠르게 튕기면 닫힘, 아니면 제자리로. 위로 끌면 저항을 줘서 조금만 움직인다.
   {
-    let sx = null, sy = 0, dx = 0, t0 = 0, dir = null;
+    let sy = null, sx = 0, dy = 0, t0 = 0, dir = null;
+    const kbOpen = () => P.classList.contains('kb');
     P.addEventListener('touchstart', e => {
-      sx = null;
-      if (!sheet.matches || e.touches.length > 1) return;
-      const t = e.touches[0];
-      if (t.clientX > innerWidth * 0.4) return;
-      sx = t.clientX; sy = t.clientY; dx = 0; dir = null; t0 = performance.now();
+      sy = null;
+      if (!sheet.matches || e.touches.length > 1) return;   // 두 손가락째는 무시
+      const t = e.target;
+      if (t.closest('textarea, input, .askp-f, .askp-pw')) return;
+      if (t.closest('.askp-log') && log.scrollTop > 0) return;
+      const p = e.touches[0];
+      sy = p.clientY; sx = p.clientX; dy = 0; dir = null; t0 = performance.now();
     }, { passive: true });
     P.addEventListener('touchmove', e => {
-      if (sx == null) return;
-      const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
-      if (!dir) {
-        if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
-        dir = mx > 0 && Math.abs(mx) > Math.abs(my) * 1.2 ? 'x' : 'y';
+      if (!sheet.matches) return;
+      const inLog = e.target.closest('.askp-log, textarea');
+      if (sy == null) {
+        // 대화·입력칸 밖에서 손가락을 움직여도 iOS 가 화면(보이는 영역)을 밀어 뒤 페이지가 드러나지 않게
+        if (!inLog) e.preventDefault();
+        return;
       }
-      if (dir !== 'x') { sx = null; return; }
+      const p = e.touches[0], my = p.clientY - sy, mx = p.clientX - sx;
+      if (!dir) {
+        if (Math.abs(my) < 6 && Math.abs(mx) < 6) { if (!inLog) e.preventDefault(); return; }
+        dir = Math.abs(my) > Math.abs(mx) && (my > 0 || !inLog) ? 'y' : 'x';
+        if (dir === 'y' && kbOpen()) document.activeElement?.blur?.();
+      }
+      if (dir !== 'y') { sy = null; return; }
       e.preventDefault();
-      dx = Math.max(0, mx);
-      P.style.transform = `translateX(${dx}px)`;
+      dy = my > 0 ? my : -Math.sqrt(-my) * 2;   // 위로는 저항
+      P.style.transform = `translateY(${dy}px)`;
     }, { passive: false });
     const end = () => {
-      if (sx == null) return;
-      sx = null;
-      if (dir !== 'x') return;
-      const v = dx / Math.max(1, performance.now() - t0);
-      if (dx > innerWidth * 0.3 || (v > 0.5 && dx > 40)) { close(); return; }
+      if (sy == null) return;
+      sy = null;
+      if (dir !== 'y') return;
+      const v = dy / Math.max(1, performance.now() - t0);
+      if (dy > P.offsetHeight * 0.25 || (v > 0.11 && dy > 30)) { close(); return; }
       const from = P.style.transform; P.style.transform = '';
-      if (!calm()) P.animate([{ transform: from }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      if (!calm()) P.animate([{ transform: from }, { transform: 'none' }], { duration: 300, easing: DRAWER });
     };
     P.addEventListener('touchend', end);
     P.addEventListener('touchcancel', end);

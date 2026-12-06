@@ -17,7 +17,7 @@
 <meta name="description" content="Answer key for Ch31 · Ch32 · Ch35 with an AI tutor beside every question. 문항마다 바로 질문할 수 있는 해설.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <!-- Ask (ask.css · ask-examples.js · ask.js): keep these three lines when regenerating this page -->
-<link rel="stylesheet" href="ask.css?v=20261206z">
+<link rel="stylesheet" href="ask.css?v=20261207a">
 <style>
 :root{
   --ink:#1b1b1b; --muted:#6b6b6b; --faint:#a3a3a3; --hair:#e2e2e2; --rule:#1b1b1b; --accent:#7a1f1f;--mark:#d9a520;
@@ -377,8 +377,11 @@ html{font-size:16px}
 @media (hover:hover) and (pointer:fine){ .lang:hover{background-color:#f3f3f3} }
 @media (max-width:640px){ .lang{padding:8px 8px} }
 </style>
+<style>
+.hlo{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:#f0c419;margin-right:.45em;align-self:center;flex:0 0 auto}
+</style>
 </head>
-<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#555"/></marker></defs></svg>
+<body data-store="answer-sheet:econ2-exam3"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#555"/></marker></defs></svg>
 <div class="bar"><div class="bar-in">
   <button class="toc-btn" aria-label="Open contents">Contents</button>
   <span class="brand">Econ 2 · Exam 3</span>
@@ -398,6 +401,51 @@ html{font-size:16px}
   <span class="hls" aria-live="polite">Highlights 0</span>
 </div>
 <button class="top" aria-label="Back to top">Top</button>
+<script>
+window.E3S = (() => {
+  const L = document.documentElement.lang === 'ko' ? 'ko' : 'en', O = L === 'ko' ? 'en' : 'ko';
+  const OLD = { en: ['/econ2/exam3/answers.html', '/econ2/exam3/answers'], ko: ['/econ2/exam3/answers-ko.html', '/econ2/exam3/answers-ko'] };
+  const get = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const shape = st => {
+    st = st || {}; const h = st.hl || {};
+    return { hl: { en: h.en || {}, ko: h.ko || {} }, ox: st.ox || {}, flag: st.flag || {}, at: st.at || 0 };
+  };
+  // first visit after the change: fold the two old per-page saves into the shared one (old keys are left as they were)
+  function migrate(key) {
+    try {
+      if (localStorage.getItem(key + ':migrated')) return;
+      const had = get(key), cur = shape(had), olds = [];
+      ['en', 'ko'].forEach(l => OLD[l].forEach(p => { const o = get('answer-sheet:' + p); if (o) olds.push([l, o]); }));
+      olds.sort((a, b) => (a[1].at || 0) - (b[1].at || 0));   // newer saves win
+      olds.forEach(([l, o]) => {
+        Object.assign(cur.ox, o.ox || {}); Object.assign(cur.flag, o.flag || {});
+        Object.entries(o.hl || {}).forEach(([id, sp]) => { cur.hl[l][id] = sp; });
+        cur.at = Math.max(cur.at, o.at || 0);
+      });
+      if (had) { Object.assign(cur.ox, had.ox || {}); Object.assign(cur.flag, had.flag || {}); }
+      if (olds.length) localStorage.setItem(key, JSON.stringify(cur));
+      localStorage.setItem(key + ':migrated', '1');
+    } catch (e) {}
+  }
+  const tip = L === 'ko' ? '영문판에서 하이라이트한 문항' : 'Highlighted on the Korean page';
+  return {
+    load(key) { migrate(key); const st = get(key); if (!st) return null; const s = shape(st); return { hl: s.hl[L], ox: s.ox, flag: s.flag, other: s.hl[O] }; },
+    merge(key, hl, ox, flag) { const s = shape(get(key)); s.hl[L] = hl; return { hl: s.hl, ox, flag, at: Date.now() }; },
+    done(key) { try { localStorage.setItem(key + ':migrated', '1'); } catch (e) {} },
+    // small dot beside the mark circle of questions highlighted in the other language
+    marks(st) {
+      const ids = st && st.other ? st.other : {};
+      document.querySelectorAll('main .q[id]').forEach(q => {
+        const on = !!(ids[q.id] && ids[q.id].length); let d = q.querySelector('.hlo');
+        if (on && !d) {
+          d = document.createElement('span'); d.className = 'hlo'; d.title = tip; d.setAttribute('role', 'img'); d.setAttribute('aria-label', tip);
+          const m = q.querySelector('.qm'), b = m && m.querySelector('.qd'); if (m) m.insertBefore(d, b);
+        } else if (!on && d) d.remove();
+      });
+    }
+  };
+})();
+</script>
 <script>
 (() => {
   const tabs = [...document.querySelectorAll('.tab')], fill = document.querySelector('.tabs-fill');
@@ -729,7 +777,7 @@ html{font-size:16px}
   let msgT = null;
   function save(auto){
     clearTimeout(saveT);
-    try{ localStorage.setItem(KEY, JSON.stringify({ hl: serialize(), ox: window.FRS_OX.state(), flag: flagState(), at: Date.now() })); }
+    try{ localStorage.setItem(KEY, JSON.stringify(E3S.merge(KEY, serialize(), window.FRS_OX.state(), flagState()))); }
     catch(err){ dirty = true; status('Save failed'); return; }
     dirty = false; status(auto ? 'Auto-saved' : 'Saved');
     clearTimeout(msgT); msgT = setTimeout(() => status(), 1200);
@@ -748,20 +796,31 @@ html{font-size:16px}
     window.FRS_OX.reset();
     document.querySelectorAll('.q').forEach(q => setFlag(q, 0));
     filter();
-    localStorage.removeItem(KEY);
+    localStorage.removeItem(KEY); E3S.done(KEY); E3S.marks(null);
     dirty = false; status('Cleared'); setTimeout(() => status(), 1400);
   });
   addEventListener('pagehide', () => { if(dirty) save(true); });
 
   /* restore */
   try{
-    const st = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const st = E3S.load(KEY); E3S.marks(st);
     if(st){
       Object.entries(st.hl || {}).forEach(([id, spans]) => { const root = document.getElementById(id); if(root) spans.forEach(([s, e]) => wrapRange(root, s, e)); });
       window.FRS_OX.load(st.ox);
       Object.entries(st.flag || {}).forEach(([id]) => { const q = document.getElementById(id); if(q) setFlag(q, 1); });
     }
   }catch(err){}
+  addEventListener('storage', e => {
+    if (e.key !== KEY) return;
+    const st = E3S.load(KEY) || { ox: {}, flag: {} };
+    if (!e.newValue) document.querySelectorAll('mark.hl').forEach(unwrap);   /* reset on the other page clears everything */
+    window.FRS_OX.reset(); window.FRS_OX.load(st.ox);
+    document.querySelectorAll('main .q').forEach(q => setFlag(q, !!(st.flag || {})[q.id]));
+    E3S.marks(st);
+    clearTimeout(saveT); dirty = false;   /* applying stored values is not a change to save back */
+    if (!only) filter(); else onlyN.textContent = document.querySelectorAll('main .q.flag').length;
+    status();
+  });
   filter();
   dirty = false; status();
 })();
@@ -871,7 +930,7 @@ html{font-size:16px}
   }, true));
 })();
 </script>
-<script src="ask-examples.js?v=20261206z" defer></script>
-<script src="ask.js?v=20261206z" defer></script>
+<script src="ask-examples.js?v=20261207a" defer></script>
+<script src="ask.js?v=20261207a" defer></script>
 </body>
 </html>

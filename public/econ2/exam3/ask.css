@@ -55,8 +55,14 @@
 .askp-go{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;color:#fff;background:var(--ink);border:0;padding:6px 16px;cursor:pointer}
 .askp-go:disabled{background:var(--faint);cursor:default}
 @media (max-width:860px), (hover:none){
-  /* 모바일·태블릿: 화면 위쪽부터 보이는 영역(키보드 위)까지 채우는 창. 높이는 ask.js 가 visualViewport 로 맞춘다 */
+  /* 모바일·태블릿: 아래에서 올라오는 전체 높이 시트(보이는 영역 = 키보드 위까지, 높이는 ask.js 가 visualViewport 로 맞춤).
+     아래로 끌면 닫힘. 시트 아래로 흰 판을 이어 붙여, 끌어 올리거나 키보드 높이 맞춤이 늦을 때도 뒤가 비치지 않게 */
   .askp{left:0;right:0;top:0;bottom:auto;width:auto;height:100dvh;border:0;box-shadow:none}
+  .askp::after{content:"";position:absolute;left:0;right:0;top:100%;height:100vh;background:#fff}
+  .askp.kb{box-shadow:0 0 0 100vmax #fff}
+  .askp-grab{display:block;height:14px;flex:none;cursor:grab}
+  .askp-grab::before{content:"";display:block;width:36px;height:4px;margin:6px auto 0;border-radius:2px;background:#d4d4d4}
+  .askp-top{padding-top:4px}
   html.askp-on,html.askp-on body{overflow:hidden;overscroll-behavior:none}
   .askp-f textarea{font-size:1rem}
   .askp-hint{display:none}
@@ -110,7 +116,7 @@ p.asks-st{margin:0}
 .askp-pw button{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;color:#fff;background:var(--ink);border:0;padding:6px 16px;cursor:pointer}
 .askp-pw-n{margin:0;font-size:0.75rem;color:var(--faint)}
 .askp-pw-n.err{color:var(--accent)}
-@media (min-width:861px) and (hover:hover) and (prefers-reduced-motion:no-preference){ .askp{transition:top 320ms cubic-bezier(.2,.7,.2,1),height 320ms cubic-bezier(.2,.7,.2,1)} }
+@media (min-width:861px) and (hover:hover) and (prefers-reduced-motion:no-preference){ .askp{transition:top 320ms var(--ease-io),height 320ms var(--ease-io)} }
 .askp-ring{position:relative;display:inline-flex;align-items:center;gap:5px;margin:0 2px;line-height:inherit;vertical-align:bottom;cursor:default;outline:0}
 .askp-ring svg{flex:none;width:13px;height:13px;transform:rotate(-90deg)}
 .askp-ring circle{fill:none;stroke:var(--hair);stroke-width:2.2}
@@ -126,3 +132,9 @@ p.asks-st{margin:0}
 .askp-sub{flex-wrap:wrap;row-gap:6px}
 .askp-m{flex:1 1 150px}
 .askp-ctl{display:flex;align-items:center;gap:10px;margin-left:auto}
+@media (min-width:861px) and (hover:hover){ .askp-grab{display:none} }
+/* 누르면 살짝 눌리는 느낌(160ms), 길이 단추는 색이 부드럽게 바뀜 */
+.askp-go,.askp-ex,.askp-pw button,.askp-sub button,.askp-x{transition:transform 160ms var(--ease-out),background-color 160ms ease,color 160ms ease}
+.askp-go:not(:disabled):active,.askp-ex:active,.askp-pw button:active,.askp-sub button:active,.askp-x:active{transform:scale(.97)}
+.askp-ring::after{translate:-50% 2px;transition:opacity 125ms var(--ease-out),translate 125ms var(--ease-out)}
+.askp-ring:hover::after,.askp-ring:focus-visible::after{translate:-50% 0}
