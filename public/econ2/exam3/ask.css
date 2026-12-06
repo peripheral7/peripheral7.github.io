@@ -125,11 +125,13 @@ p.asks-st{margin:0}
 .askp-ring svg{flex:none;width:13px;height:13px;transform:rotate(-90deg)}
 .askp-ring circle{fill:none;stroke:var(--hair);stroke-width:2.2}
 .askp-ring circle.arc{stroke:var(--ink);stroke-linecap:round}
-.askp-ring.low{color:var(--accent)}
+.askp-ring.low,.askp-all.low{color:var(--accent)}
+.askp-all{position:relative;margin-left:8px;cursor:default;outline:0;font-variant-numeric:tabular-nums}
+.askp-ring{font-variant-numeric:tabular-nums}
 .askp-ring.low circle.arc{stroke:var(--accent)}
-.askp-ring::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);translate:-50% 0;z-index:5;white-space:nowrap;
+.askp-ring::after,.askp-all::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);translate:-50% 0;z-index:5;white-space:nowrap;
   padding:4px 8px;font-size:0.75rem;font-weight:600;color:#fff;background:var(--ink);opacity:0;pointer-events:none;transition:opacity 120ms ease}
-.askp-ring:hover::after,.askp-ring:focus-visible::after{opacity:1}
+.askp-ring:hover::after,.askp-ring:focus-visible::after,.askp-all:hover::after,.askp-all:focus-visible::after{opacity:1}
 .askp-len{display:inline-flex;flex:none;border:1px solid var(--hair)}
 .askp-sub .askp-len button{padding:1px 7px;font-weight:600;color:var(--muted)}
 .askp-sub .askp-len button[aria-pressed="true"]{background:var(--ink);color:#fff}
@@ -140,8 +142,8 @@ p.asks-st{margin:0}
 /* 누르면 살짝 눌리는 느낌(160ms), 길이 단추는 색이 부드럽게 바뀜 */
 .askp-go,.askp-ex,.askp-pw button,.askp-sub button,.askp-x{transition:transform 160ms var(--ease-out),background-color 160ms ease,color 160ms ease}
 .askp-go:not(:disabled):active,.askp-ex:active,.askp-pw button:active,.askp-sub button:active,.askp-x:active{transform:scale(.97)}
-.askp-ring::after{translate:-50% 2px;transition:opacity 125ms var(--ease-out),translate 125ms var(--ease-out)}
-.askp-ring:hover::after,.askp-ring:focus-visible::after{translate:-50% 0}
+.askp-ring::after,.askp-all::after{translate:-50% 2px;transition:opacity 125ms var(--ease-out),translate 125ms var(--ease-out)}
+.askp-ring:hover::after,.askp-ring:focus-visible::after,.askp-all:hover::after,.askp-all:focus-visible::after{translate:-50% 0}
 /* 질문 창에 열린 문항: 위아래 구분선을 강조색으로, 바탕은 아주 옅게(글자 자리는 그대로, 좌우로 12px 넓혀 칠함) */
 article.q{transition:background-color 200ms ease,border-color 200ms ease,box-shadow 200ms ease}
 article.q.ask-sel{margin-inline:-12px;padding-inline:12px;background:#fefcfc;border-bottom-color:var(--accent);box-shadow:0 -1px 0 var(--accent),0 .5px 0 var(--accent)}

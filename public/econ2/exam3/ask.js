@@ -262,11 +262,12 @@
     let t = esc((s.model || '').replace(/^claude-/, ''));   // 줄을 한 줄에 맞추려고 '공용 · '·'claude-' 는 뺌(내 키일 때만 '내 키 ·')
     mEl.title = L('Shared key', '공용 키');
     if (quota) {
-      // 내 몫만 고리로: 쓴 만큼 차고 다 쓰면 꽉 참(남은 10% 미만이면 붉게). 숫자는 마우스를 올리면 뜬다.
+      // 내 몫은 고리(쓴 만큼 참, 남은 10% 미만이면 붉게)와 숫자로, 전체 사용량은 그 옆에 숫자로 바로 보인다.
       const q = quota.ip, n = left(q), f = Math.min(1, q.used / q.limit), low = n < q.limit * 0.1, C = 2 * Math.PI * 5.5, who = L('You', '나');
       const tip = KO ? `${who}: 오늘 ${q.used}/${q.limit}회 사용 · ${n}회 남음` : `${who}: ${q.used}/${q.limit} used today · ${n} left`;
-      const extra = `<span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/>${f > 0 ? `<circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/>` : ''}</svg></span>`;   // 0 이면 둥근 선 끝 점도 안 보이게
-      if (extra) t += extra;
+      const extra = `<span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/>${f > 0 ? `<circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/>` : ''}</svg>${q.used}/${q.limit}</span>`;   // 0 이면 둥근 선 끝 점도 안 보이게
+      const a = quota.all, atip = KO ? `전체: 오늘 모든 방문자가 ${a.used}/${a.limit}회 사용` : `Everyone: ${a.used}/${a.limit} used today by all visitors`;
+      t += extra + `<span class="askp-all${left(a) < a.limit * 0.1 ? ' low' : ''}" tabindex="0" data-tip="${atip}" aria-label="${atip}">${L('All', '전체')} ${a.used}/${a.limit}</span>`;
     }
     mEl.innerHTML = t;
     syncQuota();

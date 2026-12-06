@@ -8,6 +8,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 
 const PORT = 8791;
 const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
@@ -30,9 +31,10 @@ const server = http.createServer(async (req, res) => {
     });
     log(req.method, path, up.status);
     res.writeHead(up.status, { 'content-type': up.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' });
-    if (up.body) Readable.fromWeb(up.body).pipe(res); else res.end();
+    // 받는 쪽이 중간에 끊으면 스트림이 AbortError 를 내는데, .pipe() 는 그걸 받지 않아 프로세스가 죽었다 → pipeline 으로 아래 catch 에서 받는다.
+    if (up.body) await pipeline(Readable.fromWeb(up.body), res); else res.end();
   } catch (e) {
-    if (e.name !== 'AbortError') { log('upstream error', e.message); if (!res.headersSent) res.writeHead(502); }
+    if (e.name !== 'AbortError' && e.code !== 'ERR_STREAM_PREMATURE_CLOSE') { log('upstream error', e.message); if (!res.headersSent) res.writeHead(502); }
     res.end();
   }
 });
