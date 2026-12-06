@@ -55,7 +55,9 @@
 .askp-go{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;color:#fff;background:var(--ink);border:0;padding:6px 16px;cursor:pointer}
 .askp-go:disabled{background:var(--faint);cursor:default}
 @media (max-width:860px), (hover:none){
-  .askp{left:0;right:0;bottom:0;top:auto;width:auto;height:min(76dvh,640px);border-width:1px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+  /* 모바일·태블릿: 화면 위쪽부터 보이는 영역(키보드 위)까지 채우는 창. 높이는 ask.js 가 visualViewport 로 맞춘다 */
+  .askp{left:0;right:0;top:0;bottom:auto;width:auto;height:100dvh;border:0;box-shadow:none}
+  html.askp-on,html.askp-on body{overflow:hidden;overscroll-behavior:none}
   .askp-f textarea{font-size:1rem}
   .askp-hint{display:none}
   .askp-row{justify-content:flex-end}
@@ -121,3 +123,6 @@ p.asks-st{margin:0}
 .askp-len{display:inline-flex;flex:none;border:1px solid var(--hair)}
 .askp-sub .askp-len button{padding:1px 7px;font-weight:600;color:var(--muted)}
 .askp-sub .askp-len button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.askp-sub{flex-wrap:wrap;row-gap:6px}
+.askp-m{flex:1 1 150px}
+.askp-ctl{display:flex;align-items:center;gap:10px;margin-left:auto}

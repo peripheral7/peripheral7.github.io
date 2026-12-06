@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206y';
+  const V = '20261206z';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -177,7 +177,7 @@
   P.hidden = true;
   P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
   P.innerHTML = `<div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
-    <div class="askp-sub"><span class="askp-m"></span><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span><button type="button" class="askp-set">${L('Settings', '설정')}</button><button type="button" class="askp-clr">${L('Clear', '지우기')}</button></div>
+    <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span><button type="button" class="askp-set">${L('Settings', '설정')}</button><button type="button" class="askp-clr">${L('Clear', '지우기')}</button></span></div>
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
     <div class="askp-st" role="status" hidden></div>
@@ -256,7 +256,7 @@
   const syncHint = () => { const ex = example(); ta.placeholder = ex || (msgs.length ? L('Ask a follow-up if anything is still unclear', '더 궁금한 점이 있으면 이어서 물어보세요') : L('Type your question about this item', '이 문항에 대해 궁금한 점을 입력하세요')); hint.textContent = ex && !ta.value ? L('Tab or → to use the example', 'Tab 또는 → 로 예시 쓰기') : L('Enter twice to send', 'Enter 두 번이면 보내기'); exB.hidden = !ex || !!ta.value; };
 exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
 
-  // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 문항 옆에 떠서 따라간다. 모바일·터치는 CSS 하단 시트.
+  // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 문항 옆에 떠서 따라간다. 모바일·터치는 위쪽부터 키보드 위까지 채우는 창(배경 스크롤 잠금).
   const sheet = matchMedia('(max-width:860px), (hover:none)');
   const MAX_H = 1300;
   let pinTop = null;
@@ -264,7 +264,12 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   function place() {
     raf = 0;
     if (P.hidden || !art) return;
-    if (sheet.matches) { P.style.top = P.style.height = P.style.bottom = ''; return; }
+    if (sheet.matches) {
+      // 키보드가 올라오면 보이는 영역(visualViewport)이 줄어든다 → 창을 그 영역에 맞춰 입력창이 늘 키보드 바로 위에 있게
+      const vv = window.visualViewport;
+      P.style.top = (vv ? vv.offsetTop : 0) + 'px'; P.style.height = (vv ? vv.height : innerHeight) + 'px'; P.style.bottom = 'auto';
+      return;
+    }
     const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
     const minTop = bar + 12, avail = innerHeight - minTop - 12;
     const h = Math.min(avail, MAX_H);
@@ -290,6 +295,8 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   });
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
+  window.visualViewport?.addEventListener('resize', schedule);
+  window.visualViewport?.addEventListener('scroll', schedule);
   sheet.addEventListener?.('change', schedule);
   // PC: 패널은 처음부터 열려 있고, 스크롤로 화면 속 문항이 바뀌면 패널은 그대로 두고 내용만 그 문항으로 바꾼다.
   // 답을 받는 중이거나 입력창에 쓰던 글이 있으면 바꾸지 않는다. X 로 닫으면 Ask 를 다시 누를 때까지 따라가지 않는다.
@@ -317,20 +324,68 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     qEl.textContent = `${ch} · Q${n}  ${t || ''}`;
     msgs = load(a.id);
     render(); syncHint(); syncLabel(); status('');
+    const appear = P.hidden && sheet.matches && !calm();
     P.hidden = false;
     document.documentElement.classList.add('askp-on');
+    // 모바일: 새 화면처럼 오른쪽에서 밀려 들어옴
+    if (appear) P.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.7,.2,1)' });
     place(); requestAnimationFrame(place);
     const locked = syncLock();
     // 스크롤로 문항이 바뀔 때는 제목·대화만 살짝 페이드(움직임 줄이기 설정이면 생략)
-    if (swap && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (swap && !calm())
       [qEl, log].forEach(el => el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' }));
     if (focus) (locked ? pwF.p : ta).focus({ preventScroll: true });
   }
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function close() {
     userClosed = true;
-    P.hidden = true;
-    document.documentElement.classList.remove('askp-on');
-    document.querySelectorAll('.askb[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    const done = () => {
+      P.hidden = true; P.style.transform = '';
+      document.documentElement.classList.remove('askp-on');
+      document.querySelectorAll('.askb[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    };
+    if (P.contains(document.activeElement)) document.activeElement.blur();   // 키보드 내리기
+    // 모바일: 새 화면처럼 오른쪽으로 밀려 나가며 닫힘(지금 손가락으로 끌어 둔 자리에서 이어서)
+    if (sheet.matches && !P.hidden && !calm()) {
+      const from = P.style.transform || 'none';
+      P.style.transform = '';
+      const an = P.animate([{ transform: from }, { transform: 'translateX(100%)' }], { duration: 220, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+      an.onfinish = () => { done(); an.cancel(); };
+    } else done();
+  }
+  // 모바일: 창 왼쪽 부분에서 오른쪽으로 밀면 따라 움직이다가, 충분히 밀었거나 빠르게 밀면 닫힘(아니면 제자리로)
+  {
+    let sx = null, sy = 0, dx = 0, t0 = 0, dir = null;
+    P.addEventListener('touchstart', e => {
+      sx = null;
+      if (!sheet.matches || e.touches.length > 1) return;
+      const t = e.touches[0];
+      if (t.clientX > innerWidth * 0.4) return;
+      sx = t.clientX; sy = t.clientY; dx = 0; dir = null; t0 = performance.now();
+    }, { passive: true });
+    P.addEventListener('touchmove', e => {
+      if (sx == null) return;
+      const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
+      if (!dir) {
+        if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+        dir = mx > 0 && Math.abs(mx) > Math.abs(my) * 1.2 ? 'x' : 'y';
+      }
+      if (dir !== 'x') { sx = null; return; }
+      e.preventDefault();
+      dx = Math.max(0, mx);
+      P.style.transform = `translateX(${dx}px)`;
+    }, { passive: false });
+    const end = () => {
+      if (sx == null) return;
+      sx = null;
+      if (dir !== 'x') return;
+      const v = dx / Math.max(1, performance.now() - t0);
+      if (dx > innerWidth * 0.3 || (v > 0.5 && dx > 40)) { close(); return; }
+      const from = P.style.transform; P.style.transform = '';
+      if (!calm()) P.animate([{ transform: from }, { transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    };
+    P.addEventListener('touchend', end);
+    P.addEventListener('touchcancel', end);
   }
   const syncLen = () => P.querySelectorAll('.askp-len button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.len === len())));
   P.querySelectorAll('.askp-len button').forEach(b => b.onclick = () => { localStorage.setItem(K_LEN, b.dataset.len); syncLen(); });
