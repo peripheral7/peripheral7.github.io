@@ -173,3 +173,17 @@ article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-c
 /* 강의와 무관한 질문에 대한 안내: 노란 경고 상자(빨강은 오류·한도용이라 피함) */
 .am.a.off{background:#fdf6e3;color:#6b4a00;font-size:0.8125rem;box-shadow:inset 3px 0 0 #d9a400}
 .am.a.off p::before{content:"⚠ "}
+
+/* 개인정보 안내 ?: × 왼쪽, 호버(PC)·누름(터치)으로 펼침 */
+.askp-top{position:relative}
+.askp-info{flex:none;margin:-4px 0 0 4px}
+.askp-i{appearance:none;width:20px;height:20px;margin-top:4px;border:1px solid var(--hair);border-radius:50%;background:none;font:600 .75rem/1 inherit;color:var(--muted);cursor:pointer;transition:transform 160ms var(--ease-out),color 160ms ease,border-color 160ms ease}
+.askp-i:active{transform:scale(.97)}
+.askp-itip{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:6;padding:10px 12px;font-size:.75rem;line-height:1.5;font-weight:400;color:#fff;background:var(--ink);text-align:left;
+  opacity:0;translate:0 -2px;pointer-events:none;transition:opacity 150ms var(--ease-out),translate 150ms var(--ease-out)}
+.askp-itip b{display:block;margin-bottom:4px;font-weight:600}
+.askp-itip ul{margin:0;padding-left:1.1em}
+.askp-itip li+li{margin-top:2px}
+.askp-info.on .askp-itip,.askp-i:focus-visible+.askp-itip{opacity:1;translate:0 0;pointer-events:auto}
+@media (hover:hover) and (pointer:fine){ .askp-info:hover .askp-itip{opacity:1;translate:0 0;pointer-events:auto} .askp-i:hover{color:var(--accent);border-color:var(--accent)} }
+@media (prefers-reduced-motion:reduce){ .askp-itip{transition:opacity 150ms ease;translate:none} }

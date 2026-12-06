@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207p';
+  const V = '20261207q';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -180,7 +180,7 @@
   const BG = $('div', 'askp-bg');   // 모바일 시트 뒤를 덮는 흰 판
   P.hidden = true;
   P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
-  P.innerHTML = `<div class="askp-grab" aria-hidden="true"></div><div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
+  P.innerHTML = `<div class="askp-grab" aria-hidden="true"></div><div class="askp-top"><p class="askp-q"></p><span class="askp-info"><button type="button" class="askp-i" aria-label="${L('Privacy', '개인정보 안내')}" aria-describedby="askp-itip" aria-expanded="false">?</button><span class="askp-itip" id="askp-itip" role="tooltip">${L('<b>We collect no personal information.</b><ul><li>No name, email or sign-in.</li><li>Your question is sent to the AI model only to write the answer; we do not store it.</li><li>The conversation is saved only in this browser (trash icon clears it).</li><li>For daily limits we count a random browser number and a scrambled (hashed) network address, deleted after 2 days.</li><li>We count how many questions each item gets, nothing more.</li></ul>', '<b>개인정보는 모으지 않습니다.</b><ul><li>이름·이메일·로그인이 없습니다.</li><li>질문은 답을 만들 때만 AI 모델로 보내고 저장하지 않습니다.</li><li>대화 기록은 이 브라우저에만 남습니다(휴지통으로 지움).</li><li>하루 한도를 세려고 임의 브라우저 번호와 알아볼 수 없게 바꾼(해시) 네트워크 주소만 쓰고, 이틀 뒤 지웁니다.</li><li>문항별 질문 횟수만 셉니다.</li></ul>')}</span></span><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
     <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Long', '자세히')}</button></span><button type="button" class="askp-set askp-ic" aria-label="${L('Settings', '설정')}" title="${L('Settings', '설정')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><button type="button" class="askp-clr askp-ic" aria-label="${L('Clear this conversation', '이 대화 지우기')}" title="${L('Clear this conversation', '이 대화 지우기')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></span></div>
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
@@ -451,6 +451,11 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   P.querySelectorAll('.askp-len button').forEach(b => b.onclick = () => { localStorage.setItem(K_LEN, b.dataset.len); syncLen(); });
   syncLen();
   P.querySelector('.askp-x').onclick = close;
+  { const ib = P.querySelector('.askp-i'), box = ib.parentNode;   // 터치 기기는 호버가 없어 눌러서 열고 닫음
+    const set = on => { box.classList.toggle('on', on); ib.setAttribute('aria-expanded', on); };
+    ib.onclick = e => { e.stopPropagation(); set(!box.classList.contains('on')); };
+    document.addEventListener('click', e => { if (!box.contains(e.target)) set(false); });
+    ib.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); }
   P.querySelector('.askp-set').onclick = settings;
   P.querySelector('.askp-clr').onclick = () => { if (busy || !art) return; msgs = []; save(art.id, msgs); render(); syncHint(); art.querySelector('.askb')?.classList.remove('has'); };   // 지우면 예시 질문이 다시 입력창에
   let enterOnce = false;
