@@ -12,6 +12,9 @@ const ORIGINS = new Set(['https://peripheral7.github.io', 'http://127.0.0.1:8765
 const CHAPTER = { t1: 'Ch35', t2: 'Ch31', t3: 'Ch32' };
 const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS = 2000;
 const IP_DAY = 40, ALL_DAY = 600;
+// 답변 길이(페이지의 짧게/자세히): 노트(캐시) 뒤에 붙는 짧은 지시. 기본은 짧게.
+const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
+const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
 
 const cache = { notes: ['', 0], page: ['', 0] };
 let autoModel = '', modelErr = 0;
@@ -249,7 +252,7 @@ export default {
     const up = await gw(env, '/claude/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: [{ type: 'text', text: notes, cache_control: { type: 'ephemeral' } }], messages: msgs }),
+      body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: [{ type: 'text', text: notes, cache_control: { type: 'ephemeral' } }, { type: 'text', text: body?.len === 'long' ? LEN_LONG : LEN_SHORT }], messages: msgs }),
     });
     const qh = { 'x-quota': JSON.stringify(quota) };
     if (!up) { await refund(env, ip); return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin, qh); }

@@ -1,9 +1,12 @@
 (() => {
   const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
-  const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass';
+  const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass', K_LEN = 'econ2.exam3.len';
+  const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
+  const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
+  const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206x';
+  const V = '20261206y';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -93,11 +96,11 @@
       res = await fetch(GW + '/claude/v1/messages', {
         method: 'POST', signal,
         headers: { 'content-type': 'application/json', 'x-api-key': key(), 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: model(), max_tokens: 4000, stream: true, system: [{ type: 'text', text: await getNotes(), cache_control: { type: 'ephemeral' } }],
+        body: JSON.stringify({ model: model(), max_tokens: 4000, stream: true, system: [{ type: 'text', text: await getNotes(), cache_control: { type: 'ephemeral' } }, { type: 'text', text: len() === 'long' ? LEN_LONG : LEN_SHORT }],
           messages: msgs.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\n${context(a)}\n"""\n\nMy question: ${m.content}` })) }),
       });
     } else {
-      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qid: a.id, pass: pass(), messages: msgs }) });
+      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qid: a.id, pass: pass(), len: len(), messages: msgs }) });
     }
     const qh = res.headers.get('x-quota');
     if (qh) { try { onEvent('quota', JSON.parse(qh)); } catch {} }
@@ -174,7 +177,7 @@
   P.hidden = true;
   P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
   P.innerHTML = `<div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
-    <div class="askp-sub"><span class="askp-m"></span><button type="button" class="askp-set">${L('Settings', '설정')}</button><button type="button" class="askp-clr">${L('Clear', '지우기')}</button></div>
+    <div class="askp-sub"><span class="askp-m"></span><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span><button type="button" class="askp-set">${L('Settings', '설정')}</button><button type="button" class="askp-clr">${L('Clear', '지우기')}</button></div>
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
     <div class="askp-st" role="status" hidden></div>
@@ -329,6 +332,9 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     document.documentElement.classList.remove('askp-on');
     document.querySelectorAll('.askb[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
   }
+  const syncLen = () => P.querySelectorAll('.askp-len button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.len === len())));
+  P.querySelectorAll('.askp-len button').forEach(b => b.onclick = () => { localStorage.setItem(K_LEN, b.dataset.len); syncLen(); });
+  syncLen();
   P.querySelector('.askp-x').onclick = close;
   P.querySelector('.askp-set').onclick = settings;
   P.querySelector('.askp-clr').onclick = () => { if (busy || !art) return; msgs = []; save(art.id, msgs); render(); art.querySelector('.askb')?.classList.remove('has'); };

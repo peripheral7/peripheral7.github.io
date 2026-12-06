@@ -118,3 +118,6 @@ p.asks-st{margin:0}
 .askp-ring::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);translate:-50% 0;z-index:5;white-space:nowrap;
   padding:4px 8px;font-size:0.75rem;font-weight:600;color:#fff;background:var(--ink);opacity:0;pointer-events:none;transition:opacity 120ms ease}
 .askp-ring:hover::after,.askp-ring:focus-visible::after{opacity:1}
+.askp-len{display:inline-flex;flex:none;border:1px solid var(--hair)}
+.askp-sub .askp-len button{padding:1px 7px;font-weight:600;color:var(--muted)}
+.askp-sub .askp-len button[aria-pressed="true"]{background:var(--ink);color:#fff}
