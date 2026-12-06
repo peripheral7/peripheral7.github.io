@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207o';
+  const V = '20261207p';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -240,14 +240,10 @@
     let t = esc((s.model || '').replace(/^claude-/, ''));   // 줄을 한 줄에 맞추려고 '공용 · '·'claude-' 는 뺌(내 키일 때만 '내 키 ·')
     mEl.title = L('Shared key', '공용 키');
     if (quota) {
-      // 남은 양은 고리로(호가 남은 비율), 10% 미만이면 붉게. 숫자는 마우스를 올리면 뜬다.
-      const part = (who, q, always) => {
-        if (!always && q.used < q.limit / 2) return '';
-        const n = left(q), f = n / q.limit, low = n < q.limit * 0.1, C = 2 * Math.PI * 5.5;
-        const tip = KO ? `${who}: 오늘 ${n}/${q.limit}회 남음` : `${who}: ${n}/${q.limit} left today`;
-        return `<span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/></svg></span>`;
-      };
-      const extra = part(L('You', '나'), quota.ip, true) + part(L('All', '전체'), quota.all, true) + (quota.net ? part(L('Network', '네트워크'), quota.net) : '');   // 나·전체는 늘, 네트워크는 절반 넘게 썼을 때만
+      // 내 몫만 고리로: 쓴 만큼 차고 다 쓰면 꽉 참(남은 10% 미만이면 붉게). 숫자는 마우스를 올리면 뜬다.
+      const q = quota.ip, n = left(q), f = Math.min(1, q.used / q.limit), low = n < q.limit * 0.1, C = 2 * Math.PI * 5.5, who = L('You', '나');
+      const tip = KO ? `${who}: 오늘 ${q.used}/${q.limit}회 사용 · ${n}회 남음` : `${who}: ${q.used}/${q.limit} used today · ${n} left`;
+      const extra = `<span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/>${f > 0 ? `<circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/>` : ''}</svg></span>`;   // 0 이면 둥근 선 끝 점도 안 보이게
       if (extra) t += extra;
     }
     mEl.innerHTML = t;
