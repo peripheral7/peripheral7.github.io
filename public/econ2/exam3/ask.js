@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207k';
+  const V = '20261207l';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -350,7 +350,8 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     // 스크롤로 문항이 바뀔 때는 제목·대화만 살짝 페이드(움직임 줄이기 설정이면 생략)
     if (swap && !calm())
       [qEl, log].forEach(el => el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' }));
-    if (focus) (locked ? pwF.p : ta).focus({ preventScroll: true });
+    // PC 에서만 바로 입력칸으로. 모바일·태블릿은 열자마자 키보드가 올라오지 않게(입력칸을 누르면 그때)
+    if (focus && !sheet.matches) (locked ? pwF.p : ta).focus({ preventScroll: true });
   }
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 모바일 시트가 열려 있는 동안: 뒤 페이지를 제자리에 고정(iOS 는 overflow:hidden 만으로는 뒤가 스크롤됨)하고,
