@@ -149,8 +149,42 @@ async function bump(env, ip) {
   return { ip: { used: mine, limit: IP_DAY }, all: { used: all, limit: ALL_DAY } };
 }
 
+// 어떤 문항을 어려워하는지: 문항·날짜별 질문 수만 센다(질문 내용·IP 는 남기지 않음). n = 보낸 질문 수, t = 새로 시작한 대화 수.
+function countAsk(env, qid, isNew) {
+  return env.DB.prepare('INSERT INTO asks (qid, d, n, t) VALUES (?1, ?2, 1, ?3) ON CONFLICT(qid, d) DO UPDATE SET n = n + 1, t = t + ?3')
+    .bind(qid, today(), isNew ? 1 : 0).run().catch(e => console.error('count', e.message));
+}
+function titles(html) {
+  const out = {};
+  for (const m of html.matchAll(/<article class="q" id="(t[123]-q\d+)"[\s\S]*?<span class="qn">([^<]*)<\/span><span class="qt">([\s\S]*?)<\/span>/g)) out[m[1]] = { n: m[2].trim(), t: ent(m[3].replace(/<[^>]+>/g, '')).trim() };
+  return out;
+}
+const STATS_PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Econ2 Exam3 Ask · questions per item</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:24px auto;max-width:880px;padding:0 16px;color:#1b1b1b}h1{font-size:20px}
+form{display:flex;gap:8px;margin:12px 0}input,select,button{font:inherit;padding:6px 10px;border:1px solid #1b1b1b;background:#fff}button{background:#1b1b1b;color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:6px 8px;border-bottom:1px solid #e2e2e2;text-align:left}td.r,th.r{text-align:right}
+.bar{height:8px;background:#7a1f1f;display:inline-block;vertical-align:middle}.m{color:#6b6b6b;font-size:13px}</style>
+<h1>Econ2 Exam3 Ask · questions per item</h1><p class="m">Counts only (no question text, no IP). "Questions" = every message sent; "threads" = new conversations started.</p>
+<form id="f"><input type="password" name="k" placeholder="stats key" autocomplete="current-password" required>
+<select name="days"><option value="7">last 7 days</option><option value="30">last 30 days</option><option value="0" selected>all time</option></select><button>Show</button></form>
+<p id="s" class="m"></p><table id="t" hidden><thead><tr><th>#</th><th>Chapter · item</th><th class="r">Threads</th><th class="r">Questions</th><th></th></tr></thead><tbody></tbody></table>
+<script>
+const f=document.getElementById('f'),s=document.getElementById('s'),t=document.getElementById('t'),tb=t.querySelector('tbody');
+f.k.value=sessionStorage.getItem('sk')||'';
+f.onsubmit=async e=>{e.preventDefault();s.textContent='Loading…';
+  const r=await fetch('/stats.json?days='+f.days.value,{headers:{'x-stats-key':f.k.value}});
+  if(!r.ok){s.textContent=r.status===403?'Wrong key.':'Error '+r.status;t.hidden=true;return}
+  sessionStorage.setItem('sk',f.k.value);const j=await r.json();const max=Math.max(1,...j.rows.map(x=>x.n));
+  tb.innerHTML='';j.rows.forEach((x,i)=>{const tr=document.createElement('tr');
+    const cells=[i+1,x.ch+' · Q'+x.no+'  '+x.title,x.t,x.n];cells.forEach((v,k)=>{const td=document.createElement('td');td.textContent=v;if(k>1)td.className='r';tr.append(td)});
+    const td=document.createElement('td');const b=document.createElement('span');b.className='bar';b.style.width=Math.round(x.n/max*160)+'px';td.append(b);tr.append(td);tb.append(tr)});
+  s.textContent=j.total+' questions, '+j.threads+' threads'+(j.days?' in the last '+j.days+' days':' in total')+' · '+j.rows.length+' items asked about';t.hidden=false};
+if(f.k.value)f.requestSubmit();
+</script>`;
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ec) {
     const origin = req.headers.get('Origin') || '';
     const { pathname } = new URL(req.url);
     const ip = req.headers.get('CF-Connecting-IP') || 'x';
@@ -171,6 +205,16 @@ export default {
       const [relay, quota] = await Promise.all([env.DB ? relayUrl(env) : '', env.DB ? usage(env, ip) : null]);
       const model = relay ? await getModel(env) : '';
       return json({ ready: true, model, quota, passUntil: ps.until, passExpired: ps.expired, offline: !relay, ...(relay && !model ? { error: 'gateway_unavailable', status: modelErr } : {}) }, 200, origin);
+    }
+    if (pathname === '/stats' && req.method === 'GET') return new Response(STATS_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex', 'cache-control': 'no-store' } });
+    if (pathname === '/stats.json' && req.method === 'GET') {
+      if (!env.STATS_KEY || req.headers.get('x-stats-key') !== env.STATS_KEY) return json({ error: 'forbidden' }, 403, origin);
+      const days = Math.max(0, Math.min(365, parseInt(new URL(req.url).searchParams.get('days') || '0', 10) || 0));
+      const since = days ? new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10) : '0000';
+      const rows = (await env.DB.prepare('SELECT qid, SUM(n) AS n, SUM(t) AS t FROM asks WHERE d >= ?1 GROUP BY qid ORDER BY n DESC, t DESC').bind(since).all()).results || [];
+      const tt = titles(await site('page', 'answers.html'));
+      const out = rows.map(r => ({ qid: r.qid, ch: CHAPTER[r.qid.slice(0, 2)], no: tt[r.qid]?.n || r.qid.split('-q')[1], title: tt[r.qid]?.t || '', n: r.n, t: r.t }));
+      return json({ days, total: out.reduce((a, r) => a + r.n, 0), threads: out.reduce((a, r) => a + r.t, 0), rows: out }, 200, origin, { 'cache-control': 'no-store' });
     }
     if (pathname !== '/ask' || req.method !== 'POST') return json({ error: 'not found' }, 404, origin);
     if (!ORIGINS.has(origin)) return json({ error: 'origin not allowed' }, 403, origin);
@@ -215,6 +259,7 @@ export default {
       const busy = up.status === 429 || up.status >= 500;
       return json({ error: busy ? 'The AI service is busy right now. Try again in a minute.' : `The AI gateway refused the request (status ${up.status}). Please tell the site owner.`, code: 'gateway', status: up.status }, 502, origin, qh);
     }
+    ec.waitUntil(countAsk(env, qid, messages.length === 1));
     const h = new Headers({ ...cors(origin), ...qh });
     h.set('content-type', up.headers.get('content-type') || 'text/event-stream');
     h.set('cache-control', 'no-store');

@@ -3,7 +3,7 @@
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206s';
+  const V = '20261206t';
   const EX = window.ASK_EX || {};
 
   let notes = null;
@@ -243,7 +243,15 @@
   }
   const bubble = (role, html) => { const b = $('div', 'am ' + (role === 'user' ? 'u' : 'a'), html); log.append(b); log.scrollTop = log.scrollHeight; return b; };
   const render = () => { log.innerHTML = ''; msgs.forEach(m => bubble(m.role, m.role === 'user' ? esc(m.content).replace(/\n/g, '<br>') : md(m.content))); };
-  const example = () => (art && EX[art.id]) || '';
+  // 예시 질문: 처음엔 문항별 예시, 대화가 시작되면 아직 묻지 않은 이어지는 질문, 다 쓰면 비움
+  const FOLLOW_MC = ['다른 보기들은 각각 왜 틀렸나요?', '조건이 반대로 바뀌면 답이 어떻게 달라지나요?', '시험에서 이 유형을 빨리 푸는 요령이 있나요?'];
+  const FOLLOW_PR = ['이 풀이에서 가장 많이 틀리는 단계는 어디인가요?', '조건이 반대로 바뀌면 결과가 어떻게 달라지나요?', '시험에서 이 유형을 빨리 푸는 요령이 있나요?'];
+  const example = () => {
+    if (!art) return '';
+    const asked = new Set(msgs.filter(m => m.role === 'user').map(m => m.content.trim()));
+    const list = [EX[art.id], ...(msgs.length ? (art.querySelector('ol.opts') ? FOLLOW_MC : FOLLOW_PR) : [])].filter(Boolean);
+    return (msgs.length ? list.slice(1) : list).find(q => !asked.has(q.trim())) || '';
+  };
   const syncHint = () => { const ex = example(); ta.placeholder = ex; hint.textContent = ex && !ta.value ? 'Tab or → to use the example' : 'Enter twice to send'; exB.hidden = !ex || !!ta.value; };
 exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
 
@@ -349,9 +357,10 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     const q = ta.value.trim();
     if (!q || !art || syncQuota()) return;
     const a = art;
-    busy = true; ta.value = ''; syncHint();
+    busy = true; ta.value = '';
     go.textContent = 'Stop'; go.classList.add('stop'); go.disabled = false;
     msgs.push({ role: 'user', content: q });
+    syncHint();
     bubble('user', esc(q).replace(/\n/g, '<br>'));
     const out = bubble('assistant', dots);
     ctrl = new AbortController();
@@ -379,6 +388,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       msgs.push({ role: 'assistant', content: r.text, ...(r.sig ? { sig: r.sig } : {}) });
       save(a.id, msgs);
       a.querySelector('.askb')?.classList.add('has');
+      if (art === a) syncHint();
       status(note, note ? 'warn' : '');
     } catch (err) {
       const aborted = err.name === 'AbortError';
