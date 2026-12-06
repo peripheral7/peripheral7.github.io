@@ -6,8 +6,10 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207q';
+  const V = '20261207s';
   const EX = window.ASK_EX || {};
+  // 어느 페이지의 문항인지(서버가 그 페이지의 문항·노트를 읽는다). 기본은 이 폴더의 Exam 3 해설, /study/final/ 은 data-page="final"
+  const PAGE = document.currentScript?.dataset.page || 'exam3';
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
   const L = (en, ko) => KO ? ko : en;
@@ -103,7 +105,7 @@
           messages: msgs.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\n${context(a)}\n"""\n\nMy question: ${m.content}` })) }),
       });
     } else {
-      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qid: a.id, pass: pass(), cid: cid(), len: len(), messages: msgs }) });
+      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: PAGE, qid: a.id, pass: pass(), cid: cid(), len: len(), messages: msgs }) });
     }
     const qh = res.headers.get('x-quota');
     if (qh) { try { onEvent('quota', JSON.parse(qh)); } catch {} }

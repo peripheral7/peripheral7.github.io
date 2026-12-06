@@ -187,3 +187,10 @@ article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-c
 .askp-info.on .askp-itip,.askp-i:focus-visible+.askp-itip{opacity:1;translate:0 0;pointer-events:auto}
 @media (hover:hover) and (pointer:fine){ .askp-info:hover .askp-itip{opacity:1;translate:0 0;pointer-events:auto} .askp-i:hover{color:var(--accent);border-color:var(--accent)} }
 @media (prefers-reduced-motion:reduce){ .askp-itip{transition:opacity 150ms ease;translate:none} }
+/* PC: 질문 단추는 마우스가 올라간 문항에만(나갈 때는 잠깐 남았다 사라짐). 모바일·태블릿은 아래 고정 단추 그대로 */
+@media (min-width:861px) and (hover:hover){
+  .askb{opacity:0;visibility:hidden;transition:transform 140ms var(--ease-out),color 160ms ease,border-color 160ms ease,background-color 160ms ease,opacity 200ms ease 150ms,visibility 0s 350ms}
+  article.q:hover .askb,.askb:focus-visible{opacity:1;visibility:visible;transition:transform 140ms var(--ease-out),color 160ms ease,border-color 160ms ease,background-color 160ms ease,opacity 160ms ease,visibility 0s}
+}
+/* PC 에서 질문 창이 오른쪽을 차지하므로, 넓은 화면의 오른쪽 여백 동그라미(표시 단추)는 제목 줄 안, 질문 단추 바로 왼쪽으로 */
+@media (min-width:861px) and (hover:hover){ article.q .qh .qd{position:static;translate:none;margin:-4px 0} }

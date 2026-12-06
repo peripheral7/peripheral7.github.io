@@ -10,6 +10,12 @@
 const SITE = 'https://peripheral7.github.io/econ2/exam3/';
 const ORIGINS = new Set(['https://peripheral7.github.io', 'http://127.0.0.1:8765', 'http://localhost:3000']);
 const CHAPTER = { t1: 'Ch35', t2: 'Ch31', t3: 'Ch32' };
+// 질문을 받는 페이지들: 페이지는 page 이름만 보내고, 서버가 그 페이지의 문항(HTML)과 노트(ask-notes.md)를 읽는다.
+const PAGES = {
+  exam3: { base: SITE, file: 'answers.html', re: /^t[123]-q\d{1,2}$/, ch: CHAPTER },
+  final: { base: 'https://peripheral7.github.io/study/final/', file: 'index.html', re: /^(bf|ia)-q\d{1,3}$/, ch: { bf: 'Business Finance', ia: 'Investment Analysis' } },
+};
+const chapterOf = qid => { const k = qid.split('-')[0]; for (const P of Object.values(PAGES)) if (P.ch[k]) return P.ch[k]; return ''; };
 const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS = 2000;
 // 하루 한도. 개인 = 브라우저(페이지가 만든 임의 id) 기준 — 학교·기숙사 와이파이처럼 여럿이 한 IP 를 써도 각자 센다.
 // 같은 IP(네트워크) 한도는 남용 상한으로만 둔다. vars BOOST_UNTIL 전까지는 늘린 한도(시험 전 기간).
@@ -21,7 +27,7 @@ const lim = env => { const t = Date.parse(env.BOOST_UNTIL || ''); return t && Da
 const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
 const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
 
-const cache = { notes: ['', 0], page: ['', 0] };
+const cache = {};
 let autoModel = '', modelErr = 0;
 let relayC = ['', 0];
 const RELAY_FRESH = 25 * 60 * 1000;
@@ -54,13 +60,13 @@ const cors = origin => ({
 });
 const json = (o, status, origin, extra = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'x-content-type-options': 'nosniff', ...cors(origin), ...extra } });
 
-async function site(name, file) {
-  const [v, at] = cache[name];
+async function site(url) {
+  const [v, at] = cache[url] || ['', 0];
   if (v && Date.now() - at < 10 * 60 * 1000) return v;
-  const r = await fetch(SITE + file, { cf: { cacheTtl: 300 } });
+  const r = await fetch(url, { cf: { cacheTtl: 300 } });
   if (!r.ok) return v;
   const t = await r.text();
-  cache[name] = [t, Date.now()];
+  cache[url] = [t, Date.now()];
   return t;
 }
 
@@ -203,7 +209,7 @@ function countAsk(env, qid, isNew) {
 }
 function titles(html) {
   const out = {};
-  for (const m of html.matchAll(/<article class="q" id="(t[123]-q\d+)"[\s\S]*?<span class="qn">([^<]*)<\/span><span class="qt">([\s\S]*?)<\/span>/g)) out[m[1]] = { n: m[2].trim(), t: ent(m[3].replace(/<[^>]+>/g, '')).trim() };
+  for (const m of html.matchAll(/<article class="q" id="((?:t[123]|bf|ia)-q\d+)"[\s\S]*?<span class="qn">([^<]*)<\/span><span class="qt">([\s\S]*?)<\/span>/g)) out[m[1]] = { n: m[2].trim(), t: ent(m[3].replace(/<[^>]+>/g, '')).trim() };
   return out;
 }
 const STATS_PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -266,8 +272,8 @@ export default {
       const days = Math.max(0, Math.min(365, parseInt(new URL(req.url).searchParams.get('days') || '0', 10) || 0));
       const since = days ? new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10) : '0000';
       const rows = (await env.DB.prepare('SELECT qid, SUM(n) AS n, SUM(t) AS t FROM asks WHERE d >= ?1 GROUP BY qid ORDER BY n DESC, t DESC').bind(since).all()).results || [];
-      const tt = titles(await site('page', 'answers.html'));
-      const out = rows.map(r => ({ qid: r.qid, ch: CHAPTER[r.qid.slice(0, 2)], no: tt[r.qid]?.n || r.qid.split('-q')[1], title: tt[r.qid]?.t || '', n: r.n, t: r.t }));
+      const tt = Object.assign({}, ...(await Promise.all(Object.values(PAGES).map(P => site(P.base + P.file).then(titles)))));
+      const out = rows.map(r => ({ qid: r.qid, ch: chapterOf(r.qid), no: tt[r.qid]?.n || r.qid.split('-q')[1], title: tt[r.qid]?.t || '', n: r.n, t: r.t }));
       return json({ days, total: out.reduce((a, r) => a + r.n, 0), threads: out.reduce((a, r) => a + r.t, 0), rows: out }, 200, origin, { 'cache-control': 'no-store' });
     }
     if (pathname !== '/ask' || req.method !== 'POST') return json({ error: 'not found' }, 404, origin);
@@ -286,8 +292,9 @@ export default {
 
     const qid = String(body?.qid || '');
     const messages = body?.messages;
-    if (!/^t[123]-q\d{1,2}$/.test(qid) || !valid(messages)) return json({ error: 'Question too long or malformed.' }, 400, origin);
-    const [page, notes] = await Promise.all([site('page', 'answers.html'), site('notes', 'ask-notes.md')]);
+    const PG = PAGES[String(body?.page || 'exam3')];
+    if (!PG || !PG.re.test(qid) || !valid(messages)) return json({ error: 'Question too long or malformed.' }, 400, origin);
+    const [page, notes] = await Promise.all([site(PG.base + PG.file), site(PG.base + 'ask-notes.md')]);
     const ctx = questionText(page, qid);
     if (!ctx || !notes) return json({ error: 'Unknown question.' }, 400, origin);
     if (!(await signedHistory(env, qid, messages))) return json({ error: 'This conversation could not be verified. Clear it and ask again.', code: 'sig' }, 400, origin);
@@ -308,7 +315,7 @@ export default {
     const o = over(quota);
     if (o) { await refund(env, who); return json({ error: MSG[o], code: o, quota }, 429, origin); }
 
-    const msgs = messages.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\nChapter: ${CHAPTER[qid.slice(0, 2)]}\n${ctx}\n"""\n\nMy question: ${m.content}` }));
+    const msgs = messages.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\nChapter: ${chapterOf(qid)}\n${ctx}\n"""\n\nMy question: ${m.content}` }));
     const up = await gw(env, '/claude/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' },
