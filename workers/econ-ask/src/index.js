@@ -2,9 +2,11 @@
 // 키(BAZE_API_KEY)는 Worker 시크릿에만 있다. 시스템 프롬프트(ask-notes.md)와 문항 내용(answers.html)은
 // 서버가 사이트에서 직접 읽어 붙이고, 페이지는 문항 id 와 학생 질문만 보낸다. 이전 답변은 서버 서명으로 확인한다.
 //  GET  /status  {ready, model, quota:{ip:{used,limit}, all:{used,limit}}}
-//  POST /ask     {qid, messages:[{role, content, sig?}]} → Anthropic Messages SSE + 끝에 econ_sig 이벤트
+//  POST /ask     {qid, pass, messages:[{role, content, sig?}]} → Anthropic Messages SSE + 끝에 econ_sig 이벤트
+//  POST /relay/register  {url} (X-Relay-Key) — 이 Worker 는 KHU 키의 IP 허용 목록에 없어 게이트웨이를 직접 못 부른다.
+//       그래서 허용된 PC 에서 relay/relay.mjs 가 빠른 터널을 열고 주소를 여기에 알린다. 게이트웨이 호출은 그 터널을 거친다.
+//  암호: vars PASS / PASS_UNTIL(이 시각 이후 거절). 페이지에는 기본값으로 미리 들어 있다.
 
-const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
 const SITE = 'https://peripheral7.github.io/econ2/exam3/';
 const ORIGINS = new Set(['https://peripheral7.github.io', 'http://127.0.0.1:8765', 'http://localhost:3000']);
 const CHAPTER = { t1: 'Ch35', t2: 'Ch31', t3: 'Ch32' };
@@ -13,6 +15,26 @@ const IP_DAY = 40, ALL_DAY = 600;
 
 const cache = { notes: ['', 0], page: ['', 0] };
 let autoModel = '', modelErr = 0;
+let relayC = ['', 0];
+const RELAY_FRESH = 25 * 60 * 1000;
+
+async function relayUrl(env) {
+  if (Date.now() - relayC[1] < 30 * 1000) return relayC[0];
+  const r = await env.DB.prepare('SELECT url, t FROM relay WHERE k = ?1').bind('main').first().catch(() => null);
+  relayC = [r && r.url && Date.now() - r.t < RELAY_FRESH ? r.url : '', Date.now()];
+  return relayC[0];
+}
+// 게이트웨이 호출: 등록된 릴레이(허용 IP 의 PC)를 거친다. 릴레이가 없으면 null.
+async function gw(env, path, init = {}) {
+  const base = await relayUrl(env);
+  if (!base) return null;
+  const headers = { ...(init.headers || {}), 'x-api-key': env.BAZE_API_KEY, 'x-relay-key': env.RELAY_SECRET };
+  return fetch(base + '/gw' + path, { ...init, headers });
+}
+const passState = env => {
+  const until = Date.parse(env.PASS_UNTIL || '');
+  return { until: env.PASS_UNTIL || '', expired: !!until && Date.now() >= until };
+};
 
 const cors = origin => ({
   'Access-Control-Allow-Origin': ORIGINS.has(origin) ? origin : 'https://peripheral7.github.io',
@@ -53,7 +75,8 @@ function questionText(html, qid) {
 async function getModel(env) {
   if (env.MODEL) return env.MODEL;
   if (autoModel) return autoModel;
-  const r = await fetch(GW + '/models/', { headers: { 'x-api-key': env.BAZE_API_KEY } });
+  const r = await gw(env, '/models/');
+  if (!r) { modelErr = 0; return ''; }
   if (!r.ok) { modelErr = r.status; console.error('models', r.status, (await r.text()).slice(0, 300)); return ''; }
   const j = await r.json();
   const ids = (Array.isArray(j) ? j : (j.data || j.models || [])).map(m => typeof m === 'string' ? m : (m.id || m.name)).filter(Boolean);
@@ -132,19 +155,34 @@ export default {
     const { pathname } = new URL(req.url);
     const ip = req.headers.get('CF-Connecting-IP') || 'x';
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
+    if (pathname === '/relay/register' && req.method === 'POST') {
+      if (!env.RELAY_SECRET || req.headers.get('X-Relay-Key') !== env.RELAY_SECRET) return json({ error: 'forbidden' }, 403, origin);
+      let b; try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400, origin); }
+      const url = b?.url == null ? '' : String(b.url);
+      if (url && !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) return json({ error: 'bad url' }, 400, origin);
+      await env.DB.prepare('INSERT INTO relay (k, url, t) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET url = ?2, t = ?3').bind('main', url, Date.now()).run();
+      relayC = [url, Date.now()];
+      if (!url) autoModel = '';
+      return json({ ok: true }, 200, origin);
+    }
     if (pathname === '/status' && req.method === 'GET') {
       if (!env.BAZE_API_KEY) return json({ ready: false }, 200, origin);
-      const [model, quota] = await Promise.all([getModel(env), env.DB ? usage(env, ip) : null]);
-      return json({ ready: true, model, quota, ...(model ? {} : { error: 'gateway_unavailable', status: modelErr }) }, 200, origin);
+      const ps = passState(env);
+      const [relay, quota] = await Promise.all([env.DB ? relayUrl(env) : '', env.DB ? usage(env, ip) : null]);
+      const model = relay ? await getModel(env) : '';
+      return json({ ready: true, model, quota, passUntil: ps.until, passExpired: ps.expired, offline: !relay, ...(relay && !model ? { error: 'gateway_unavailable', status: modelErr } : {}) }, 200, origin);
     }
     if (pathname !== '/ask' || req.method !== 'POST') return json({ error: 'not found' }, 404, origin);
     if (!ORIGINS.has(origin)) return json({ error: 'origin not allowed' }, 403, origin);
     if (!env.BAZE_API_KEY) return json({ error: 'The shared key is not set up yet.', code: 'nokey' }, 503, origin);
     if (!env.LIMIT || !env.DB) return json({ error: 'Rate limits are not configured.' }, 503, origin);
-    if (!(await env.LIMIT.limit({ key: ip })).success) return json({ error: 'Too many questions in a minute. Wait a moment and try again.', code: 'minute' }, 429, origin);
-
     let body;
     try { body = await req.json(); } catch { return json({ error: 'bad json' }, 400, origin); }
+    const ps = passState(env);
+    if (!env.PASS || String(body?.pass || '') !== env.PASS) return json({ error: 'That passcode is not right. Check it and press Enter again.', code: 'pass' }, 401, origin);
+    if (ps.expired) return json({ error: 'This passcode has expired. Ask the site owner for a new one.', code: 'pass_expired' }, 403, origin);
+    if (!(await env.LIMIT.limit({ key: ip })).success) return json({ error: 'Too many questions in a minute. Wait a moment and try again.', code: 'minute' }, 429, origin);
+
     const qid = String(body?.qid || '');
     const messages = body?.messages;
     if (!/^t[123]-q\d{1,2}$/.test(qid) || !valid(messages)) return json({ error: 'Question too long or malformed.' }, 400, origin);
@@ -153,6 +191,7 @@ export default {
     if (!ctx || !notes) return json({ error: 'Unknown question.' }, 400, origin);
     if (!(await signedHistory(env, qid, messages))) return json({ error: 'This conversation could not be verified. Clear it and ask again.', code: 'sig' }, 400, origin);
 
+    if (!(await relayUrl(env))) return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin);
     const model = await getModel(env);
     if (!model) return json({ error: 'The AI gateway is not accepting the shared key right now (status ' + (modelErr || 'unknown') + '). Please tell the site owner.', code: 'gateway' }, 502, origin);
     const pre = await usage(env, ip);
@@ -163,12 +202,13 @@ export default {
     if (quota.ip.used > IP_DAY) return json({ error: `You have used all ${IP_DAY} questions for today. It resets at 09:00 KST.`, code: 'ip', quota }, 429, origin);
 
     const msgs = messages.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\nChapter: ${CHAPTER[qid.slice(0, 2)]}\n${ctx}\n"""\n\nMy question: ${m.content}` }));
-    const up = await fetch(GW + '/claude/v1/messages', {
+    const up = await gw(env, '/claude/v1/messages', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': env.BAZE_API_KEY, 'anthropic-version': '2023-06-01' },
+      headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: [{ type: 'text', text: notes, cache_control: { type: 'ephemeral' } }], messages: msgs }),
     });
     const qh = { 'x-quota': JSON.stringify(quota) };
+    if (!up) { await refund(env, ip); return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin, qh); }
     if (!up.ok) {
       await refund(env, ip);
       console.error('gateway', up.status, (await up.text()).slice(0, 300));

@@ -98,3 +98,14 @@
 .askdots i:nth-child(2){animation-delay:.15s}.askdots i:nth-child(3){animation-delay:.3s}
 @keyframes askdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){ .askdots i{animation:none;opacity:.6} }
+.asks-st:empty{display:none}
+p.asks-st{margin:0}
+.askp-pw{border-top:1px solid var(--ink);padding:12px 12px 10px;display:grid;gap:6px}
+.askp-pw[hidden],.askp-f[hidden]{display:none}
+.askp-pw-h{margin:0;font-size:0.8125rem;font-weight:700}
+.askp-pw-row{display:flex;gap:8px}
+.askp-pw input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:6px 8px;border:1px solid var(--faint);border-radius:0;color:var(--ink);background:#fff}
+.askp-pw input:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+.askp-pw button{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;color:#fff;background:var(--ink);border:0;padding:6px 16px;cursor:pointer}
+.askp-pw-n{margin:0;font-size:0.75rem;color:var(--faint)}
+.askp-pw-n.err{color:var(--accent)}

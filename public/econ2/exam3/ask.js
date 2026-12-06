@@ -1,8 +1,9 @@
 (() => {
   const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
-  const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.';
-  const V = '20261206f';
+  const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass';
+  const PASS_DEFAULT = 'econ2';
+  const V = '20261206h';
   const EX = window.ASK_EX || {};
 
   let notes = null;
@@ -13,8 +14,15 @@
   const $ = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const key = () => localStorage.getItem(K_KEY) || '';
-  const model = () => localStorage.getItem(K_MODEL) || '';
-  const own = () => !!(key() && model());
+  const SONNET = 'claude-sonnet-5';
+  const model = () => localStorage.getItem(K_MODEL) || SONNET;
+  const own = () => !!key();
+  const pass = () => localStorage.getItem(K_PASS) || '';
+  async function adoptKey(k) {
+    localStorage.setItem(K_KEY, k);
+    try { const ids = await fetchModels(k); const m = pickDefault(ids); if (m) localStorage.setItem(K_MODEL, m); return ''; }
+    catch (e) { localStorage.removeItem(K_MODEL); return e.message; }
+  }
   const load = id => { try { return (JSON.parse(localStorage.getItem(K_T + id)) || []).map(m => m.q ? { role: m.role, content: m.q } : m); } catch { return []; } };
   const save = (id, m) => m.length ? localStorage.setItem(K_T + id, JSON.stringify(m)) : localStorage.removeItem(K_T + id);
 
@@ -86,7 +94,7 @@
           messages: msgs.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\n${context(a)}\n"""\n\nMy question: ${m.content}` })) }),
       });
     } else {
-      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qid: a.id, messages: msgs }) });
+      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qid: a.id, pass: pass(), messages: msgs }) });
     }
     const qh = res.headers.get('x-quota');
     if (qh) { try { onEvent('quota', JSON.parse(qh)); } catch {} }
@@ -127,38 +135,37 @@
     if (!dlg) {
       dlg = $('dialog', 'askset', `<form method="dialog">
         <p class="asks-h">Ask settings</p>
-        <p class="asks-note">Questions use the site's shared key. To use your own BAZE key instead, enter it here; it stays in this browser only.</p>
-        <label>Your BAZE API key (optional)<input type="password" name="k" autocomplete="off" spellcheck="false" placeholder="baze_…"></label>
-        <div class="asks-row"><button type="button" class="asks-load">Load models</button><span class="asks-st"></span></div>
-        <label>Model<select name="m"></select></label>
-        <div class="asks-row end"><button type="button" class="asks-forget">Use shared key</button><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="pri">Save</button></div>
+        <p class="asks-note">Paste your BAZE API key and press Enter. A Claude Sonnet model is chosen for you. The key stays in this browser only.</p>
+        <label>BAZE API key<input type="password" name="k" autocomplete="off" spellcheck="false" placeholder="baze_…  then press Enter"></label>
+        <p class="asks-st"></p>
+        <div class="asks-row end"><button type="button" class="asks-forget">Remove key</button><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="pri">Save</button></div>
       </form>`);
       document.body.append(dlg);
-      const f = dlg.querySelector('form'), st = dlg.querySelector('.asks-st'), sel = f.m;
-      dlg._fill = (ids, cur) => { sel.innerHTML = ids.map(i => `<option${i === cur ? ' selected' : ''}>${esc(i)}</option>`).join(''); };
-      dlg.querySelector('.asks-load').onclick = async () => {
-        st.textContent = 'Loading…'; st.className = 'asks-st';
-        try {
-          const ids = await fetchModels(f.k.value.trim());
-          dlg._fill(ids, ids.includes(sel.value) ? sel.value : pickDefault(ids));
-          st.textContent = ids.length + ' models';
-        } catch (e) { st.textContent = e.message; st.className = 'asks-st err'; }
-      };
-      dlg.querySelector('.asks-forget').onclick = () => { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); f.k.value = ''; dlg._fill([], ''); dlg.close('cancel'); syncLabel(); };
-      dlg.addEventListener('close', () => {
-        if (dlg.returnValue !== 'ok') return;
+      const f = dlg.querySelector('form'), st = dlg.querySelector('.asks-st');
+      let saving = false;
+      f.addEventListener('submit', async e => {
+        if (e.submitter?.value === 'cancel') return;
+        e.preventDefault();
+        if (saving) return;
         const k = f.k.value.trim();
-        if (k && sel.value) { localStorage.setItem(K_KEY, k); localStorage.setItem(K_MODEL, sel.value); }
-        else { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); }
-        syncLabel();
+        if (!k) { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); dlg.close('ok'); syncLabel(); syncLock(); return; }
+        saving = true; st.className = 'asks-st'; st.textContent = 'Checking the key…';
+        const err = await adoptKey(k);
+        saving = false;
+        if (err) { st.className = 'asks-st err'; st.textContent = 'Saved, but the gateway did not answer: ' + err + ' — questions may fail from this network.'; syncLabel(); setTimeout(() => dlg.open && dlg.close('ok'), 2600); return; }
+        st.textContent = 'Saved · ' + model();
+        syncLabel(); syncLock();
+        setTimeout(() => dlg.open && dlg.close('ok'), 500);
       });
+      dlg.querySelector('.asks-forget').onclick = () => { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); f.k.value = ''; dlg.close('cancel'); syncLabel(); syncLock(); };
     }
     const f = dlg.querySelector('form');
     f.k.value = key();
-    dlg._fill(model() ? [model()] : [], model());
-    dlg.querySelector('.asks-st').textContent = '';
+    dlg.querySelector('.asks-st').textContent = key() ? 'Current model: ' + model() : '';
     dlg.showModal();
+    f.k.focus(); f.k.select();
   }
+
 
   const P = $('aside', 'askp');
   P.hidden = true;
@@ -168,9 +175,29 @@
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
     <div class="askp-st" role="status" hidden></div>
+    <form class="askp-pw" hidden><p class="askp-pw-h">Enter the passcode to ask questions</p><div class="askp-pw-row"><input name="p" autocomplete="off" spellcheck="false" aria-label="Passcode"><button>Unlock</button></div><p class="askp-pw-n">Press Enter. The passcode is already filled in.</p></form>
     <form class="askp-f"><textarea rows="3" maxlength="1500"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">Use example</button><button class="askp-go">Send</button></div></form>`;
   const qEl = P.querySelector('.askp-q'), log = P.querySelector('.askp-log'), ta = P.querySelector('textarea'), go = P.querySelector('.askp-go'), mEl = P.querySelector('.askp-m'), hint = P.querySelector('.askp-hint'), exB = P.querySelector('.askp-ex');
   const stEl = P.querySelector('.askp-st'), limEl = P.querySelector('.askp-lim');
+  const pwF = P.querySelector('.askp-pw'), askF = P.querySelector('.askp-f'), pwN = P.querySelector('.askp-pw-n');
+  function syncLock(msg) {
+    const locked = !own() && !pass();
+    pwF.hidden = !locked; askF.hidden = locked;
+    if (locked) {
+      if (!pwF.p.value) pwF.p.value = PASS_DEFAULT;
+      pwN.className = 'askp-pw-n' + (msg ? ' err' : '');
+      pwN.textContent = msg || 'Press Enter. The passcode is already filled in.';
+    }
+    return locked;
+  }
+  pwF.onsubmit = e => {
+    e.preventDefault();
+    const p = pwF.p.value.trim();
+    if (!p) return;
+    localStorage.setItem(K_PASS, p);
+    syncLock();
+    ta.focus();
+  };
   let art = null, msgs = [], busy = false, ctrl = null, quota = null;
 
   const left = q => q ? Math.max(0, q.limit - q.used) : null;
@@ -185,10 +212,12 @@
     return blocked;
   }
   async function syncLabel() {
-    if (own()) { mEl.textContent = 'Your key · ' + model(); syncQuota(); return; }
+    if (own()) { mEl.textContent = 'Your key · ' + model(); limEl.hidden = true; if (!busy) go.disabled = false; return; }
     const s = await getShared();
     if (s.quota && !quota) quota = s.quota;
     if (!s.ready) { mEl.textContent = 'Shared key not set up yet'; syncQuota(); return; }
+    if (s.offline) { mEl.textContent = 'Question server is offline right now'; syncQuota(); return; }
+    if (s.passExpired) { mEl.textContent = 'The passcode period has ended'; syncQuota(); return; }
     if (s.error) { mEl.textContent = 'Shared key unavailable right now (gateway ' + (s.status || '?') + ')'; syncQuota(); return; }
     let t = 'Shared · ' + (s.model || '');
     if (quota) {
@@ -221,7 +250,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     render(); syncHint(); syncLabel(); status('');
     P.hidden = false;
     document.documentElement.classList.add('askp-on');
-    ta.focus({ preventScroll: true });
+    if (syncLock()) pwF.p.focus({ preventScroll: true }); else ta.focus({ preventScroll: true });
   }
   function close() {
     P.hidden = true;
@@ -236,7 +265,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     if (!ta.value && (e.key === 'Tab' && !e.shiftKey || e.key === 'ArrowRight') && example()) {
       e.preventDefault(); e.stopPropagation(); ta.value = example(); syncHint(); return;
     }
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); P.querySelector('form').requestSubmit(); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); askF.requestSubmit(); }
     if (e.key === 'Escape') { e.preventDefault(); close(); }
   });
   const dots = '<p class="ask-wait"><span class="askdots"><i></i><i></i><i></i></span></p>';
@@ -245,12 +274,14 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     if (err.code === 'ip' || err.code === 'all') return err.message;
     if (err.code === 'minute') return 'Too many questions in a minute. Wait a moment, then press Send again.';
     if (err.code === 'sig') return err.message;
+    if (err.code === 'pass' || err.code === 'pass_expired') return err.message;
+    if (err.code === 'offline') return err.message;
     if (err.code === 'nokey') return 'The shared key is not set up yet. You can ask with your own BAZE key in Settings.';
     if (err.status === 401 || /invalid api key|authentication/i.test(err.message)) return own() ? 'Your BAZE key was rejected. Check it in Settings.' : 'The shared key was rejected by the gateway. Please tell the site owner.';
     if (err instanceof TypeError) return 'Could not reach the server. Check your connection and try again.';
     return 'Could not get an answer: ' + err.message;
   }
-  P.querySelector('form').onsubmit = async e => {
+  askF.onsubmit = async e => {
     e.preventDefault();
     if (busy) { ctrl?.abort(); return; }
     const q = ta.value.trim();
@@ -300,7 +331,8 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
         out.textContent = aborted ? (timedOut ? 'No response for 2 minutes, so the request was stopped. Try again.' : 'Stopped before an answer arrived.') : explain(err);
         if (!ta.value) ta.value = q;
       }
-      if (err.code === 'ip' || err.code === 'all') status(''); else status(aborted ? 'Stopped. Your question is back in the box — press Send to try again.' : 'Something went wrong. Your question is back in the box — press Send to try again.', 'err');
+      if (err.code === 'pass' || err.code === 'pass_expired') { localStorage.removeItem(K_PASS); msgs.length && msgs[msgs.length - 1].role === 'user' && msgs.pop(); ta.value = q; syncLock(err.message); status(''); }
+      else if (err.code === 'ip' || err.code === 'all') status(''); else status(aborted ? 'Stopped. Your question is back in the box — press Send to try again.' : 'Something went wrong. Your question is back in the box — press Send to try again.', 'err');
       syncHint();
     }
     clearInterval(tick);
