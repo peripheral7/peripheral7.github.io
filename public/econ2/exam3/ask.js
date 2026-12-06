@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207l';
+  const V = '20261207n';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -15,9 +15,10 @@
   let notes = null;
   const getNotes = async () => notes ?? (notes = await fetch('ask-notes.md?v=' + V).then(r => r.ok ? r.text() : ''));
   let shared = null;
-  // 브라우저마다 임의 id 하나(개인 하루 한도를 IP 대신 이걸로 센다 — 같은 와이파이를 여럿이 써도 각자). 개인 정보는 담지 않는다.
-  const cid = () => { let v = localStorage.getItem('econ2.exam3.cid'); if (!v) { v = crypto.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)); localStorage.setItem('econ2.exam3.cid', v); } return v; };
-  const getShared = async () => shared ?? (shared = await fetch(PROXY + '/status?cid=' + encodeURIComponent(cid())).then(r => r.json()).catch(() => ({ ready: false })));
+  // 브라우저 id: 서버가 만들어 서명해 준 값을 받아 둔다(개인 하루 한도를 IP 대신 이걸로 센다 — 학교 와이파이처럼 여럿이 한 IP 를 써도 각자). 개인 정보는 담지 않는다.
+  const K_CID = 'econ2.exam3.cid';
+  const cid = () => localStorage.getItem(K_CID) || '';
+  const getShared = async () => shared ?? (shared = await fetch(PROXY + '/status?cid=' + encodeURIComponent(cid())).then(r => r.json()).then(j => { if (j.cid) localStorage.setItem(K_CID, j.cid); return j; }).catch(() => ({ ready: false })));
 
   const $ = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -180,7 +181,7 @@
   P.hidden = true;
   P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
   P.innerHTML = `<div class="askp-grab" aria-hidden="true"></div><div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
-    <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Detailed', '자세히')}</button></span><button type="button" class="askp-set askp-ic" aria-label="${L('Settings', '설정')}" title="${L('Settings', '설정')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><button type="button" class="askp-clr askp-ic" aria-label="${L('Clear this conversation', '이 대화 지우기')}" title="${L('Clear this conversation', '이 대화 지우기')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></span></div>
+    <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><span class="askp-len" role="group" aria-label="${L('Answer length', '답변 길이')}"><button type="button" data-len="short">${L('Short', '짧게')}</button><button type="button" data-len="long">${L('Long', '자세히')}</button></span><button type="button" class="askp-set askp-ic" aria-label="${L('Settings', '설정')}" title="${L('Settings', '설정')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><button type="button" class="askp-clr askp-ic" aria-label="${L('Clear this conversation', '이 대화 지우기')}" title="${L('Clear this conversation', '이 대화 지우기')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></span></div>
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
     <div class="askp-st" role="status" hidden></div>
@@ -239,14 +240,14 @@
     let t = esc((s.model || '').replace(/^claude-/, ''));   // 줄을 한 줄에 맞추려고 '공용 · '·'claude-' 는 뺌(내 키일 때만 '내 키 ·')
     mEl.title = L('Shared key', '공용 키');
     if (quota) {
-      // 남은 양은 절반 이상 썼을 때부터 고리로(호가 남은 비율), 10% 미만이면 붉게. 숫자는 마우스를 올리면 뜬다.
-      const part = (who, q) => {
-        if (q.used < q.limit / 2) return '';
+      // 남은 양은 고리로(호가 남은 비율), 10% 미만이면 붉게. 숫자는 마우스를 올리면 뜬다.
+      const part = (who, q, always) => {
+        if (!always && q.used < q.limit / 2) return '';
         const n = left(q), f = n / q.limit, low = n < q.limit * 0.1, C = 2 * Math.PI * 5.5;
         const tip = KO ? `${who}: 오늘 ${n}/${q.limit}회 남음` : `${who}: ${n}/${q.limit} left today`;
-        return ` · <span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/></svg></span>`;
+        return `<span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/></svg></span>`;
       };
-      const extra = part(L('You', '나'), quota.ip) + (quota.net ? part(L('Network', '네트워크'), quota.net) : '') + part(L('Everyone', '전체'), quota.all);
+      const extra = part(L('You', '나'), quota.ip, true) + part(L('All', '전체'), quota.all, true) + (quota.net ? part(L('Network', '네트워크'), quota.net) : '');   // 나·전체는 늘, 네트워크는 절반 넘게 썼을 때만
       if (extra) t += extra;
     }
     mEl.innerHTML = t;

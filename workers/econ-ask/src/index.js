@@ -13,7 +13,9 @@ const CHAPTER = { t1: 'Ch35', t2: 'Ch31', t3: 'Ch32' };
 const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS = 2000;
 // 하루 한도. 개인 = 브라우저(페이지가 만든 임의 id) 기준 — 학교·기숙사 와이파이처럼 여럿이 한 IP 를 써도 각자 센다.
 // 같은 IP(네트워크) 한도는 남용 상한으로만 둔다. vars BOOST_UNTIL 전까지는 늘린 한도(시험 전 기간).
-const LIM_NORMAL = { me: 40, net: 200, all: 600 }, LIM_BOOST = { me: 60, net: 300, all: 1500 };
+// 학교 와이파이는 학생 여럿이 한 IP 를 쓰므로 네트워크 상한은 넉넉히(사실상 전체 한도 가까이). 개인 구분은 서버가 서명해 준 브라우저 id 로.
+// newId = 한 네트워크에서 하루에 새로 받을 수 있는 브라우저 id 수(저장소를 지워 한도를 되살리는 것을 막는 상한)
+const LIM_NORMAL = { me: 40, net: 500, all: 600, newId: 200 }, LIM_BOOST = { me: 60, net: 1200, all: 1500, newId: 400 };
 const lim = env => { const t = Date.parse(env.BOOST_UNTIL || ''); return t && Date.now() < t ? LIM_BOOST : LIM_NORMAL; };
 // 답변 길이(페이지의 짧게/자세히): 노트(캐시) 뒤에 붙는 짧은 지시. 기본은 짧게.
 const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
@@ -115,8 +117,26 @@ function same(a, b) {
 }
 // IP 는 원래 값 대신 해시로만 센다(D1 에 IP 를 남기지 않음)
 const ipHash = async (env, ip) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('econ-ask-ip:' + (env.RELAY_SECRET || '') + ':' + ip))))).slice(0, 22);
-// 브라우저 id(페이지가 localStorage 에 만든 임의 값)가 없거나 이상하면 IP 해시로 대신한다
-const whoOf = async (env, ip, cid) => { const net = await ipHash(env, ip); return { net, me: /^[A-Za-z0-9-]{16,64}$/.test(cid || '') ? (await ipHash(env, 'cid:' + cid)) : net }; };
+// 브라우저 id 는 서버가 만들어 서명해 준다(임의값.서명). 페이지가 스스로 만든 값은 받지 않는다 → 위조로 개인 한도를 늘릴 수 없고,
+// 저장소를 지워 새 id 를 받는 것은 네트워크마다 하루 newId 개까지만. 서명이 맞지 않으면 개인 = 네트워크(IP 해시)로 센다.
+const b64u = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+let cidKey = null;
+async function cidSig(env, r) {
+  cidKey ??= await crypto.subtle.importKey('raw', enc.encode('econ-ask-cid:' + (env.RELAY_SECRET || '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(new Uint8Array(await crypto.subtle.sign('HMAC', cidKey, enc.encode(r)))).slice(0, 22);
+}
+async function cidOk(env, cid) {
+  const m = /^([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{22})$/.exec(cid || '');
+  return !!m && same(m[2], await cidSig(env, m[1]));
+}
+async function newCid(env, net) {
+  const d = today(), k = 'new:' + d + ':' + net;
+  const n = await env.DB.prepare('INSERT INTO quota (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(k).first('n');
+  if (n > lim(env).newId) return '';
+  const r = b64u(crypto.getRandomValues(new Uint8Array(16)));
+  return r + '.' + (await cidSig(env, r));
+}
+const whoOf = async (env, ip, cid) => { const net = await ipHash(env, ip); return { net, me: (await cidOk(env, cid)) ? (await ipHash(env, 'cid:' + cid.split('.')[0])) : net }; };
 // 이틀 지난 한도 기록 지우기(요청 100번에 한 번꼴)
 const sweep = env => { const old = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
   return env.DB.prepare("DELETE FROM quota WHERE substr(k, instr(k, ':') + 1, 10) < ?1").bind(old).run().catch(e => console.error('sweep', e.message)); };
@@ -223,9 +243,11 @@ export default {
     if (pathname === '/status' && req.method === 'GET') {
       if (!env.BAZE_API_KEY) return json({ ready: false }, 200, origin);
       const ps = passState(env);
-      const [relay, quota] = await Promise.all([env.DB ? relayUrl(env) : '', env.DB ? usage(env, await whoOf(env, ip, new URL(req.url).searchParams.get('cid'))) : null]);
+      let cid = new URL(req.url).searchParams.get('cid') || '', issued = '';
+      if (env.DB && !(await cidOk(env, cid))) { issued = await newCid(env, await ipHash(env, ip)); if (issued) cid = issued; }
+      const [relay, quota] = await Promise.all([env.DB ? relayUrl(env) : '', env.DB ? usage(env, await whoOf(env, ip, cid)) : null]);
       const model = relay ? await getModel(env) : '';
-      return json({ ready: true, model, quota, passUntil: ps.until, passExpired: ps.expired, offline: !relay, ...(relay && !model ? { error: 'gateway_unavailable', status: modelErr } : {}) }, 200, origin);
+      return json({ ready: true, model, quota, ...(issued ? { cid: issued } : {}), passUntil: ps.until, passExpired: ps.expired, offline: !relay, ...(relay && !model ? { error: 'gateway_unavailable', status: modelErr } : {}) }, 200, origin);
     }
     if (pathname === '/stats' && req.method === 'GET') return new Response(STATS_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex', 'cache-control': 'no-store',
       'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",

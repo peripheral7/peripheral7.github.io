@@ -165,3 +165,8 @@ article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-c
 .askp-sub .askp-ic{width:24px;height:24px}
 /* 창 제목(문항) 글자 크게, 높이는 그대로 두 줄 */
 .askp-q{font-size:0.9375rem;line-height:1.4;height:2.8em}
+/* 나·전체 고리는 늘 보임: 구분점 없이 간격으로만, 한 줄에 맞게 촘촘히 */
+.askp-ring{margin:0 0 0 7px;gap:3px}
+.askp-ring svg{width:12px;height:12px}
+.askp-sub{gap:6px}
+.askp-sub .askp-len button{padding:1px 5px}
