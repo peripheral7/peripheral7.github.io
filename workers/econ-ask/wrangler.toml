@@ -13,6 +13,8 @@ namespace_id = "3107"
   limit = 8
   period = 60
 
-[[kv_namespaces]]
-binding = "ASK_KV"
-id = "5228dd6badf0441dbb75544db2010ee0"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "econ-ask"
+database_id = "2d1a5ed6-0779-4613-80a3-6e13ddcfeabf"

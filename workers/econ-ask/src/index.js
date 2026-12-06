@@ -1,14 +1,14 @@
 // econ-ask — Econ2 Exam3 해설 페이지의 Ask 질문을 BAZE 게이트웨이로 넘기는 프록시.
 // 키(BAZE_API_KEY)는 Worker 시크릿에만 있다. 시스템 프롬프트(ask-notes.md)와 문항 내용(answers.html)은
-// 서버가 사이트에서 직접 읽어 붙이고, 페이지는 문항 id 와 학생 질문만 보낸다(공용 키를 아무 용도로나 쓰지 못하게).
-//  GET  /status  {ready, model}
-//  POST /ask     {qid, messages:[{role, content}]} → Anthropic Messages SSE 스트림 그대로
+// 서버가 사이트에서 직접 읽어 붙이고, 페이지는 문항 id 와 학생 질문만 보낸다. 이전 답변은 서버 서명으로 확인한다.
+//  GET  /status  {ready, model, quota:{ip:{used,limit}, all:{used,limit}}}
+//  POST /ask     {qid, messages:[{role, content, sig?}]} → Anthropic Messages SSE + 끝에 econ_sig 이벤트
 
 const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
 const SITE = 'https://peripheral7.github.io/econ2/exam3/';
 const ORIGINS = new Set(['https://peripheral7.github.io', 'http://127.0.0.1:8765', 'http://localhost:3000']);
 const CHAPTER = { t1: 'Ch35', t2: 'Ch31', t3: 'Ch32' };
-const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, MAX_TOKENS = 2000;
+const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS = 2000;
 const IP_DAY = 40, ALL_DAY = 600;
 
 const cache = { notes: ['', 0], page: ['', 0] };
@@ -18,10 +18,11 @@ const cors = origin => ({
   'Access-Control-Allow-Origin': ORIGINS.has(origin) ? origin : 'https://peripheral7.github.io',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'content-type',
+  'Access-Control-Expose-Headers': 'x-quota',
   'Access-Control-Max-Age': '600',
   Vary: 'Origin',
 });
-const json = (o, status, origin) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...cors(origin) } });
+const json = (o, status, origin, extra = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...cors(origin), ...extra } });
 
 async function site(name, file) {
   const [v, at] = cache[name];
@@ -64,38 +65,79 @@ async function getModel(env) {
 
 function valid(msgs) {
   if (!Array.isArray(msgs) || !msgs.length || msgs.length > TURNS_MAX || msgs.length % 2 !== 1) return false;
-  return msgs.every((m, i) => m && typeof m.content === 'string' && m.role === (i % 2 ? 'assistant' : 'user')
-    && m.content.trim() && m.content.length <= (m.role === 'user' ? Q_MAX : A_MAX));
+  let total = 0;
+  for (let i = 0; i < msgs.length; i++) {
+    const m = msgs[i];
+    if (!m || typeof m.content !== 'string' || m.role !== (i % 2 ? 'assistant' : 'user') || !m.content.trim()) return false;
+    if (m.content.length > (m.role === 'user' ? Q_MAX : A_MAX)) return false;
+    if (m.role === 'assistant' && typeof m.sig !== 'string') return false;
+    total += m.content.length;
+  }
+  return total <= TOTAL_MAX;
 }
 
-async function quota(env, ip) {
-  const day = new Date().toISOString().slice(0, 10);
-  const kAll = `all:${day}`, kIp = `ip:${day}:${ip}`;
-  const [all, mine] = await Promise.all([env.ASK_KV.get(kAll), env.ASK_KV.get(kIp)]);
-  if (+all >= ALL_DAY) return 'The shared key reached today\'s limit. Try again tomorrow.';
-  if (+mine >= IP_DAY) return 'You reached today\'s question limit. Try again tomorrow.';
-  await Promise.all([
-    env.ASK_KV.put(kAll, String(+all + 1), { expirationTtl: 172800 }),
-    env.ASK_KV.put(kIp, String(+mine + 1), { expirationTtl: 172800 }),
-  ]);
-  return '';
+const enc = new TextEncoder();
+let hmacKey = null;
+async function sign(env, qid, text) {
+  hmacKey ??= await crypto.subtle.importKey('raw', enc.encode('econ-ask-sig:' + env.BAZE_API_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = await crypto.subtle.sign('HMAC', hmacKey, enc.encode(qid + '\n' + text));
+  return btoa(String.fromCharCode(...new Uint8Array(mac)));
+}
+async function signedHistory(env, qid, msgs) {
+  for (const m of msgs) if (m.role === 'assistant' && (await sign(env, qid, m.content)) !== m.sig) return false;
+  return true;
+}
+
+function signStream(env, qid, body) {
+  const dec = new TextDecoder();
+  let buf = '', text = '';
+  return body.pipeThrough(new TransformStream({
+    transform(chunk, ctl) {
+      ctl.enqueue(chunk);
+      buf += dec.decode(chunk, { stream: true }).replace(/\r\n/g, '\n');
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+        const data = ev.split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5).trim()).join('');
+        try { const j = JSON.parse(data); if (j.type === 'content_block_delta' && j.delta?.type === 'text_delta') text += j.delta.text; } catch {}
+      }
+    },
+    async flush(ctl) {
+      if (text) ctl.enqueue(enc.encode('event: econ_sig\ndata: ' + JSON.stringify({ type: 'econ_sig', sig: await sign(env, qid, text) }) + '\n\n'));
+    },
+  }));
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+async function usage(env, ip) {
+  const d = today();
+  const rows = (await env.DB.prepare('SELECT k, n FROM quota WHERE k IN (?1, ?2)').bind('all:' + d, 'ip:' + d + ':' + ip).all()).results || [];
+  const get = k => rows.find(r => r.k === k)?.n || 0;
+  return { ip: { used: get('ip:' + d + ':' + ip), limit: IP_DAY }, all: { used: get('all:' + d), limit: ALL_DAY } };
+}
+async function bump(env, ip) {
+  const d = today();
+  const up = k => env.DB.prepare('INSERT INTO quota (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(k).first('n');
+  const [all, mine] = await Promise.all([up('all:' + d), up('ip:' + d + ':' + ip)]);
+  return { ip: { used: mine, limit: IP_DAY }, all: { used: all, limit: ALL_DAY } };
 }
 
 export default {
   async fetch(req, env) {
     const origin = req.headers.get('Origin') || '';
     const { pathname } = new URL(req.url);
+    const ip = req.headers.get('CF-Connecting-IP') || 'x';
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     if (pathname === '/status' && req.method === 'GET') {
       if (!env.BAZE_API_KEY) return json({ ready: false }, 200, origin);
-      return json({ ready: true, model: await getModel(env) }, 200, origin);
+      const [model, quota] = await Promise.all([getModel(env), env.DB ? usage(env, ip) : null]);
+      return json({ ready: true, model, quota }, 200, origin);
     }
     if (pathname !== '/ask' || req.method !== 'POST') return json({ error: 'not found' }, 404, origin);
     if (!ORIGINS.has(origin)) return json({ error: 'origin not allowed' }, 403, origin);
-    if (!env.BAZE_API_KEY) return json({ error: 'The shared key is not set up yet.' }, 503, origin);
-    if (!env.LIMIT || !env.ASK_KV) return json({ error: 'Rate limits are not configured.' }, 503, origin);
-    const ip = req.headers.get('CF-Connecting-IP') || 'x';
-    if (!(await env.LIMIT.limit({ key: ip })).success) return json({ error: 'Too many questions in a minute. Wait a moment and try again.' }, 429, origin);
+    if (!env.BAZE_API_KEY) return json({ error: 'The shared key is not set up yet.', code: 'nokey' }, 503, origin);
+    if (!env.LIMIT || !env.DB) return json({ error: 'Rate limits are not configured.' }, 503, origin);
+    if (!(await env.LIMIT.limit({ key: ip })).success) return json({ error: 'Too many questions in a minute. Wait a moment and try again.', code: 'minute' }, 429, origin);
 
     let body;
     try { body = await req.json(); } catch { return json({ error: 'bad json' }, 400, origin); }
@@ -105,25 +147,32 @@ export default {
     const [page, notes] = await Promise.all([site('page', 'answers.html'), site('notes', 'ask-notes.md')]);
     const ctx = questionText(page, qid);
     if (!ctx || !notes) return json({ error: 'Unknown question.' }, 400, origin);
-    const over = await quota(env, ip);
-    if (over) return json({ error: over }, 429, origin);
+    if (!(await signedHistory(env, qid, messages))) return json({ error: 'This conversation could not be verified. Clear it and ask again.', code: 'sig' }, 400, origin);
+
+    const pre = await usage(env, ip);
+    if (pre.all.used >= ALL_DAY) return json({ error: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.', code: 'all', quota: pre }, 429, origin);
+    if (pre.ip.used >= IP_DAY) return json({ error: `You have used all ${IP_DAY} questions for today. It resets at 09:00 KST.`, code: 'ip', quota: pre }, 429, origin);
+    const quota = await bump(env, ip);
+    if (quota.all.used > ALL_DAY) return json({ error: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.', code: 'all', quota }, 429, origin);
+    if (quota.ip.used > IP_DAY) return json({ error: `You have used all ${IP_DAY} questions for today. It resets at 09:00 KST.`, code: 'ip', quota }, 429, origin);
+
     const model = await getModel(env);
     if (!model) return json({ error: 'No model available on the gateway.' }, 502, origin);
-
     const msgs = messages.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\nChapter: ${CHAPTER[qid.slice(0, 2)]}\n${ctx}\n"""\n\nMy question: ${m.content}` }));
     const up = await fetch(GW + '/claude/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': env.BAZE_API_KEY, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: [{ type: 'text', text: notes, cache_control: { type: 'ephemeral' } }], messages: msgs }),
     });
+    const qh = { 'x-quota': JSON.stringify(quota) };
     if (!up.ok) {
       let t = await up.text();
       try { const j = JSON.parse(t); t = j.error?.message || j.detail?.message || t; } catch {}
-      return json({ error: `Gateway ${up.status}: ${String(t).slice(0, 200)}` }, up.status === 401 ? 502 : up.status, origin);
+      return json({ error: `Gateway ${up.status}: ${String(t).slice(0, 200)}`, code: 'gateway' }, up.status === 401 ? 502 : up.status, origin, qh);
     }
-    const h = new Headers(cors(origin));
+    const h = new Headers({ ...cors(origin), ...qh });
     h.set('content-type', up.headers.get('content-type') || 'text/event-stream');
     h.set('cache-control', 'no-store');
-    return new Response(up.body, { status: 200, headers: h });
+    return new Response(signStream(env, qid, up.body), { status: 200, headers: h });
   },
 };

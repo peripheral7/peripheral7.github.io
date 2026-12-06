@@ -34,7 +34,7 @@
 .askp-q{margin:0;flex:1;min-width:0;font-size:0.8125rem;font-weight:700;line-height:1.45;white-space:pre-wrap}
 .askp-x{appearance:none;flex:none;width:28px;height:28px;margin:-4px -2px 0 0;border:0;background:none;font-size:1.25rem;line-height:1;color:var(--muted);cursor:pointer}
 .askp-sub{display:flex;align-items:center;gap:10px;padding:0 12px 8px;border-bottom:.5px solid var(--hair)}
-.askp-m{flex:1;min-width:0;font-size:0.75rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.askp-m{flex:1;min-width:0;font-size:0.75rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
 .askp-sub button{appearance:none;flex:none;font:inherit;font-size:0.75rem;font-weight:600;color:var(--ink);background:none;border:0;padding:2px 0;cursor:pointer}
 .askp button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 @media (hover:hover) and (pointer:fine){ .askp-sub button:hover,.askp-x:hover{color:var(--accent)} }
@@ -83,3 +83,18 @@
 .asks-st{font-size:0.75rem;color:var(--muted);overflow-wrap:anywhere}
 .asks-st.err{color:var(--accent)}
 @media print{ .askb,.askp,.askfab{display:none!important} }
+.askp-st{padding:6px 12px;font-size:0.75rem;color:var(--muted);border-top:.5px solid var(--hair);background:#fafafa}
+.askp-st.warn{color:#8a5a00;background:#fdf6e3}
+.askp-st.err{color:var(--accent);background:#fbf1f1}
+.askp-st[hidden]{display:none}
+.askp-lim{padding:9px 12px;font-size:0.8125rem;line-height:1.5;color:var(--ink);background:#fbf1f1;border-top:1px solid var(--accent)}
+.askp-lim b{color:var(--accent)}
+.askp-lim a{color:var(--ink);font-weight:600}
+.askp-lim[hidden]{display:none}
+.askp-go.stop{background:var(--accent)}
+.ask-cut{color:var(--accent);font-size:0.8125rem;margin-top:8px!important}
+.askdots{display:inline-flex;gap:4px;padding:4px 0}
+.askdots i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:askdot 1.2s infinite ease-in-out}
+.askdots i:nth-child(2){animation-delay:.15s}.askdots i:nth-child(3){animation-delay:.3s}
+@keyframes askdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){ .askdots i{animation:none;opacity:.6} }

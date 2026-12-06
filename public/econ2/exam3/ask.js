@@ -2,7 +2,7 @@
   const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.';
-  const V = '20261206d';
+  const V = '20261206e';
   const EX = window.ASK_EX || {};
 
   let notes = null;
@@ -69,38 +69,45 @@
   }
 
   const errText = async res => {
-    let t = await res.text();
-    try { const j = JSON.parse(t); t = j.error?.message || j.error || j.detail?.message || j.message || t; } catch {}
-    return `${res.status} ${typeof t === 'string' ? t : JSON.stringify(t)}`.slice(0, 300);
+    let t = await res.text(), code = '', quota = null;
+    try { const j = JSON.parse(t); code = j.code || ''; quota = j.quota || null; t = j.error?.message || j.error || j.detail?.message || j.message || t; } catch {}
+    const e = new Error(`${typeof t === 'string' ? t : JSON.stringify(t)}`.slice(0, 300));
+    e.status = res.status; e.code = code; e.quota = quota;
+    return e;
   };
 
-  async function ask(a, msgs, onText) {
+  async function ask(a, msgs, { onText, onEvent, signal }) {
     let res;
     if (own()) {
       res = await fetch(GW + '/claude/v1/messages', {
-        method: 'POST',
+        method: 'POST', signal,
         headers: { 'content-type': 'application/json', 'x-api-key': key(), 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({ model: model(), max_tokens: 4000, stream: true, system: [{ type: 'text', text: await getNotes(), cache_control: { type: 'ephemeral' } }],
-          messages: msgs.map((m, i) => i ? m : { role: 'user', content: `Question from the answer key:\n"""\n${context(a)}\n"""\n\nMy question: ${m.content}` }) }),
+          messages: msgs.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\n${context(a)}\n"""\n\nMy question: ${m.content}` })) }),
       });
     } else {
-      res = await fetch(PROXY + '/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qid: a.id, messages: msgs }) });
+      res = await fetch(PROXY + '/ask', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ qid: a.id, messages: msgs }) });
     }
-    if (!res.ok) throw new Error(await errText(res));
-    let text = '';
+    const qh = res.headers.get('x-quota');
+    if (qh) { try { onEvent('quota', JSON.parse(qh)); } catch {} }
+    if (!res.ok) { const e = await errText(res); if (e.quota) onEvent('quota', e.quota); throw e; }
+    onEvent('open');
+    let text = '', sig = '', stop = '';
     if ((res.headers.get('content-type') || '').includes('json')) {
       const j = await res.json();
       text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
       onText(text);
-      return text;
+      return { text, sig, stop: j.stop_reason || '' };
     }
     for await (const ev of sse(res)) {
+      onEvent('chunk');
       if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') { text += ev.delta.text; onText(text); }
-      else if (ev.type === 'error') throw new Error(ev.error?.message || 'stream error');
-      else if (ev.type === 'message_delta' && ev.delta?.stop_reason === 'refusal') text += '\n\n(The model declined to answer.)';
+      else if (ev.type === 'error') { const e = new Error(ev.error?.message || 'The answer stream failed.'); e.partial = text; throw e; }
+      else if (ev.type === 'message_delta' && ev.delta?.stop_reason) stop = ev.delta.stop_reason;
+      else if (ev.type === 'econ_sig') sig = ev.sig;
     }
     onText(text);
-    return text;
+    return { text, sig, stop };
   }
 
   async function fetchModels(k) {
@@ -159,14 +166,41 @@
   P.innerHTML = `<div class="askp-top"><p class="askp-q"></p><button type="button" class="askp-x" aria-label="Close">×</button></div>
     <div class="askp-sub"><span class="askp-m"></span><button type="button" class="askp-set">Settings</button><button type="button" class="askp-clr">Clear</button></div>
     <div class="askp-log" aria-live="polite"></div>
+    <div class="askp-lim" hidden></div>
+    <div class="askp-st" role="status" hidden></div>
     <form class="askp-f"><textarea rows="3" maxlength="1500"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">Use example</button><button class="askp-go">Send</button></div></form>`;
   const qEl = P.querySelector('.askp-q'), log = P.querySelector('.askp-log'), ta = P.querySelector('textarea'), go = P.querySelector('.askp-go'), mEl = P.querySelector('.askp-m'), hint = P.querySelector('.askp-hint'), exB = P.querySelector('.askp-ex');
-  let art = null, msgs = [], busy = false;
+  const stEl = P.querySelector('.askp-st'), limEl = P.querySelector('.askp-lim');
+  let art = null, msgs = [], busy = false, ctrl = null, quota = null;
 
+  const left = q => q ? Math.max(0, q.limit - q.used) : null;
+  function syncQuota() {
+    const blocked = !own() && quota && (left(quota.ip) === 0 || left(quota.all) === 0);
+    limEl.hidden = !blocked;
+    if (blocked) limEl.innerHTML = (left(quota.all) === 0
+      ? `<b>Today's shared limit for everyone (${quota.all.limit} questions) is used up.</b>`
+      : `<b>You have used all ${quota.ip.limit} of your questions for today.</b>`) + ' It resets at 09:00 KST. You can still ask with your own BAZE key in <a href="#" class="askp-limset">Settings</a>.';
+    limEl.querySelector('.askp-limset')?.addEventListener('click', e => { e.preventDefault(); settings(); });
+    if (!busy) go.disabled = !!blocked;
+    return blocked;
+  }
   async function syncLabel() {
-    if (own()) { mEl.textContent = 'Your key · ' + model(); return; }
+    if (own()) { mEl.textContent = 'Your key · ' + model(); syncQuota(); return; }
     const s = await getShared();
-    mEl.textContent = s.ready ? 'Shared · ' + (s.model || '') : 'Shared key not set up';
+    if (s.quota && !quota) quota = s.quota;
+    if (!s.ready) { mEl.textContent = 'Shared key not set up yet'; syncQuota(); return; }
+    let t = 'Shared · ' + (s.model || '');
+    if (quota) {
+      t += ` · ${left(quota.ip)}/${quota.ip.limit} left today`;
+      if (left(quota.all) < 100) t += ` · ${left(quota.all)} left for everyone`;
+    }
+    mEl.textContent = t;
+    syncQuota();
+  }
+  function status(text, kind = '') {
+    stEl.hidden = !text;
+    stEl.className = 'askp-st' + (kind ? ' ' + kind : '');
+    stEl.textContent = text || '';
   }
   const bubble = (role, html) => { const b = $('div', 'am ' + (role === 'user' ? 'u' : 'a'), html); log.append(b); log.scrollTop = log.scrollHeight; return b; };
   const render = () => { log.innerHTML = ''; msgs.forEach(m => bubble(m.role, m.role === 'user' ? esc(m.content).replace(/\n/g, '<br>') : md(m.content))); };
@@ -183,7 +217,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     const ch = a.closest('.panel')?.querySelector('h1')?.textContent || '';
     qEl.textContent = `${ch} · Q${n}  ${t || ''}`;
     msgs = load(a.id);
-    render(); syncHint(); syncLabel();
+    render(); syncHint(); syncLabel(); status('');
     P.hidden = false;
     document.documentElement.classList.add('askp-on');
     ta.focus({ preventScroll: true });
@@ -204,28 +238,74 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); P.querySelector('form').requestSubmit(); }
     if (e.key === 'Escape') { e.preventDefault(); close(); }
   });
+  const dots = '<p class="ask-wait"><span class="askdots"><i></i><i></i><i></i></span></p>';
+  function explain(err) {
+    if (err.name === 'AbortError') return '';
+    if (err.code === 'ip' || err.code === 'all') return err.message;
+    if (err.code === 'minute') return 'Too many questions in a minute. Wait a moment, then press Send again.';
+    if (err.code === 'sig') return err.message;
+    if (err.code === 'nokey') return 'The shared key is not set up yet. You can ask with your own BAZE key in Settings.';
+    if (err.status === 401 || /invalid api key|authentication/i.test(err.message)) return own() ? 'Your BAZE key was rejected. Check it in Settings.' : 'The shared key was rejected by the gateway. Please tell the site owner.';
+    if (err instanceof TypeError) return 'Could not reach the server. Check your connection and try again.';
+    return 'Could not get an answer: ' + err.message;
+  }
   P.querySelector('form').onsubmit = async e => {
     e.preventDefault();
+    if (busy) { ctrl?.abort(); return; }
     const q = ta.value.trim();
-    if (!q || busy || !art) return;
+    if (!q || !art || syncQuota()) return;
     const a = art;
-    busy = true; go.disabled = true; ta.value = ''; syncHint();
+    busy = true; ta.value = ''; syncHint();
+    go.textContent = 'Stop'; go.classList.add('stop'); go.disabled = false;
     msgs.push({ role: 'user', content: q });
     bubble('user', esc(q).replace(/\n/g, '<br>'));
-    const out = bubble('assistant', '<p class="ask-wait">Thinking…</p>');
+    const out = bubble('assistant', dots);
+    ctrl = new AbortController();
+    const t0 = Date.now();
+    let opened = false, last = Date.now(), text = '', stalled = false, timedOut = false;
+    const tick = setInterval(() => {
+      const s = Math.round((Date.now() - t0) / 1000), idle = Math.round((Date.now() - last) / 1000);
+      if (!opened) status(s < 3 ? 'Sending your question…' : `Waiting for the server… ${s}s`, s > 30 ? 'warn' : '');
+      else if (!text) status(`Thinking… ${s}s`, s > 45 ? 'warn' : '');
+      else if (idle >= 15) { stalled = true; status(`No new text for ${idle}s. Still waiting — press Stop to end here.`, 'warn'); }
+      else status(stalled ? 'Writing again…' : 'Writing…');
+      if ((!text && Date.now() - last > 120000) || (text && idle > 90)) { timedOut = true; ctrl.abort(); clearInterval(tick); }
+    }, 500);
+    status('Sending your question…');
+    let note = '';
     try {
-      const text = await ask(a, msgs.map(m => ({ role: m.role, content: m.content })), t => { out.innerHTML = md(t) || '<p class="ask-wait">Thinking…</p>'; log.scrollTop = log.scrollHeight; });
-      msgs.push({ role: 'assistant', content: text || '(empty answer)' });
+      const r = await ask(a, msgs.map(m => m.role === 'assistant' && !own() ? { role: m.role, content: m.content, sig: m.sig || '' } : { role: m.role, content: m.content }), {
+        signal: ctrl.signal,
+        onText: t => { text = t; last = Date.now(); out.innerHTML = md(t) || dots; log.scrollTop = log.scrollHeight; },
+        onEvent: (k, v) => { if (k === 'open') { opened = true; last = Date.now(); } else if (k === 'chunk') last = Date.now(); else if (k === 'quota') { quota = v; syncLabel(); } },
+      });
+      if (r.stop === 'max_tokens') note = 'The answer hit the length limit and was cut off. Ask a follow-up to continue.';
+      else if (r.stop === 'refusal') note = 'The model declined to answer this.';
+      if (!r.text) throw Object.assign(new Error('The server returned an empty answer.'), { code: 'empty' });
+      msgs.push({ role: 'assistant', content: r.text, ...(r.sig ? { sig: r.sig } : {}) });
       save(a.id, msgs);
       a.querySelector('.askb')?.classList.add('has');
+      status(note, note ? 'warn' : '');
     } catch (err) {
-      msgs.pop();
-      out.className = 'am err';
-      out.textContent = 'Could not get an answer: ' + err.message;
-      if (!ta.value) ta.value = q;
+      const aborted = err.name === 'AbortError';
+      const partial = text || err.partial || '';
+      if (partial) {
+        out.insertAdjacentHTML('beforeend', `<p class="ask-cut">${aborted ? (timedOut ? 'Stopped: no response for too long.' : 'Stopped.') : 'The answer was interrupted: ' + esc(err.message)}</p>`);
+        msgs.pop();
+        if (!ta.value) ta.value = q;
+      } else {
+        msgs.pop();
+        out.className = 'am err';
+        out.textContent = aborted ? (timedOut ? 'No response for 2 minutes, so the request was stopped. Try again.' : 'Stopped before an answer arrived.') : explain(err);
+        if (!ta.value) ta.value = q;
+      }
+      if (err.code === 'ip' || err.code === 'all') status(''); else status(aborted ? 'Stopped. Your question is back in the box — press Send to try again.' : 'Something went wrong. Your question is back in the box — press Send to try again.', 'err');
       syncHint();
     }
-    busy = false; go.disabled = false;
+    clearInterval(tick);
+    busy = false; ctrl = null;
+    go.textContent = 'Send'; go.classList.remove('stop');
+    syncQuota();
   };
 
   function current() {
