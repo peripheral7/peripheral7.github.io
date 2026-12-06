@@ -10,5 +10,6 @@ export const FEATURES: Feature[] = [
   { label: "Econ2 Exam2 TA Session", href: "/econ2/" },
   { label: "Econ 2 Interactive", href: "/econ2/graphs/" },
   { label: "Econ 2 Exam 3 Problem Set Answers", href: "/econ2/exam3/answers.html" },
+  { label: "Econ 2 Exam 3 문제집 해설 (한국어)", href: "/econ2/exam3/answers-ko.html" },
   // 공원 촬영 앱(/field-cam)과 학습자료(/study/)는 메인 화면 목록에서 내렸다(2026-12-02). 페이지와 주소는 그대로라 링크로는 들어갈 수 있다.
 ]
