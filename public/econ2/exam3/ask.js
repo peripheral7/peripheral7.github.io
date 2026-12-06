@@ -6,7 +6,7 @@
   const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
   const len = () => localStorage.getItem(K_LEN) === 'long' ? 'long' : 'short';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207i';
+  const V = '20261207j';
   const EX = window.ASK_EX || {};
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
@@ -269,7 +269,11 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     if (sheet.matches) {
       // 키보드가 올라오면 보이는 영역(visualViewport)이 줄어든다 → 창을 그 영역에 맞춰 입력창이 늘 키보드 바로 위에 있게
       const vv = window.visualViewport;
-      P.style.top = (vv ? vv.offsetTop : 0) + 'px'; P.style.height = (vv ? vv.height : innerHeight) + 'px'; P.style.bottom = 'auto';
+      // 바뀐 만큼만 쓴다(스크롤 중 매 프레임 같은 값을 다시 쓰면 배치를 다시 계산해 버벅임)
+      const top = Math.round(vv ? vv.offsetTop : 0) + 'px', h = Math.round(vv ? vv.height : innerHeight) + 'px';
+      if (P.style.top !== top) P.style.top = top;
+      if (P.style.height !== h) P.style.height = h;
+      if (P.style.bottom !== 'auto') P.style.bottom = 'auto';
       return;
     }
     const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
@@ -380,6 +384,13 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       an.onfinish = () => { done(); an.cancel(); };
     } else done();
   }
+  // 모바일: 입력 영역에서 손가락을 움직여도 iOS 가 화면(키보드 위 보이는 영역)을 밀지 않게. 입력칸이 스크롤될 만큼 길면 그 스크롤은 그대로.
+  P.querySelectorAll('.askp-f, .askp-pw').forEach(el => el.addEventListener('touchmove', e => {
+    if (!sheet.matches) return;
+    const t = e.target.closest('textarea');
+    if (t && t.scrollHeight > t.clientHeight + 1) return;
+    e.preventDefault();
+  }, { passive: false }));
   // 모바일: 창 위쪽(손잡이·제목·설정 줄)을 아래로 끌면 따라 내려가다가, 충분히(창 높이 25%) 끌었거나 빠르게 튕기면 닫힘,
   // 아니면 제자리로. 위로 끌면 저항. 대화 영역에는 손대지 않는다(터치 처리기를 달면 스크롤이 버벅임).
   {

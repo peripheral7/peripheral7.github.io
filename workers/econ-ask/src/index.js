@@ -47,7 +47,7 @@ const cors = origin => ({
   'Access-Control-Max-Age': '600',
   Vary: 'Origin',
 });
-const json = (o, status, origin, extra = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...cors(origin), ...extra } });
+const json = (o, status, origin, extra = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'x-content-type-options': 'nosniff', ...cors(origin), ...extra } });
 
 async function site(name, file) {
   const [v, at] = cache[name];
@@ -103,6 +103,18 @@ function valid(msgs) {
 }
 
 const enc = new TextEncoder();
+// 비밀값 비교는 길이·내용과 관계없이 같은 시간(응답 시간으로 비밀을 추측하지 못하게)
+function same(a, b) {
+  const x = enc.encode(String(a ?? '')), y = enc.encode(String(b ?? ''));
+  if (!y.length) return false;
+  const pad = n => { const u = new Uint8Array(Math.max(x.length, y.length)); u.set(n); return u; };
+  return crypto.subtle.timingSafeEqual(pad(x), pad(y)) && x.length === y.length;
+}
+// IP 는 원래 값 대신 해시로만 센다(D1 에 IP 를 남기지 않음)
+const ipHash = async (env, ip) => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('econ-ask-ip:' + (env.RELAY_SECRET || '') + ':' + ip))))).slice(0, 22);
+// 이틀 지난 한도 기록 지우기(요청 100번에 한 번꼴)
+const sweep = env => { const old = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
+  return env.DB.prepare("DELETE FROM quota WHERE substr(k, instr(k, ':') + 1, 10) < ?1").bind(old).run().catch(e => console.error('sweep', e.message)); };
 let hmacKey = null;
 async function sign(env, qid, text) {
   hmacKey ??= await crypto.subtle.importKey('raw', enc.encode('econ-ask-sig:' + env.BAZE_API_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -190,10 +202,11 @@ export default {
   async fetch(req, env, ec) {
     const origin = req.headers.get('Origin') || '';
     const { pathname } = new URL(req.url);
-    const ip = req.headers.get('CF-Connecting-IP') || 'x';
+    const ipRaw = req.headers.get('CF-Connecting-IP') || 'x';
+    const ip = ipRaw;   // 분당 한도(메모리, 저장 안 됨)에만 원래 IP
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     if (pathname === '/relay/register' && req.method === 'POST') {
-      if (!env.RELAY_SECRET || req.headers.get('X-Relay-Key') !== env.RELAY_SECRET) return json({ error: 'forbidden' }, 403, origin);
+      if (!same(req.headers.get('X-Relay-Key'), env.RELAY_SECRET)) return json({ error: 'forbidden' }, 403, origin);
       let b; try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400, origin); }
       const url = b?.url == null ? '' : String(b.url);
       if (url && !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) return json({ error: 'bad url' }, 400, origin);
@@ -205,13 +218,16 @@ export default {
     if (pathname === '/status' && req.method === 'GET') {
       if (!env.BAZE_API_KEY) return json({ ready: false }, 200, origin);
       const ps = passState(env);
-      const [relay, quota] = await Promise.all([env.DB ? relayUrl(env) : '', env.DB ? usage(env, ip) : null]);
+      const [relay, quota] = await Promise.all([env.DB ? relayUrl(env) : '', env.DB ? usage(env, await ipHash(env, ip)) : null]);
       const model = relay ? await getModel(env) : '';
       return json({ ready: true, model, quota, passUntil: ps.until, passExpired: ps.expired, offline: !relay, ...(relay && !model ? { error: 'gateway_unavailable', status: modelErr } : {}) }, 200, origin);
     }
-    if (pathname === '/stats' && req.method === 'GET') return new Response(STATS_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex', 'cache-control': 'no-store' } });
+    if (pathname === '/stats' && req.method === 'GET') return new Response(STATS_PAGE, { headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex', 'cache-control': 'no-store',
+      'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
+      'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' } });
     if (pathname === '/stats.json' && req.method === 'GET') {
-      if (!env.STATS_KEY || req.headers.get('x-stats-key') !== env.STATS_KEY) return json({ error: 'forbidden' }, 403, origin);
+      if (env.LIMIT && !(await env.LIMIT.limit({ key: 'stats:' + ip })).success) return json({ error: 'slow down' }, 429, origin);
+      if (!same(req.headers.get('x-stats-key'), env.STATS_KEY)) return json({ error: 'forbidden' }, 403, origin);
       const days = Math.max(0, Math.min(365, parseInt(new URL(req.url).searchParams.get('days') || '0', 10) || 0));
       const since = days ? new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10) : '0000';
       const rows = (await env.DB.prepare('SELECT qid, SUM(n) AS n, SUM(t) AS t FROM asks WHERE d >= ?1 GROUP BY qid ORDER BY n DESC, t DESC').bind(since).all()).results || [];
@@ -226,7 +242,7 @@ export default {
     let body;
     try { body = await req.json(); } catch { return json({ error: 'bad json' }, 400, origin); }
     const ps = passState(env);
-    if (!env.PASS || String(body?.pass || '') !== env.PASS) return json({ error: 'That passcode is not right. Check it and press Enter again.', code: 'pass' }, 401, origin);
+    if (!same(body?.pass, env.PASS)) return json({ error: 'That passcode is not right. Check it and press Enter again.', code: 'pass' }, 401, origin);
     if (ps.expired) return json({ error: 'This passcode has expired. Ask the site owner for a new one.', code: 'pass_expired' }, 403, origin);
     if (!(await env.LIMIT.limit({ key: ip })).success) return json({ error: 'Too many questions in a minute. Wait a moment and try again.', code: 'minute' }, 429, origin);
 
@@ -241,10 +257,12 @@ export default {
     if (!(await relayUrl(env))) return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin);
     const model = await getModel(env);
     if (!model) return json({ error: 'The AI gateway is not accepting the shared key right now (status ' + (modelErr || 'unknown') + '). Please tell the site owner.', code: 'gateway' }, 502, origin);
-    const pre = await usage(env, ip);
+    const ih = await ipHash(env, ip);
+    if (Math.random() < 0.01) ec.waitUntil(sweep(env));
+    const pre = await usage(env, ih);
     if (pre.all.used >= ALL_DAY) return json({ error: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.', code: 'all', quota: pre }, 429, origin);
     if (pre.ip.used >= IP_DAY) return json({ error: `You have used all ${IP_DAY} questions for today. It resets at 09:00 KST.`, code: 'ip', quota: pre }, 429, origin);
-    const quota = await bump(env, ip);
+    const quota = await bump(env, ih);
     if (quota.all.used > ALL_DAY) return json({ error: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.', code: 'all', quota }, 429, origin);
     if (quota.ip.used > IP_DAY) return json({ error: `You have used all ${IP_DAY} questions for today. It resets at 09:00 KST.`, code: 'ip', quota }, 429, origin);
 
@@ -255,9 +273,9 @@ export default {
       body: JSON.stringify({ model, max_tokens: MAX_TOKENS, stream: true, system: [{ type: 'text', text: notes, cache_control: { type: 'ephemeral' } }, { type: 'text', text: body?.len === 'long' ? LEN_LONG : LEN_SHORT }], messages: msgs }),
     });
     const qh = { 'x-quota': JSON.stringify(quota) };
-    if (!up) { await refund(env, ip); return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin, qh); }
+    if (!up) { await refund(env, ih); return json({ error: 'The question server is offline right now. Please try again later.', code: 'offline' }, 503, origin, qh); }
     if (!up.ok) {
-      await refund(env, ip);
+      await refund(env, ih);
       console.error('gateway', up.status, (await up.text()).slice(0, 300));
       const busy = up.status === 429 || up.status >= 500;
       return json({ error: busy ? 'The AI service is busy right now. Try again in a minute.' : `The AI gateway refused the request (status ${up.status}). Please tell the site owner.`, code: 'gateway', status: up.status }, 502, origin, qh);
