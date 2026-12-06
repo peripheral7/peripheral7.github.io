@@ -582,8 +582,14 @@ function PostTile({ post, size, onOpenPlaylist }: { post: Post; size: "s" | "m" 
       ) : (
         <div className="absolute inset-0 bg-[var(--b-soft)]" />
       )}
-      <span className="absolute right-2.5 top-2.5 rounded-[calc(var(--b-radius)/2)] bg-black/35 px-2 py-0.5 text-[0.68rem] font-medium text-white backdrop-blur-sm">
-        {post.category === "PHOTOGRAPHY" ? "Photo" : post.category === "RESEARCH" ? "Research" : "Study"}
+      {/* 분류 표시: 마우스를 올리면 SEPA 칸처럼 "열기 ↗"(Playlist 는 "듣기 ↗")로 바뀐다. 두 글자를 한 칸에 겹쳐 폭이 들썩이지 않게 */}
+      <span className="absolute right-2.5 top-2.5 grid rounded-[calc(var(--b-radius)/2)] bg-black/35 px-2 py-0.5 text-[0.68rem] font-medium text-white backdrop-blur-sm [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:text-center [&>*]:transition-opacity [&>*]:duration-200">
+        <span className={post.href || post.id === PLAYLIST_ID ? "group-hover:opacity-0" : ""}>
+          {post.category === "PHOTOGRAPHY" ? "Photo" : post.category === "RESEARCH" ? "Research" : "Study"}
+        </span>
+        {(post.href || post.id === PLAYLIST_ID) && (
+          <span aria-hidden className="opacity-0 group-hover:opacity-100">{post.id === PLAYLIST_ID ? "듣기 ↗" : "열기 ↗"}</span>
+        )}
       </span>
       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-3 pt-12 text-left text-white sm:p-4 sm:pt-16">
         <span className={`block font-bold leading-tight tracking-[-0.01em] ${large ? "text-[clamp(1.15rem,1.8vw,1.75rem)]" : "text-sm"}`}>
