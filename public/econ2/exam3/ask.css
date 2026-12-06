@@ -1,0 +1,55 @@
+.askb{appearance:none;font:inherit;letter-spacing:inherit;display:inline-flex;align-items:center;gap:6px;margin-top:14px;
+  padding:4px 10px 4px 6px;font-size:0.8125rem;font-weight:600;color:var(--muted);background:#fff;border:1px solid var(--hair);cursor:pointer;
+  transition:transform 140ms var(--ease-out),color 160ms ease,border-color 160ms ease}
+.askb span{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;font-size:0.6875rem;line-height:1}
+.askb.has{color:var(--accent);border-color:var(--accent)}
+.askb[aria-expanded="true"]{color:var(--ink);border-color:var(--ink)}
+.askb:active{transform:scale(.97)}
+.askb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){ .askb:hover{color:var(--ink);border-color:var(--ink)} }
+
+.ask{margin-top:10px;border:1px solid var(--ink);background:#fff}
+.ask[hidden]{display:none}
+.ask-top{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:.5px solid var(--hair)}
+.ask-h{margin:0;font-size:0.8125rem;font-weight:600;flex:none}
+.ask-m{font-size:0.75rem;color:var(--muted);margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ask-top button{appearance:none;font:inherit;font-size:0.75rem;font-weight:600;color:var(--ink);background:none;border:0;padding:4px 2px;cursor:pointer;flex:none}
+.ask-top button:focus-visible{outline:2px solid var(--accent)}
+@media (hover:hover) and (pointer:fine){ .ask-top button:hover{color:var(--accent)} }
+.ask-log{max-height:min(60vh,520px);overflow-y:auto;overscroll-behavior:contain}
+.ask-log:empty{display:none}
+.am{padding:10px 12px;font-size:0.875rem;line-height:1.6;border-bottom:.5px solid var(--hair);overflow-wrap:anywhere}
+.am p{margin:0 0 6px}.am p:last-child{margin-bottom:0}
+.am ul,.am ol{margin:4px 0 6px;padding-left:20px}
+.am li{margin:2px 0}
+.am code{font-size:.92em;background:#f3f3f3;padding:0 3px}
+.am .ah{font-weight:700}
+.am.u{background:#f7f7f7;color:var(--ink);font-weight:500}
+.am.a b{color:var(--accent)}
+.am.err{color:var(--accent);font-size:0.8125rem}
+.ask-wait{color:var(--muted)}
+.ask-f{display:flex;gap:0;align-items:stretch}
+.ask-f textarea{flex:1;min-width:0;resize:vertical;min-height:44px;max-height:240px;border:0;padding:10px 12px;font:inherit;font-size:1rem;line-height:1.5;color:var(--ink);background:#fff;outline:0}
+.ask-f textarea:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.ask-go{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;color:#fff;background:var(--ink);border:0;padding:0 16px;cursor:pointer;flex:none}
+.ask-go:disabled{background:var(--faint);cursor:default}
+.ask-go:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+
+.askset{border:1px solid var(--ink);padding:0;width:min(420px,calc(100vw - 32px));color:var(--ink);font-family:inherit}
+.askset::backdrop{background:rgba(0,0,0,.25)}
+.askset form{padding:18px 18px 14px;display:grid;gap:10px}
+.asks-h{margin:0;font-weight:700;font-size:0.9375rem}
+.askset label{display:grid;gap:4px;font-size:0.8125rem;font-weight:600}
+.askset input,.askset select{font:inherit;font-size:1rem;font-weight:400;padding:7px 8px;border:1px solid var(--faint);border-radius:0;background:#fff;color:var(--ink);min-width:0}
+.askset input:focus-visible,.askset select:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+.asks-note{margin:-4px 0 0;font-size:0.75rem;color:var(--muted)}
+.asks-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.asks-row.end{justify-content:flex-end;margin-top:4px}
+.asks-row.end .asks-forget{margin-right:auto}
+.askset button{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;padding:6px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.askset button.pri{background:var(--ink);color:#fff}
+.askset button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.asks-forget{border-color:var(--hair)!important;color:var(--muted)!important}
+.asks-st{font-size:0.75rem;color:var(--muted);overflow-wrap:anywhere}
+.asks-st.err{color:var(--accent)}
+@media print{ .askb,.ask{display:none!important} }
