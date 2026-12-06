@@ -550,10 +550,11 @@ function PhotoZoom({ open, onClose, src, alt }: { open: boolean; onClose: () => 
         type="button"
         onClick={onClose}
         aria-label="닫기"
-        className="bento-press fixed right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/85 text-black/70 shadow-md hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        // 배경 없이 흰 X 만(누르기 쉽게 단추 영역은 40px 유지)
+        className="bento-press fixed right-3 top-3 grid h-10 w-10 place-items-center text-white/80 drop-shadow-[0_1px_2px_rgb(0_0_0/0.5)] transition-colors duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
       >
-        <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden>
-          <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        <svg viewBox="0 0 12 12" className="h-4 w-4" aria-hidden>
+          <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
         </svg>
       </button>
     </dialog>
