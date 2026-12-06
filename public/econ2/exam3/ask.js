@@ -3,7 +3,7 @@
   const PROXY = 'https://econ-ask.maverickway.workers.dev';
   const K_KEY = 'econ2.baze.key', K_MODEL = 'econ2.baze.model', K_T = 'econ2.exam3.ask.', K_PASS = 'econ2.exam3.pass';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261206t';
+  const V = '20261206u';
   const EX = window.ASK_EX || {};
 
   let notes = null;
@@ -258,19 +258,35 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 문항 옆에 떠서 따라간다. 모바일·터치는 CSS 하단 시트.
   const sheet = matchMedia('(max-width:860px), (hover:none)');
   const MAX_H = 1300;
+  let pinTop = null;
   let raf = 0;
   function place() {
     raf = 0;
     if (P.hidden || !art) return;
     if (sheet.matches) { P.style.top = P.style.height = P.style.bottom = ''; return; }
     const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
-    const r = art.getBoundingClientRect();
     const minTop = bar + 12, avail = innerHeight - minTop - 12;
     const h = Math.min(avail, MAX_H);
-    const top = Math.min(Math.max(r.top, minTop), innerHeight - 12 - h);
+    // 높은 화면: 문항마다 따라가지 않고, 마지막으로 누른 문항이 자리 잡은 높이(없으면 남는 공간 1:2 지점)에 고정
+    const want = h < avail ? (pinTop ?? minTop + (avail - h) / 3) : minTop;
+    const top = Math.min(Math.max(want, minTop), innerHeight - 12 - h);
     P.style.top = top + 'px'; P.style.height = h + 'px'; P.style.bottom = 'auto';
   }
   const schedule = () => { if (!raf) raf = requestAnimationFrame(place); };
+  // 문항(본문·목차)을 누르면 페이지가 그 문항을 옮긴 뒤, 그 문항 윗변 높이를 패널 자리로 기억
+  document.addEventListener('click', e => {
+    if (sheet.matches || e.target.closest?.('.askp, .askb, button, a:not(.toc a)')) return;
+    const link = e.target.closest?.('.toc a[href^="#"]');
+    const el = link ? document.getElementById(link.getAttribute('href').slice(1)) : e.target.closest?.('article.q');
+    if (!el) return;
+    // 스크롤이 멈출 때까지(0.1초 간격으로 두 번 같은 위치, 최대 2.5초) 기다렸다가 잰다
+    let last = -1, same = 0, n = 0;
+    const tick = () => {
+      same = scrollY === last ? same + 1 : 0; last = scrollY;
+      if (same >= 2 || ++n > 25) { pinTop = el.getBoundingClientRect().top; schedule(); } else setTimeout(tick, 100);
+    };
+    setTimeout(tick, 150);
+  });
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
   sheet.addEventListener?.('change', schedule);
