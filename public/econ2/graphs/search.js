@@ -31,9 +31,11 @@
   document.body.appendChild(bar);
 
   function place() {
+    // 화면 왼쪽(본문 왼쪽 끝)에 붙여 연다: 오른쪽의 그래프 · 퀴즈 카드를 가리지 않게
     const r = btn.getBoundingClientRect(), w = Math.min(520, window.innerWidth - 20);
+    const inr = ($('.in', top) || top).getBoundingClientRect();
     bar.style.top = Math.round(r.bottom + 8) + 'px';
-    bar.style.left = Math.round(Math.max(10, Math.min(r.right - w, window.innerWidth - 10 - w))) + 'px';
+    bar.style.left = Math.round(Math.max(10, Math.min(inr.left, window.innerWidth - 10 - w))) + 'px';
     bar.style.width = w + 'px';
   }
   window.addEventListener('resize', () => { if (!bar.hidden) place(); });

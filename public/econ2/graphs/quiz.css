@@ -24,7 +24,9 @@ html[lang="ko"] .qztag{letter-spacing:0}
 
 .qzo,.qzopts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .qzo button,.qzopts button,.qzbtn{min-height:38px;padding:6px 14px;border:2px solid var(--ink);border-radius:9px;background:#fff;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
-.qzft{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:10px}
+.qzft{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px 14px;margin-top:10px}
+.qzbtn.qzreset{border-color:var(--line);color:var(--soft);font-weight:600}
+.qzbtn.qzreset:hover{border-color:var(--ink);color:var(--ink)}
 .qzlink{padding:4px 0;border:0;background:none;font-size:14px;font-weight:600;color:var(--soft);text-decoration:underline;cursor:pointer}
 .qzcard button:focus-visible,.qzmore button:focus-visible,.qzmore summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (hover:hover){.qzo button:hover,.qzopts button:hover:not(:disabled),.qznav button:hover,.qzchip:hover{background:var(--tint)}}

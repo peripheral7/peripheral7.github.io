@@ -12,11 +12,13 @@
   const T = KO ? {
     tag: '퀴즈', pick: '목록에서 예시를 고르면 객관식 문제가 나옵니다. 보기를 고르면 정답 · 풀이와 그래프가 나옵니다.', start: '첫 문제부터 풀기 ›', prevEv: '이전 예시', nextEv: '다음 예시', next: '다음 예시 ›',
     right: '정답', wrong: '오답', steps: '그래프 단계', sit: '상황', none: '이 예시에는 문제가 없습니다.',
-    also: '이 문제가 걸쳐 있는 다른 예시', essay: '서술형', concept: '개념 문제', model: '모범답안', pts: '점', graph: '그래프로 확인', trap: '주의', count: (n) => n + '문항'
+    also: '이 문제가 걸쳐 있는 다른 예시', essay: '서술형', concept: '개념 문제', model: '모범답안', pts: '점', graph: '그래프로 확인', trap: '주의', count: (n) => n + '문항',
+    reset: (n) => '기록 지우고 처음부터 (' + n + '문항 푼 기록)', ask: (n) => '이 챕터에서 푼 ' + n + '문항의 답 기록을 지울까요? 지운 뒤에는 되돌릴 수 없습니다.'
   } : {
     tag: 'Quiz', pick: 'Pick an example from the list to get its multiple-choice questions. Choose an answer to see the solution and the graph.', start: 'Start with the first question ›', prevEv: 'Previous example', nextEv: 'Next example', next: 'Next example ›',
     right: 'Correct', wrong: 'Not quite', steps: 'Steps on the graph', sit: 'Situation', none: 'There is no question for this example.',
-    also: 'Other examples this question covers', essay: 'Essay', concept: 'Concept questions', model: 'Model answer', pts: ' pts', graph: 'Check on the graph', trap: 'Watch out', count: (n) => n + (n === 1 ? ' question' : ' questions')
+    also: 'Other examples this question covers', essay: 'Essay', concept: 'Concept questions', model: 'Model answer', pts: ' pts', graph: 'Check on the graph', trap: 'Watch out', count: (n) => n + (n === 1 ? ' question' : ' questions'),
+    reset: (n) => 'Reset and start over (' + n + ' answered)', ask: (n) => 'Clear your answers to the ' + n + (n === 1 ? ' question' : ' questions') + ' you answered in this chapter? This cannot be undone.'
   };
 
   const SK = 'econ2.quiz';
@@ -62,10 +64,16 @@
       '</details>';
   }
 
+  // 이 챕터(묶음)의 문항 중 답한 것
+  const answered = (u) => Object.keys(D.tags).filter((id) => D.tags[id][0] === u.key && store.mc[id] != null);
+
   /* ── 예시를 고르지 않은 화면 ── */
   function buildIdle(u) {
     u.ev = null; u.fig.classList.add('qzhide');
-    u.card.innerHTML = '<div class="qzhd"><span class="qztag">' + T.tag + '</span></div><p class="qznote">' + T.pick + '</p><div class="qzft"><button type="button" class="qzbtn" data-act="start">' + T.start + '</button></div>';
+    const n = answered(u).length;
+    u.card.innerHTML = '<div class="qzhd"><span class="qztag">' + T.tag + '</span></div><p class="qznote">' + T.pick + '</p><div class="qzft">' +
+      (n ? '<button type="button" class="qzbtn qzreset" data-act="reset">' + T.reset(n) + '</button>' : '') +
+      '<button type="button" class="qzbtn" data-act="start">' + T.start + '</button></div>';
     const ids = idsFor(u.key, null);
     u.more.innerHTML = essayHTML(u) + (ids.length && bank ? '<details class="qzbox"><summary><span class="lb">' + T.concept + '</span>' + T.count(ids.length) + '</summary>' + ids.map((id) => mcHTML(id, u.key, null)).join('') + '</details>' : '');
   }
@@ -127,6 +135,12 @@
     if (t.hasAttribute('data-nav')) return nav(u, +t.getAttribute('data-nav'));
     if (t.hasAttribute('data-go')) { const p = t.getAttribute('data-go').split(':'); return go(p[0], +p[1]); }
     if (t.getAttribute('data-act') === 'start') return nav(u, 1);
+    if (t.getAttribute('data-act') === 'reset') {
+      const ids = answered(u); if (!ids.length || !window.confirm(T.ask(ids.length))) return;
+      ids.forEach((id) => { delete store.mc[id]; }); save();
+      each((x) => { mark(x); x.cur = undefined; refresh(x, true); });
+      return;
+    }
     const mc = t.closest('.qzmc');
     if (mc && t.parentNode.classList.contains('qzopts')) {
       const id = mc.getAttribute('data-id'); store.mc[id] = +t.getAttribute('data-i'); save(); reMC(id);
