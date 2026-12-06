@@ -266,8 +266,8 @@
       const q = quota.ip, n = left(q), f = Math.min(1, q.used / q.limit), low = n < q.limit * 0.1, C = 2 * Math.PI * 5.5, who = L('You', '나');
       const tip = KO ? `${who}: 오늘 ${q.used}/${q.limit}회 사용 · ${n}회 남음` : `${who}: ${q.used}/${q.limit} used today · ${n} left`;
       const extra = `<span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/>${f > 0 ? `<circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/>` : ''}</svg>${q.used}/${q.limit}</span>`;   // 0 이면 둥근 선 끝 점도 안 보이게
-      const a = quota.all, atip = KO ? `전체: 오늘 모든 방문자가 ${a.used}/${a.limit}회 사용` : `Everyone: ${a.used}/${a.limit} used today by all visitors`;
-      t += extra + `<span class="askp-all${left(a) < a.limit * 0.1 ? ' low' : ''}" tabindex="0" data-tip="${atip}" aria-label="${atip}">${L('All', '전체')} ${a.used}/${a.limit}</span>`;
+      const a = quota.all, fa = Math.min(1, a.used / a.limit), atip = KO ? `전체: 오늘 모든 방문자가 ${a.used}/${a.limit}회 사용` : `Everyone: ${a.used}/${a.limit} used today by all visitors`;
+      t += extra + `<span class="askp-ring askp-all${left(a) < a.limit * 0.1 ? ' low' : ''}" tabindex="0" data-tip="${atip}" aria-label="${atip}">${L('All', '전체')}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/>${fa > 0 ? `<circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(fa * C).toFixed(2)} ${C.toFixed(2)}"/>` : ''}</svg>${a.used}/${a.limit}</span>`;
     }
     mEl.innerHTML = t;
     syncQuota();
