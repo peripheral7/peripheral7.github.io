@@ -170,3 +170,6 @@ article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-c
 .askp-ring svg{width:12px;height:12px}
 .askp-sub{gap:6px}
 .askp-sub .askp-len button{padding:1px 5px}
+/* 강의와 무관한 질문에 대한 안내: 노란 경고 상자(빨강은 오류·한도용이라 피함) */
+.am.a.off{background:#fdf6e3;color:#6b4a00;font-size:0.8125rem;box-shadow:inset 3px 0 0 #d9a400}
+.am.a.off p::before{content:"⚠ "}

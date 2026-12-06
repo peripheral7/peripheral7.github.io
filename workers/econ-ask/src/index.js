@@ -15,7 +15,7 @@ const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS 
 // 같은 IP(네트워크) 한도는 남용 상한으로만 둔다. vars BOOST_UNTIL 전까지는 늘린 한도(시험 전 기간).
 // 학교 와이파이는 학생 여럿이 한 IP 를 쓰므로 네트워크 상한은 넉넉히(사실상 전체 한도 가까이). 개인 구분은 서버가 서명해 준 브라우저 id 로.
 // newId = 한 네트워크에서 하루에 새로 받을 수 있는 브라우저 id 수(저장소를 지워 한도를 되살리는 것을 막는 상한)
-const LIM_NORMAL = { me: 40, net: 500, all: 600, newId: 200 }, LIM_BOOST = { me: 60, net: 1200, all: 1500, newId: 400 };
+const LIM_NORMAL = { me: 40, net: 500, all: 600, newId: 300 }, LIM_BOOST = { me: 60, net: 1200, all: 1500, newId: 600 };
 const lim = env => { const t = Date.parse(env.BOOST_UNTIL || ''); return t && Date.now() < t ? LIM_BOOST : LIM_NORMAL; };
 // 답변 길이(페이지의 짧게/자세히): 노트(캐시) 뒤에 붙는 짧은 지시. 기본은 짧게.
 const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
@@ -129,14 +129,21 @@ async function cidOk(env, cid) {
   const m = /^([A-Za-z0-9_-]{22})\.([A-Za-z0-9_-]{22})$/.exec(cid || '');
   return !!m && same(m[2], await cidSig(env, m[1]));
 }
-async function newCid(env, net) {
-  const d = today(), k = 'new:' + d + ':' + net;
-  const n = await env.DB.prepare('INSERT INTO quota (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(k).first('n');
-  if (n > lim(env).newId) return '';
+async function newCid(env) {
   const r = b64u(crypto.getRandomValues(new Uint8Array(16)));
   return r + '.' + (await cidSig(env, r));
 }
 const whoOf = async (env, ip, cid) => { const net = await ipHash(env, ip); return { net, me: (await cidOk(env, cid)) ? (await ipHash(env, 'cid:' + cid.split('.')[0])) : net }; };
+// 한 네트워크에서 하루에 질문하는 브라우저 수 상한: id 가 그날 처음 질문할 때만 센다(발급만 받고 안 쓴 id 는 세지 않음 → 발급 남발로 남의 몫을 못 막음).
+// 넘으면 그 id 는 개인 대신 네트워크 몫으로 센다.
+async function admit(env, who) {
+  if (who.me === who.net) return who;
+  const d = today();
+  const seen = await env.DB.prepare('SELECT n FROM quota WHERE k = ?1').bind('id:' + d + ':' + who.me).first('n');
+  if (seen) return who;
+  const n = await env.DB.prepare('INSERT INTO quota (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind('new:' + d + ':' + who.net).first('n');
+  return n > lim(env).newId ? { net: who.net, me: who.net } : who;
+}
 // 이틀 지난 한도 기록 지우기(요청 100번에 한 번꼴)
 const sweep = env => { const old = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
   return env.DB.prepare("DELETE FROM quota WHERE substr(k, instr(k, ':') + 1, 10) < ?1").bind(old).run().catch(e => console.error('sweep', e.message)); };
@@ -244,7 +251,8 @@ export default {
       if (!env.BAZE_API_KEY) return json({ ready: false }, 200, origin);
       const ps = passState(env);
       let cid = new URL(req.url).searchParams.get('cid') || '', issued = '';
-      if (env.DB && !(await cidOk(env, cid))) { issued = await newCid(env, await ipHash(env, ip)); if (issued) cid = issued; }
+      // 새 id 는 사이트에서 온 요청에만, 네트워크마다 분당 제한 안에서 발급
+      if (env.DB && ORIGINS.has(origin) && !(await cidOk(env, cid)) && (!env.LIMIT_NET || (await env.LIMIT_NET.limit({ key: 'i:' + (await ipHash(env, ip)) })).success)) { issued = await newCid(env); cid = issued; }
       const [relay, quota] = await Promise.all([env.DB ? relayUrl(env) : '', env.DB ? usage(env, await whoOf(env, ip, cid)) : null]);
       const model = relay ? await getModel(env) : '';
       return json({ ready: true, model, quota, ...(issued ? { cid: issued } : {}), passUntil: ps.until, passExpired: ps.expired, offline: !relay, ...(relay && !model ? { error: 'gateway_unavailable', status: modelErr } : {}) }, 200, origin);
@@ -271,7 +279,7 @@ export default {
     const ps = passState(env);
     if (!same(body?.pass, env.PASS)) return json({ error: 'That passcode is not right. Check it and press Enter again.', code: 'pass' }, 401, origin);
     if (ps.expired) return json({ error: 'This passcode has expired. Ask the site owner for a new one.', code: 'pass_expired' }, 403, origin);
-    const who = await whoOf(env, ip, String(body?.cid || ''));
+    let who = await whoOf(env, ip, String(body?.cid || ''));
     // 분당 한도: 브라우저마다 8회, 같은 IP 전체는 40회(여럿이 한 와이파이를 써도 서로 막지 않게)
     if (!(await env.LIMIT.limit({ key: 'm:' + who.me })).success) return json({ error: 'Too many questions in a minute. Wait a moment and try again.', code: 'minute' }, 429, origin);
     if (env.LIMIT_NET && !(await env.LIMIT_NET.limit({ key: 'n:' + who.net })).success) return json({ error: 'Too many questions from this network in a minute. Wait a moment and try again.', code: 'minute' }, 429, origin);
@@ -292,6 +300,7 @@ export default {
     const MSG = { all: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.',
       net: 'Your network (the same Wi-Fi or connection) has used its daily limit. It resets at 09:00 KST.',
       ip: 'You have used all your questions for today. It resets at 09:00 KST.' };
+    who = await admit(env, who);
     const pre = await usage(env, who);
     const full = pre.all.used >= pre.all.limit ? 'all' : pre.net.used >= pre.net.limit ? 'net' : pre.ip.used >= pre.ip.limit ? 'ip' : '';
     if (full) return json({ error: MSG[full], code: full, quota: pre }, 429, origin);
