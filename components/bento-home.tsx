@@ -502,13 +502,14 @@ function MagpieTile() {
       href="https://magpielabs.kr/"
       target="_blank"
       rel="noopener noreferrer"
-      className={`${tileLink} flex flex-col justify-between bg-[#3f5368] p-4 text-[#f7f3ee] sm:p-5`}
+      // 마우스를 올리면 바탕이 한 단계 밝아지고(#4a6079), 로고가 살짝 떠오르며 화살표가 오른쪽 위로 움직인다(마우스 기기에서만)
+      className={`${tileLink} flex flex-col justify-between bg-[#3f5368] p-4 text-[#f7f3ee] transition-colors duration-200 hover:bg-[#4a6079] sm:p-5`}
     >
       <svg viewBox="0 0 12 12" className="ml-auto h-3 w-3 opacity-80 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden>
         <path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className="flex items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f7f3ee]">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f7f3ee] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-0.5 motion-reduce:transition-none">
           <Image src="/images/whereto/logo-magpie.svg" alt="" width={28} height={28} className="h-7 w-7" />
         </span>
         <span>
@@ -529,14 +530,18 @@ function SepaTile() {
         alt="SEPA 주간 보드 화면"
         fill
         sizes="(max-width: 1024px) 100vw, 34vw"
-        className="object-cover object-left-top"
+        className="object-cover object-left-top transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       />
+      {/* 마우스를 올리면 사진 칸들처럼 화면이 살짝 커지고, 오른쪽 아래 글자가 "보드 열기 ↗" 로 바뀐다 */}
       <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-4 pt-16 text-white">
         <span>
           <span className="block text-base font-bold">SEPA 주간 보드</span>
           <span className="block text-xs text-white/75">시장 태세, 주도 업종, 감시 종목</span>
         </span>
-        <span className="text-xs text-white/75">매주 갱신</span>
+        <span className="grid text-xs text-white/75 [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:text-right [&>*]:transition-opacity [&>*]:duration-200">
+          <span className="group-hover:opacity-0">매주 갱신</span>
+          <span className="opacity-0 group-hover:opacity-100">보드 열기 ↗</span>
+        </span>
       </span>
     </a>
   )
