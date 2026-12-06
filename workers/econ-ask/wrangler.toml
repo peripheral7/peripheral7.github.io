@@ -2,6 +2,10 @@ name = "econ-ask"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
 
+[triggers]
+# 매일 09:10 KST: 날짜별 사용량 요약(daily 표) + 이틀 지난 한도 기록 정리
+crons = ["10 0 * * *"]
+
 [vars]
 MODEL = "claude-sonnet-5-5"
 PASS = "econ2"

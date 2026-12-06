@@ -153,8 +153,17 @@ async function admit(env, who) {
   const n = await env.DB.prepare('INSERT INTO quota (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind('new:' + d + ':' + who.net).first('n');
   return n > lim(env).newId ? { net: who.net, me: who.net } : who;
 }
-// 이틀 지난 한도 기록 지우기(요청 100번에 한 번꼴)
-const sweep = env => { const old = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
+// 날짜별 사용량 요약: 한도 기록(이틀 뒤 지움)에서 그날 전체 질문 수·질문한 브라우저 수·네트워크 수만 세어 남긴다(번호·주소는 남기지 않음).
+// 날짜는 UTC 기준 = 한국 시각 09:00 부터 다음 날 09:00 까지(한도 초기화와 같은 경계).
+const rollup = env => env.DB.prepare(`INSERT INTO daily (d, total, users, nets)
+  SELECT substr(k, instr(k, ':') + 1, 10) AS dd, SUM(CASE WHEN k LIKE 'all:%' THEN n ELSE 0 END),
+    SUM(CASE WHEN k LIKE 'id:%' AND n > 0 THEN 1 ELSE 0 END), SUM(CASE WHEN k LIKE 'ip:%' AND n > 0 THEN 1 ELSE 0 END)
+  FROM quota WHERE k LIKE 'all:%' OR k LIKE 'id:%' OR k LIKE 'ip:%' GROUP BY dd
+  ON CONFLICT(d) DO UPDATE SET total = excluded.total, users = excluded.users, nets = excluded.nets`).run();
+// 이틀 지난 한도 기록 지우기(매일 크론 + 요청 100번에 한 번꼴). 지우기 전에 요약부터 남긴다 — 요약이 실패하면 지우지 않는다.
+const sweep = async env => {
+  try { await rollup(env); } catch (e) { console.error('rollup', e.message); return; }
+  const old = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
   return env.DB.prepare("DELETE FROM quota WHERE substr(k, instr(k, ':') + 1, 10) < ?1").bind(old).run().catch(e => console.error('sweep', e.message)); };
 let hmacKey = null;
 async function sign(env, qid, text) {
@@ -224,7 +233,9 @@ table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:6px 8px;
 <h1>Econ2 Exam3 Ask · questions per item</h1><p class="m">Counts only (no question text, no IP). "Questions" = every message sent; "threads" = new conversations started.</p>
 <form id="f"><input type="password" name="k" placeholder="stats key" autocomplete="current-password" required>
 <select name="days"><option value="7">last 7 days</option><option value="30">last 30 days</option><option value="0" selected>all time</option></select><button>Show</button></form>
-<p id="s" class="m"></p><table id="t" hidden><thead><tr><th>#</th><th>Chapter · item</th><th class="r">Threads</th><th class="r">Questions</th><th></th></tr></thead><tbody></tbody></table>
+<p id="s" class="m"></p><h2 id="dh" hidden style="font-size:16px;margin-top:20px">By day <span class="m">(09:00–09:00 KST; people = browsers that asked, networks = distinct connections; people/networks start 2026-12-06)</span></h2>
+<table id="dt" hidden><thead><tr><th>Day (starts 09:00 KST)</th><th class="r">Questions</th><th class="r">Threads</th><th class="r">People</th><th class="r">Networks</th></tr></thead><tbody></tbody></table>
+<h2 id="ih" hidden style="font-size:16px;margin-top:20px">By item</h2><table id="t" hidden><thead><tr><th>#</th><th>Chapter · item</th><th class="r">Threads</th><th class="r">Questions</th><th></th></tr></thead><tbody></tbody></table>
 <script>
 const f=document.getElementById('f'),s=document.getElementById('s'),t=document.getElementById('t'),tb=t.querySelector('tbody');
 f.k.value=sessionStorage.getItem('sk')||'';
@@ -235,11 +246,16 @@ f.onsubmit=async e=>{e.preventDefault();s.textContent='Loading…';
   tb.innerHTML='';j.rows.forEach((x,i)=>{const tr=document.createElement('tr');
     const cells=[i+1,x.ch+' · Q'+x.no+'  '+x.title,x.t,x.n];cells.forEach((v,k)=>{const td=document.createElement('td');td.textContent=v;if(k>1)td.className='r';tr.append(td)});
     const td=document.createElement('td');const b=document.createElement('span');b.className='bar';b.style.width=Math.round(x.n/max*160)+'px';td.append(b);tr.append(td);tb.append(tr)});
-  s.textContent=j.total+' questions, '+j.threads+' threads'+(j.days?' in the last '+j.days+' days':' in total')+' · '+j.rows.length+' items asked about';t.hidden=false};
+  s.textContent=j.total+' questions, '+j.threads+' threads'+(j.days?' in the last '+j.days+' days':' in total')+' · '+j.rows.length+' items asked about';t.hidden=false;
+  const dt=document.getElementById('dt'),db=dt.querySelector('tbody');db.innerHTML='';(j.daily||[]).forEach(x=>{const tr=document.createElement('tr');
+    [x.d,x.n,x.t,x.users??'–',x.nets??'–'].forEach((v,k)=>{const td=document.createElement('td');td.textContent=v;if(k)td.className='r';tr.append(td)});db.append(tr)});
+  dt.hidden=document.getElementById('dh').hidden=!(j.daily||[]).length;document.getElementById('ih').hidden=false};
 if(f.k.value)f.requestSubmit();
 </script>`;
 
 export default {
+  // 매일 00:10 UTC(09:10 KST, 한도 초기화 직후): 어제까지의 요약을 남기고 오래된 한도 기록을 지운다.
+  async scheduled(ev, env, ec) { ec.waitUntil(sweep(env)); },
   async fetch(req, env, ec) {
     const origin = req.headers.get('Origin') || '';
     const { pathname } = new URL(req.url);
@@ -277,7 +293,12 @@ export default {
       const rows = (await env.DB.prepare('SELECT qid, SUM(n) AS n, SUM(t) AS t FROM asks WHERE d >= ?1 GROUP BY qid ORDER BY n DESC, t DESC').bind(since).all()).results || [];
       const tt = Object.assign({}, ...(await Promise.all(Object.values(PAGES).map(P => site(P.base + P.file).then(titles)))));
       const out = rows.map(r => ({ qid: r.qid, ch: chapterOf(r.qid), no: tt[r.qid]?.n || r.qid.split('-q')[1], title: tt[r.qid]?.t || '', n: r.n, t: r.t }));
-      return json({ days, total: out.reduce((a, r) => a + r.n, 0), threads: out.reduce((a, r) => a + r.t, 0), rows: out }, 200, origin, { 'cache-control': 'no-store' });
+      await rollup(env).catch(e => console.error('rollup', e.message));   // 오늘 것까지 최신으로
+      const daily = (await env.DB.prepare(`SELECT a.d AS d, a.n AS n, a.t AS t, y.total AS total, y.users AS users, y.nets AS nets
+        FROM (SELECT d, SUM(n) AS n, SUM(t) AS t FROM asks WHERE d >= ?1 GROUP BY d) a LEFT JOIN daily y ON y.d = a.d
+        UNION SELECT y.d, 0, 0, y.total, y.users, y.nets FROM daily y WHERE y.d >= ?1 AND y.d NOT IN (SELECT d FROM asks)
+        ORDER BY d DESC`).bind(since).all()).results || [];
+      return json({ days, total: out.reduce((a, r) => a + r.n, 0), threads: out.reduce((a, r) => a + r.t, 0), rows: out, daily }, 200, origin, { 'cache-control': 'no-store' });
     }
     if (pathname !== '/ask' || req.method !== 'POST') return json({ error: 'not found' }, 404, origin);
     if (!ORIGINS.has(origin)) return json({ error: 'origin not allowed' }, 403, origin);
