@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Exam 3 헷갈리는 문제 · Ch35·31·32</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B1F24;--sub:#5B6470;--line:#D9DDE2;--navy:#123F7A;--ok:#1D7A4E;--bad:#B23A2E;--okbg:#EEF6F1;--badbg:#FBEFED}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:820px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:1.7rem;margin:0 0 4px}
+.lead{color:var(--sub);margin:0 0 20px}
+nav.toc{display:flex;gap:18px;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;font-size:.92rem;position:sticky;top:0;background:#fff;z-index:5}
+nav.toc a{color:var(--navy);text-decoration:none;font-weight:500}
+nav.toc .score{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums}
+h2{font-size:1.25rem;color:var(--navy);margin:44px 0 0;padding-bottom:8px;border-bottom:1px solid var(--navy);scroll-margin-top:56px}
+.q{padding:22px 0;border-bottom:1px solid var(--line)}
+.q .num{font-weight:700;color:var(--navy);margin-right:6px}
+.q .tag{font-size:.8rem;color:var(--sub)}
+.q .stem{margin:6px 0 12px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.opts button{width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:0;padding:8px 12px;cursor:pointer;color:var(--ink);line-height:1.5}
+.opts button:hover{border-color:var(--navy)}
+.opts button .k{display:inline-block;width:1.6em;color:var(--sub)}
+.opts button.right{border-color:var(--ok);background:var(--okbg)}
+.opts button.wrong{border-color:var(--bad);background:var(--badbg)}
+.opts button:disabled{cursor:default}
+.show{margin-top:10px;font:inherit;font-size:.85rem;background:none;border:none;color:var(--navy);padding:0;cursor:pointer;text-decoration:underline}
+.ex{display:none;margin-top:12px;padding-left:14px;border-left:2px solid var(--navy)}
+.q.open .ex{display:block}
+.ex .a{font-weight:700;margin:0 0 4px}
+.ex ol{margin:4px 0 8px;padding-left:1.3em}
+.ex li{margin:2px 0}
+.ex .t{margin:6px 0 0;color:var(--bad)}
+.ex .t b{font-weight:700}
+.ex table{border-collapse:collapse;margin:6px 0 8px;font-size:.92rem}
+.ex th,.ex td{padding:3px 12px 3px 0;text-align:left}
+.ex th{font-weight:500;color:var(--sub);border-bottom:1px solid var(--line)}
+.reset{margin-top:28px;font:inherit;background:#fff;border:1px solid var(--navy);color:var(--navy);padding:6px 14px;border-radius:0;cursor:pointer}
+footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--sub)}
+@media print{nav.toc,.show,.reset{display:none}.ex{display:block!important}.q{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Exam 3 헷갈리는 문제</h1>
+<p class="lead">Ch35 인플레이션과 실업 · Ch31 개방경제 기본 개념 · Ch32 개방경제 이론 · <a href="/slides/econ2-exam3-confusing-6536f7af/" style="color:#123F7A;">슬라이드로 보기</a></p>
+<nav class="toc"><a href="#ch35">Ch35</a><a href="#ch31">Ch31</a><a href="#ch32">Ch32</a><span class="score" id="score"></span></nav>
+<div id="list"></div>
+<button type="button" class="reset" id="reset">처음부터 다시 풀기</button>
+<footer>경희대학교 Intro to Economics II 강의 슬라이드를 바탕으로 만든 비공식 학습 자료입니다. 문의: mooncg0916@khu.ac.kr</footer>
+</div>
+<script>
+const SEC = {ch35:"Ch35 인플레이션과 실업의 단기 상충관계", ch31:"Ch31 개방경제 거시경제학: 기본 개념", ch32:"Ch32 개방경제 거시경제 이론"};
+const Q = [
+/* ---------- Ch35 ---------- */
+{ch:"ch35", tag:"물가수준과 인플레이션율",
+ stem:"This year the price level is 212 after inflation of 6%. What was last year's price level?",
+ opts:["199.28","200","206","224.72"], a:1,
+ why:["인플레이션율 = (올해 P − 작년 P) / 작년 P","작년 P × 1.06 = 212 → 작년 P = 212 ÷ 1.06 = 200","검산: (212 − 200) / 200 = 6%"],
+ trap:"212 × 0.94 = 199.28은 오른 몫을 올해 물가 기준(212 × 0.06)으로 뺀 것입니다. 오른 몫은 작년 물가 기준 200 × 0.06 = 12입니다."},
+{ch:"ch35", tag:"곡선 위 이동과 곡선 이동",
+ stem:"In the same quarter, consumer confidence collapses and world oil prices jump. On the Phillips-curve diagram,",
+ opts:["both move the economy along the SRPC","the fall in confidence moves the economy along the SRPC; the oil price rise shifts the SRPC right","the fall in confidence shifts the SRPC left; the oil price rise moves the economy along the SRPC","both shift the LRPC right"], a:1,
+ why:["소비심리 하락 = 수요 충격: AD 왼쪽 → SRPC 위에서 오른쪽 아래로 이동(π↓, u↑)","유가 상승 = 공급 충격: SRAS 왼쪽 → SRPC 자체가 오른쪽(위)으로 이동(π↑, u↑)","LRPC는 자연실업률이 바뀔 때만 움직입니다."],
+ trap:"수요 쪽(통화, 세금, 정부지출, 소비·투자 심리)은 SRPC 위의 이동, 공급 충격과 기대인플레이션은 SRPC 자체의 이동입니다."},
+{ch:"ch35", tag:"장기 필립스곡선",
+ stem:"Job-matching websites lower frictional unemployment, and at the same time the central bank slows money growth. In the long run,",
+ opts:["unemployment lower, inflation lower","unemployment lower, inflation higher","unemployment unchanged, inflation lower","unemployment higher, inflation lower"], a:0,
+ why:["구직 매칭 개선 → 자연실업률 하락 → LRPC 왼쪽 이동 → 장기 실업률 하락","통화 증가율 둔화 → 장기 인플레이션율 하락(장기에서 돈은 실업률에 영향 없음)"],
+ trap:"'통화정책은 장기 실업률에 영향이 없다'에서 멈추면 c를 고르게 됩니다. 실업률을 낮춘 것은 통화정책이 아니라 노동시장의 변화(자연실업률 하락)입니다."},
+{ch:"ch35", tag:"희생률",
+ stem:"A country's sacrifice ratio is 4. It wants to reduce inflation from 9% to 3%. Compared with the textbook's typical estimate, the ratio is ___, and output lost is ___.",
+ opts:["higher; 36% of a year's output","lower; 24% of a year's output","lower; 12% of a year's output","higher; 24% of a year's output"], a:1,
+ why:["교과서의 대표 추정치는 5 → 4는 그보다 낮음","인플레이션을 낮추는 폭 = 9 − 3 = 6%p","잃는 산출 = 4 × 6 = 연간 산출의 24%"],
+ trap:"희생률은 인플레이션 1%p를 낮출 때 잃는 산출(연간 GDP의 %)입니다. 9나 3을 곱하지 말고 낮추는 폭 6%p를 곱합니다."},
+{ch:"ch35", tag:"공급 충격 수용",
+ stem:"After an adverse supply shock, the central bank accommodates it. Compared with the situation just after the shock (before the policy), unemployment ___ and inflation ___.",
+ opts:["rises; rises","falls; falls","rises; falls","falls; rises"], a:3,
+ why:["수용 = AD를 늘려 산출 감소를 막는 것","충격 직후 지점에서 새 SRPC를 따라 왼쪽 위로 이동: u↓, π↑","충격 전과 비교하면 실업률은 비슷하게 돌아오고 인플레이션율은 더 높습니다."],
+ trap:"'충격 전과 비교'하는지 '충격 직후와 비교'하는지 먼저 확인하세요. 충격 전과 비교하면 답이 달라집니다."},
+{ch:"ch35", tag:"장기 조정",
+ stem:"Unemployment is below the natural rate. Which describes the adjustment toward long-run equilibrium?",
+ opts:["expected inflation rises; the SRPC shifts right","expected inflation rises; the SRPC shifts left","expected inflation falls; the SRPC shifts right","expected inflation falls; the LRPC shifts left"], a:0,
+ why:["u < uₙ 이면 실제 π > 기대 πᵉ","사람들이 πᵉ를 올림 → SRAS 왼쪽, SRPC 오른쪽(위)으로 이동","u는 자연실업률로 돌아오고 π만 높은 상태로 끝남"],
+ trap:"SRPC가 '위로' 가는 것과 '오른쪽으로' 가는 것은 같은 이동입니다. 같은 π에서 u가 더 높아집니다."},
+/* ---------- Ch31 ---------- */
+{ch:"ch31", tag:"NX와 NCO 구분",
+ stem:"Which transaction raises U.S. net capital outflow?",
+ opts:["Toyota expands its plant in Kentucky","An American retiree buys shares of Samsung","A Korean student pays tuition to a U.S. university","An American buys a Korean TV"], a:1,
+ why:["미국인이 외국 자산(주식·채권·공장)을 사면 미국 NCO↑","외국인이 미국 자산을 사면 미국 NCO↓ (a: Toyota의 Kentucky 공장, 직접투자)","재화·서비스 거래는 NX: c는 미국의 서비스 수출(NX↑), d는 수입(NX↓)"],
+ trap:"유학생 등록금처럼 돈이 들어오는 거래도 '서비스 구매'이면 NX입니다. NCO는 자산을 사고팔 때만 움직입니다."},
+{ch:"ch31", tag:"S = I + NCO",
+ stem:"Exports are $50 billion, imports $70 billion, and domestic investment $120 billion. National saving is",
+ opts:["$140 billion","$120 billion","$100 billion","$20 billion"], a:2,
+ why:["NX = 50 − 70 = −20","NCO = NX = −20","S = I + NCO = 120 + (−20) = 100"],
+ trap:"140은 NCO 부호를 반대로 쓴 값입니다. 무역적자 국가는 저축이 투자보다 적고(S < I), 모자란 만큼 외국 자금이 들어옵니다."},
+{ch:"ch31", tag:"구매력평가(PPP)",
+ stem:"A cup of coffee costs 5,000 won in Seoul and $4 in New York. The actual exchange rate is 1,400 won per dollar. What exchange rate does PPP predict, and how is the dollar valued?",
+ opts:["1,250 won per dollar; the dollar is overvalued","1,250 won per dollar; the dollar is undervalued","0.0008 won per dollar; the dollar is overvalued","1,400 won per dollar; PPP holds"], a:0,
+ why:["PPP 환율 = 외국 가격 ÷ 미국 가격 = 5,000 ÷ 4 = 1,250원/달러","실제 1,400원 > 1,250원 → 달러가 PPP보다 비쌈 = 달러 고평가(원화 저평가)","실질환율 = e × P / P* = 1,400 × 4 / 5,000 = 1.12 > 1 → 미국 커피가 상대적으로 비쌈"],
+ trap:"나누는 순서를 바꾸면(4 ÷ 5,000) 단위가 '달러/원'이 됩니다. 환율 단위(원/달러)에 맞게 원화 가격을 분자에 둡니다."},
+{ch:"ch31", tag:"PPP와 인플레이션 차이",
+ stem:"Korean inflation is 4% a year and U.S. inflation 1%. If PPP holds, the number of won per dollar should",
+ opts:["rise by about 3%","fall by about 3%","rise by about 5%","stay the same"], a:0,
+ why:["PPP: 원/달러 = P(한국) / P(미국)","분자가 4%, 분모가 1% 오르므로 비율은 약 4 − 1 = 3% 상승","원/달러가 오름 = 달러 절상, 원화 절하 (인플레이션이 높은 통화가 절하)"],
+ trap:"%Δe ≈ 외국 π − 자국 π 공식에서 '외국·자국'을 어느 나라로 볼지는 환율 단위가 정합니다. 1달러당 원이면 미국이 자국, 한국이 외국입니다."},
+{ch:"ch31", tag:"뉴스 환율과 교과서 환율",
+ stem:"News reports that the won-dollar rate rose from 1,300 to 1,450 won per dollar. Which is correct?",
+ opts:["The won appreciated against the dollar","The dollar appreciated, and Korean goods became cheaper for Americans","The dollar depreciated, and U.S. goods became cheaper for Koreans","A trip to the U.S. became cheaper for Koreans"], a:1,
+ why:["1달러로 바꿀 수 있는 원이 늘어남 → 달러 절상, 원화 절하","교과서 e(1달러당 외국 통화)로 보면 미국의 e가 오른 것","미국인에게 한국 상품은 싸지고, 한국인에게 미국 상품·여행은 비싸짐"],
+ trap:"'환율이 올랐다'만 보고 원화가 강해졌다고 읽으면 틀립니다. 원/달러 숫자가 커지면 원화 가치는 떨어진 것입니다."},
+{ch:"ch31", tag:"실질환율의 방향",
+ stem:"The nominal exchange rate (foreign currency per dollar) does not change, but U.S. prices rise 5% while foreign prices rise 2%. The U.S. real exchange rate ___ and U.S. net exports tend to ___.",
+ opts:["rises; fall","rises; rise","falls; rise","does not change; stay the same"], a:0,
+ why:["실질환율 ε = e × P / P*","e 그대로, P가 P*보다 빨리 오름 → ε 상승","미국 상품이 상대적으로 비싸짐 → 수출↓ 수입↑ → NX↓"],
+ trap:"명목환율이 그대로여도 두 나라 물가가 다르게 움직이면 실질환율은 바뀝니다."},
+/* ---------- Ch32 ---------- */
+{ch:"ch32", tag:"관세 vs 재정적자",
+ stem:"Which policy raises a country's net exports in the long run?",
+ opts:["a tariff on imported cars","an investment tax credit","a smaller government budget deficit","all of the above"], a:2,
+ why:["재정적자 축소: S↑ → r↓ → NCO↑ → 외환 공급 오른쪽 → ε↓ → NX↑","관세: 저축·투자 그대로 → r, NCO 그대로 → NX = NCO도 그대로 (ε만 오름)","투자세액공제: I 수요↑ → r↑ → NCO↓ → NX↓"],
+ trap:"관세가 수입을 줄이는 건 맞지만, 통화가 절상되어 다른 수출도 같은 만큼 줄어듭니다. 무역수지가 아니라 무역의 '구성'만 바뀝니다."},
+{ch:"ch32", tag:"투자세액공제",
+ stem:"The government introduces an investment tax credit. In the open-economy model,",
+ opts:["the supply of loanable funds shifts right, r falls, and the currency depreciates","the demand for loanable funds shifts right, r rises, NCO falls, and the currency appreciates","the demand for loanable funds shifts right, r rises, NCO rises, and the currency depreciates","r rises but the exchange rate does not change"], a:1,
+ why:["대부자금 수요(I + NCO) 오른쪽 이동 → r↑","r↑ → 국내 자산이 매력적 → NCO↓ (NCO 곡선 위의 이동)","외환시장 공급(= NCO) 왼쪽 → ε↑(절상) → NX↓"],
+ trap:"투자 수요 증가는 대부자금의 '수요' 쪽입니다. 재정적자(공급 감소)와 같은 방향으로 r, ε, NX가 움직이지만 이동하는 곡선이 다릅니다."},
+{ch:"ch32", tag:"자본도피",
+ stem:"Political instability causes capital flight from Argentina. What happens in Argentina?",
+ opts:["NCO curve shifts left; r falls; the peso appreciates","NCO curve shifts right; r rises; the peso depreciates; NX rise","NCO curve shifts right; r falls; the peso appreciates","only the exchange-rate market changes; r is unchanged"], a:1,
+ why:["같은 r에서 자국 자산을 팔고 외국 자산을 삼 → NCO 곡선 오른쪽 이동","대부자금 수요(I + NCO) 증가 → r↑","외환시장 공급(= NCO) 오른쪽 → 페소 절하 → NX↑"],
+ trap:"자본이 빠져나가면 이자율이 내려갈 것 같지만, 대부자금 수요가 늘어 r은 오릅니다. 통화는 절하되고 NX는 늘어납니다."},
+{ch:"ch32", tag:"NCO 곡선 위 이동",
+ stem:"Higher government borrowing raises the U.S. real interest rate. In the NCO graph (r on the vertical axis), this is",
+ opts:["a shift of the NCO curve to the left","a shift of the NCO curve to the right","a movement along the NCO curve to a lower quantity of NCO","no change in NCO"], a:2,
+ why:["NCO 곡선은 r과 NCO의 관계: r이 오르면 같은 곡선을 따라 NCO가 줄어듦","곡선 자체는 같은 r에서 NCO가 바뀔 때(자본도피, 국가 위험)만 이동"],
+ trap:"재정적자 문제에서 'NCO 감소'를 곡선의 왼쪽 이동으로 그리면 틀립니다. 움직인 것은 대부자금 공급이고, NCO는 곡선 위에서 줄어듭니다."},
+{ch:"ch32", tag:"외환시장과 관세",
+ stem:"The U.S. imposes a tariff on imported steel. In the market for foreign-currency exchange (dollars),",
+ opts:["the supply of dollars shifts right, and the dollar depreciates","the demand for dollars shifts right, the dollar appreciates, and NX stay the same","the demand for dollars shifts right, the dollar appreciates, and NX rise","the supply of dollars shifts left, and NX fall"], a:1,
+ why:["같은 ε에서 수입이 줄어 NX가 커짐 → 달러 수요(= NX 곡선) 오른쪽 이동","달러 공급(= NCO)은 수직선이고 그대로 → ε↑(달러 절상)","새 균형에서도 NX = NCO → NX 그대로: 철강 수입↓만큼 다른 수출↓·수입↑"],
+ trap:"외환시장에서 공급 곡선은 NCO, 수요 곡선은 NX입니다. 관세는 NCO를 바꾸지 않으므로 공급은 움직이지 않습니다."}
+];
+const list = document.getElementById("list"), score = document.getElementById("score");
+let done = 0, right = 0, n = 0, cur = "";
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+Q.forEach((q, i) => {
+  if (q.ch !== cur){ cur = q.ch; list.insertAdjacentHTML("beforeend", `<h2 id="${cur}">${SEC[cur]}</h2>`); }
+  n++;
+  const d = document.createElement("div"); d.className = "q";
+  d.innerHTML = `<div><span class="num">${n}.</span><span class="tag">${esc(q.tag)}</span></div>
+  <p class="stem">${esc(q.stem)}</p>
+  <ol class="opts">${q.opts.map((o,j)=>`<li><button type="button" data-j="${j}"><span class="k">${"abcd"[j]}.</span>${esc(o)}</button></li>`).join("")}</ol>
+  <button type="button" class="show">정답 보기</button>
+  <div class="ex"><p class="a">정답: ${"abcd"[q.a]}</p><ol>${q.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ol><p class="t"><b>자주 틀리는 부분</b> · ${esc(q.trap)}</p></div>`;
+  const btns = d.querySelectorAll(".opts button");
+  const reveal = pick => {
+    if (d.classList.contains("open")) return;
+    d.classList.add("open"); btns.forEach(b => b.disabled = true);
+    btns[q.a].classList.add("right");
+    if (pick !== null){ done++; if (pick === q.a) right++; else btns[pick].classList.add("wrong"); }
+    upd();
+  };
+  btns.forEach(b => b.onclick = () => reveal(+b.dataset.j));
+  d.querySelector(".show").onclick = () => reveal(null);
+  list.appendChild(d);
+});
+function upd(){ score.textContent = done ? `${right} / ${done} 정답 · 전체 ${n}문제` : `전체 ${n}문제`; }
+document.getElementById("reset").onclick = () => location.reload();
+upd();
+</script>
+</body>
+</html>

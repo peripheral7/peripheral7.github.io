@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Econ II Exam 3 헷갈리는 내용</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..900&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;}
+#vp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
+#stage{position:relative;width:1920px;height:1080px;flex:none;transform-origin:center center;overflow:hidden;}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;}
+*{box-sizing:border-box;}
+table.tb{border-collapse:collapse;}
+table.tb th{text-align:left;font-weight:700;border-bottom:1px solid #1A2233;padding:10px 14px 10px 0;}
+table.tb td{border-bottom:1px solid #D9DDE3;padding:10px 14px 10px 0;vertical-align:top;line-height:1.4;}
+#bar{position:fixed;left:0;bottom:0;height:3px;background:#123F7A;transition:width .25s;}
+#nav{position:fixed;left:14px;bottom:10px;display:flex;gap:6px;font:14px 'Noto Sans KR',sans-serif;color:#5A6475;align-items:center;opacity:.35;transition:opacity .2s;}
+#nav:hover{opacity:1;}
+#nav button{font:inherit;background:#fff;border:1px solid #D9DDE3;color:#1A2233;padding:4px 10px;cursor:pointer;}
+:root{
+  --ink:#1A2233; --soft:#5A6475; --paper:#FFFFFF; --blue:#123F7A; --red:#C62F2F;
+  --line:#D9DDE3; --rule:#1A2233; --amber:#123F7A;
+}
+body{font-family:'Noto Sans KR',Arial,sans-serif;color:var(--ink);}
+section{padding:96px 128px 120px;background:var(--paper);counter-increment:page;display:flex;flex-direction:column;box-sizing:border-box;}
+section::after{content:counter(page);position:absolute;right:128px;bottom:44px;width:80px;text-align:right;font-size:24px;color:var(--soft);}
+section.alt{background:var(--paper);}
+section.dark{background:var(--paper);color:var(--ink);justify-content:center;}
+
+p{font-size:30px;line-height:1.5;margin:0;}
+h1{font-size:112px;font-weight:800;line-height:1.1;margin:0;}
+h2{font-size:54px;font-weight:800;line-height:1.2;margin:0 0 24px;padding-bottom:18px;border-bottom:1px solid var(--line);}
+h3{font-size:32px;font-weight:700;line-height:1.3;margin:0 0 10px;}
+
+.tag{position:absolute;top:44px;right:128px;width:420px;text-align:right;font-size:24px;font-weight:500;color:var(--soft);letter-spacing:1px;}
+.eyebrow{font-size:26px;font-weight:700;color:var(--blue);letter-spacing:1px;margin:0 0 6px;}
+.formula{font-size:72px;font-weight:800;line-height:1.2;white-space:nowrap;}
+.fbig{font-size:96px;font-weight:800;line-height:1.15;white-space:nowrap;}
+.fmd{font-size:52px;font-weight:800;line-height:1.25;}
+.lead{font-size:34px;font-weight:700;line-height:1.45;}
+.note{font-size:26px;color:var(--soft);line-height:1.5;}
+.small{font-size:24px;color:var(--soft);line-height:1.45;}
+.red{color:var(--red);}
+.blue{color:var(--blue);}
+.rule{border-top:1px solid var(--rule);width:120px;}
+
+.row{display:flex;flex-direction:row;gap:48px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.grow{flex:1;}
+.center{align-items:center;}
+
+.card{border-top:1px solid var(--line);padding:18px 0 0;display:flex;flex-direction:column;gap:10px;}
+.card .t{font-size:27px;line-height:1.5;color:var(--ink);}
+.card .k{font-size:40px;font-weight:800;line-height:1.25;}
+.card.hl{border-top:2px solid var(--rule);}
+
+.trap,.key{border-top:1px solid var(--line);padding:16px 0 0;display:flex;flex-direction:column;gap:6px;}
+.trap .h,.key .h{font-size:25px;font-weight:700;color:var(--blue);}
+.trap .t,.key .t{font-size:27px;line-height:1.5;}
+
+ul.k,ol.k{font-size:29px;line-height:1.5;margin:0;padding-left:40px;}
+ul.k li,ol.k li{margin:6px 0;}
+
+.step{display:flex;flex-direction:row;gap:18px;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px;}
+.step .n{font-size:30px;font-weight:800;color:var(--blue);width:40px;line-height:1.5;flex:none;}
+.step .t{font-size:29px;line-height:1.5;}
+
+/* graphs */
+.g{position:relative;flex:none;}
+.g svg{display:block;}
+.lb{position:absolute;margin:0;font-size:28px;font-weight:600;line-height:1;white-space:nowrap;width:140px;color:var(--ink);}
+.lb.r{color:var(--red);}
+.lb.b{color:var(--blue);}
+.lb.s{font-size:24px;font-weight:400;color:var(--soft);}
+.lb.c{text-align:center;}
+.lb.rt{text-align:right;}
+.cap{font-size:26px;font-weight:700;text-align:center;line-height:1.4;}
+.cap2{font-size:24px;color:var(--soft);text-align:center;line-height:1.4;}
+
+/* tables */
+table.tb{font-size:27px;color:var(--ink);width:100%;}
+table.tb tr.hd{background:var(--paper);}
+
+/* problems */
+.pgrid{display:flex;flex-direction:row;gap:64px;flex:1;}
+.pcol{display:flex;flex-direction:column;gap:14px;flex:1;}
+.qno{font-size:24px;font-weight:700;color:var(--blue);letter-spacing:1px;}
+.q{font-size:29px;font-weight:500;line-height:1.5;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;}
+.opt{font-size:27px;line-height:1.45;padding:4px 0;}
+.ans{border-top:1px solid var(--line);padding:14px 0 0;display:flex;flex-direction:column;gap:6px;}
+.ans .a{font-size:30px;font-weight:800;color:var(--blue);}
+.ans .t{font-size:25px;line-height:1.5;}
+.ans .tr{font-size:25px;line-height:1.5;color:var(--soft);}
+
+/* motion */
+@keyframes fin{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.late{animation:fin .5s ease-out 1.2s both;}
+.in1{animation:rise .5s ease-out .1s both;}
+.in2{animation:rise .5s ease-out .3s both;}
+.in3{animation:rise .5s ease-out .5s both;}
+.fragment{opacity:0;transition:opacity .3s ease-out;}
+.fragment.visible{opacity:1;}
+
+.g svg text{font-family:'Noto Sans KR',Arial,sans-serif;}
+.g svg .late{animation:fin .5s ease-out 1.2s both;}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage"></div></div>
+<div id="bar"></div>
+<div id="nav"><button id="pv" aria-label="이전">◀</button><span id="pg"></span><button id="nx" aria-label="다음">▶</button><button id="fs" aria-label="전체 화면">⛶</button></div>
+<template data-id="cover"><section id="cover" class="dark">
+<p class="eyebrow">INTRODUCTION TO ECONOMICS II · 2026 FALL</p>
+<h1 class="in1">Exam 3 헷갈리는 내용</h1>
+<div class="rule" style="margin:40px 0 32px;"></div>
+<p class="lead in2">Ch35 인플레이션과 실업의 단기 상충관계</p>
+<p class="lead in2">Ch31 개방경제 거시경제학: 기본 개념</p>
+<p class="lead in2">Ch32 개방경제의 거시경제이론</p>
+</section></template>
+<template data-id="s35axis"><section id="s35axis">
+<p class="tag">CH35 · 자주 틀리는 부분</p>
+<h2>세로축: 물가수준 P와 인플레이션율 π</h2>
+<div class="row" style="gap:56px;align-items:flex-start;"><div class="col center" style="gap:8px;width:580px;"><p class="cap">AD–AS: 세로축 = 물가수준</p><div class="g" style="width:580px;height:460px;"><svg width="580" height="460" viewBox="0 0 580 460" font-family="Noto Sans KR, sans-serif" aria-label="AD 증가로 A에서 B로 이동, 물가수준 P와 산출 Y가 함께 오른다"><defs><marker id="m1k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m1r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V390 H560" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M70 248 H291 M291 248 V390" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M70 215 H340 M340 215 V390" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M120 360 L500 110" stroke="#1A2233" stroke-width="3"/>
+<path d="M120 110 L430 360" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="-90 0" to="0 0" dur="1.2s"/><path d="M210 110 L520 360" stroke="#C62F2F" stroke-width="3"/></g>
+<text x="82" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">P</text>
+<text x="546" y="424" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">Y</text>
+<text x="445" y="100" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">SRAS</text>
+<text x="438" y="372" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">AD₁</text>
+<text x="528" y="372" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">AD₂</text>
+<circle cx="291" cy="248" r="7" fill="#1A2233"/>
+<text x="257" y="278" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">A</text>
+<circle cx="340" cy="215" r="7" fill="#C62F2F"/>
+<text x="332" y="197" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start">B</text>
+<text x="60" y="258" fill="#1A2233" font-size="28" font-weight="600" text-anchor="end">P₁</text>
+<text x="60" y="225" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="end">P₂</text>
+<text x="291" y="426" fill="#1A2233" font-size="28" font-weight="600" text-anchor="middle">Y₁</text>
+<text x="340" y="426" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="middle">Y₂</text>
+</svg></div></div><div class="col center" style="gap:8px;width:560px;"><p class="cap">필립스곡선: 세로축 = 인플레이션율</p><div class="g" style="width:560px;height:460px;"><svg width="560" height="460" viewBox="0 0 560 460" font-family="Noto Sans KR, sans-serif" aria-label="같은 변화가 필립스곡선에서는 SRPC를 따라 왼쪽 위로 이동"><defs><marker id="m2k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m2r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V390 H540" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M330 40 L330 390" stroke="#1A2233" stroke-width="3"/>
+<path d="M130 110 L500 360" stroke="#123F7A" stroke-width="3"/>
+<path d="M70 245 H330 M330 245 V390" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M70 177 H230 M230 177 V390" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<text x="82" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">π</text>
+<text x="526" y="424" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">u</text>
+<text x="342" y="52" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">LRPC</text>
+<text x="440" y="300" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">SRPC</text>
+<path d="M310 249 L238 200" stroke="#C62F2F" stroke-width="2" marker-end="url(#m2r)"/>
+<circle cx="330" cy="245" r="7" fill="#1A2233"/>
+<text x="344" y="275" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">A</text>
+<circle cx="230" cy="177" r="7" fill="#C62F2F"/>
+<text x="220" y="159" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start">B</text>
+<text x="60" y="255" fill="#1A2233" font-size="28" font-weight="600" text-anchor="end">4%</text>
+<text x="60" y="187" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="end">6%</text>
+<text x="348" y="426" fill="#1A2233" font-size="28" font-weight="600" text-anchor="middle">u*</text>
+<text x="230" y="426" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="middle">u₂</text>
+</svg></div></div><div class="col grow" style="gap:16px;padding-top:40px;"><div class="step"><p class="n">1</p><p class="t">AD↑ → P와 Y가 함께 오름 → π↑, u↓</p></div><div class="step"><p class="n">2</p><p class="t">작년 물가 = 올해 물가 ÷ (1 + π)<br><b>212 ÷ 1.06 = 200</b></p></div><div class="step"><p class="n">3</p><p class="t">212 × 0.94 = 199.28은 틀림: 오른 몫은 작년 물가 기준 200 × 0.06 = 12</p></div></div></div><div class="key" style="margin-top:20px;"><p class="h">AD 감소의 뜻</p><p class="t">AD가 줄면 물가가 떨어진다기보다 <b>덜 오른다</b>(π↓). 필립스곡선에서는 SRPC를 따라 오른쪽 아래로 간다.</p></div>
+</section></template>
+<template data-id="s35shock"><section id="s35shock">
+<p class="tag">CH35 · 자주 틀리는 부분</p>
+<h2>수요 충격과 공급 충격</h2>
+<div class="row" style="gap:56px;align-items:flex-start;"><div class="col center" style="gap:8px;width:560px;"><p class="cap">소비심리↓ (수요 충격) → <span class='blue'>SRPC 위 이동</span></p><div class="g" style="width:560px;height:460px;"><svg width="560" height="460" viewBox="0 0 560 460" font-family="Noto Sans KR, sans-serif" aria-label="소비심리 하락: SRPC를 따라 A에서 B로 오른쪽 아래 이동"><defs><marker id="m3k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m3r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V390 H540" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M330 40 L330 390" stroke="#1A2233" stroke-width="3"/>
+<path d="M130 110 L500 360" stroke="#123F7A" stroke-width="3"/>
+<text x="82" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">π</text>
+<text x="526" y="424" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">u</text>
+<text x="342" y="52" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">LRPC</text>
+<text x="150" y="150" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">SRPC</text>
+<path d="M350 241 L414 285" stroke="#C62F2F" stroke-width="2" marker-end="url(#m3r)"/>
+<circle cx="330" cy="245" r="7" fill="#1A2233"/>
+<text x="296" y="235" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">A</text>
+<circle cx="420" cy="306" r="7" fill="#C62F2F"/>
+<text x="426" y="288" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start">B</text>
+</svg></div><p class="cap2">π↓, u↑</p></div><div class="col center" style="gap:8px;width:560px;"><p class="cap">유가↑ (공급 충격) → <span class='red'>SRPC 이동</span></p><div class="g" style="width:560px;height:460px;"><svg width="560" height="460" viewBox="0 0 560 460" font-family="Noto Sans KR, sans-serif" aria-label="유가 상승: SRPC가 오른쪽 위로 이동, A에서 B로 π와 u 모두 상승"><defs><marker id="m4k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m4r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V390 H540" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M330 40 L330 390" stroke="#1A2233" stroke-width="3"/>
+<path d="M130 110 L500 360" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="0 80" to="0 0" dur="1.2s"/><path d="M130 30 L500 280" stroke="#C62F2F" stroke-width="3"/></g>
+<text x="82" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">π</text>
+<text x="526" y="424" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">u</text>
+<text x="342" y="52" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">LRPC</text>
+<text x="440" y="352" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">SRPC₁</text>
+<text x="470" y="250" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">SRPC₂</text>
+<path d="M440 300 L440 252" stroke="#1A2233" stroke-width="2" marker-end="url(#m4k)"/>
+<circle cx="330" cy="245" r="7" fill="#1A2233"/>
+<text x="296" y="275" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">A</text>
+<circle cx="390" cy="206" r="7" fill="#C62F2F" class="late"/>
+<text x="402" y="192" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">B</text>
+</svg></div><p class="cap2">π↑, u↑ (스태그플레이션)</p></div><div class="col grow" style="gap:14px;padding-top:40px;"><table class="tb"><tr><th>무엇이 바뀌나</th><th style="white-space:nowrap;">그래프에서</th></tr><tr><td>통화량, 세금, 정부지출, 소비·투자 심리</td><td style="white-space:nowrap;">SRPC 위 이동</td></tr><tr><td>유가·원자재 가격, 기대인플레이션 πᵉ</td><td style="white-space:nowrap;">SRPC 이동</td></tr><tr><td>자연실업률 u* (최저임금, 구직 매칭)</td><td style="white-space:nowrap;">LRPC 이동</td></tr></table></div></div><div class="key" style="margin-top:20px;"><p class="h">한 문제에 두 충격</p><p class="t">2008년처럼 금융위기(수요 충격)와 원자재 가격 상승(공급 충격)이 같이 나오면 <b>각각 따로</b> 판단한다. 원자재 가격 상승의 효과를 묻는다면 답은 SRPC 오른쪽 이동.</p></div>
+</section></template>
+<template data-id="s35policy"><section id="s35policy">
+<p class="tag">CH35 · 자주 틀리는 부분</p>
+<h2>공급 충격 뒤 정책: 무엇과 비교하나</h2>
+<div class="row" style="gap:48px;"><div class="g" style="width:860px;height:640px;"><svg width="860" height="640" viewBox="0 0 860 640" font-family="Noto Sans KR, sans-serif" aria-label="불리한 공급 충격으로 A에서 B로, 수용하면 C(u*로 복귀, π 더 높음), 긴축하면 D(π 원래대로, u 더 높음)"><defs><marker id="m5k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m5r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M100 20 V580 H840" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M100 321 H420 " fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M100 171 H420 " fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M100 218 H500 " fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M676 321 V580" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M420 50 L420 580" stroke="#1A2233" stroke-width="3"/>
+<path d="M180 180 L760 520" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="0 150" to="0 0" dur="1.2s"/><path d="M180 30 L760 370" stroke="#C62F2F" stroke-width="3"/></g>
+<text x="112" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">π</text>
+<text x="826" y="614" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">u</text>
+<text x="432" y="64" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">LRPC</text>
+<text x="700" y="540" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">SRPC₁</text>
+<text x="700" y="400" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">SRPC₂</text>
+<path d="M496 198 L444 165" stroke="#123F7A" stroke-width="2" marker-end="url(#m5k)"/>
+<path d="M520 212 L672 297" stroke="#1A2233" stroke-width="2" marker-end="url(#m5k)"/>
+<circle cx="420" cy="321" r="7" fill="#1A2233"/>
+<text x="384" y="353" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">A</text>
+<circle cx="500" cy="218" r="7" fill="#C62F2F" class="late"/>
+<text x="514" y="206" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">B</text>
+<circle cx="420" cy="171" r="7" fill="#123F7A" class="late"/>
+<text x="384" y="161" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start" class="late">C</text>
+<circle cx="676" cy="321" r="7" fill="#1A2233" class="late"/>
+<text x="688" y="307" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start" class="late">D</text>
+<text x="90" y="181" fill="#1A2233" font-size="28" font-weight="600" text-anchor="end">π<tspan font-size='20' dy='6'>C</tspan></text>
+<text x="90" y="228" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="end">π<tspan font-size='20' dy='6'>B</tspan></text>
+<text x="90" y="331" fill="#1A2233" font-size="28" font-weight="600" text-anchor="end">π<tspan font-size='20' dy='6'>A</tspan></text>
+<text x="420" y="616" fill="#1A2233" font-size="28" font-weight="600" text-anchor="middle">u*</text>
+<text x="676" y="616" fill="#1A2233" font-size="28" font-weight="600" text-anchor="middle">u<tspan font-size='20' dy='6'>D</tspan></text>
+</svg></div><div class="col grow" style="gap:16px;"><div class="step"><p class="n">A</p><p class="t">충격 전 장기 균형</p></div><div class="step"><p class="n">B</p><p class="t">유가↑ → SRPC₁ → SRPC₂: π↑, u↑</p></div><div class="step"><p class="n">C</p><p class="t"><b>수용</b>(AD↑): B에서 SRPC₂를 따라 왼쪽 위</p></div><div class="step"><p class="n">D</p><p class="t"><b>긴축</b>(AD↓): B에서 SRPC₂를 따라 오른쪽 아래</p></div><table class="tb" style="margin-top:8px;"><tr><th></th><th>B(충격 직후)와 비교</th><th>A(충격 전)와 비교</th></tr><tr><td>수용 C</td><td>u↓, π↑</td><td>u 같음, π 높음</td></tr><tr><td>긴축 D</td><td>u↑, π↓</td><td>π 같음, u 높음</td></tr></table></div></div><div class="key" style="margin-top:8px;"><p class="h">수요 충격과 다른 점</p><p class="t">수요 충격은 같은 SRPC 위에 있어 확장정책으로 A로 돌아갈 수 있다. 공급 충격은 SRPC 자체가 움직여 <b>π와 u를 동시에 되돌릴 수 없다</b>.</p></div>
+</section></template>
+<template data-id="s35adj"><section id="s35adj">
+<p class="tag">CH35 · 자주 틀리는 부분</p>
+<h2>자연실업률로 돌아가는 방향</h2>
+<div class="row" style="gap:56px;align-items:flex-start;"><div class="col center" style="gap:8px;width:560px;"><p class="cap">u &lt; u*: πᵉ↑ → SRPC <span class='red'>위(오른쪽)</span></p><div class="g" style="width:560px;height:460px;"><svg width="560" height="460" viewBox="0 0 560 460" font-family="Noto Sans KR, sans-serif" aria-label="u가 u*보다 낮으면 기대인플레이션이 올라 SRPC가 위로 이동, B에서 C로"><defs><marker id="m6k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m6r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V390 H540" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M330 40 L330 390" stroke="#1A2233" stroke-width="3"/>
+<path d="M130 110 L500 360" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="0 70" to="0 0" dur="1.2s"/><path d="M130 40 L500 290" stroke="#C62F2F" stroke-width="3"/></g>
+<text x="82" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">π</text>
+<text x="526" y="424" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">u</text>
+<text x="342" y="52" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">LRPC</text>
+<text x="450" y="355" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">SRPC₁</text>
+<text x="445" y="228" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">SRPC₂</text>
+<text x="348" y="426" fill="#1A2233" font-size="28" font-weight="600" text-anchor="middle">u*</text>
+<path d="M250 176 L316 185" stroke="#C62F2F" stroke-width="2" marker-end="url(#m6r)"/>
+<circle cx="240" cy="184" r="7" fill="#1A2233"/>
+<text x="204" y="174" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">B</text>
+<circle cx="330" cy="175" r="7" fill="#C62F2F" class="late"/>
+<text x="344" y="161" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">C</text>
+</svg></div><p class="cap2">π &gt; πᵉ 이던 상태</p></div><div class="col center" style="gap:8px;width:560px;"><p class="cap">u &gt; u*: πᵉ↓ → SRPC <span class='red'>아래(왼쪽)</span></p><div class="g" style="width:560px;height:460px;"><svg width="560" height="460" viewBox="0 0 560 460" font-family="Noto Sans KR, sans-serif" aria-label="u가 u*보다 높으면 기대인플레이션이 내려가 SRPC가 아래로 이동, B에서 C로"><defs><marker id="m7k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m7r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V390 H540" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M330 40 L330 390" stroke="#1A2233" stroke-width="3"/>
+<path d="M130 110 L500 360" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="0 -70" to="0 0" dur="1.2s"/><path d="M130 180 L500 430" stroke="#C62F2F" stroke-width="3"/></g>
+<text x="82" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">π</text>
+<text x="526" y="424" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">u</text>
+<text x="342" y="52" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">LRPC</text>
+<text x="150" y="100" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">SRPC₁</text>
+<text x="440" y="362" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">SRPC₂</text>
+<text x="348" y="426" fill="#1A2233" font-size="28" font-weight="600" text-anchor="middle">u*</text>
+<path d="M410 312 L344 305" stroke="#C62F2F" stroke-width="2" marker-end="url(#m7r)"/>
+<circle cx="420" cy="306" r="7" fill="#1A2233"/>
+<text x="434" y="292" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">B</text>
+<circle cx="330" cy="315" r="7" fill="#C62F2F" class="late"/>
+<text x="344" y="347" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">C</text>
+</svg></div><p class="cap2">π &lt; πᵉ 이던 상태</p></div><div class="col grow" style="gap:16px;padding-top:40px;"><div class="step"><p class="n">1</p><p class="t">u = u* − a(π − πᵉ)</p></div><div class="step"><p class="n">2</p><p class="t">u &lt; u* ⇔ π &gt; πᵉ: 사람들이 기대를 올린다</p></div><div class="step"><p class="n">3</p><p class="t">u &gt; u* ⇔ π &lt; πᵉ: 사람들이 기대를 내린다</p></div><div class="step"><p class="n">4</p><p class="t">끝점 C는 늘 LRPC 위: u = u*, π = πᵉ</p></div></div></div><div class="key" style="margin-top:20px;"><p class="h">위쪽 이동 = 오른쪽 이동</p><p class="t">SRPC가 위로 가면 같은 π에서 u가 더 높다. 보기에 “right: unemployment is higher at each inflation rate”처럼 방향과 설명이 짝지어 나오면 둘 다 맞는지 본다.</p></div>
+</section></template>
+<template data-id="s35num"><section id="s35num">
+<p class="tag">CH35 · 자주 틀리는 부분</p>
+<h2>장기 결과와 희생률</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px 48px;"><div class="card"><p class="k" style="font-size:34px;">“장기”가 보이면 LRPC</p><p class="t">통화를 늘려 실업률을 낮추려 해도 장기에는 u = u*, <b>π만 높아진다</b>. 통화량 수준이든 증가율이든 장기 실업률은 그대로.</p></div><div class="card"><p class="k" style="font-size:34px;">u*를 바꾸는 것</p><p class="t">최저임금↓, 구직 매칭 개선 → u*↓ → <b>LRPC 왼쪽</b>(LRAS 오른쪽). 같이 통화를 늘리면 장기 결과는 u↓, π↑.</p></div><div class="card"><p class="k" style="font-size:34px;">희생률 × 낮춘 폭</p><p class="t">희생률 4, π 9% → 3% → 4 × <b>6%p</b> = 연간 산출의 24%. 교과서 대표값 5보다 낮다.</p></div><div class="card"><p class="k" style="font-size:34px;">디스인플레이션 ≠ 디플레이션</p><p class="t">디스인플레이션은 π가 낮아지지만 양수. 디플레이션은 물가 자체가 내려간다.</p></div><div class="card"><p class="k" style="font-size:34px;">합리적 기대</p><p class="t">믿을 만한 발표로 πᵉ가 즉시 내려가면 SRPC가 바로 아래로 → 실업 없이 π↓ → 희생률이 0까지 갈 수 있다.</p></div><div class="card"><p class="k" style="font-size:34px;">볼커 디스인플레이션</p><p class="t">π 약 10% → 약 4%로 낮추는 동안 u가 1982–83년 약 10%까지 올랐다. 기대가 천천히 내려간 사례.</p></div></div>
+</section></template>
+<template data-id="s31fx"><section id="s31fx">
+<p class="tag">CH31 · 자주 틀리는 부분</p>
+<h2>뉴스의 원/달러와 교과서 환율</h2>
+<table class="tb" style="font-size:30px;"><tr><th style="width:30%;"></th><th style="width:35%;">교과서 e (1달러당 외국 통화)</th><th>뉴스 원/달러 (1달러당 원)</th></tr><tr><td>숫자가 커지면</td><td>달러 절상</td><td>달러 절상 = <b>원화 절하</b></td></tr><tr><td>예</td><td>e: 1,300 → 1,450</td><td>“환율 상승” 1,300원 → 1,450원</td></tr><tr><td>미국인에게 한국 상품</td><td colspan="2">더 싸짐 → 한국 수출↑</td></tr><tr><td>한국인에게 미국 여행</td><td colspan="2">더 비싸짐</td></tr></table><div class="row" style="gap:56px;margin-top:40px;"><div class="key" style="flex:1;"><p class="h">절상·절하는 통화마다</p><p class="t">1달러로 바꾸는 원이 늘면 달러는 절상, 원화는 절하. 한 문장에 두 통화가 나오면 <b>어느 통화의 가치</b>를 묻는지 먼저 본다.</p></div><div class="key" style="flex:1;"><p class="h">인플레이션과 환율 (PPP)</p><p class="t">원/달러 = P(한국) ÷ P(미국). 한국 π 4%, 미국 π 1%면 원/달러가 약 <b>3% 상승</b>: 인플레이션이 높은 원화가 절하.</p></div></div>
+</section></template>
+<template data-id="s31nco"><section id="s31nco">
+<p class="tag">CH31 · 자주 틀리는 부분</p>
+<h2>NX와 NCO 구분, S = I + NCO의 부호</h2>
+<div class="row" style="gap:64px;"><div class="col grow" style="gap:14px;"><table class="tb"><tr><th style="width:52%;">거래</th><th>미국의</th></tr><tr><td>미국인이 삼성 주식을 산다</td><td>NCO↑ (포트폴리오)</td></tr><tr><td>Toyota가 Kentucky 공장을 늘린다</td><td>NCO↓ (직접투자)</td></tr><tr><td>한국 유학생이 미국 대학 등록금을 낸다</td><td>NX↑ (서비스 수출)</td></tr><tr><td>미국인이 한국산 TV를 산다</td><td>NX↓ (수입)</td></tr></table><p class="note">자산(주식·채권·공장)을 사고팔면 NCO, 재화·서비스를 사고팔면 NX. 직접투자는 산 쪽이 경영까지 한다.</p></div><div class="col grow" style="gap:14px;"><p class="eyebrow">수출 50, 수입 70, 투자 120일 때 저축은?</p><div class="step"><p class="n">1</p><p class="t">NX = 50 − 70 = <b>−20</b></p></div><div class="step"><p class="n">2</p><p class="t">NCO = NX = −20</p></div><div class="step"><p class="n">3</p><p class="t">S = I + NCO = 120 + (−20) = <b>100</b></p></div><p class="note">140은 NCO 부호를 반대로 쓴 값. 무역적자국은 S &lt; I, 모자란 투자 자금을 외국에서 들여온다.</p></div></div><div class="key" style="margin-top:20px;"><p class="h">S = I 는 폐쇄경제에서만</p><p class="t">개방경제에서는 S = I + NCO. 저축이 늘고 투자가 그대로면 NCO가 늘고, NX = NCO 이므로 순수출도 는다.</p></div>
+</section></template>
+<template data-id="s31ppp"><section id="s31ppp">
+<p class="tag">CH31 · 자주 틀리는 부분</p>
+<h2>PPP 환율과 실질환율 계산 순서</h2>
+<p class="lead" style="margin-bottom:20px;">커피 한 잔: 서울 5,000원, 뉴욕 4달러. 실제 환율 1,400원/달러</p><div class="row" style="gap:64px;"><div class="col grow" style="gap:14px;"><p class="eyebrow">PPP 환율</p><p class="fmd" style="font-size:46px;">5,000 ÷ 4 = 1,250원/달러</p><p class="t" style="font-size:28px;">외국 가격 ÷ 미국 가격. 단위(원/달러)에 맞게 원화 가격을 분자에 둔다.</p><p class="t" style="font-size:28px;">실제 1,400원 &gt; 1,250원 → 달러 <b>고평가</b>, 원화 저평가</p></div><div class="col grow" style="gap:14px;"><p class="eyebrow">실질환율 (미국 기준)</p><p class="fmd" style="font-size:46px;">ε = e × P ÷ P*<br>= 1,400 × 4 ÷ 5,000 = 1.12</p><p class="t" style="font-size:28px;">1보다 크면 미국 커피가 상대적으로 비쌈 → 한국에서 사서 미국에서 파는 차익거래</p><p class="t" style="font-size:28px;">PPP가 성립하면 ε = 1</p></div></div><div class="key" style="margin-top:36px;"><p class="h">명목환율이 그대로여도</p><p class="t">미국 물가가 외국보다 빨리 오르면 ε = e × P ÷ P* 가 오른다 → 미국 상품이 상대적으로 비싸져 NX↓.</p></div>
+</section></template>
+<template data-id="s32nco"><section id="s32nco">
+<p class="tag">CH32 · 자주 틀리는 부분</p>
+<h2>NCO 곡선: 곡선 위 이동과 곡선 이동</h2>
+<div class="row" style="gap:56px;align-items:flex-start;"><div class="col center" style="gap:8px;width:560px;"><p class="cap">r 변화 → <span class='blue'>곡선 위 이동</span></p><div class="g" style="width:560px;height:460px;"><svg width="560" height="460" viewBox="0 0 560 460" font-family="Noto Sans KR, sans-serif" aria-label="국내 실질이자율이 r1에서 r2로 오르면 NCO 곡선을 따라 NCO가 줄어든다"><defs><marker id="m8k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m8r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V390 H540" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M120 110 L460 380" stroke="#123F7A" stroke-width="3"/>
+<path d="M70 250 H296 M296 250 V390" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M70 195 H227 M227 195 V390" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<text x="82" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">r</text>
+<text x="526" y="424" fill="#1A2233" font-size="28" font-weight="600" text-anchor="end">NCO</text>
+<path d="M300 228 L249 193" stroke="#C62F2F" stroke-width="2" marker-end="url(#m8r)"/>
+<circle cx="296" cy="250" r="7" fill="#1A2233"/>
+<text x="310" y="246" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">A</text>
+<circle cx="227" cy="195" r="7" fill="#C62F2F"/>
+<text x="219" y="177" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start">B</text>
+<text x="60" y="260" fill="#1A2233" font-size="28" font-weight="600" text-anchor="end">r₁</text>
+<text x="60" y="205" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="end">r₂</text>
+<text x="320" y="426" fill="#1A2233" font-size="28" font-weight="600" text-anchor="middle">NCO₁</text>
+<text x="203" y="426" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="middle">NCO₂</text>
+<text x="420" y="330" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">NCO</text>
+</svg></div><p class="cap2">재정적자, 투자세액공제, 저축 변화</p></div><div class="col center" style="gap:8px;width:560px;"><p class="cap">같은 r에서 NCO 변화 → <span class='red'>곡선 이동</span></p><div class="g" style="width:560px;height:460px;"><svg width="560" height="460" viewBox="0 0 560 460" font-family="Noto Sans KR, sans-serif" aria-label="같은 이자율에서 NCO가 늘면 NCO 곡선 자체가 오른쪽으로 이동"><defs><marker id="m9k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m9r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V390 H540" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M120 110 L460 380" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="-100 0" to="0 0" dur="1.2s"/><path d="M220 110 L560 380" stroke="#C62F2F" stroke-width="3"/></g>
+<text x="82" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">r</text>
+<text x="526" y="424" fill="#1A2233" font-size="28" font-weight="600" text-anchor="end">NCO</text>
+<path d="M330 120 L400 120" stroke="#1A2233" stroke-width="2" marker-end="url(#m9k)"/>
+<text x="330" y="360" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">NCO₁</text>
+<text x="500" y="350" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="end" class="late">NCO₂</text>
+</svg></div><p class="cap2">자본도피, 국가 위험, 외국 이자율 변화</p></div><div class="col grow" style="gap:16px;padding-top:40px;"><div class="step"><p class="n">1</p><p class="t">국내 r↑ → 국내 자산 매력↑ → NCO↓ (곡선 위)</p></div><div class="step"><p class="n">2</p><p class="t">자본도피 → 같은 r에서 NCO↑ → 곡선 오른쪽 → 대부자금 수요(I + NCO)↑ → <b>r↑</b>, 통화 절하, NX↑</p></div></div></div><div class="key" style="margin-top:20px;"><p class="h">재정적자 문제에서 자주 틀리는 그림</p><p class="t">재정적자 때 NCO가 주는 것은 r이 올라서다. NCO 곡선을 왼쪽으로 옮기면 틀리고, <b>대부자금 공급</b>이 왼쪽으로 움직인 것이다.</p></div>
+</section></template>
+<template data-id="s32tariff"><section id="s32tariff">
+<p class="tag">CH32 · 자주 틀리는 부분</p>
+<h2>관세·수입할당: 순수출은 그대로</h2>
+<div class="row" style="gap:56px;"><div class="g" style="width:760px;height:560px;"><svg width="760" height="560" viewBox="0 0 760 560" font-family="Noto Sans KR, sans-serif" aria-label="관세로 외환 수요가 오른쪽으로 이동해 E가 E1에서 E2로 오르고, 공급 NCO는 수직선 그대로라 거래량 Q1도 그대로"><defs><marker id="m10k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m10r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M90 20 V500 H740" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M90 316 H380 " fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M90 214 H380 " fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M380 40 L380 500" stroke="#1A2233" stroke-width="3"/>
+<path d="M150 120 L560 470" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="-120 0" to="0 0" dur="1.2s"/><path d="M270 120 L680 470" stroke="#C62F2F" stroke-width="3"/></g>
+<text x="102" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">E</text>
+<text x="726" y="534" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">Q</text>
+<path d="M520 430 L600 430" stroke="#1A2233" stroke-width="2" marker-end="url(#m10k)"/>
+<text x="392" y="54" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">S = NCO</text>
+<text x="500" y="492" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">D₁</text>
+<text x="640" y="492" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">D₂ </text>
+<circle cx="380" cy="316" r="7" fill="#1A2233"/>
+<text x="344" y="348" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">A</text>
+<circle cx="380" cy="214" r="7" fill="#C62F2F" class="late"/>
+<text x="394" y="202" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">B</text>
+<text x="80" y="326" fill="#1A2233" font-size="28" font-weight="600" text-anchor="end">E₁</text>
+<text x="80" y="224" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="end">E₂</text>
+<text x="380" y="536" fill="#1A2233" font-size="28" font-weight="600" text-anchor="middle">Q₁</text>
+</svg></div><div class="col grow" style="gap:16px;"><div class="step"><p class="n">1</p><p class="t">같은 E에서 수입↓ → NX↑ → 외환 수요(D = NX) <b>오른쪽</b></p></div><div class="step"><p class="n">2</p><p class="t">저축·투자 그대로 → r, NCO 그대로 → 공급(수직선) 그대로</p></div><div class="step"><p class="n">3</p><p class="t">E↑(절상) → 다른 수출↓, 다른 수입↑</p></div><div class="step"><p class="n">4</p><p class="t">새 균형에서도 NX = NCO → <b>NX 불변</b>, 무역의 구성만 바뀜</p></div><div class="key" style="margin-top:8px;"><p class="h">오답 보기</p><p class="t">“reduce imports and raise net exports”는 1단계에서 멈춘 답이다. 외국인의 자국 재화 선호 증가(프랑스의 캘리포니아 와인 수요)도 같은 그래프: E↑, NX 불변.</p></div></div></div>
+</section></template>
+<template data-id="s32lf"><section id="s32lf">
+<p class="tag">CH32 · 자주 틀리는 부분</p>
+<h2>재정적자와 투자세액공제: 움직이는 곡선이 다르다</h2>
+<div class="row" style="gap:56px;align-items:flex-start;"><div class="col center" style="gap:8px;width:580px;"><p class="cap">재정적자 → <span class='red'>공급 S 왼쪽</span></p><div class="g" style="width:580px;height:460px;"><svg width="580" height="460" viewBox="0 0 580 460" font-family="Noto Sans KR, sans-serif" aria-label="재정적자로 국민저축이 줄어 대부자금 공급이 왼쪽으로 이동, r 상승"><defs><marker id="m11k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m11r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V390 H560" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M130 380 L470 80" stroke="#1A2233" stroke-width="3"/>
+<path d="M130 90 L440 370" stroke="#123F7A" stroke-width="3"/>
+<path d="M70 237 H292 " fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M70 201 H253 " fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<g><animateTransform attributeName="transform" type="translate" from="80 0" to="0 0" dur="1.2s"/><path d="M50 380 L390 80" stroke="#C62F2F" stroke-width="3"/></g>
+<text x="82" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">r</text>
+<text x="546" y="424" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">LF</text>
+<text x="476" y="84" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">S₁</text>
+<text x="396" y="84" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="end" class="late">S₂</text>
+<text x="446" y="372" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">D</text>
+<path d="M420 150 L356 150" stroke="#1A2233" stroke-width="2" marker-end="url(#m11k)"/>
+<circle cx="292" cy="237" r="7" fill="#1A2233"/>
+<text x="282" y="273" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">A</text>
+<circle cx="253" cy="201" r="7" fill="#C62F2F" class="late"/>
+<text x="243" y="179" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">B</text>
+<text x="60" y="247" fill="#1A2233" font-size="28" font-weight="600" text-anchor="end">r₁</text>
+<text x="60" y="211" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="end">r₂</text>
+</svg></div><p class="cap2">국민저축↓ → r↑, I↓</p></div><div class="col center" style="gap:8px;width:580px;"><p class="cap">투자세액공제 → <span class='red'>수요 I + NCO 오른쪽</span></p><div class="g" style="width:580px;height:460px;"><svg width="580" height="460" viewBox="0 0 580 460" font-family="Noto Sans KR, sans-serif" aria-label="투자세액공제로 대부자금 수요가 오른쪽으로 이동, r 상승"><defs><marker id="m12k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker><marker id="m12r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V390 H560" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M130 380 L470 80" stroke="#1A2233" stroke-width="3"/>
+<path d="M130 90 L440 370" stroke="#123F7A" stroke-width="3"/>
+<path d="M70 237 H292 " fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M70 201 H333 " fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<g><animateTransform attributeName="transform" type="translate" from="-80 0" to="0 0" dur="1.2s"/><path d="M210 90 L520 370" stroke="#C62F2F" stroke-width="3"/></g>
+<text x="82" y="34" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">r</text>
+<text x="546" y="424" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">LF</text>
+<text x="476" y="84" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">S</text>
+<text x="446" y="372" fill="#123F7A" font-size="28" font-weight="600" text-anchor="start">D₁</text>
+<text x="526" y="372" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">D₂</text>
+<path d="M390 320 L454 320" stroke="#1A2233" stroke-width="2" marker-end="url(#m12k)"/>
+<circle cx="292" cy="237" r="7" fill="#1A2233"/>
+<text x="256" y="245" fill="#1A2233" font-size="28" font-weight="600" text-anchor="start">A</text>
+<circle cx="333" cy="201" r="7" fill="#C62F2F" class="late"/>
+<text x="323" y="179" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="start" class="late">B</text>
+<text x="60" y="247" fill="#1A2233" font-size="28" font-weight="600" text-anchor="end">r₁</text>
+<text x="60" y="211" fill="#C62F2F" font-size="28" font-weight="600" text-anchor="end">r₂</text>
+</svg></div><p class="cap2">투자 수요↑ → r↑, I↑</p></div><div class="col grow" style="gap:14px;padding-top:40px;"><table class="tb"><tr><th></th><th>r</th><th>I</th><th>NCO</th><th>E</th><th>NX</th></tr><tr><td>재정적자</td><td>↑</td><td>↓</td><td>↓</td><td>↑</td><td>↓</td></tr><tr><td>투자공제</td><td>↑</td><td>↑</td><td>↓</td><td>↑</td><td>↓</td></tr><tr><td>관세</td><td>–</td><td>–</td><td>–</td><td>↑</td><td>–</td></tr><tr><td>자본도피</td><td>↑</td><td>↓</td><td>↑</td><td>↓</td><td>↑</td></tr></table></div></div><div class="key" style="margin-top:20px;"><p class="h">장기에 순수출을 늘리는 것</p><p class="t">NX = NCO = S − I. <b>재정적자 축소</b>(S↑)는 NX를 늘리지만, 관세는 NX를 바꾸지 못하고 투자공제는 오히려 NX를 줄인다.</p></div>
+</section></template>
+<template data-id="final"><section id="final">
+<p class="tag">EXAM 3 · 정리</p>
+<h2>시험 전 확인할 것</h2>
+<div class="row" style="gap:48px;">
+<div class="col grow" style="gap:12px;"><p class="eyebrow">CH35</p>
+<div class="step"><p class="n">1</p><p class="t">세로축이 P인지 π인지</p></div>
+<div class="step"><p class="n">2</p><p class="t">수요 충격은 곡선 위, 공급 충격·πᵉ는 SRPC 이동, u*는 LRPC 이동</p></div>
+<div class="step"><p class="n">3</p><p class="t">공급 충격 뒤 정책은 충격 직후와 비교하는지 충격 전과 비교하는지</p></div>
+<div class="step"><p class="n">4</p><p class="t">희생률 × 낮춘 폭(%p)</p></div>
+</div>
+<div class="col grow" style="gap:12px;"><p class="eyebrow">CH31</p>
+<div class="step"><p class="n">1</p><p class="t">원/달러 숫자↑ = 원화 절하</p></div>
+<div class="step"><p class="n">2</p><p class="t">자산이면 NCO, 재화·서비스면 NX</p></div>
+<div class="step"><p class="n">3</p><p class="t">S = I + NCO에서 NCO 부호</p></div>
+<div class="step"><p class="n">4</p><p class="t">PPP 환율 = 외국 가격 ÷ 미국 가격</p></div>
+</div>
+<div class="col grow" style="gap:12px;"><p class="eyebrow">CH32</p>
+<div class="step"><p class="n">1</p><p class="t">r 변화는 NCO 곡선 위 이동</p></div>
+<div class="step"><p class="n">2</p><p class="t">재정적자는 S, 투자공제는 수요 쪽</p></div>
+<div class="step"><p class="n">3</p><p class="t">관세·선호 변화는 E만 올리고 NX 불변</p></div>
+<div class="step"><p class="n">4</p><p class="t">자본도피: r↑, 통화 절하, NX↑</p></div>
+</div>
+</div>
+<p class="note" style="margin-top:40px;">연습 문제(클릭해 정답 확인): https://peripheral7.github.io/econ2/exam3/tricky-e782abad.html</p>
+</section></template>
+<script>
+(function(){
+var T=[].slice.call(document.querySelectorAll('template[data-id]'));
+var stage=document.getElementById('stage'),bar=document.getElementById('bar'),pg=document.getElementById('pg');
+var cur=-1,frags=[],fi=0;
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+')';}
+function show(i,allShown){
+  i=Math.max(0,Math.min(T.length-1,i));
+  stage.innerHTML='';stage.style.counterReset='page '+i;
+  stage.appendChild(document.importNode(T[i].content,true));
+  frags=[].slice.call(stage.querySelectorAll('.fragment'));fi=0;
+  if(allShown){frags.forEach(function(f){f.classList.add('visible');});fi=frags.length;}
+  cur=i;pg.textContent=(i+1)+' / '+T.length;bar.style.width=((i+1)/T.length*100)+'%';
+  history.replaceState(null,'','#'+(i+1));
+}
+function next(){if(fi<frags.length){frags[fi++].classList.add('visible');}else if(cur<T.length-1)show(cur+1);}
+function prev(){if(fi>0){frags[--fi].classList.remove('visible');}else if(cur>0)show(cur-1,true);}
+addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'||k==='ArrowDown'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'||k==='ArrowUp'){e.preventDefault();prev();}
+  else if(k==='Home')show(0);else if(k==='End')show(T.length-1,true);
+  else if(k==='f'||k==='F')fsT();
+});
+document.getElementById('vp').addEventListener('click',function(e){(e.clientX<innerWidth*0.3)?prev():next();});
+document.getElementById('pv').onclick=prev;document.getElementById('nx').onclick=next;
+function fsT(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+document.getElementById('fs').onclick=fsT;
+var tx=null;addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50){d<0?next():prev();}});
+addEventListener('resize',fit);fit();
+var h=parseInt(location.hash.slice(1),10);show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
