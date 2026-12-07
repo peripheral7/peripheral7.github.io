@@ -20,12 +20,12 @@ const PAGES = {
 };
 const chapterOf = qid => { const k = qid.split('-')[0]; for (const P of Object.values(PAGES)) if (P.ch[k]) return P.ch[k]; return ''; };
 const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS = 2000;
-// 하루 한도. 개인 = 브라우저(페이지가 만든 임의 id) 기준 — 학교·기숙사 와이파이처럼 여럿이 한 IP 를 써도 각자 센다.
-// 같은 IP(네트워크) 한도는 남용 상한으로만 둔다. vars BOOST_UNTIL 전까지는 늘린 한도(시험 전 기간).
-// 학교 와이파이는 학생 여럿이 한 IP 를 쓰므로 네트워크 상한은 넉넉히(사실상 전체 한도 가까이). 개인 구분은 서버가 서명해 준 브라우저 id 로.
-// newId = 한 네트워크에서 하루에 새로 받을 수 있는 브라우저 id 수(저장소를 지워 한도를 되살리는 것을 막는 상한)
-const LIM_NORMAL = { me: 40, net: 500, all: 600, newId: 300 }, LIM_BOOST = { me: 60, net: 1200, all: 1500, newId: 600 };
-const lim = env => { const t = Date.parse(env.BOOST_UNTIL || ''); return t && Date.now() < t ? LIM_BOOST : LIM_NORMAL; };
+// 한도 = 전체 기간 누적(하루마다 초기화하지 않음, 12-07 사용자 지정; 그 전 날짜별 사용량도 합산해 옮김).
+// 개인 = 서버가 서명해 준 브라우저 id 기준 — 학교·기숙사 와이파이처럼 여럿이 한 IP 를 써도 각자 센다.
+// 같은 IP(네트워크) 한도는 남용 상한으로만 둔다(학교 와이파이는 학생 여럿이 한 IP 를 쓰므로 넉넉히).
+// newId = 한 네트워크에서 하루에 새로 받을 수 있는 브라우저 id 수(저장소를 지워 한도를 되살리는 것을 막는 상한, 이것만 하루 단위)
+const LIM = { me: 60, net: 1200, all: 1500, newId: 600 };
+const lim = () => LIM;
 // 답변 길이(페이지의 짧게/자세히): 노트(캐시) 뒤에 붙는 짧은 지시. 기본은 짧게.
 const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
 const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
@@ -167,7 +167,12 @@ const rollup = env => env.DB.prepare(`INSERT INTO daily (d, total, users, nets)
 const sweep = async env => {
   try { await rollup(env); } catch (e) { console.error('rollup', e.message); return; }
   const old = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
-  return env.DB.prepare("DELETE FROM quota WHERE substr(k, instr(k, ':') + 1, 10) < ?1").bind(old).run().catch(e => console.error('sweep', e.message)); };
+  // 누적 한도 기록(tall:·tid:·tip:)은 날짜가 없어 여기서 지우지 않는다 — 질문 기간(PASS_UNTIL)이 끝나면 브라우저·네트워크 해시 기록만 지운다.
+  const ended = Date.parse(env.PASS_UNTIL || '') < Date.now();
+  return env.DB.batch([
+    env.DB.prepare("DELETE FROM quota WHERE k NOT LIKE 't%' AND substr(k, instr(k, ':') + 1, 10) < ?1").bind(old),
+    ...(ended ? [env.DB.prepare("DELETE FROM quota WHERE k LIKE 'tid:%' OR k LIKE 'tip:%'")] : []),
+  ]).catch(e => console.error('sweep', e.message)); };
 let hmacKey = null;
 async function sign(env, qid, text) {
   hmacKey ??= await crypto.subtle.importKey('raw', enc.encode('econ-ask-sig:' + env.BAZE_API_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -227,19 +232,21 @@ function signStream(env, qid, body) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 // who = { me: 브라우저 id 해시, net: IP 해시 }. 응답의 quota.ip 는 '나'(브라우저) 한도 — 페이지가 이 이름으로 읽는다.
+// 한도는 누적 키(tall:·tid:·tip:)로 센다. 날짜별 키(all:·id:·ip:)도 함께 올려 날짜별 통계(rollup)에 쓴다.
+const tkeys = who => ['tall:', 'tid:' + who.me, 'tip:' + who.net];
 const qkeys = (d, who) => ['all:' + d, 'id:' + d + ':' + who.me, 'ip:' + d + ':' + who.net];
 async function usage(env, who) {
-  const d = today(), [ka, km, kn] = qkeys(d, who), L = lim(env);
+  const [ka, km, kn] = tkeys(who), L = lim(env);
   const rows = (await env.DB.prepare('SELECT k, n FROM quota WHERE k IN (?1, ?2, ?3)').bind(ka, km, kn).all()).results || [];
   const get = k => rows.find(r => r.k === k)?.n || 0;
   return { ip: { used: get(km), limit: L.me }, net: { used: get(kn), limit: L.net }, all: { used: get(ka), limit: L.all } };
 }
 async function refund(env, who) {
-  await env.DB.batch(qkeys(today(), who).map(k => env.DB.prepare('UPDATE quota SET n = MAX(n - 1, 0) WHERE k = ?1').bind(k)));
+  await env.DB.batch([...tkeys(who), ...qkeys(today(), who)].map(k => env.DB.prepare('UPDATE quota SET n = MAX(n - 1, 0) WHERE k = ?1').bind(k)));
 }
 async function bump(env, who) {
   const up = k => env.DB.prepare('INSERT INTO quota (k, n) VALUES (?1, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(k).first('n');
-  const [all, me, net] = await Promise.all(qkeys(today(), who).map(up)), L = lim(env);
+  const [all, me, net] = await Promise.all([...tkeys(who), ...qkeys(today(), who)].map(up)), L = lim(env);
   return { ip: { used: me, limit: L.me }, net: { used: net, limit: L.net }, all: { used: all, limit: L.all } };
 }
 
@@ -409,9 +416,9 @@ export default {
     if (!model) return json({ error: 'The AI gateway is not accepting the shared key right now (status ' + (modelErr || 'unknown') + '). Please tell the site owner.', code: 'gateway' }, 502, origin);
     if (Math.random() < 0.01) ec.waitUntil(sweep(env));
     const over = q => q.all.used > q.all.limit ? 'all' : q.net.used > q.net.limit ? 'net' : q.ip.used > q.ip.limit ? 'ip' : '';
-    const MSG = { all: 'The shared daily limit for everyone has been reached. It resets at 09:00 KST.',
-      net: 'Your network (the same Wi-Fi or connection) has used its daily limit. It resets at 09:00 KST.',
-      ip: 'You have used all your questions for today. It resets at 09:00 KST.' };
+    const MSG = { all: 'The shared limit for everyone has been reached for this question period.',
+      net: 'Your network (the same Wi-Fi or connection) has used its limit for this question period.',
+      ip: 'You have used all your questions for this question period.' };
     who = await admit(env, who);
     const pre = await usage(env, who);
     const full = pre.all.used >= pre.all.limit ? 'all' : pre.net.used >= pre.net.limit ? 'net' : pre.ip.used >= pre.ip.limit ? 'ip' : '';

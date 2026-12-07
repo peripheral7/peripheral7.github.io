@@ -12,7 +12,7 @@
   // 모델: claude(기본) / gpt — 공용 키로 물을 때만(내 키는 Claude)
   const prov = () => localStorage.getItem(K_PROV) === 'gpt' ? 'gpt' : 'claude';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207v';
+  const V = '20261207w';
   const EX = window.ASK_EX || {};
   // 어느 페이지의 문항인지(서버가 그 페이지의 문항·노트를 읽는다). 기본은 이 폴더의 Exam 3 해설, /study/final/ 은 data-page="final"
   const PAGE = document.currentScript?.dataset.page || 'exam3';
@@ -25,7 +25,7 @@
     ? 'You are a tutor for Kyung Hee University finance courses (Business Finance, Investment Analysis). Explain the question from the answer key the student pastes, using the course conventions in it. Start with the conclusion in bold, then the reason. Write formulas with ^ and _ (braces for more than one character). Be concise and do not repeat yourself.'
     : 'You are a tutor for an introductory macroeconomics course (Mankiw, Principles: Ch31 open-economy basics, Ch32 open-economy theory, Ch35 the inflation-unemployment trade-off). Explain the question from the answer key the student pastes. Start with the conclusion in bold, then the causal chain. Be concise and do not repeat yourself.';
   let shared = null;
-  // 브라우저 id: 서버가 만들어 서명해 준 값을 받아 둔다(개인 하루 한도를 IP 대신 이걸로 센다 — 학교 와이파이처럼 여럿이 한 IP 를 써도 각자). 개인 정보는 담지 않는다.
+  // 브라우저 id: 서버가 만들어 서명해 준 값을 받아 둔다(개인 한도를 IP 대신 이걸로 센다 — 학교 와이파이처럼 여럿이 한 IP 를 써도 각자). 개인 정보는 담지 않는다.
   const K_CID = 'econ2.exam3.cid';
   const cid = () => localStorage.getItem(K_CID) || '';
   const getShared = async () => shared ?? (shared = await fetch(PROXY + '/status?cid=' + encodeURIComponent(cid())).then(r => r.json()).then(j => { if (j.cid) localStorage.setItem(K_CID, j.cid); return j; }).catch(() => ({ ready: false })));
@@ -209,7 +209,7 @@
   const BG = $('div', 'askp-bg');   // 모바일 시트 뒤를 덮는 흰 판
   P.hidden = true;
   P.setAttribute('aria-label', L('Ask about a question', '문항 질문'));
-  P.innerHTML = `<div class="askp-grab" aria-hidden="true"></div><div class="askp-top"><p class="askp-q"></p><span class="askp-info"><button type="button" class="askp-i" aria-label="${L('Privacy', '개인정보 안내')}" aria-describedby="askp-itip" aria-expanded="false">?</button><span class="askp-itip" id="askp-itip" role="tooltip">${L('<b>We collect no personal information.</b><ul><li>No name, email or sign-in.</li><li>Your question is sent to the AI model only to write the answer; we do not store it.</li><li>The conversation is saved only in this browser.</li><li>For daily limits and usage counts we use a random browser number and a scrambled (hashed) network address, deleted after 2 days.</li><li>We keep only counts: questions per item, per subject and per hour.</li></ul>', '<b>개인정보는 수집하지 않습니다.</b><ul><li>이름·이메일·로그인이 없습니다.</li><li>질문은 답을 만들 때만 AI 모델로 보내고 저장하지 않습니다.</li><li>대화 기록은 이 브라우저에만 남습니다.</li><li>하루 한도와 이용 횟수를 세려고 임의 브라우저 번호와 알아볼 수 없게 바꾼(해시) 네트워크 주소만 쓰고, 이틀 뒤 지웁니다.</li><li>남기는 것은 문항별·과목별·시간대별 질문 횟수뿐입니다.</li></ul>')}</span></span><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
+  P.innerHTML = `<div class="askp-grab" aria-hidden="true"></div><div class="askp-top"><p class="askp-q"></p><span class="askp-info"><button type="button" class="askp-i" aria-label="${L('Privacy', '개인정보 안내')}" aria-describedby="askp-itip" aria-expanded="false">?</button><span class="askp-itip" id="askp-itip" role="tooltip">${L('<b>We collect no personal information.</b><ul><li>No name, email or sign-in.</li><li>Your question is sent to the AI model only to write the answer; we do not store it.</li><li>The conversation is saved only in this browser.</li><li>For limits and usage counts we use a random browser number and a scrambled (hashed) network address. Daily counts are deleted after 2 days; the running total is deleted when the question period ends.</li><li>We keep only counts: questions per item, per subject and per hour.</li></ul>', '<b>개인정보는 수집하지 않습니다.</b><ul><li>이름·이메일·로그인이 없습니다.</li><li>질문은 답을 만들 때만 AI 모델로 보내고 저장하지 않습니다.</li><li>대화 기록은 이 브라우저에만 남습니다.</li><li>한도와 이용 횟수를 세려고 임의 브라우저 번호와 알아볼 수 없게 바꾼(해시) 네트워크 주소만 씁니다. 날짜별 횟수는 이틀 뒤, 누적 횟수는 질문 기간이 끝나면 지웁니다.</li><li>남기는 것은 문항별·과목별·시간대별 질문 횟수뿐입니다.</li></ul>')}</span></span><button type="button" class="askp-x" aria-label="${L('Close', '닫기')}">×</button></div>
     <div class="askp-sub"><span class="askp-m"></span><span class="askp-ctl"><button type="button" class="askp-set askp-ic" aria-label="${L('Settings', '설정')}" title="${L('Settings', '설정')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button><button type="button" class="askp-clr askp-ic" aria-label="${L('Clear this conversation', '이 대화 지우기')}" title="${L('Clear this conversation', '이 대화 지우기')}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></span></div>
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
@@ -237,23 +237,26 @@
     syncLock();
     ta.focus();
   };
-  let art = null, msgs = [], busy = false, ctrl = null, quota = null;
+  let art = null, msgs = [], busy = false, ctrl = null, quota = null, until = '';
 
+  // 한도는 하루가 아니라 질문 기간 전체 누적(서버 passUntil 까지). END = 마지막 날(한국 시각) 문구.
+  const END = () => { const t = Date.parse(until); if (!t) return ''; const d = new Date(t - 1 + 9 * 36e5); return KO ? `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일까지` : 'through ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+  const PERIOD = () => END() ? (KO ? ` 질문 기간(${END()}) 동안 초기화되지 않습니다.` : ` It does not reset during the question period (${END()}).`) : (KO ? ' 질문 기간 동안 초기화되지 않습니다.' : ' It does not reset during the question period.');
   const left = q => q ? Math.max(0, q.limit - q.used) : null;
-  const IP_TXT = () => quota ? quota.ip.used + '/' + quota.ip.limit + L(' used by you today', ' 오늘 내가 사용') : L('your daily limit', '개인 하루 한도');
-  const ALL_TXT = () => quota ? quota.all.used + '/' + quota.all.limit + L(' used by all visitors today', ' 오늘 전체 사용') : L("everyone's daily limit", '전체 하루 한도');
+  const IP_TXT = () => quota ? quota.ip.used + '/' + quota.ip.limit + L(' used by you', ' 내가 사용') : L('your limit', '개인 한도');
+  const ALL_TXT = () => quota ? quota.all.used + '/' + quota.all.limit + L(' used by all visitors', ' 전체 사용') : L("everyone's limit", '전체 한도');
   function syncQuota() {
     const netFull = !!quota?.net && left(quota.net) === 0;
     const blocked = !own() && quota && (left(quota.ip) === 0 || left(quota.all) === 0 || netFull);
     limEl.hidden = !blocked;
     if (blocked && netFull && left(quota.all) > 0 && left(quota.ip) > 0) limEl.innerHTML = KO
-      ? `<b>한도 도달: 같은 네트워크 하루 한도.</b> 지금 쓰는 와이파이·인터넷 연결에서 오늘 ${quota.net.limit}회를 다 썼습니다(여러 사람이 같은 연결을 쓰면 함께 셉니다). 다른 연결(휴대폰 데이터 등)에서는 질문할 수 있습니다. 오전 9시(KST)에 초기화됩니다. <a href="#" class="askp-limset">설정</a>에서 개인 BAZE 키로도 계속 질문할 수 있습니다.`
-      : `<b>Limit reached: this network's daily limit.</b> Your Wi-Fi or connection has used today's ${quota.net.limit} questions (people on the same connection share it). You can still ask from another connection such as mobile data. It resets at 09:00 KST. You can also ask with your own BAZE key in <a href="#" class="askp-limset">Settings</a>.`;
+      ? `<b>한도 도달: 같은 네트워크 한도.</b> 지금 쓰는 와이파이·인터넷 연결에서 ${quota.net.limit}회를 다 썼습니다(여러 사람이 같은 연결을 쓰면 함께 셉니다). 다른 연결(휴대폰 데이터 등)에서는 질문할 수 있습니다.${PERIOD()} <a href="#" class="askp-limset">설정</a>에서 개인 BAZE 키로도 계속 질문할 수 있습니다.`
+      : `<b>Limit reached: this network's limit.</b> Your Wi-Fi or connection has used all ${quota.net.limit} questions (people on the same connection share it). You can still ask from another connection such as mobile data.${PERIOD()} You can also ask with your own BAZE key in <a href="#" class="askp-limset">Settings</a>.`;
     else if (blocked) limEl.innerHTML = KO ? (left(quota.all) === 0
-      ? `<b>한도 도달: 전체 하루 한도.</b> 오늘 모든 방문자가 함께 쓰는 ${quota.all.limit}회를 다 써서 초기화 전까지 아무도 질문할 수 없습니다. 내 사용: ${quota.ip.used}/${quota.ip.limit}.`
-      : `<b>한도 도달: 개인 하루 한도.</b> 오늘 내 질문 ${quota.ip.limit}회를 다 썼습니다. 다른 사람은 아직 질문할 수 있습니다(전체 ${left(quota.all)}회 남음).`) + ' 두 한도 모두 오전 9시(KST)에 초기화됩니다. <a href="#" class="askp-limset">설정</a>에서 개인 BAZE 키로는 계속 질문할 수 있습니다.' : (left(quota.all) === 0
-      ? `<b>Limit reached: everyone's daily total.</b> All visitors together have used today's ${quota.all.limit} questions, so no one can ask until the reset. Your own count: ${quota.ip.used}/${quota.ip.limit}.`
-      : `<b>Limit reached: your personal daily limit.</b> You have used all ${quota.ip.limit} of your questions today. Others can still ask (${left(quota.all)} left for everyone).`) + ' Both reset at 09:00 KST. You can still ask with your own BAZE key in <a href="#" class="askp-limset">Settings</a>.';
+      ? `<b>한도 도달: 전체 한도.</b> 모든 방문자가 함께 쓰는 ${quota.all.limit}회를 다 써서 더는 공용으로 질문할 수 없습니다. 내 사용: ${quota.ip.used}/${quota.ip.limit}.`
+      : `<b>한도 도달: 개인 한도.</b> 내 질문 ${quota.ip.limit}회를 다 썼습니다. 다른 사람은 아직 질문할 수 있습니다(전체 ${left(quota.all)}회 남음).`) + PERIOD() + ' <a href="#" class="askp-limset">설정</a>에서 개인 BAZE 키로는 계속 질문할 수 있습니다.' : (left(quota.all) === 0
+      ? `<b>Limit reached: everyone's total.</b> All visitors together have used all ${quota.all.limit} shared questions, so no one can ask with the shared key. Your own count: ${quota.ip.used}/${quota.ip.limit}.`
+      : `<b>Limit reached: your personal limit.</b> You have used all ${quota.ip.limit} of your questions. Others can still ask (${left(quota.all)} left for everyone).`) + PERIOD() + ' You can still ask with your own BAZE key in <a href="#" class="askp-limset">Settings</a>.';
     limEl.querySelector('.askp-limset')?.addEventListener('click', e => { e.preventDefault(); settings(); });
     if (!busy) go.disabled = !!blocked;
     return blocked;
@@ -262,6 +265,7 @@
     if (own()) { mEl.textContent = L('Your key · ', '내 키 · ') + model().replace(/^claude-/, ''); limEl.hidden = true; if (!busy) go.disabled = false; return; }
     const s = await getShared();
     if (s.quota && !quota) quota = s.quota;
+    if (s.passUntil) until = s.passUntil;
     if (!s.ready) { mEl.textContent = L('Shared key not set up yet', '공용 키가 아직 설정되지 않았습니다'); syncQuota(); return; }
     if (s.offline) { mEl.textContent = L('Question server is offline right now', '지금은 질문 서버가 꺼져 있습니다'); syncQuota(); return; }
     if (s.passExpired) { mEl.textContent = L('The passcode period has ended', '암호 사용 기간이 끝났습니다'); syncQuota(); return; }
@@ -271,9 +275,9 @@
     if (quota) {
       // 내 몫은 고리(쓴 만큼 참, 남은 10% 미만이면 붉게)와 숫자로, 전체 사용량은 그 옆에 숫자로 바로 보인다.
       const q = quota.ip, n = left(q), f = Math.min(1, q.used / q.limit), low = n < q.limit * 0.1, C = 2 * Math.PI * 5.5, who = L('You', '나');
-      const tip = KO ? `${who}: 오늘 ${q.used}/${q.limit}회 사용 · ${n}회 남음` : `${who}: ${q.used}/${q.limit} used today · ${n} left`;
+      const tip = KO ? `${who}: ${q.used}/${q.limit}회 사용 · ${n}회 남음(기간 전체)` : `${who}: ${q.used}/${q.limit} used · ${n} left (whole period)`;
       const extra = `<span class="askp-ring${low ? ' low' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}">${who}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/>${f > 0 ? `<circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}"/>` : ''}</svg>${q.used}/${q.limit}</span>`;   // 0 이면 둥근 선 끝 점도 안 보이게
-      const a = quota.all, fa = Math.min(1, a.used / a.limit), atip = KO ? `전체: 오늘 모든 방문자가 ${a.used}/${a.limit}회 사용` : `Everyone: ${a.used}/${a.limit} used today by all visitors`;
+      const a = quota.all, fa = Math.min(1, a.used / a.limit), atip = KO ? `전체: 모든 방문자가 ${a.used}/${a.limit}회 사용(기간 전체)` : `Everyone: ${a.used}/${a.limit} used by all visitors (whole period)`;
       t += extra + `<span class="askp-ring askp-all${left(a) < a.limit * 0.1 ? ' low' : ''}" tabindex="0" data-tip="${atip}" aria-label="${atip}">${L('All', '전체')}<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/>${fa > 0 ? `<circle class="arc" cx="7" cy="7" r="5.5" stroke-dasharray="${(fa * C).toFixed(2)} ${C.toFixed(2)}"/>` : ''}</svg>${a.used}/${a.limit}</span>`;
     }
     mEl.innerHTML = t;
@@ -492,10 +496,10 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   const dots = '<p class="ask-wait"><span class="askdots"><i></i><i></i><i></i></span></p>';
   function explain(err) {
     if (err.name === 'AbortError') return '';
-    if (err.code === 'ip') return L('Limit reached: your personal daily limit (', '한도 도달: 개인 하루 한도(') + IP_TXT() + L('). It resets at 09:00 KST.', '). 오전 9시(KST)에 초기화됩니다.');
-    if (err.code === 'net') return L("Limit reached: this network's daily limit (people on the same Wi-Fi share it). Try another connection such as mobile data; it resets at 09:00 KST.", '한도 도달: 같은 네트워크 하루 한도(같은 와이파이를 쓰는 사람들이 함께 셉니다). 휴대폰 데이터 등 다른 연결로는 질문할 수 있고, 오전 9시(KST)에 초기화됩니다.');
-    if (err.code === 'all') return L("Limit reached: everyone's daily total (", '한도 도달: 전체 하루 한도(') + ALL_TXT() + L('). It resets at 09:00 KST.', '). 오전 9시(KST)에 초기화됩니다.');
-    if (err.code === 'minute') return L('Limit reached: per-minute limit. Each person can send up to 8 questions a minute. Wait a moment, then press Send again. Your daily count is not affected.', '한도 도달: 분당 한도. 한 사람당 1분에 8번까지 보낼 수 있습니다. 잠시 뒤 다시 보내기를 누르세요. 하루 횟수는 줄지 않습니다.');
+    if (err.code === 'ip') return L('Limit reached: your personal limit (', '한도 도달: 개인 한도(') + IP_TXT() + ').' + PERIOD();
+    if (err.code === 'net') return L("Limit reached: this network's limit (people on the same Wi-Fi share it). Try another connection such as mobile data.", '한도 도달: 같은 네트워크 한도(같은 와이파이를 쓰는 사람들이 함께 셉니다). 휴대폰 데이터 등 다른 연결로는 질문할 수 있습니다.') + PERIOD();
+    if (err.code === 'all') return L("Limit reached: everyone's total (", '한도 도달: 전체 한도(') + ALL_TXT() + ').' + PERIOD();
+    if (err.code === 'minute') return L('Limit reached: per-minute limit. Each person can send up to 8 questions a minute. Wait a moment, then press Send again. Your remaining count is not affected.', '한도 도달: 분당 한도. 한 사람당 1분에 8번까지 보낼 수 있습니다. 잠시 뒤 다시 보내기를 누르세요. 남은 횟수는 줄지 않습니다.');
     if (err.code === 'sig') return err.message;
     if (KO && err.code === 'pass') return '암호가 맞지 않습니다. 확인하고 Enter 를 다시 누르세요.';
     if (KO && err.code === 'pass_expired') return '이 암호는 기간이 끝났습니다. 사이트 운영자에게 새 암호를 물어보세요.';
