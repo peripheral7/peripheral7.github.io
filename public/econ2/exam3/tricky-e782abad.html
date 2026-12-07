@@ -43,13 +43,20 @@ h2{font-size:1.25rem;color:var(--navy);margin:44px 0 0;padding-bottom:8px;border
 .ex th{font-weight:500;color:var(--sub);border-bottom:1px solid var(--line)}
 .reset{margin-top:28px;font:inherit;background:#fff;border:1px solid var(--navy);color:var(--navy);padding:6px 14px;border-radius:0;cursor:pointer}
 footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--sub)}
-@media print{nav.toc,.qbtns,.reset{display:none}.ex{display:block!important}.q{break-inside:avoid}}
+@page{size:A4;margin:14mm 15mm}
+@media print{nav.toc,.qbtns,.reset{display:none}.ex{display:block!important}
+body{font-size:9.5pt;line-height:1.5}.wrap{max-width:none;padding:0}h1{font-size:16pt}.lead .sl{display:none}.opts button{display:flex}.opts button .k{flex:none}
+h2{font-size:12pt;margin:14px 0 0;padding-bottom:4px;break-after:avoid}
+.q{padding:9px 0;break-inside:avoid}.q .stem{margin:3px 0 5px}
+.opts{grid-template-columns:1fr 1fr;gap:1px 18px}.opts button{border:none;padding:1px 0;background:none!important}
+.opts button.right{font-weight:700;color:var(--ok)}.opts button.wrong{color:inherit}
+.ex{margin-top:5px;padding-left:10px}.ex ol{margin:2px 0 4px}.ex li{margin:0}.ex .t{margin:3px 0 0}footer{margin-top:16px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Exam 3 헷갈리는 문제</h1>
-<p class="lead">Ch35 인플레이션과 실업 · Ch31 개방경제 기본 개념 · Ch32 개방경제 이론 · <a href="/slides/econ2-exam3-confusing-6536f7af/" style="color:#123F7A;">슬라이드로 보기</a></p>
+<p class="lead">Ch35 인플레이션과 실업 · Ch31 개방경제 기본 개념 · Ch32 개방경제 이론<span class="sl"> · <a href="/slides/econ2-exam3-confusing-6536f7af/" style="color:#123F7A;">슬라이드로 보기</a></span></p>
 <nav class="toc"><a href="#ch35">Ch35</a><a href="#ch31">Ch31</a><a href="#ch32">Ch32</a><span class="score" id="score"></span><button type="button" class="navreset resetall">전체 초기화</button></nav>
 <div id="list"></div>
 <button type="button" class="reset resetall">전체 초기화</button>
