@@ -27,8 +27,10 @@ h2{font-size:1.25rem;color:var(--navy);margin:44px 0 0;padding-bottom:8px;border
 .opts button .k{display:inline-block;width:1.6em;color:var(--sub)}
 .opts button.right{border-color:var(--ok);background:var(--okbg)}
 .opts button.wrong{border-color:var(--bad);background:var(--badbg)}
-.opts button:disabled{cursor:default}
-.show{margin-top:10px;font:inherit;font-size:.85rem;background:none;border:none;color:var(--navy);padding:0;cursor:pointer;text-decoration:underline}
+.qbtns{display:flex;gap:18px}
+.navreset{font:inherit;font-size:.85rem;background:none;border:none;color:var(--navy);padding:0;cursor:pointer;text-decoration:underline;margin-left:12px}
+.q:not(.open) .redo{display:none}
+.show,.redo{margin-top:10px;font:inherit;font-size:.85rem;background:none;border:none;color:var(--navy);padding:0;cursor:pointer;text-decoration:underline}
 .ex{display:none;margin-top:12px;padding-left:14px;border-left:2px solid var(--navy)}
 .q.open .ex{display:block}
 .ex .a{font-weight:700;margin:0 0 4px}
@@ -41,16 +43,16 @@ h2{font-size:1.25rem;color:var(--navy);margin:44px 0 0;padding-bottom:8px;border
 .ex th{font-weight:500;color:var(--sub);border-bottom:1px solid var(--line)}
 .reset{margin-top:28px;font:inherit;background:#fff;border:1px solid var(--navy);color:var(--navy);padding:6px 14px;border-radius:0;cursor:pointer}
 footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--sub)}
-@media print{nav.toc,.show,.reset{display:none}.ex{display:block!important}.q{break-inside:avoid}}
+@media print{nav.toc,.qbtns,.reset{display:none}.ex{display:block!important}.q{break-inside:avoid}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Exam 3 헷갈리는 문제</h1>
 <p class="lead">Ch35 인플레이션과 실업 · Ch31 개방경제 기본 개념 · Ch32 개방경제 이론 · <a href="/slides/econ2-exam3-confusing-6536f7af/" style="color:#123F7A;">슬라이드로 보기</a></p>
-<nav class="toc"><a href="#ch35">Ch35</a><a href="#ch31">Ch31</a><a href="#ch32">Ch32</a><span class="score" id="score"></span></nav>
+<nav class="toc"><a href="#ch35">Ch35</a><a href="#ch31">Ch31</a><a href="#ch32">Ch32</a><span class="score" id="score"></span><button type="button" class="navreset resetall">전체 초기화</button></nav>
 <div id="list"></div>
-<button type="button" class="reset" id="reset">처음부터 다시 풀기</button>
+<button type="button" class="reset resetall">전체 초기화</button>
 <footer>경희대학교 Intro to Economics II 강의 슬라이드를 바탕으로 만든 비공식 학습 자료입니다. 문의: mooncg0916@khu.ac.kr</footer>
 </div>
 <script>
@@ -146,31 +148,41 @@ const Q = [
  trap:"외환시장에서 공급 곡선은 NCO, 수요 곡선은 NX입니다. 관세는 NCO를 바꾸지 않으므로 공급은 움직이지 않습니다."}
 ];
 const list = document.getElementById("list"), score = document.getElementById("score");
-let done = 0, right = 0, n = 0, cur = "";
+const picks = [], clears = [];
+let n = 0, cur = "";
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 Q.forEach((q, i) => {
   if (q.ch !== cur){ cur = q.ch; list.insertAdjacentHTML("beforeend", `<h2 id="${cur}">${SEC[cur]}</h2>`); }
-  n++;
+  n++; picks.push(null);
   const d = document.createElement("div"); d.className = "q";
   d.innerHTML = `<div><span class="num">${n}.</span><span class="tag">${esc(q.tag)}</span></div>
   <p class="stem">${esc(q.stem)}</p>
   <ol class="opts">${q.opts.map((o,j)=>`<li><button type="button" data-j="${j}"><span class="k">${"abcd"[j]}.</span>${esc(o)}</button></li>`).join("")}</ol>
-  <button type="button" class="show">정답 보기</button>
+  <div class="qbtns"><button type="button" class="show">정답 보기</button><button type="button" class="redo">다시 풀기</button></div>
   <div class="ex"><p class="a">정답: ${"abcd"[q.a]}</p><ol>${q.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ol><p class="t"><b>자주 틀리는 부분</b> · ${esc(q.trap)}</p></div>`;
   const btns = d.querySelectorAll(".opts button");
-  const reveal = pick => {
-    if (d.classList.contains("open")) return;
-    d.classList.add("open"); btns.forEach(b => b.disabled = true);
+  const mark = pick => {
+    btns.forEach(b => b.classList.remove("right", "wrong", "picked"));
+    d.classList.add("open");
     btns[q.a].classList.add("right");
-    if (pick !== null){ done++; if (pick === q.a) right++; else btns[pick].classList.add("wrong"); }
-    upd();
+    if (pick !== null){ btns[pick].classList.add("picked"); if (pick !== q.a) btns[pick].classList.add("wrong"); }
+    picks[i] = pick; upd();
   };
-  btns.forEach(b => b.onclick = () => reveal(+b.dataset.j));
-  d.querySelector(".show").onclick = () => reveal(null);
+  const clear = () => {
+    btns.forEach(b => b.classList.remove("right", "wrong", "picked"));
+    d.classList.remove("open"); picks[i] = null;
+  };
+  clears.push(clear);
+  btns.forEach(b => b.onclick = () => mark(+b.dataset.j));
+  d.querySelector(".show").onclick = () => mark(picks[i]);
+  d.querySelector(".redo").onclick = () => { clear(); upd(); };
   list.appendChild(d);
 });
-function upd(){ score.textContent = done ? `${right} / ${done} 정답 · 전체 ${n}문제` : `전체 ${n}문제`; }
-document.getElementById("reset").onclick = () => location.reload();
+function upd(){
+  const done = picks.filter(p => p !== null).length, right = picks.filter((p, i) => p === Q[i].a).length;
+  score.textContent = done ? `${right} / ${done} 정답 · 전체 ${n}문제` : `전체 ${n}문제`;
+}
+document.querySelectorAll(".resetall").forEach(b => b.onclick = () => { clears.forEach(f => f()); upd(); window.scrollTo(0, 0); });
 upd();
 </script>
 </body>
