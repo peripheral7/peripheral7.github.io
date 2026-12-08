@@ -162,6 +162,14 @@
   const enter = () => { if (root.classList.contains('qz')) $$('.fig[data-v="s"] .gsw button[data-v="g"]').forEach((b) => b.click()); each((u) => refresh(u, true)); };
   document.addEventListener('econ2mode', enter);
   document.addEventListener('click', (e) => { if (e.target.closest('.tabs, .sub')) setTimeout(() => each((u) => refresh(u, false)), 0); });
+  // 퀴즈 모드에서 이미 고른 챕터 탭 · 하위 탭을 다시 누르면 예시 선택을 풀고 처음 화면(초기화 · 첫 문제부터 풀기)으로
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('.tabs button, .sub button');
+    if (!t || !root.classList.contains('qz') || t.getAttribute('aria-selected') !== 'true') return;
+    const sec = t.closest('.ch') || document.getElementById('c' + String(t.getAttribute('data-ch') || '').replace(/^ch/, ''));
+    if (!sec) return;
+    each((u) => { if (u.ch === sec && u.fig.offsetParent !== null) { const b = pressed(u); if (b) b.click(); } });
+  }, true);
   enter();
   fetch('/econ2/graphs/quiz-bank.json?v=20261205a').then((r) => r.json()).then((d) => {
     bank = {}; d.ch.forEach((c) => c.mc.forEach((m) => { bank[m.id] = m; }));
