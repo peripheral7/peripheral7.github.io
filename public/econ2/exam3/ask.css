@@ -123,6 +123,11 @@ p.asks-st{margin:0}
 .askp-pw button{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;color:#fff;background:var(--ink);border:0;padding:6px 16px;cursor:pointer}
 .askp-pw-n{margin:0;font-size:0.75rem;color:var(--faint)}
 .askp-pw-n.err{color:var(--accent)}
+/* 잠김(암호·키 필요): 입력 카드를 대화 영역 가운데에 따로 띄운다 */
+.askp.askp-locked .askp-pw{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:2;
+  border:1px solid var(--ink);background:#fff;padding:16px 16px 12px;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+.askp.askp-locked .askp-pw-h{font-size:0.9375rem}
+.askp.askp-locked .askp-log{opacity:.25;pointer-events:none}
 @media (min-width:861px) and (hover:hover) and (prefers-reduced-motion:no-preference){ .askp{transition:top 320ms var(--ease-io),height 320ms var(--ease-io)} }
 .askp-ring{position:relative;display:inline-flex;align-items:center;gap:5px;margin:0 2px;line-height:inherit;vertical-align:bottom;cursor:default;outline:0}
 .askp-ring svg{flex:none;width:13px;height:13px;transform:rotate(-90deg)}

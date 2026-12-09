@@ -471,7 +471,7 @@
   @media (max-width:900px){.tabs .tgl{padding:0 2px 0 8px;font-size:10.5px}.tabs .tsep{margin:0 2px 0 6px}#f31 .term span,#x31 .term span,#x31 .e4 .term span{font-size:14px}#f31 .term i,#x31 .term i{font-size:10.5px}.eqrow.e4{gap:2px 3px}.frac .fn{gap:2px 4px}.frac .fn .kop{font-size:22px;padding-bottom:2px}.eqrow.fr{gap:2px 6px}}
 </style>
 <link rel="stylesheet" href="/econ2/graphs/real.css?v=20261204c">
-<link rel="stylesheet" href="/econ2/graphs/quiz.css?v=20261206a">
+<link rel="stylesheet" href="/econ2/graphs/quiz.css?v=20261209a">
 <link rel="stylesheet" href="/econ2/graphs/search.css?v=20261106i">
 <link rel="stylesheet" href="/econ2/graphs/lay.css?v=20261107a">
 </head>
@@ -716,17 +716,8 @@
     if (h === KO) a.addEventListener('click', function () { set('ko'); });
   })(links[i]);
   if (document.documentElement.lang !== 'ko') return;
-  var want = get();
-  if (want === 'en') { location.replace(EN + location.hash); return; }
-  var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-  if (want || !/^en\b/i.test(nav)) return;
-  var box = document.createElement('div');
-  box.id = 'langAsk'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Language');
-  box.innerHTML = '<p>This page is also available in English. Switch to English?</p><button type="button">Yes</button><button type="button">No</button>';
-  var b = box.querySelectorAll('button');
-  b[0].addEventListener('click', function () { set('en'); location.href = EN + location.hash; });
-  b[1].addEventListener('click', function () { set('ko'); box.parentNode.removeChild(box); });
-  document.body.appendChild(box);
+  // 기본은 영어판. 한국어 링크를 직접 눌러 'ko' 를 고른 사람만 한국어판에 남는다(?mode=quiz 같은 주소 뒤 값도 그대로 넘김)
+  if (get() !== 'ko') location.replace(EN + location.search + location.hash);
 })();
 </script>
 <script src="/econ2/graphs/exam3.js?v=20261205a"></script>
@@ -734,7 +725,7 @@
 <script src="/econ2/graphs/real-ko.js?v=20261205a"></script>
 <script src="/econ2/graphs/real.js?v=20261205a"></script>
 <script src="/econ2/graphs/quiz-data.js?v=20261205a"></script>
-<script src="/econ2/graphs/quiz.js?v=20261208a"></script>
+<script src="/econ2/graphs/quiz.js?v=20261209a"></script>
 <script src="/econ2/graphs/search.js?v=20261206a"></script>
 <script src="/econ2/graphs/lay.js?v=20261106i"></script>
 </body>

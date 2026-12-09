@@ -76,3 +76,7 @@ html[lang="ko"] .qztag{letter-spacing:0}
   /* 휴대폰: 퀴즈 모드에서는 그림 칸 테두리를 빼고 카드가 화면 폭을 쓴다 */
   .qz .gbox{padding:0;border:0}
 }
+
+/* 핵심 용어 풀이: 문제 바로 아래 강조 상자 */
+.qzterm{margin:6px 0 10px;padding:8px 12px;border-left:3px solid #7a1f1f;background:#fbf1f1;font-size:14px;line-height:1.6}
+.qzterm b{color:#7a1f1f}

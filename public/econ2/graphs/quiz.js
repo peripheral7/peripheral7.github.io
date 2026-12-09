@@ -47,6 +47,7 @@
     const chips = others.length && u ? '<p class="qzalso"><span class="lb">' + T.also + '</span>' + others.map((i) => (bs[i] ? '<button type="button" class="qzchip" data-go="' + tg[0] + ':' + i + '">' + title(bs[i]) + '</button>' : '')).join('') + '</p>' : '';
     return '<div class="qzmc" data-id="' + id + '" data-key="' + key + '" data-idx="' + (idx == null ? '' : idx) + '">' +
       '<p class="qzq">' + esc(L(m.q)) + '</p>' +
+      (m.term ? '<p class="qzterm">' + esc(L(m.term)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + '</p>' : '') +   // 핵심 용어 풀이(강조)
       '<div class="qzopts">' + m.opts.map((o, i) => '<button type="button" data-i="' + i + '"' + (done ? ' disabled' : '') + ' class="' + (done && i === m.ans ? 'ok' : done && i === got ? 'no' : '') + '"><i>' + 'abcd'[i] + '</i>' + esc(L(o)) + '</button>').join('') + '</div>' +
       (done ? '<div class="qzfb"><b class="' + (got === m.ans ? 'ok' : 'no') + '">' + (got === m.ans ? T.right : T.wrong) + '</b><ol>' + m.sol.map((s) => '<li>' + esc(L(s)) + '</li>').join('') + '</ol>' + (m.trap ? '<p class="qztrap"><span class="lb">' + T.trap + '</span>' + esc(L(m.trap)) + '</p>' : '') + '</div>' : '') +
       chips + '</div>';
@@ -171,7 +172,7 @@
     each((u) => { if (u.ch === sec && u.fig.offsetParent !== null) { const b = pressed(u); if (b) b.click(); } });
   }, true);
   enter();
-  fetch('/econ2/graphs/quiz-bank.json?v=20261205a').then((r) => r.json()).then((d) => {
+  fetch('/econ2/graphs/quiz-bank.json?v=20261209a').then((r) => r.json()).then((d) => {
     bank = {}; d.ch.forEach((c) => c.mc.forEach((m) => { bank[m.id] = m; }));
     if (root.classList.contains('qz')) each((u) => { u.cur = undefined; refresh(u, true); });
   }).catch(() => { });

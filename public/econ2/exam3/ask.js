@@ -12,35 +12,53 @@
   // 모델: claude(기본) / gpt — 공용 키로 물을 때만(내 키는 Claude)
   const prov = () => localStorage.getItem(K_PROV) === 'gpt' ? 'gpt' : 'claude';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261207w';
+  const V = '20261209a';
   const EX = window.ASK_EX || {};
   // 어느 페이지의 문항인지(서버가 그 페이지의 문항·노트를 읽는다). 기본은 이 폴더의 Exam 3 해설, /study/final/ 은 data-page="final"
   const PAGE = document.currentScript?.dataset.page || 'exam3';
+  // 컴퓨터에 저장된 파일(file://)로 열면 공용 키 서버가 출처를 막으므로 내 키로만 묻는다. 계량경제 로컬 파일(econAll:key)에 넣어 둔 키가 있으면 그것을 쓴다.
+  const LOCAL = location.protocol === 'file:';
+  const localKey = () => { try { const v = JSON.parse(localStorage.getItem('econAll:key')); return typeof v === 'string' ? v : ''; } catch { return ''; } };
+  // 로컬 파일에서만: 키를 한 번 지우고 다시 받는다(2026-12-08, 대화·설정은 그대로). 표시는 계량경제 core.js 와 같이 써서 어느 쪽에서 열어도 한 번만 지운다.
+  if (LOCAL) try {
+    if (localStorage.getItem('askKeyReset') !== '2026-12-08') {
+      ['econAll:key', 'econAll:model', 'econ2.baze.key', 'econ2.baze.model'].forEach(k => localStorage.removeItem(k));
+      localStorage.setItem('askKeyReset', '2026-12-08');
+    }
+  } catch {}
+  // 로컬에서 넣거나 지운 키는 계량경제 파일(econAll:key)에도 같이 적용한다
+  const shareKey = k => { if (LOCAL) try { k ? localStorage.setItem('econAll:key', JSON.stringify(k)) : localStorage.removeItem('econAll:key'); } catch {} };
   // 한국어판(answers-ko.html, <html lang="ko">)에서는 화면 글자를 한국어로
   const KO = (document.documentElement.lang || '').startsWith('ko');
   const L = (en, ko) => KO ? ko : en;
 
   // 내 키 모드의 시스템 지시: 강의 노트는 워커 안에만 있어(공개하지 않음) 여기서는 짧은 기본 지시만 쓴다
-  const getNotes = async () => PAGE === 'final'
+  // 로컬 파일로 열 때는 옆에 둔 노트 파일(window.ASK_NOTES, 사이트에는 올리지 않음)이 있으면 워커와 같은 노트를 쓴다
+  const getNotes = async () => window.ASK_NOTES ? window.ASK_NOTES : PAGE === 'final'
     ? 'You are a tutor for Kyung Hee University finance courses (Business Finance, Investment Analysis). Explain the question from the answer key the student pastes, using the course conventions in it. Start with the conclusion in bold, then the reason. Write formulas with ^ and _ (braces for more than one character). Be concise and do not repeat yourself.'
     : 'You are a tutor for an introductory macroeconomics course (Mankiw, Principles: Ch31 open-economy basics, Ch32 open-economy theory, Ch35 the inflation-unemployment trade-off). Explain the question from the answer key the student pastes. Start with the conclusion in bold, then the causal chain. Be concise and do not repeat yourself.';
   let shared = null;
   // 브라우저 id: 서버가 만들어 서명해 준 값을 받아 둔다(개인 한도를 IP 대신 이걸로 센다 — 학교 와이파이처럼 여럿이 한 IP 를 써도 각자). 개인 정보는 담지 않는다.
   const K_CID = 'econ2.exam3.cid';
   const cid = () => localStorage.getItem(K_CID) || '';
-  const getShared = async () => shared ?? (shared = await fetch(PROXY + '/status?cid=' + encodeURIComponent(cid())).then(r => r.json()).then(j => { if (j.cid) localStorage.setItem(K_CID, j.cid); return j; }).catch(() => ({ ready: false })));
+  const getShared = async () => shared ?? (shared = LOCAL ? { ready: false, local: true } : await fetch(PROXY + '/status?cid=' + encodeURIComponent(cid())).then(r => r.json()).then(j => { if (j.cid) localStorage.setItem(K_CID, j.cid); return j; }).catch(() => { setTimeout(() => { shared = null; }, 30e3); return { ready: false, unreachable: true }; }));   // 연결 실패는 30초 뒤 다시 물어본다
 
   const $ = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const key = () => localStorage.getItem(K_KEY) || '';
+  const key = () => localStorage.getItem(K_KEY) || (LOCAL ? localKey() : '');
   const SONNET = 'claude-sonnet-5';
   const model = () => localStorage.getItem(K_MODEL) || SONNET;
   const own = () => !!key();
   const pass = () => localStorage.getItem(K_PASS) || '';
   async function adoptKey(k) {
-    localStorage.setItem(K_KEY, k);
-    try { const ids = await fetchModels(k); const m = pickDefault(ids); if (m) localStorage.setItem(K_MODEL, m); return ''; }
-    catch (e) { localStorage.removeItem(K_MODEL); return e.message; }
+    localStorage.setItem(K_KEY, k); shareKey(k);
+    try { const ids = await fetchModels(k); const m = pickDefault(ids); if (m) localStorage.setItem(K_MODEL, m); return null; }
+    catch (e) {
+      localStorage.removeItem(K_MODEL);
+      // 게이트웨이가 키 자체를 거절하면(401·403) 저장하지 않는다. 네트워크 오류 등은 키를 남기고 질문은 열어 둔다.
+      if (e.status === 401 || e.status === 403) { localStorage.removeItem(K_KEY); shareKey(''); return { bad: true, msg: e.message }; }
+      return { bad: false, msg: e.message };
+    }
   }
   const load = id => { try { return (JSON.parse(localStorage.getItem(K_T + id)) || []).map(m => m.q ? { role: m.role, content: m.q } : m); } catch { return []; } };
   const save = (id, m) => m.length ? localStorage.setItem(K_T + id, JSON.stringify(m)) : localStorage.removeItem(K_T + id);
@@ -143,7 +161,7 @@
 
   async function fetchModels(k) {
     const res = await fetch(GW + '/models/', { headers: { 'x-api-key': k } });
-    if (!res.ok) throw new Error(await errText(res));
+    if (!res.ok) throw await errText(res);
     const j = await res.json();
     return (Array.isArray(j) ? j : (j.data || j.models || [])).map(m => typeof m === 'string' ? m : (m.id || m.name)).filter(Boolean);
   }
@@ -175,16 +193,17 @@
         e.preventDefault();
         if (saving) return;
         const k = f.k.value.trim();
-        if (!k) { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); dlg.close('ok'); syncLabel(); syncLock(); return; }
+        if (!k) { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); shareKey(''); dlg.close('ok'); syncLabel(); syncLock(); return; }
         saving = true; st.className = 'asks-st'; st.textContent = L('Checking the key…', '키 확인 중…');
         const err = await adoptKey(k);
         saving = false;
-        if (err) { st.className = 'asks-st err'; st.textContent = L('Saved, but the gateway did not answer: ' + err + ' — questions may fail from this network.', '저장했지만 게이트웨이가 응답하지 않았습니다: ' + err + ' — 이 네트워크에서는 질문이 안 될 수 있습니다.'); syncLabel(); setTimeout(() => dlg.open && dlg.close('ok'), 2600); return; }
+        if (err && err.bad) { st.className = 'asks-st err'; st.textContent = L('The gateway rejected this key: ' + err.msg + '. It was not saved. Check the key (it starts with baze_) and try again.', '게이트웨이가 이 키를 거절했습니다: ' + err.msg + '. 저장하지 않았습니다. 키(baze_ 로 시작)를 확인하고 다시 넣으세요.'); syncLabel(); syncLock(); f.k.focus(); f.k.select(); return; }
+        if (err) { st.className = 'asks-st err'; st.textContent = L('Saved, but the gateway did not answer: ' + err.msg + ' — questions may fail from this network.', '저장했지만 게이트웨이가 응답하지 않았습니다: ' + err.msg + ' — 이 네트워크에서는 질문이 안 될 수 있습니다.'); syncLabel(); syncLock(); setTimeout(() => dlg.open && dlg.close('ok'), 2600); return; }
         st.textContent = L('Saved · ', '저장됨 · ') + model();
         syncLabel(); syncLock();
         setTimeout(() => dlg.open && dlg.close('ok'), 500);
       });
-      dlg.querySelector('.asks-forget').onclick = () => { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); f.k.value = ''; dlg.close('cancel'); syncLabel(); syncLock(); };
+      dlg.querySelector('.asks-forget').onclick = () => { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); shareKey(''); f.k.value = ''; dlg.close('cancel'); syncLabel(); syncLock(); };
       // 답변 언어·길이: 누르면 바로 적용(저장 단추 필요 없음)
       dlg.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { localStorage.setItem(K_LEN, b.dataset.len); syncOpts(); });
       dlg.querySelectorAll('[data-alang]').forEach(b => b.onclick = () => { localStorage.setItem(K_ALANG, b.dataset.alang); syncOpts(); });
@@ -220,8 +239,18 @@
   const stEl = P.querySelector('.askp-st'), limEl = P.querySelector('.askp-lim');
   const pwF = P.querySelector('.askp-pw'), askF = P.querySelector('.askp-f'), pwN = P.querySelector('.askp-pw-n');
   function syncLock(msg) {
-    const locked = !own() && !pass();
+    const locked = !own() && !downHtml && (LOCAL || !pass());   // 공용 질문을 못 받는 상태면 암호 칸 대신 안내만
     pwF.hidden = !locked; askF.hidden = locked;
+    P.classList.toggle('askp-locked', locked);   // 잠겨 있으면 입력 카드를 창 가운데에
+    if (locked && LOCAL) {
+      // 로컬 파일: 이 카드에서 바로 키를 넣는다(설정 창을 따로 열지 않아도 됨)
+      pwF.querySelector('.askp-pw-h').textContent = L('Add your BAZE key to ask questions', '질문하려면 내 BAZE 키를 넣으세요');
+      pwF.p.type = 'password'; pwF.p.placeholder = 'baze_…'; pwF.p.setAttribute('aria-label', 'BAZE API key');
+      pwF.querySelector('button').textContent = L('Save', '저장');
+      pwN.className = 'askp-pw-n' + (msg ? ' err' : '');
+      pwN.textContent = msg || L('This page is opened as a file on your computer, so the shared passcode does not work here. Paste your key and press Enter.', '컴퓨터에 저장된 파일로 열어서 공용 암호는 쓸 수 없습니다. 키를 붙여 넣고 Enter 를 누르세요.');
+      return locked;
+    }
     if (locked) {
       if (!pwF.p.value) pwF.p.value = PASS_DEFAULT;
       pwN.className = 'askp-pw-n' + (msg ? ' err' : '');
@@ -229,15 +258,22 @@
     }
     return locked;
   }
-  pwF.onsubmit = e => {
+  pwF.onsubmit = async e => {
     e.preventDefault();
     const p = pwF.p.value.trim();
     if (!p) return;
+    if (LOCAL) {
+      pwN.className = 'askp-pw-n'; pwN.textContent = L('Checking the key…', '키를 확인하는 중…');
+      const err = await adoptKey(p);
+      if (err && err.bad) { syncLock(L('The gateway rejected this key: ' + err.msg + '. Check it (it starts with baze_) and try again.', '게이트웨이가 이 키를 거절했습니다: ' + err.msg + '. 키(baze_ 로 시작)를 확인하고 다시 넣으세요.')); pwF.p.select(); return; }
+      pwF.p.value = ''; syncLabel(); syncLock(); ta.focus();
+      return;
+    }
     localStorage.setItem(K_PASS, p);
     syncLock();
     ta.focus();
   };
-  let art = null, msgs = [], busy = false, ctrl = null, quota = null, until = '';
+  let art = null, msgs = [], busy = false, ctrl = null, quota = null, until = '', downHtml = '';
 
   // 한도는 하루가 아니라 질문 기간 전체 누적(서버 passUntil 까지). END = 마지막 날(한국 시각) 문구.
   const END = () => { const t = Date.parse(until); if (!t) return ''; const d = new Date(t - 1 + 9 * 36e5); return KO ? `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일까지` : 'through ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
@@ -245,7 +281,24 @@
   const left = q => q ? Math.max(0, q.limit - q.used) : null;
   const IP_TXT = () => quota ? quota.ip.used + '/' + quota.ip.limit + L(' used by you', ' 내가 사용') : L('your limit', '개인 한도');
   const ALL_TXT = () => quota ? quota.all.used + '/' + quota.all.limit + L(' used by all visitors', ' 전체 사용') : L("everyone's limit", '전체 한도');
+  // 공용 질문을 받을 수 없을 때(기간 종료·서버 꺼짐·연결 실패 등) 이유와 할 수 있는 일을 안내한다.
+  const OWN = () => L(' If you have your own BAZE key, you can still ask by adding it in <a href="#" class="askp-limset">Settings</a>.', ' 개인 BAZE 키가 있으면 <a href="#" class="askp-limset">설정</a>에서 넣고 계속 질문할 수 있습니다.');
+  function downReason(s) {
+    if (s.unreachable) return L('<b>Could not reach the question server.</b> Check your internet connection, or reload the page in a moment.', '<b>질문 서버에 연결하지 못했습니다.</b> 인터넷 연결을 확인하거나 잠시 뒤 페이지를 새로 고쳐 보세요.');
+    if (!s.ready) return L('<b>Shared questions are not set up yet.</b> Please check back later.', '<b>공용 질문이 아직 준비되지 않았습니다.</b> 나중에 다시 확인해 주세요.');
+    if (s.passExpired) return KO ? `<b>질문 기간이 끝났습니다.</b> 공용 질문은 ${END() || '정해진 기간'}까지만 받았습니다. 해설과 하이라이트는 그대로 볼 수 있습니다.` : `<b>The question period has ended.</b> Shared questions were open ${END() || 'for a set period only'}. The solutions and your highlights are still here.`;
+    if (s.offline) return L('<b>The question server is off right now.</b> The server that writes the answers is paused, so shared questions cannot be answered at the moment. Please try again later.', '<b>지금은 질문 서버가 꺼져 있습니다.</b> 답을 만드는 서버가 잠시 멈춰 있어 지금은 공용 질문에 답할 수 없습니다. 나중에 다시 시도해 주세요.');
+    if (s.error) return L(`<b>The AI service is not accepting the shared key right now</b> (status ${esc(String(s.status || '?'))}). Please try again later.`, `<b>지금은 AI 서비스가 공용 키를 받지 않습니다</b>(상태 ${esc(String(s.status || '?'))}). 나중에 다시 시도해 주세요.`);
+    return '';
+  }
   function syncQuota() {
+    if (downHtml && !own()) {
+      limEl.hidden = false;
+      limEl.innerHTML = downHtml + OWN();
+      limEl.querySelector('.askp-limset')?.addEventListener('click', e => { e.preventDefault(); settings(); });
+      if (!busy) go.disabled = true;
+      return true;
+    }
     const netFull = !!quota?.net && left(quota.net) === 0;
     const blocked = !own() && quota && (left(quota.ip) === 0 || left(quota.all) === 0 || netFull);
     limEl.hidden = !blocked;
@@ -264,12 +317,14 @@
   async function syncLabel() {
     if (own()) { mEl.textContent = L('Your key · ', '내 키 · ') + model().replace(/^claude-/, ''); limEl.hidden = true; if (!busy) go.disabled = false; return; }
     const s = await getShared();
+    if (s.local) { mEl.textContent = L('Your own key needed (local file)', '내 키 필요(로컬 파일)'); limEl.hidden = true; return; }
     if (s.quota && !quota) quota = s.quota;
     if (s.passUntil) until = s.passUntil;
-    if (!s.ready) { mEl.textContent = L('Shared key not set up yet', '공용 키가 아직 설정되지 않았습니다'); syncQuota(); return; }
-    if (s.offline) { mEl.textContent = L('Question server is offline right now', '지금은 질문 서버가 꺼져 있습니다'); syncQuota(); return; }
-    if (s.passExpired) { mEl.textContent = L('The passcode period has ended', '암호 사용 기간이 끝났습니다'); syncQuota(); return; }
-    if (s.error) { mEl.textContent = L('Shared key unavailable right now (gateway ', '지금은 공용 키를 쓸 수 없습니다(게이트웨이 ') + (s.status || '?') + ')'; syncQuota(); return; }
+    downHtml = downReason(s);
+    if (downHtml) {
+      mEl.textContent = s.unreachable ? L('Cannot reach the question server', '질문 서버에 연결할 수 없습니다') : !s.ready ? L('Shared questions not set up yet', '공용 질문 준비 중') : s.passExpired ? L('Question period has ended', '질문 기간 종료') : s.offline ? L('Question server is off right now', '지금은 질문 서버가 꺼져 있습니다') : L('Shared key unavailable right now', '지금은 공용 키를 쓸 수 없습니다');
+      syncQuota(); syncLock(); return;
+    }
     let t = esc(((prov() === 'gpt' && s.gpt) || s.model || '').replace(/^claude-/, ''));   // 줄을 한 줄에 맞추려고 '공용 · '·'claude-' 는 뺌(내 키일 때만 '내 키 ·')
     mEl.title = L('Shared key', '공용 키');
     if (quota) {
@@ -564,7 +619,8 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
         out.textContent = aborted ? (timedOut ? L('No response for 2 minutes, so the request was stopped. Try again.', '2분 동안 응답이 없어 멈췄습니다. 다시 시도하세요.') : L('Stopped before an answer arrived.', '답변이 오기 전에 멈췄습니다.')) : explain(err);
         if (!ta.value) ta.value = q;
       }
-      if (err.code === 'pass' || err.code === 'pass_expired') { localStorage.removeItem(K_PASS); msgs.length && msgs[msgs.length - 1].role === 'user' && msgs.pop(); ta.value = q; syncLock(err.message); status(''); }
+      if (!own() && (err.code === 'pass_expired' || err.code === 'offline' || err.code === 'gateway')) { shared = null; syncLabel(); status(''); }   // 상태를 다시 받아 이유 안내로
+      else if (err.code === 'pass') { localStorage.removeItem(K_PASS); msgs.length && msgs[msgs.length - 1].role === 'user' && msgs.pop(); ta.value = q; syncLock(err.message); status(''); }
       else if (err.code === 'ip' || err.code === 'all' || err.code === 'net') status(''); else status(aborted ? L('Stopped. Your question is back in the box — press Send to try again.', '멈췄습니다. 질문은 입력창에 돌려 두었습니다 — 다시 보내려면 보내기를 누르세요.') : L('Something went wrong. Your question is back in the box — press Send to try again.', '문제가 생겼습니다. 질문은 입력창에 돌려 두었습니다 — 다시 보내려면 보내기를 누르세요.'), 'err');
       syncHint();
     }
