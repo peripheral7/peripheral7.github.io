@@ -72,3 +72,20 @@
   .side::after,.fig::after{display:none}
   .side.more,.fig.more{-webkit-mask-image:none;mask-image:none}
 }
+
+/* 서로 이어진 그래프(Ch32 세 시장)는 휴대폰보다 넓은 화면에서 한 줄에 함께 보인다. 하위 탭은 각 그래프의 제목 구실을 한다 */
+@media (min-width:640px){
+  html .ch.multi .fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-content:start}
+  html .ch.multi .fig > :not(.stage){grid-column:1/-1}
+  html .ch.multi .fig .stage,html .ch.multi .fig .stage[hidden]{display:block;aspect-ratio:640/520;height:auto;max-height:none}
+  html .ch.multi > .sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-left:0!important}
+  html .ch.multi > .sub button{padding:4px 2px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--soft);font-size:15px;text-align:center}
+  html .ch.multi > .sub button[aria-selected="true"]{background:none;color:var(--ink);border-bottom-color:var(--ink)}
+}
+@media (min-width:901px){
+  main:has(.ch.multi.on){max-width:1640px}
+  html .ch.multi{grid-template-columns:minmax(250px,.4fr) minmax(0,2fr);gap:12px 20px}
+}
+@media (min-width:640px) and (max-width:900px){
+  html .ch.lt.multi{grid-template-areas:"side play" "tabs tabs" "fig fig" "sit sit" "con con" "rw rw"}
+}

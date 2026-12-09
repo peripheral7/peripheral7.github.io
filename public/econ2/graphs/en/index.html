@@ -3,7 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<style>html{touch-action:manipulation}</style>
+<style>html{touch-action:manipulation}
+  /* Exam 선택 단추(exam1.js): 고른 Exam 의 챕터 탭만 보인다 */
+  .exs{display:flex;gap:2px;padding:2px;border:1.5px solid var(--line);border-radius:9px;flex:none}
+  .exs button{border:0;border-radius:6px;padding:4px 12px;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--soft);cursor:pointer;white-space:nowrap}
+  .exs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .exs button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .tabs button[hidden]{display:none}
+  .eqrow.e5{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1fr;max-width:900px}
+  .eqrow.e2x{max-width:720px}
+  .eqrow.e5 .term i{font-size:11.5px;white-space:nowrap}
+  .bankfig.e1 .term span{overflow-wrap:normal;word-break:keep-all}
+  html[lang=en] .eqrow.e5 .term span{font-size:clamp(11px,1.75cqi,17px)}
+  .bankfig.e1 .term span{font-size:clamp(15px,2.8cqi,24px)}
+  .bankfig.e1 .term b{font-size:15px}
+  .bankfig.e1{gap:14px}
+  @media (max-width:900px){.bankfig.e1 .term span{font-size:13.5px}.bankfig.e1 .term i{font-size:10px}.bankfig.e1 .term b{font-size:12px;white-space:normal}.eqrow.e5{gap:2px 2px}.eqrow.e5 .kop{font-size:16px}}
+</style>
 <script>document.addEventListener('gesturestart',function(e){e.preventDefault()});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
 <meta name="robots" content="noindex">
 <title>Econ 2 Interactive</title>
@@ -473,26 +489,137 @@
 <link rel="stylesheet" href="/econ2/graphs/real.css?v=20261204c">
 <link rel="stylesheet" href="/econ2/graphs/quiz.css?v=20261209a">
 <link rel="stylesheet" href="/econ2/graphs/search.css?v=20261106i">
-<link rel="stylesheet" href="/econ2/graphs/lay.css?v=20261107a">
+<link rel="stylesheet" href="/econ2/graphs/lay.css?v=20261209a">
 </head>
 <body>
 <header class="top"><div class="in">
   <h1><a href="/econ2/en/">Econ 2 Interactive</a></h1>
+  <div class="exs" role="group" aria-label="Exam"><button type="button" data-ex="1">Exam 1</button><button type="button" data-ex="2">Exam 2</button><button type="button" data-ex="3">Exam 3</button></div>
   <nav class="tabs" role="tablist" aria-label="Chapters">
-    <span class="tgl" aria-hidden="true">Exam 2</span>
-    <button role="tab" data-ch="ch29">Ch29 Money Multiplier</button>
-    <button role="tab" data-ch="ch30">Ch30 Money & Prices</button>
-    <button role="tab" data-ch="ch33">Ch33 AD–AS</button>
-    <button role="tab" data-ch="ch28">Ch28 Unemployment</button>
-    <span class="tsep" aria-hidden="true"></span><span class="tgl" aria-hidden="true">Exam 3</span>
-    <button role="tab" data-ch="ch35">Ch35 Phillips Curve</button>
-    <button role="tab" data-ch="ch31">Ch31 Open Economy</button>
-    <button role="tab" data-ch="ch32">Ch32 Open-Econ Theory</button>
+    <button role="tab" data-ex="1" data-ch="ch23">Ch23 GDP</button>
+    <button role="tab" data-ex="1" data-ch="ch24">Ch24 CPI</button>
+    <button role="tab" data-ex="1" data-ch="ch25">Ch25 Growth</button>
+    <button role="tab" data-ex="1" data-ch="ch26">Ch26 Loanable Funds</button>
+    <button role="tab" data-ex="2" data-ch="ch29">Ch29 Money Multiplier</button>
+    <button role="tab" data-ex="2" data-ch="ch30">Ch30 Money & Prices</button>
+    <button role="tab" data-ex="2" data-ch="ch33">Ch33 AD–AS</button>
+    <button role="tab" data-ex="2" data-ch="ch28">Ch28 Unemployment</button>    <button role="tab" data-ex="3" data-ch="ch35">Ch35 Phillips Curve</button>
+    <button role="tab" data-ex="3" data-ch="ch31">Ch31 Open Economy</button>
+    <button role="tab" data-ex="3" data-ch="ch32">Ch32 Open-Econ Theory</button>
   </nav>
   <div class="links"><a href="/econ2/graphs/">한국어</a></div>
 </div></header>
 
 <main>
+  <section class="ch tabbed" id="c23" aria-label="Ch23 GDP">
+    <div class="sub" role="tablist" aria-label="GDP"><button role="tab" data-sub="c">Components</button><button role="tab" data-sub="r">Nominal · Real</button></div>
+    <div class="panel" id="p23c">
+      <div class="fig"><div class="bankfig e1" id="f23"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+      <div class="side">
+        <h2><small>Ch23 Measuring a Nation's Income</small>Components of GDP</h2>
+        <div class="eq">
+          <span class="f">Y = C + I + G + NX</span>
+          <small>GDP = the market value of all <b>final</b> goods and services produced within a country in a given period. Intermediate goods, used goods and transfer payments are left out. New housing and inventory build-up are <b>investment I</b>; imports enter C, I or G and are subtracted again in NX.</small>
+          <details class="drop">
+            <summary><span>What GDP leaves out</span></summary>
+            <p>Housework, the underground economy, leisure, environmental quality, the distribution of income. Owner-occupied housing enters C as <mark><b>imputed rent</b></mark>.</p>
+          </details>
+        </div>
+        <div class="opts" id="o23c"><h3>Transactions <small>· click again to clear</small></h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl23c"></div>
+    </div>
+    <div class="panel" id="p23r" hidden>
+      <div class="fig"><div class="bankfig e1" id="x23"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+      <div class="side">
+        <h2><small>Ch23 Real versus Nominal GDP</small>Nominal and real GDP</h2>
+        <div class="eq">
+          <span class="f">Nominal GDP = current prices × current output</span>
+          <span class="f">Real GDP = base-year prices × current output</span>
+          <span class="f">GDP deflator = <span class="fr"><span>Nominal GDP</span><span>Real GDP</span></span> × 100</span>
+          <small>Nominal GDP moves with both prices and output; real GDP follows output only. <b>Growth of real GDP = economic growth</b>, <b>percentage change in the deflator = inflation</b>. In the base year nominal = real and the deflator is 100.</small>
+        </div>
+        <div class="opts" id="o23r"><h3>Cases <small>· click again to clear</small></h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl23r"></div>
+    </div>
+  </section>
+
+  <section class="ch tabbed" id="c24" aria-label="Ch24 Cost of Living">
+    <div class="sub" role="tablist" aria-label="CPI"><button role="tab" data-sub="c">CPI</button><button role="tab" data-sub="a">Correcting for inflation</button></div>
+    <div class="panel" id="p24c">
+      <div class="fig"><div class="bankfig e1" id="f24"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+      <div class="side">
+        <h2><small>Ch24 Measuring the Cost of Living</small>Consumer price index</h2>
+        <div class="eq">
+          <span class="f">CPI = <span class="fr"><span>Basket cost this year</span><span>Basket cost in base year</span></span> × 100</span>
+          <span class="f">Inflation rate = percentage change in the CPI</span>
+          <small>The CPI prices a <b>fixed basket</b> bought by consumers; the GDP deflator prices <b>everything produced domestically</b>. Imported consumer goods affect only the CPI; domestically made capital goods affect only the deflator.</small>
+          <details class="drop">
+            <summary><span>Why the CPI overstates the cost of living</span></summary>
+            <p><mark><b>Substitution bias</b></mark> (people buy less of what got more expensive), <b>new goods</b> (more choice), <b>unmeasured quality change</b>.</p>
+          </details>
+        </div>
+        <div class="opts" id="o24c"><h3>Cases <small>· click again to clear</small></h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl24c"></div>
+    </div>
+    <div class="panel" id="p24a" hidden>
+      <div class="fig"><div class="bankfig e1" id="x24"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+      <div class="side">
+        <h2><small>Ch24 Correcting Economic Variables for Inflation</small>Real interest rate · dollar figures</h2>
+        <div class="eq">
+          <span class="f">Real interest rate = nominal interest rate − inflation rate</span>
+          <span class="f">Today's dollars = amount then × <span class="fr"><span>Price level today</span><span>Price level then</span></span></span>
+          <small>The nominal rate tells how fast the number of dollars grows; the real rate tells how fast <b>purchasing power</b> grows. Higher-than-expected inflation lowers the real rate: borrowers gain and lenders lose.</small>
+        </div>
+        <div class="opts" id="o24a"><h3>Cases <small>· click again to clear</small></h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl24a"></div>
+    </div>
+  </section>
+
+  <section class="ch" id="c25" aria-label="Ch25 Production and Growth">
+    <div class="fig"><div class="bankfig e1" id="f25"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+    <div class="side">
+      <h2><small>Ch25 Production and Growth</small>Productivity and growth</h2>
+      <div class="eq">
+          <span class="f">Y = A · F(L, K, H, N)</span>
+          <span class="f">Y/L = A · F(1, K/L, H/L, N/L)</span>
+          <small>Living standards depend on <b>productivity Y/L</b>, which depends on physical capital per worker K/L, human capital per worker H/L, natural resources per worker N/L and technological knowledge A. Capital has <b>diminishing returns</b>, so countries with low K/L grow faster (the catch-up effect).</small>
+          <details class="drop">
+            <summary><span>Policies that raise growth</span></summary>
+            <p>Saving and investment, investment from abroad, education, health and nutrition, property rights and political stability, free trade, research and development.</p>
+            <p>Three effects of population growth: stretching natural resources, <mark><b>diluting the capital stock</b></mark> (lower K/L), promoting technological progress.</p>
+          </details>
+      </div>
+      <div class="opts" id="o25"><h3>Cases <small>· click again to clear</small></h3><ul></ul></div>
+    </div>
+    <div class="player" id="pl25"></div>
+  </section>
+
+  <section class="ch" id="c26" aria-label="Ch26 Loanable Funds">
+    <div class="fig">
+      <div class="stage" id="plot26"></div>
+      <div class="sitline"></div><p class="rsent auto"></p>
+    </div>
+    <div class="side">
+      <h2><small>Ch26 Saving, Investment, and the Financial System</small>Market for loanable funds</h2>
+      <div class="eq">
+        <span class="f">S = I (closed economy)</span>
+        <span class="f">S = (Y − T − C) + (T − G)</span>
+        <small>National saving = private saving (Y − T − C) + public saving (T − G). T − G &lt; 0 is a budget deficit. <b>Saving supplies</b> loanable funds, <b>investment demands</b> them, and the price is the real interest rate r. Policies that change saving shift supply; policies that change investment shift demand.</small>
+        <details class="drop">
+          <summary><span>Crowding out</span></summary>
+          <p>Budget deficit → national saving falls → supply of loanable funds falls → r rises → <mark><b>private investment falls</b></mark>. A smaller deficit is still a deficit while T − G is negative, so government debt keeps rising.</p>
+        </details>
+      </div>
+      <div class="opts" data-o="S"><h3>Supply shifts <small>· saving</small></h3><ul></ul></div>
+      <div class="opts" data-o="D"><h3>Demand shifts <small>· investment</small></h3><ul></ul></div>
+    </div>
+    <div class="player" id="pl26"></div>
+  </section>
+
     <section class="ch" id="c29" aria-label="Ch29 Money Multiplier">
     <div class="fig"><div class="bankfig" id="bank"></div><div class="sitline"></div><p class="rsent auto"></p></div>
     <div class="side">
@@ -675,7 +802,7 @@
     </div>
   </section>
 
-    <section class="ch tabbed" id="c32" aria-label="Ch32 Open-economy theory">
+    <section class="ch tabbed multi" id="c32" aria-label="Ch32 Open-economy theory">
     <div class="sub" role="tablist" aria-label="Three markets"><button role="tab" data-sub="lf">Loanable funds · r</button><button role="tab" data-sub="nco">NCO</button><button role="tab" data-sub="fx">FX market · E</button></div>
     <div class="fig">
       <div class="stage" id="plot32lf"></div>
@@ -729,11 +856,12 @@
   document.body.appendChild(box);
 })();
 </script>
-<script src="/econ2/graphs/exam3.js?v=20261205a"></script>
-<script src="/econ2/graphs/en/app.js?v=20261205a"></script>
-<script src="/econ2/graphs/real.js?v=20261205a"></script>
-<script src="/econ2/graphs/quiz-data.js?v=20261205a"></script>
-<script src="/econ2/graphs/quiz.js?v=20261209a"></script>
+<script src="/econ2/graphs/exam1.js?v=20261209a"></script>
+<script src="/econ2/graphs/exam3.js?v=20261209a"></script>
+<script src="/econ2/graphs/en/app.js?v=20261209a"></script>
+<script src="/econ2/graphs/real.js?v=20261209a"></script>
+<script src="/econ2/graphs/quiz-data.js?v=20261209b"></script>
+<script src="/econ2/graphs/quiz.js?v=20261209b"></script>
 <script src="/econ2/graphs/search.js?v=20261206a"></script>
 <script src="/econ2/graphs/lay.js?v=20261106i"></script>
 </body>

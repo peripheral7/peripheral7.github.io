@@ -720,7 +720,7 @@
       { t: 'Fed cuts the money supply', dir: 'l', stages: [{ name: 'MS ←', at: 0, ch: { add: { MS: -1.5 } }, why: 'MS ← → 1/P ↑, P ↓' }] },
       { t: 'Credit cards spread → less money held', q: 'SA 2', dir: 'l', stages: [
         { name: 'Money demand falls', label: 'Money demand falls', ch: { add: { Vg: 0.5 } }, why: 'Pay by card → money held ↓ → MD ← → 1/P ↓, P ↑' },
-        keep('Fed cuts M → MS ← → 1/P, P recover')] },
+        keep('Fed cuts M → MS ← → 1/P and P return')] },
       { t: 'Real GDP rises → more money for transactions', dir: 'r', stages: [
         { name: 'Money demand rises', ch: { add: { Yg: 0.3 } }, why: 'Y ↑ → money demand ↑ → MD → → 1/P ↑, P ↓' }] }
     ];

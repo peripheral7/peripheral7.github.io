@@ -321,14 +321,14 @@
     parts.forEach((p, pi) => (p.mv ? [{ mv: p.mv }] : rsTok(p.rs)).forEach((t, ti, all) => toks.push(Object.assign({ pre: ti ? '' : lead(p, pi), on: p.on, b: p.b, partEnd: multi && ti === all.length - 1 && (pi === parts.length - 1 || parts[pi + 1].g !== p.g) }, t))));
 
     const josa = (n) => { const c = n.replace(/[\s*′']+$/, '').slice(-1), h = c.charCodeAt(0) - 0xac00; return h >= 0 && h < 11172 ? (h % 28 ? '은' : '는') : /[LMNRlmnr]/.test(c) ? '은' : '는'; };
-    const qty = (n) => /^(Y|L|U|실업|통화량|자산|자본|대출|예금|NX|NCO|순수출|순자본유출|국민저축|국내투자|저축|투자|수출|수입|해외 자산|외국인)/.test(n) || /^[SI]$/.test(n);
+    const qty = (n) => /^(Y|L|U|GDP|명목 GDP|실질 GDP|실업|통화량|자산|자본|대출|예금|NX|NCO|순수출|순자본유출|국민저축|국내투자|저축|투자|수출|수입|해외 자산|외국인)/.test(n) || /^[SICG]$/.test(n);
     const slot = (t, k) => {
-      const last = k === toks.length - 1, end = last ? '다.' : t.partEnd ? '며,' : '고';
+      const last = k === toks.length - 1, end = last ? '니다.' : t.partEnd ? '며,' : '고';
       if (!t.on) return '<b class="slot q" data-b="' + t.b + '"></b>' + (last ? '.' : t.partEnd ? ',' : '');
       if (t.mv) return '<b class="slot mv" data-b="' + t.b + '">' + esc(t.mv) + (last ? ' 이동합니다.' : t.partEnd ? ' 이동하며,' : ' 이동해') + '</b>';
       if (t.d == null) return '<b class="slot same" data-b="' + t.b + '">' + esc(t.n) + '</b>' + (last ? '.' : '');
       if (t.back) return '<b class="slot back" data-b="' + t.b + '">' + (t.n === 'Y' ? 'Y* 로 ' + (last ? '돌아옵니다.' : t.partEnd ? '돌아오며,' : '돌아오고') : '이전 수준을 ' + (last ? '회복합니다.' : t.partEnd ? '회복하며,' : '회복하고')) + '</b>';
-      const v = t.d ? (t.d > 0 ? (qty(t.n) ? '증가' : '상승') : (qty(t.n) ? '감소' : '하락')) + (last ? '한' : '하') : '그대로' + (last ? '이' : '이');
+      const v = t.d ? (t.d > 0 ? (qty(t.n) ? '증가' : '상승') : (qty(t.n) ? '감소' : '하락')) + (last ? '합' : '하') : '그대로' + (last ? '입' : '이');
       return '<b class="slot ' + (t.d > 0 ? 'up' : t.d < 0 ? 'dn' : 'same') + '" data-b="' + t.b + '">' + (t.d > 0 ? '▲ ' : t.d < 0 ? '▼ ' : '') + (t.x ? esc(t.x) + ' ' : '') + v + end + '</b>';
     };
     return esc(cond || '') + ' ' + toks.map((t, k) => (k ? ' ' : '') + t.pre + (t.mv || (t.d == null && t.on) ? '' : arrows(t.n) + (/[가-힣]$/.test(t.n) ? '' : ' ') + josa(t.n) + ' ') + slot(t, k)).join('');
@@ -773,7 +773,7 @@
       { name: 'AD ' + (dir === 'r' ? '→' : '←'), step: '1단계 단기', ch: { add: { AD: dir === 'r' ? R : -R } }, why },
       { name: 'SRAS 조정 → Y*', step: '2단계 장기', ch: { abs: lrSRAS }, why: longRun }] });
     const AD = {
-      C: [adEv('주가 급등', 'r', '주가 ↑ → 부 ↑ → C ↑ → AD →'), adEv('주가 폭락', 'l', '주가 ↓ → 부 ↓ → C ↓ → AD ←', 'SA 4a'), adEv('소득세 인하', 'r', '소득세 ↓ → 가처분소득 ↑ → C ↑ → AD →')],
+      C: [adEv('주가 급등', 'r', '주가 ↑ → 자산(부) ↑ → C ↑ → AD →'), adEv('주가 폭락', 'l', '주가 ↓ → 자산(부) ↓ → C ↓ → AD ←', 'SA 4a'), adEv('소득세 인하', 'r', '소득세 ↓ → 가처분소득 ↑ → C ↑ → AD →')],
       I: [adEv('통화량 증가', 'r', 'M ↑ → r ↓ → I ↑ → AD →'), adEv('기업 낙관 · 투자 붐', 'r', '미래 사업 전망 ↑ → 새 설비 투자 I ↑ → AD →', 'SA 5'), adEv('투자세액공제', 'r', '투자하면 세금 감면 → I ↑ → AD →')],
       G: [adEv('정부 구매 증가', 'r', '정부 구매 G ↑ → AD →', 'SA 4b')],
       NX: [adEv('해외 경기 침체', 'l', '외국 소득 ↓ → 우리 수출 ↓ → NX ↓ → AD ←', 'SA 4d'), adEv('해외 정치 불안 → 원화 절상', 'l', '원화 ↑ → 수출 ↓ · 수입 ↑ → NX ↓ → AD ←', 'MC 7')]
@@ -1006,4 +1006,3 @@
   $$('.links a').forEach((a) => { if (/\/econ2\/graphs\//.test(a.getAttribute('href'))) a.addEventListener('click', () => { a.href = a.getAttribute('href').split('#')[0] + location.hash; }); });
   fromHash();
 })();
-0 

@@ -3,6 +3,10 @@ window.QZ_DATA = {
   // 객관식 문항이 붙는 예시(목록에서의 순서, 0부터). 여러 예시에 걸친 문항은 각 예시 아래에 모두 나오고 답은 한 번만 고른다.
   // 예시가 없는 문항은 그 탭의 '개념 문제'로 간다.
   tags: {
+    '23-1': ['23c', [2, 3]], '23-2': ['23c', [4]], '23-3': ['23c', [6]], '23-4': ['23c', [1]], '23-7': ['23c', [9]], '23-5': ['23r', [2]], '23-6': ['23r', [3]],
+    '24-1': ['24c', [0]], '24-2': ['24c', [1]], '24-3': ['24c', [3]], '24-4': ['24c', [2]], '24-5': ['24a', [1, 0]], '24-6': ['24a', [3]],
+    '25-1': ['25', [1]], '25-2': ['25', [2]], '25-3': ['25', [4]], '25-4': ['25', [5]], '25-5': ['25', [3]], '25-6': ['25', [6]],
+    '26-1': ['26', [1]], '26-2': ['26', [4]], '26-3': ['26', [0]], '26-4': ['26', []], '26-5': ['26', [1]], '26-6': ['26', []],
     '35-1': ['35', []], '35-3': ['35', [0]], '35-4': ['35', [10, 3]], '35-5': ['35', [2, 4]], '35-6': ['35', [7]], '35-7': ['35', [8]], '35-8': ['35', [3]], '35-9': ['35', [5]],
     '31-1': ['31f', [0, 1]], '31-2': ['31f', [6]], '31-3': ['31f', []], '31-4': ['31f', [5]],
     '31-5': ['31x', [0]], '31-6': ['31x', [5]], '31-7': ['31x', [5]], '31-8': ['31x', [3]], '31-9': ['31x', [4]],
@@ -19,6 +23,44 @@ window.QZ_DATA = {
     '30': [['MS'], ['MD']]
   },
   essay: {
+    '23r': {
+      t: ['명목 GDP · 실질 GDP · GDP 디플레이터', 'Nominal GDP, real GDP and the GDP deflator'],
+      stem: ['어느 나라는 빵과 책만 생산합니다. 2025년(기준연도): 빵 $2 × 100개, 책 $10 × 20권. 2026년: 빵 $3 × 120개, 책 $12 × 25권.',
+        'A country produces only bread and books. In 2025 (the base year): bread $2 × 100, books $10 × 20. In 2026: bread $3 × 120, books $12 × 25.'],
+      parts: [
+        { q: ['두 해의 명목 GDP 를 구하십시오.', 'Find nominal GDP in each year.'], p: 4,
+          a: ['2025년: 2 × 100 + 10 × 20 = $400. 2026년: 3 × 120 + 12 × 25 = 360 + 300 = $660.',
+            '2025: 2 × 100 + 10 × 20 = $400. 2026: 3 × 120 + 12 × 25 = 360 + 300 = $660.'] },
+        { q: ['2026년의 실질 GDP 와 실질 경제성장률을 구하십시오.', 'Find real GDP in 2026 and the growth rate of real GDP.'], p: 6,
+          a: ['실질 GDP 는 기준연도 가격으로 계산합니다: 2 × 120 + 10 × 25 = 240 + 250 = $490. 2025년의 실질 GDP 는 $400 이므로 성장률 = (490 − 400) ÷ 400 = 22.5%.',
+            'Real GDP uses base-year prices: 2 × 120 + 10 × 25 = 240 + 250 = $490. Real GDP in 2025 is $400, so growth = (490 − 400) ÷ 400 = 22.5%.'] },
+        { q: ['2026년의 GDP 디플레이터와 물가상승률을 구하십시오.', 'Find the GDP deflator in 2026 and the inflation rate.'], p: 6,
+          a: ['디플레이터 = 660 ÷ 490 × 100 ≈ 134.7. 2025년은 기준연도라 100 이므로 물가상승률 ≈ 34.7%.',
+            'Deflator = 660 ÷ 490 × 100 ≈ 134.7. It is 100 in the base year 2025, so inflation ≈ 34.7%.'] },
+        { q: ['명목 GDP 는 65% 늘었습니다. 경제적 후생의 변화를 볼 때 명목 GDP 보다 실질 GDP 가 나은 이유를 쓰십시오.', 'Nominal GDP rose 65%. Explain why real GDP is the better gauge of economic well-being.'], p: 4,
+          a: ['명목 GDP 는 생산량이 늘어도, 가격만 올라도 커집니다. 65% 가운데 생산량 증가는 22.5% 뿐이고 나머지는 가격 상승입니다. 실질 GDP 는 가격을 기준연도에 묶어 생산량 변화만 보여 주므로, 사람들이 쓸 수 있는 재화 · 서비스가 얼마나 늘었는지를 알려 줍니다.',
+            'Nominal GDP rises when output rises and also when only prices rise. Of the 65%, only 22.5% is more output; the rest is higher prices. Real GDP holds prices at base-year levels and so shows only the change in quantities, which is what determines the goods and services people can enjoy.'] }
+      ]
+    },
+    '26': {
+      t: ['국민저축 · 재정적자 · 대부자금시장', 'National saving, budget deficits and the market for loanable funds'],
+      stem: ['폐쇄경제인 어느 나라에서 Y = 8,000, C = 5,000, T = 1,200, G = 1,500 입니다(단위: 억 달러).',
+        'In a closed economy Y = 8,000, C = 5,000, T = 1,200 and G = 1,500 (in $ billion).'],
+      parts: [
+        { q: ['민간저축, 정부저축, 국민저축, 투자를 구하십시오.', 'Find private saving, public saving, national saving and investment.'], p: 4,
+          a: ['민간저축 = Y − T − C = 8,000 − 1,200 − 5,000 = 1,800. 정부저축 = T − G = −300 (재정적자). 국민저축 = 1,800 − 300 = 1,500. 폐쇄경제에서는 S = I 이므로 투자 = 1,500.',
+            'Private saving = Y − T − C = 8,000 − 1,200 − 5,000 = 1,800. Public saving = T − G = −300 (a budget deficit). National saving = 1,800 − 300 = 1,500. In a closed economy S = I, so investment = 1,500.'] },
+        { q: ['정부가 세금은 그대로 두고 지출을 300 늘립니다. 대부자금시장 그래프로 실질이자율과 투자의 변화를 설명하십시오.', 'The government raises spending by 300 with taxes unchanged. Use the loanable-funds graph to explain what happens to the real interest rate and investment.'], p: 6,
+          a: ['정부저축이 −600 으로 줄어 국민저축이 줄고, 대부자금 공급곡선이 왼쪽으로 이동합니다. 실질이자율이 오르고, 수요곡선을 따라 투자가 줄어듭니다(구축효과). 이자율이 오르면 가계가 저축을 조금 늘리므로 투자는 300 보다 적게 줄어듭니다.',
+            'Public saving falls to −600, national saving falls, and the supply of loanable funds shifts left. The real interest rate rises and investment falls along the demand curve (crowding out). Because the higher interest rate leads households to save a little more, investment falls by less than 300.'] },
+        { q: ['(2) 대신 정부가 투자세액공제를 도입한다면 실질이자율, 저축, 투자는 어떻게 변합니까?', 'Suppose instead that the government introduces an investment tax credit. What happens to the real interest rate, saving and investment?'], p: 6,
+          a: ['투자의 세후 수익이 올라 같은 이자율에서 기업이 더 많이 투자하려 하므로 대부자금 수요곡선이 오른쪽으로 이동합니다. 실질이자율이 오르고, 공급곡선을 따라 저축량이 늘어 균형 투자도 늘어납니다.',
+            'The after-tax return to investment rises, firms want to invest more at each interest rate, and the demand for loanable funds shifts right. The real interest rate rises, the quantity of saving rises along the supply curve, and equilibrium investment rises.'] },
+        { q: ['(2)와 (3)은 모두 실질이자율을 올립니다. 장기 성장에 미치는 영향이 다른 이유를 쓰십시오.', 'Both (2) and (3) raise the real interest rate. Explain why their effects on long-run growth differ.'], p: 4,
+          a: ['(2)에서는 이자율이 올라 투자가 줄고, (3)에서는 투자가 늘어나는 가운데 이자율이 오릅니다. 투자는 자본 스톡을 늘려 생산성을 높이므로 (2)는 성장을 늦추고 (3)은 성장을 높입니다. 이자율의 방향만으로는 투자의 방향을 알 수 없고, 어느 곡선이 움직였는지를 보아야 합니다.',
+            'In (2) the higher interest rate goes with lower investment; in (3) it goes with higher investment. Investment adds to the capital stock and raises productivity, so (2) slows growth and (3) raises it. The direction of the interest rate alone does not tell the direction of investment; what matters is which curve shifted.'] }
+      ]
+    },
     '29': {
       t: ['지급준비금 · 통화승수 · 공개시장조작', 'Reserves, the money multiplier and open-market operations'],
       stem: ['어느 나라의 은행들은 예금의 10% 를 지급준비금으로 두고 나머지는 모두 대출합니다. 은행 전체의 지급준비금은 200억 달러이고 사람들은 현금을 들고 있지 않고 모두 예금합니다.',
@@ -82,7 +124,7 @@ window.QZ_DATA = {
           'Suppose instead that at B the government raises its purchases or the central bank raises the money supply. What happens to Y and P? Compared with part (2), give one advantage and one risk of this response.'], p: 5,
           a: ['AD 가 다시 오른쪽으로 이동해 경제가 A 로 돌아옵니다: Y = Y*, P 는 처음 수준. 장점은 임금과 물가가 내려가기를 기다리지 않아 침체 기간이 짧아진다는 것입니다. 위험은 정책에 시차가 있다는 것으로, 효과가 늦게 나타나거나 지나치면 경제가 이미 회복된 뒤 AD 를 더 밀어 물가만 올릴 수 있습니다.',
             'AD shifts back to the right and the economy returns to A: Y = Y* and P at its original level. The advantage is a shorter recession, because the economy does not wait for wages and prices to fall. The risk is policy lags: if the effect comes late or is too large, it pushes AD after the economy has already recovered and only raises prices.'] },
-        { q: ['수출이 줄어든 바로 그때 유가까지 급등했다고 합시입니다. 단기에 Y 와 P 가운데 방향이 확실한 것과 확실하지 않은 것을 가리고 이유를 쓰십시오.',
+        { q: ['수출이 줄어든 바로 그때 유가까지 급등했다고 합시다. 단기에 Y 와 P 가운데 방향이 확실한 것과 확실하지 않은 것을 가리고 이유를 쓰십시오.',
           'Suppose oil prices also jump at the same time as exports fall. In the short run, which of Y and P moves in a definite direction and which is ambiguous? Explain.'], p: 4,
           a: ['유가 급등은 SRAS 를 왼쪽으로 옮깁니다. AD 의 왼쪽 이동과 SRAS 의 왼쪽 이동은 둘 다 Y 를 줄이므로 Y 는 확실히 감소합니다. P 는 AD 이동이 낮추고 SRAS 이동이 높이므로, 두 이동의 크기에 따라 오를 수도 내릴 수도 있습니다.',
             'Higher oil prices shift SRAS left. Both the leftward AD shift and the leftward SRAS shift reduce Y, so Y definitely falls. P is pushed down by the AD shift and up by the SRAS shift, so it can rise or fall depending on which shift is larger.'] }
@@ -117,11 +159,11 @@ window.QZ_DATA = {
       stem: ['자연실업률이 5% 인 경제가 인플레이션율 2%, 기대인플레이션율 2% 인 장기 균형(점 A)에 있습니다.',
         'An economy with a natural rate of unemployment of 5% is in long-run equilibrium (point A) with inflation of 2% and expected inflation of 2%.'],
       parts: [
-        { q: ['중앙은행이 통화 증가율을 높였습니다. 단기에 경제는 필립스곡선 그래프에서 어떻게 움직이는가(점 B)? AD–AS 그래프의 변화와 연결해 설명하십시오.',
+        { q: ['중앙은행이 통화 증가율을 높였습니다. 단기에 경제는 필립스곡선 그래프에서 어떻게 움직입니까(점 B)? AD–AS 그래프의 변화와 연결해 설명하십시오.',
           'The central bank raises money growth. How does the economy move on the Phillips curve graph in the short run (point B)? Link your answer to the AD–AS graph.'], p: 5,
           a: ['총수요가 늘어 AD 가 오른쪽으로 이동하고 산출이 늘고 물가가 오릅니다. 기대인플레이션은 아직 2% 이므로 단기 필립스곡선은 그대로이고 경제는 그 곡선을 따라 왼쪽 위로 움직입니다. B 에서 실업률은 5% 보다 낮고 인플레이션율은 2% 보다 높습니다.',
             'Aggregate demand rises: AD shifts right, output rises and prices rise. Expected inflation is still 2%, so the short-run Phillips curve does not move and the economy moves up and to the left along it. At B unemployment is below 5% and inflation is above 2%.'] },
-        { q: ['중앙은행이 높아진 통화 증가율을 유지해 인플레이션율이 6% 가 된다고 합시입니다. 장기 균형(점 C)의 실업률과 인플레이션율은? 어느 곡선이 왜 이동하는지, 장기 필립스곡선이 수직인 이유와 함께 쓰십시오.',
+        { q: ['중앙은행이 높아진 통화 증가율을 유지해 인플레이션율이 6% 가 된다고 합시다. 장기 균형(점 C)의 실업률과 인플레이션율은? 어느 곡선이 왜 이동하는지, 장기 필립스곡선이 수직인 이유와 함께 쓰십시오.',
           'Suppose the central bank keeps the higher money growth, so inflation becomes 6%. What are unemployment and inflation at the long-run equilibrium (point C)? Say which curve shifts and why, and why the long-run Phillips curve is vertical.'], p: 6,
           a: ['사람들이 높아진 인플레이션에 맞춰 기대인플레이션을 6% 로 올리면 임금과 가격이 그에 맞게 정해져 단기 필립스곡선이 오른쪽(위)으로 이동합니다. C 에서 실업률은 5%, 인플레이션율은 6% 입니다. 장기에는 기대가 실제 인플레이션과 같아지므로 통화 증가율은 실업률을 바꾸지 못하고(화폐의 중립성), 실업률은 노동시장의 특성으로 정해지는 자연실업률로 돌아옵니다. 그래서 장기 필립스곡선은 자연실업률에서 수직입니다.',
             'As people raise expected inflation to 6%, wages and prices are set accordingly and the short-run Phillips curve shifts right (up). At C unemployment is 5% and inflation is 6%. In the long run expectations match actual inflation, so money growth cannot change unemployment (monetary neutrality); unemployment returns to the natural rate set by the labor market. That is why the long-run Phillips curve is vertical at the natural rate.'] },
@@ -155,7 +197,7 @@ window.QZ_DATA = {
             'Real exchange rate = e × P ÷ P* = 0.8 × 125 ÷ 100 = 1. With P = 137.5 it rises to 0.8 × 137.5 ÷ 100 = 1.1 (a real appreciation). Domestic goods become relatively more expensive, so exports fall, imports rise and net exports fall.'] },
         { q: ['구매력평가(PPP)가 성립한다면 (3)의 물가 상승 뒤 명목환율은 얼마가 되어야 합니까? 이 결과로 통화량을 빠르게 늘리는 나라의 통화 가치가 어떻게 되는지 설명하고 PPP 가 현실에서 정확히 맞지 않는 이유를 두 가지 쓰십시오.',
           'If purchasing-power parity (PPP) holds, what must the nominal exchange rate be after the price increase in part (3)? Use this to explain what happens to the currency of a country that expands its money supply quickly, and give two reasons why PPP does not hold exactly in practice.'], p: 6,
-          a: ['PPP 에서는 실질환율이 1 이므로 e = P* ÷ P = 100 ÷ 137.5 ≈ 0.73 으로, 0.8 에서 약 9% 내려가야 합니다(절하). 통화량을 빠르게 늘리는 나라는 물가가 빠르게 오르고 그만큼 통화 한 단위로 살 수 있는 외국 통화가 줄어 통화 가치가 떨어집니다. PPP 가 정확히 맞지 않는 이유: 많은 재화와 서비스는 나라 사이에 거래하기 어렵고(미용, 주거 등), 거래되는 재화도 나라마다 품질과 선호가 달라 완전히 같은 물건이 아니다.',
+          a: ['PPP 에서는 실질환율이 1 이므로 e = P* ÷ P = 100 ÷ 137.5 ≈ 0.73 으로, 0.8 에서 약 9% 내려가야 합니다(절하). 통화량을 빠르게 늘리는 나라는 물가가 빠르게 오르고 그만큼 통화 한 단위로 살 수 있는 외국 통화가 줄어 통화 가치가 떨어집니다. PPP 가 정확히 맞지 않는 이유: 많은 재화와 서비스는 나라 사이에 거래하기 어렵고(미용, 주거 등), 거래되는 재화도 나라마다 품질과 선호가 달라 완전히 같은 물건이 아닙니다.',
             'Under PPP the real exchange rate is 1, so e = P* ÷ P = 100 ÷ 137.5 ≈ 0.73, about 9% below 0.8 (a depreciation). A country that expands money quickly has fast-rising prices, so each unit of its currency buys less foreign currency and the currency loses value. Why PPP is not exact: many goods and services are hard to trade across borders (haircuts, housing), and traded goods are not perfect substitutes because quality and tastes differ across countries.'] }
       ],
       rel: [0, 5, 6]
@@ -190,4 +232,3 @@ window.QZ_DATA = {
     }
   }
 };
-0 

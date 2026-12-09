@@ -10,7 +10,7 @@
   const SL = 0.85;
   const pcs = (s) => { const out = []; String(s).split(' → ').forEach((t) => { t = t.trim(); while (t.indexOf('→ ') === 0 && out.length) { out[out.length - 1] += ' →'; t = t.slice(2).trim(); } if (t) out.push(t); }); return out; };
   const atOf = (s, re) => Math.max(0, pcs(s).findIndex((p) => re.test(p)));
-0 
+
   /* ============================ Ch35 필립스곡선 ============================ */
   EXT.push(function ch35(A) {
     const $ = A.$, $$ = A.$$;
@@ -44,7 +44,7 @@
       quiet: () => plot.hilite(null),
       after: (a, b) => { const x = pt(a), y = pt(b); if (!x || !y) return; const ax = (A.dirOf(x.x, y.x, 0.03) ? 'x' : '') + (A.dirOf(x.y, y.y, 0.03) ? 'y' : ''); plot.seq(ax ? [{ axis: ax }] : []); }
     });
-0 
+
     // 기대가 실제를 따라잡아 SRPC 가 이동하고 u = u* 로 돌아온다. 맨큐 Figure 5 처럼 인플레이션은 단기 점과 같은 높이에 머문다(B → C 수평 이동)
     const lrPC = (o) => { const L = o.LRPC || 0, h = ((o.SRPC || 0) - (o.DM || 0)) / 2; return { SRPC: L + h, DM: L - h }; };
     const lrWhy = (S) => {
@@ -54,24 +54,24 @@
         : T('π < π^e → 기대 π^e ↓ → SRPC ← → u* 회복, π 는 낮은 채로', 'π < π^e → expected π^e ↓ → SRPC ← → back to u*, π stays low');
     };
     const LR = { name: T('기대 따라잡기', 'Expectations catch up'), label: T('장기', 'Long run'), ch: { abs: lrPC }, why: lrWhy, at: 2 };
-    const ALONG = T('SRPC 위 이동', 'Along SRPC');
+    const ALONG = T('SRPC 상의 이동', 'Along SRPC');
     const along = (t, up, why, q) => ({ t, q, stages: [
       { name: ALONG, label: T('단기', 'Short run'), ch: { add: { DM: up ? -R : R } }, why, at: atOf(why, /SRPC/) }, LR] });
     // SRPC 만 옮기는 사건: 옮겨 간 곡선만 그리고 새 균형점은 찍지 않는다(vis.DM = false → 점 없음).
     // LRPC 가 그대로일 때 경제가 새 SRPC 의 어느 점에 있을지는 AD 에 따라 달라, 한 점을 찍으면 근거 없는 u · π 변화를 그리게 된다
     const shift = (t, dir, why, q, add) => ({ t, q, dir, stages: [{ name: 'SRPC ' + (dir === 'r' ? '→' : '←'), ch: { add, vis: { DM: false } }, why, at: atOf(why, /SRPC/) }] });
-0 
+
     const E = {
       A: [
-        along(T('통화량 증가', 'Money supply up'), true, T('M ↑ → AD ↑ → SRPC 위 이동 ↖', 'M ↑ → AD ↑ → Along SRPC ↖'), 'MC 1 · 8'),
-        along(T('정부 구매 증가', 'Government purchases rise'), true, T('G ↑ → AD ↑ → SRPC 위 이동 ↖', 'G ↑ → AD ↑ → Along SRPC ↖'), 'SA 1c · MC 4'),
-        along(T('소비 위축 → 경기 침체', 'Consumers cut spending → recession'), false, T('C ↓ → AD ↓ → SRPC 위 이동 ↘', 'C ↓ → AD ↓ → Along SRPC ↘'), 'SA 2'),
-        along(T('통화 긴축 · 디스인플레이션', 'Tight money · disinflation'), false, T('M 증가율 ↓ → AD ↓ → SRPC 위 이동 ↘', 'Money growth ↓ → AD ↓ → Along SRPC ↘'), 'MC 17'),
+        along(T('통화량 증가', 'Money supply up'), true, T('M ↑ → AD ↑ → SRPC 상의 이동 ↖', 'M ↑ → AD ↑ → Along SRPC ↖'), 'MC 1 · 8'),
+        along(T('정부 구매 증가', 'Government purchases rise'), true, T('G ↑ → AD ↑ → SRPC 상의 이동 ↖', 'G ↑ → AD ↑ → Along SRPC ↖'), 'SA 1c · MC 4'),
+        along(T('소비 위축 → 경기 침체', 'Consumers cut spending → recession'), false, T('C ↓ → AD ↓ → SRPC 상의 이동 ↘', 'C ↓ → AD ↓ → Along SRPC ↘'), 'SA 2'),
+        along(T('통화 긴축 · 디스인플레이션', 'Tight money · disinflation'), false, T('M 증가율 ↓ → AD ↓ → SRPC 상의 이동 ↘', 'Money growth ↓ → AD ↓ → Along SRPC ↘'), 'MC 17'),
         { t: T('기업 비관 → 통화 확장?', 'Business pessimism → expand money?'), q: 'SA 3b', stages: [
-          { name: ALONG, label: T('단기', 'Short run'), ch: { add: { DM: R } }, why: T('I ↓ → AD ↓ → SRPC 위 이동 ↘', 'I ↓ → AD ↓ → Along SRPC ↘'), at: 2 },
+          { name: ALONG, label: T('단기', 'Short run'), ch: { add: { DM: R } }, why: T('I ↓ → AD ↓ → SRPC 상의 이동 ↘', 'I ↓ → AD ↓ → Along SRPC ↘'), at: 2 },
           { name: T('그대로 두면 기대 하락', 'Wait: expectations fall'), short: T('기다림', 'Wait'), ch: { abs: lrPC }, why: lrWhy, at: 2 },
           { name: T('통화 확장으로 AD 회복', 'Expand money: AD back'), short: T('통화 확장', 'Expand money'), from: 0, sw: T('장기에는 통화 확장으로 ', 'in the long run, with monetary expansion, '), sit: T('u > u* : 통화 확장', 'u > u* : expand money'),
-            ch: { abs: { DM: 0 } }, chain: ['M ↑', 'AD ↑', T('SRPC 위 이동 ↖', 'Along SRPC ↖'), T('원래 점 A', 'back to A')], at: 2, letter: 'A', rs: T('u back · π back', 'u back · π back') }] },
+            ch: { abs: { DM: 0 } }, chain: ['M ↑', 'AD ↑', T('SRPC 상의 이동 ↖', 'Along SRPC ↖'), T('원래 점 A', 'back to A')], at: 2, letter: 'A', rs: T('u back · π back', 'u back · π back') }] },
         { t: T('신뢰받는 디스인플레이션', 'Credible disinflation'), q: 'MC 18', stages: [
           { name: 'SRPC ←', label: T('합리적 기대', 'Rational expectations'), ch: { add: { DM: R }, abs: (o) => ({ SRPC: 2 * (o.LRPC || 0) - o.DM }) },
             why: T('M 증가율 ↓ 약속을 믿음 → 기대 π^e 바로 ↓ → SRPC ← → u 그대로, π ↓ (희생률 0)', 'Credible plan to slow money growth → expected π^e ↓ at once → SRPC ← → u unchanged, π ↓ (no sacrifice)'), at: 2 }] }
@@ -82,9 +82,9 @@
           { name: 'SRPC →', label: T('단기', 'Short run'), ch: { add: { SRPC: Z } }, why: T('유가 ↑ → 생산 비용 ↑ → SRPC →', 'Oil price ↑ → production costs ↑ → SRPC →'), at: 2 },
           { name: T('그대로 두면 원래대로', 'Wait: costs fall back'), short: T('기다림', 'Wait'), ch: { abs: { SRPC: 0 } }, letter: 'A', why: T('u > u* → 임금 · 비용 ↓ → SRPC ← → 원래 점 A (오래 걸림)', 'u > u* → wages and costs ↓ → SRPC ← → back to A (slowly)'), at: 2 },
           { name: T('수용: 통화 확장', 'Accommodate: expand money'), short: T('수용(확장)', 'Accommodate'), from: 0, sw: T('장기에는 통화 확장으로 수용해 ', 'in the long run, accommodating with monetary expansion, '), sit: T('스태그플레이션 : 수용', 'Stagflation : accommodate'),
-            ch: { abs: (o) => ({ DM: 2 * (o.LRPC || 0) - (o.SRPC || 0) }) }, chain: ['M ↑', 'AD ↑', T('SRPC 위 이동 ↖', 'Along SRPC ↖'), T('u* 회복, π 더 ↑', 'back to u*, π higher')], at: 2 },
+            ch: { abs: (o) => ({ DM: 2 * (o.LRPC || 0) - (o.SRPC || 0) }) }, chain: ['M ↑', 'AD ↑', T('SRPC 상의 이동 ↖', 'Along SRPC ↖'), T('u* 회복, π 더 ↑', 'back to u*, π higher')], at: 2 },
           { name: T('긴축', 'Tighten'), short: T('긴축', 'Tighten'), from: 0, sw: T('장기에는 긴축으로 ', 'in the long run, tightening, '), sit: T('스태그플레이션 : 긴축', 'Stagflation : tighten'),
-            ch: { abs: (o) => ({ DM: o.SRPC || 0 }) }, chain: ['M ↓', 'AD ↓', T('SRPC 위 이동 ↘', 'Along SRPC ↘'), T('π 회복, u 더 ↑', 'π back, u higher')], at: 2 }] },
+            ch: { abs: (o) => ({ DM: o.SRPC || 0 }) }, chain: ['M ↓', 'AD ↓', T('SRPC 상의 이동 ↘', 'Along SRPC ↘'), T('π 회복, u 더 ↑', 'π back, u higher')], at: 2 }] },
         shift(T('수입 유가 하락', 'Imported oil gets cheaper'), 'l', T('유가 ↓ → 생산 비용 ↓ → SRPC ←', 'Oil price ↓ → production costs ↓ → SRPC ←'), 'SA 1b · MC 15', { SRPC: -Z })
       ],
       L: [
@@ -92,7 +92,7 @@
           { name: 'LRPC · SRPC →', label: T('장기', 'Long run'), ch: { add: { LRPC: 1, SRPC: 1, DM: 1 } }, why: T('실업급여 ↑ · 구직 기간 ↑ → u* ↑ → LRPC · SRPC →', 'More generous benefits → u* ↑ → LRPC · SRPC →'), at: 2 }] },   // π^e 그대로 → 새 점은 같은 π 의 새 u* (DM 도 함께 옮겨 점이 수평으로 간다)
         { t: T('최저임금 인하 + 통화 확장', 'Lower minimum wage + monetary expansion'), q: 'MC 10', dir: 'l', stages: [
           { name: 'LRPC · SRPC ←', label: T('1단계', 'Step 1'), ch: { add: { LRPC: -1, SRPC: -1, DM: -1 } }, why: T('최저임금 ↓ → 구조적 실업 ↓ → u* ↓ → LRPC · SRPC ←', 'Minimum wage ↓ → structural unemployment ↓ → u* ↓ → LRPC · SRPC ←'), at: 3 },
-          { name: ALONG, label: T('2단계', 'Step 2'), ch: { add: { DM: -R } }, why: T('M ↑ → AD ↑ → SRPC 위 이동 ↖', 'M ↑ → AD ↑ → Along SRPC ↖'), at: 2 },
+          { name: ALONG, label: T('2단계', 'Step 2'), ch: { add: { DM: -R } }, why: T('M ↑ → AD ↑ → SRPC 상의 이동 ↖', 'M ↑ → AD ↑ → Along SRPC ↖'), at: 2 },
           LR] }
       ]
     };
@@ -111,7 +111,7 @@
     $$('#c35 [data-o]').forEach((h) => { const L = E[h.getAttribute('data-o')]; A.list(h, L, (i) => r.pick(i < 0 ? null : L[i]), side); });
     return { id: 'ch35', show: () => plot.render() };
   });
-0 
+
   /* ============================ Ch32 개방경제 이론 ============================ */
   EXT.push(function ch32(A) {
     const $ = A.$, $$ = A.$$;
@@ -132,7 +132,7 @@
         { id: 'NCO', kind: 'line', x: 5, y: 5, m: -SL, span: 3.8, lab: 'NCO', calc: (o) => o.dN || 0 },
         { id: 'RL', kind: 'horiz', y: 5, lab: '', invisible: true, calc: (o) => o.rN || 0 }],
       eqs: [['NCO', 'RL']] });
-    const fx = mk('#plot32fx', { aria: T('외환시장', 'Market for foreign-currency exchange'), xName: 'Q', yName: 'E', xTitle: T('자국 통화량', 'Quantity of domestic currency'), yTitle: T('실질환율 E', 'Real exchange rate E'),
+    const fx = mk('#plot32fx', { aria: T('외환시장', 'Market for foreign-currency exchange'), xName: 'Q', yName: 'E', xTitle: T('외화로 바꾸는 자국 통화', 'Domestic currency exchanged'), yTitle: T('실질환율 E', 'Real exchange rate E'),
       curves: [
         { id: 'SF', kind: 'vert', x: 5, y0: 0.8, y1: 9.6, lab: 'S = NCO', calc: (o) => o.QF || 0 },
         { id: 'DF', kind: 'line', x: 5, y: 5, m: -SL, span: 3.8, lab: 'D = NX', calc: (o) => o.dX || 0 }],
@@ -144,7 +144,7 @@
       view = v;
       $$('#c32 .sub button').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-sub') === v)));
       Object.keys(P).forEach((k) => { $('#plot32' + k).hidden = k !== v; });
-      P[v].render(); A.alignTabs();
+      Object.keys(P).forEach((k) => P[k].render()); A.alignTabs();   // 넓은 화면에서는 세 그래프가 함께 보인다(lay.css .multi)
       if (push) history.replaceState(null, '', '#ch32-' + v);
     }
     const changed = (a, b, ks) => ks.some((k) => Math.abs((a[k] || 0) - (b[k] || 0)) > 1e-6);
@@ -176,7 +176,7 @@
         const x = vals(a.off), y = vals(b.off), mv = (k, tol) => Math.abs(y[k] - x[k]) > (tol || 0.02), out = [];
         let note = '';
         if (mv('r')) { out.push('r ' + A.dirW(x.r, y.r, 0.02)); if (mv('I')) out.push('I ' + A.dirW(x.I, y.I, 0.02)); note = 'S = I + NCO'; }
-        if (mv('NCO')) { out.push('NCO ' + A.dirW(x.NCO, y.NCO, 0.02)); if (!note) note = changed(a.off, b.off, ['dN']) ? T('NCO 곡선 이동', 'NCO curve shifts') : T('NCO 곡선 위의 이동', 'movement along the NCO curve'); }
+        if (mv('NCO')) { out.push('NCO ' + A.dirW(x.NCO, y.NCO, 0.02)); if (!note) note = changed(a.off, b.off, ['dN']) ? T('NCO 곡선 이동', 'NCO curve shifts') : T('NCO 곡선상의 이동', 'movement along the NCO curve'); }
         if (mv('E')) { out.push('E ' + A.dirW(x.E, y.E, 0.02)); out.push('NX ' + A.dirW(x.NX, y.NX, 0.02)); note = 'NX = NCO'; }
         if (!out.length) { out.push('r ' + A.dirW(0, 0) + ' · NCO ' + A.dirW(0, 0)); note = T('S · I 그대로', 'S and I unchanged'); }
         return out.join(' · ') + ' — ' + note;
@@ -187,8 +187,8 @@
         facade.seq(ax ? [{ axis: ax }] : []);
       }
     });
-    const nStage = { name: T('NCO 곡선 위', 'Along NCO'), label: 'NCO', ch: { abs: (o) => ({ rN: rOff(o) }) }, at: 2,
-      why: (S) => { const o = S[S.length - 1].off; return rOff(o) > (o.rN || 0) ? T('r ↑ → 국내 자산 매력 ↑ → NCO 곡선 위 이동', 'r ↑ → domestic assets more attractive → along the NCO curve') : T('r ↓ → 해외 자산 매력 ↑ → NCO 곡선 위 이동', 'r ↓ → foreign assets more attractive → along the NCO curve'); } };
+    const nStage = { name: T('NCO 곡선상', 'Along NCO'), label: 'NCO', ch: { abs: (o) => ({ rN: rOff(o) }) }, at: 2,
+      why: (S) => { const o = S[S.length - 1].off; return rOff(o) > (o.rN || 0) ? T('r ↑ → 국내 자산 매력 ↑ → NCO 곡선상의 이동', 'r ↑ → domestic assets more attractive → along the NCO curve') : T('r ↓ → 해외 자산 매력 ↑ → NCO 곡선상의 이동', 'r ↓ → foreign assets more attractive → along the NCO curve'); } };
     const xStage = { name: T('외환 공급 = NCO', 'Supply of currency = NCO'), label: T('외환시장', 'FX market'), ch: { abs: (o) => ({ QF: (o.dN || 0) - (o.rN || 0) / SL }) }, at: 1,
       why: (S) => { const o = S[S.length - 1].off, q = (o.dN || 0) - (o.rN || 0) / SL; return q < (o.QF || 0) ? T('NCO ↓ → S ←', 'NCO ↓ → S ←') : T('NCO ↑ → S →', 'NCO ↑ → S →'); } };
     const lfEv = (t, q, dir, add, why) => ({ t, q, dir, stages: [{ name: pcs(why)[atOf(why, /^[SD] [←→]$/)], label: T('대부자금', 'Loanable funds'), ch: { add }, why, at: atOf(why, /^[SD] [←→]$/) }, nStage, xStage] });
@@ -219,7 +219,7 @@
     showSub('lf', false);
     return { id: 'ch32', show: (sub) => showSub(sub && P[sub] ? sub : view, false) };
   });
-0 
+
   /* ============================ Ch31 개방경제 기본 개념 ============================ */
   EXT.push(function ch31(A) {
     const $ = A.$, $$ = A.$$;
@@ -241,7 +241,7 @@
       blk('ppp', '<p class="eqdetail">' + T('구매력평가(PPP): 같은 재화는 어디서나 같은 가격 → ε = 1', 'Purchasing-power parity: one price everywhere → ε = 1') + '</p>' +
         '<div class="eqrow fr">' + term('pe', 'PPP 환율 e', 'PPP rate e') + op('=') + frac(term('Ps2', '외국 물가 P*', 'Foreign prices P*'), term('P2', '국내 물가 P', 'Domestic prices P')) + '</div>');
     const only = (host, eq) => $$('.eqblk', host).forEach((b) => { b.hidden = !!eq && eq.indexOf(b.getAttribute('data-eq')) < 0; });
-0 
+
     function paint(host, st, hi) {
       $$('.term', host).forEach((t) => {
         const k = t.getAttribute('data-k'), v = st[k], b = $('b', t);
@@ -284,14 +284,14 @@
         { set: { NX: 1 }, k: 'NX ↑', t: 'NX = NCO', rs: 'NX ↑' }] },
       { t: T('수출 30 · 수입 40 · 투자 60 → 저축?', 'Exports 30 · imports 40 · investment 60 → saving?'), q: 'MC 5', eq: ['nx', 'snco'], steps: [
         { set: { X: '30', M: '40' }, k: T('수출 30 · 수입 40', 'Exports 30 · imports 40'), t: '', rs: '' },
-        { set: { NX: '▼ −10' }, k: 'NX = −10', t: '30 − 40', rs: 'NX ↓ −10' },
-        { set: { NCO: '▼ −10', NCO2: '▼ −10' }, k: 'NCO = −10', t: 'NX = NCO', rs: 'NCO ↓ −10' },
+        { set: { NX: '▼ −10' }, k: 'NX = −10', t: '30 − 40', rs: 'NX = −10' },
+        { set: { NCO: '▼ −10', NCO2: '▼ −10' }, k: 'NCO = −10', t: 'NX = NCO', rs: 'NCO = −10' },
         { set: { I: '60', S: '50' }, k: 'S = 50', t: 'S = I + NCO = 60 + (−10)', rs: T('국민저축 50', 'saving 50') }] }
     ];
     const XR = [
       { t: T('원화 절상', 'The won appreciates'), q: 'MC 7 · SA 4', dir: 'r', eq: ['eps', 'nx'], steps: [
         { set: { e: 1 }, k: 'e ↑', t: T('원화 1단위로 사는 외국 통화 ↑', 'each won buys more foreign currency'), rs: 'e ↑' },
-        { set: { eps: 1, eps2: 1 }, k: 'ε ↑', t: T('한국 재화가 상대적으로 비싸짐', 'Korean goods relatively dearer'), rs: 'ε ↑' },
+        { set: { eps: 1, eps2: 1 }, k: 'ε ↑', t: T('한국 재화가 상대적으로 비싸짐', 'Korean goods relatively more expensive'), rs: 'ε ↑' },
         { set: { NXx: -1 }, k: 'NX ↓', t: T('수출 ↓ · 수입 ↑', 'exports ↓ · imports ↑'), rs: 'NX ↓' }] },
       { t: T('한국 물가가 외국보다 빠르게 상승', 'Korean prices rise faster than foreign prices'), q: 'SA 5', dir: 'r', eq: ['eps', 'nx'], steps: [
         { set: { e: 0, P: 1 }, k: 'P ↑', t: T('명목환율 e 는 그대로', 'nominal rate e unchanged'), rs: 'P ↑' },
@@ -309,10 +309,16 @@
         { set: { pe: '▼ ≈ 3%' }, k: T('e(달러/원) ≈ −3%', 'e ($ per won) ≈ −3%'), t: T('원/달러는 약 3% 상승 = 원화 절하', 'won per dollar ≈ +3% = the won depreciates'), rs: T('e ↓ 약 3%', 'e ↓ about 3%') }] },
       { t: T('빅맥: 150엔/$ · 미국 $5 · 일본 600엔', 'Big Mac: ¥150/$ · U.S. $5 · Japan ¥600'), q: 'MC 8 · 12', eq: ['eps', 'ppp'], steps: [
         { set: { e: '150', P: '$5', Ps: '¥600' }, k: 'e × P = ¥750', t: T('미국 빅맥의 엔화 가격 (미국 = 자국)', 'U.S. Big Mac in yen (home = U.S.)'), rs: '' },
-        { set: { eps: '1.25', eps2: '1.25' }, k: 'ε = 750 / 600 = 1.25', t: T('미국 빅맥 1개 = 일본 빅맥 1.25개', 'one U.S. Big Mac = 1.25 Japanese'), rs: T('ε ↑ 1.25', 'ε ↑ 1.25') },
+        { set: { eps: '1.25', eps2: '1.25' }, k: 'ε = 750 / 600 = 1.25', t: T('미국 빅맥 1개 = 일본 빅맥 1.25개', 'one U.S. Big Mac = 1.25 Japanese'), rs: 'ε = 1.25' },
         { set: { pe: '120', Ps2: '¥600', P2: '$5' }, k: T('PPP e = 120엔', 'PPP e = ¥120'), t: T('ε > 1 → 일본에서 사서 미국에서 팝니다 · 달러 고평가', 'ε > 1 → buy in Japan, sell in the U.S. · the dollar is overvalued'), rs: '' }] }
     ];
-    Object.assign(A.COND, EN ? {} : {
+    Object.assign(A.COND, EN ? {
+      'A foreign tourist buys Korean cosmetics': 'If a foreign tourist buys Korean cosmetics,', 'A Korean student subscribes to a U.S. streaming service': 'If a Korean student subscribes to a U.S. streaming service,',
+      'Hyundai builds a plant in the U.S.': 'If Hyundai builds a plant in the U.S.,', 'A Korean buys U.S. stock': 'If a Korean buys U.S. stock,', 'A Japanese pension fund buys Korean bonds': 'If a Japanese pension fund buys Korean bonds,',
+      'National saving rises': 'If national saving rises,', 'The won appreciates': 'If the won appreciates,', 'Korean prices rise faster than foreign prices': 'If Korean prices rise faster than foreign prices,',
+      'Foreign prices rise faster': 'If foreign prices rise faster,', 'Bank of Korea expands money (PPP)': 'If the Bank of Korea expands the money supply and PPP holds,',
+      'Korean prices +4% a year, U.S. +1% (PPP)': 'If Korean prices rise 4% and U.S. prices 1% and PPP holds,'
+    } : {
       '외국 관광객이 한국 화장품 구매': '외국 관광객이 한국 화장품을 사면', '한국 학생이 미국 스트리밍 구독': '한국 학생이 미국 스트리밍 서비스를 구독하면',
       '현대차가 미국에 공장 건설': '현대차가 미국에 공장을 지으면', '한국인이 미국 주식 매입': '한국인이 미국 주식을 사면', '일본 연기금이 한국 국채 매입': '일본 연기금이 한국 국채를 사면',
       '국민저축 증가': '국민저축이 늘면', '원화 절상': '원화가 절상되면', '한국 물가가 외국보다 빠르게 상승': '한국 물가가 외국보다 빠르게 오르면',
@@ -336,4 +342,3 @@
     return { id: 'ch31', show: (sub) => showSub(sub, false) };
   });
 })();
-0 

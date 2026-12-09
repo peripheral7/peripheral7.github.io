@@ -8,7 +8,7 @@
   const root = document.documentElement, KO = root.lang === 'ko', L = (p) => p[KO ? 0 : 1];
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const SPOT = { '29': ['#c29 .fig', '#o29'], '30': ['#c30 .fig', '#o30'], '33': ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'], '35': ['#c35 .fig', '#c35 .side'], '31f': ['#p31f .fig', '#o31f'], '31x': ['#p31x .fig', '#o31x'], '32': ['#c32 .fig', '#c32 .side'] };
+  const SPOT = { '23c': ['#p23c .fig', '#o23c'], '23r': ['#p23r .fig', '#o23r'], '24c': ['#p24c .fig', '#o24c'], '24a': ['#p24a .fig', '#o24a'], '25': ['#c25 .fig', '#o25'], '26': ['#c26 .fig', '#c26 .side'], '29': ['#c29 .fig', '#o29'], '30': ['#c30 .fig', '#o30'], '33': ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'], '35': ['#c35 .fig', '#c35 .side'], '31f': ['#p31f .fig', '#o31f'], '31x': ['#p31x .fig', '#o31x'], '32': ['#c32 .fig', '#c32 .side'] };
   const T = KO ? {
     tag: '퀴즈', pick: '목록에서 예시를 고르면 객관식 문제가 나옵니다. 보기를 고르면 정답 · 풀이와 그래프가 나옵니다.', start: '첫 문제부터 풀기 ›', prevEv: '이전 예시', nextEv: '다음 예시', next: '다음 예시 ›',
     right: '정답', wrong: '오답', steps: '그래프 단계', sit: '상황', none: '이 예시에는 문제가 없습니다.',
@@ -172,7 +172,7 @@
     each((u) => { if (u.ch === sec && u.fig.offsetParent !== null) { const b = pressed(u); if (b) b.click(); } });
   }, true);
   enter();
-  fetch('/econ2/graphs/quiz-bank.json?v=20261209a').then((r) => r.json()).then((d) => {
+  fetch('/econ2/graphs/quiz-bank.json?v=20261209b').then((r) => r.json()).then((d) => {
     bank = {}; d.ch.forEach((c) => c.mc.forEach((m) => { bank[m.id] = m; }));
     if (root.classList.contains('qz')) each((u) => { u.cur = undefined; refresh(u, true); });
   }).catch(() => { });
