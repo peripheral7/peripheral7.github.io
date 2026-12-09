@@ -541,6 +541,7 @@
   const KO = document.documentElement.lang === 'ko' && window.RW_KO;
   const HOME = KO ? 'KR' : 'US';
   const CS = KO ? KO.cases : CASES;
+  { const x1 = window.RW_X1 && (KO ? window.RW_X1.ko : window.RW_X1.en); if (x1) Object.assign(CS, x1); }   // Exam 1 사례(real-exam1.js)
   const G = KO ? KO.gloss || [] : GLOSS;
   const UI = KO ? {
     tag: '현실 연결', cc: { US: '미국', KR: '한국' }, ccLabel: '나라', sourceKr: '출처: 한국은행 ECOS — ',
@@ -674,7 +675,7 @@
       '<div class="rwopts">' + c.opts.map((o, i) => '<button type="button" data-i="' + i + '">' + esc(o) + '</button>').join('') + '<button type="button" class="rwskip" data-i="-1">' + UI.skip + '</button></div>' +
       '<div class="rwans" hidden>' +
       '<p class="rwv"></p>' +
-      (c.chart ? '<figure class="rwfig">' + (data ? chart(c.chart, data) : '<p class="rwnote">' + UI.nodata + '</p>') + '<figcaption>' + (ecos ? UI.sourceKr : UI.source) + esc(c.chart.cap) + (data ? UI.got + esc(ecos ? data.fetched_kr : /^c3[125]_/.test(c.chart.k) && data.fetched_exam3 || data.fetched) : '') + (c.chart.band ? UI.band : '') + (c.chart.hl ? UI.hl : '') + '</figcaption></figure>' : '') +
+      (c.chart ? '<figure class="rwfig">' + (data ? chart(c.chart, data) : '<p class="rwnote">' + UI.nodata + '</p>') + '<figcaption>' + (ecos ? UI.sourceKr : UI.source) + esc(c.chart.cap) + (data ? UI.got + esc(ecos ? data.fetched_kr : /^c3[125]_/.test(c.chart.k) && data.fetched_exam3 || /^c2[3-6]_/.test(c.chart.k) && data.fetched_exam1 || data.fetched) : '') + (c.chart.band ? UI.band : '') + (c.chart.hl ? UI.hl : '') + '</figcaption></figure>' : '') +
       '<p class="rwth"><span class="lb">' + UI.theory + '</span>' + gloss(fmtT(c.th), used) + '</p>' +
       '<ul class="rwsrc">' + c.src.map((x) => '<li><span class="lb">' + x.k + '</span><div><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><small>' + esc(x.by) + ' · ' + esc(x.d) + '</small><p>' + gloss(esc(x.s), used) + '</p></div></li>').join('') + '</ul>' +
       '</div>';
@@ -689,7 +690,7 @@
     card.querySelectorAll('.rwcc button').forEach((b) => b.addEventListener('click', () => card.dispatchEvent(new CustomEvent('rwcountry', { detail: list[+b.getAttribute('data-c')] }))));
   }
 
-  const SPOT = { '31f': ['#p31f .fig', '#o31f'], 35: ['#c35 .fig', '#c35 .side'], '31x': ['#p31x .fig', '#o31x'], 32: ['#c32 .fig', '#c32 .side'], 29: ['#c29 .fig', '#o29'], 30: ['#c30 .fig', '#o30'], 33: ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'] };
+  const SPOT = { '31f': ['#p31f .fig', '#o31f'], 35: ['#c35 .fig', '#c35 .side'], '31x': ['#p31x .fig', '#o31x'], 32: ['#c32 .fig', '#c32 .side'], 29: ['#c29 .fig', '#o29'], 30: ['#c30 .fig', '#o30'], 33: ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'], '23c': ['#p23c .fig', '#o23c'], '23r': ['#p23r .fig', '#o23r'], '24c': ['#p24c .fig', '#o24c'], '24a': ['#p24a .fig', '#o24a'], 25: ['#c25 .fig', '#o25'], 26: ['#c26 .fig', '#c26 .side'] };
 
   const redo = [];
 
@@ -769,10 +770,10 @@
     redo.push(() => { if (cur && cur !== 'none' && $('.rwans', card).hidden) render(card, cur, list); });
   }
   function init() {
-    try { if (localStorage.getItem(DK) === 'hide') root.classList.add('nodock'); } catch (e) { }
+    try { if (localStorage.getItem(DK) !== 'show') root.classList.add('nodock'); } catch (e) { }   // 하단 단계 띠는 처음에 접혀 있다(펼친 적이 있으면 그대로)
     Object.keys(CS).forEach((k) => attach(k, CS[k]));
     if (/[?&]rwtest/.test(location.search)) window.RW_TEST = { cases: CS, chart: (c) => chart(c, data), ready: () => !!data };
-    fetch('/econ2/graphs/real-data.json?v=20261204a').then((r) => r.json()).then((d) => { data = d; redo.forEach((f) => f()); }).catch(() => {});
+    fetch('/econ2/graphs/real-data.json?v=20261209c').then((r) => r.json()).then((d) => { data = d; redo.forEach((f) => f()); }).catch(() => {});
 
     const links = $('.top .links'), tg = document.createElement('div');
     tg.className = 'rwtog'; tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', UI.mode);
