@@ -369,7 +369,7 @@
   const sitHTML = (x) => (x ? '<span class="lb">상황</span><span class="st">' + String(x).split(' — ').map(arrows).join('<br>') + '</span>' : '');
 
   const SPEEDS = [['보통', 1], ['빠름', 2]];
-  let SPEED = (() => { try { return +localStorage.getItem('econ2.speed') === 1 ? 1 : 2; } catch (e) { return 2; } })();
+  let SPEED = 2;   // 속도는 항상 빠름(바꾸는 단추는 숨긴다)
   const players = [];
   function Player(host) {
     host.innerHTML =

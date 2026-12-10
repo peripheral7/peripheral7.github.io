@@ -167,3 +167,13 @@ html #x31 .eqrow.e2 .kop{padding-bottom:0;font-size:18px}
 html .sitline{margin-top:22px}
 html .lbox .sitline{margin-top:0}
 html .sitline + .rsent{margin-top:12px}
+
+/* 식 줄: 요인 이름은 한 줄에 나란히, 변화(▲▼)는 이름 위에 둔다 */
+html .eqrow:not(.fr){align-items:end}
+html .eqrow:not(.fr) .term{display:flex;flex-direction:column;justify-content:flex-end}
+html .eqrow:not(.fr) .term b{order:-1;margin:0 0 3px}
+html .eqrow:not(.fr) .kop{align-self:end}
+@media (min-width:901px){html .eqrow:not(.fr) .term span{white-space:nowrap}}
+
+/* 속도는 항상 빠름: 속도 단추를 숨긴다 */
+html .pbar [data-a="spd"]{display:none!important}

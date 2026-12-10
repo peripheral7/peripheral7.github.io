@@ -57,7 +57,8 @@ p.rwv .ok{color:#1d8a4a} p.rwv .no{color:#c8352e}
 }
 
 @media (min-width:901px){
-  .rwdock .player{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:var(--max);margin:0 auto;padding:12px 24px 66px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(31,37,55,.07);transition:bottom .22s ease,opacity .18s ease}
+  .rwdock .player{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:var(--max);margin:0 auto;padding:12px 24px 66px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(31,37,55,.07)}
+  html.dockanim .rwdock .player{transition:bottom .22s ease,opacity .18s ease}
 }
 
 @media (max-width:900px){

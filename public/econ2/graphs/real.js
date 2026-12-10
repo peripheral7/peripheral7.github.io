@@ -745,10 +745,11 @@
       pb.insertBefore(qbtn(1), pb.firstChild); pb.insertBefore(qbtn(-1), pb.firstChild);
       // 답을 누르면 하단 단계 탭을 내려 카드(문제 · 정답 · 그래프)에 자리를 준다. 막대의 '단계 보기'로 다시 올린다
       // 손잡이: 하단 단계 탭의 오른쪽 위. 내리면 다른 예시 · 다른 챕터에서도 내려간 채로 있다(localStorage)
+      const anim = () => { root.classList.add('dockanim'); clearTimeout(anim.t); anim.t = setTimeout(() => root.classList.remove('dockanim'), 320); };   // 띠는 손잡이로 올리고 내릴 때만 미끄러진다(탭을 바꿀 때 떴다 내려가지 않게)
       hd = document.createElement('button'); hd.type = 'button'; hd.className = 'dockh';
       hd.innerHTML = '<svg viewBox="0 0 20 12" aria-hidden="true"><path d="M3 3l7 6 7-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       hd.addEventListener('click', () => {
-        const low = host.classList.contains('rwlow') || root.classList.contains('nodock');
+        const low = host.classList.contains('rwlow') || root.classList.contains('nodock'); anim();
         host.classList.remove('rwlow'); root.classList.toggle('nodock', !low);
         try { localStorage.setItem(DK, low ? 'show' : 'hide'); } catch (e) { }
         document.dispatchEvent(new Event('econ2dock'));
@@ -756,7 +757,7 @@
       pb.appendChild(hd);
       pb.addEventListener('click', (e) => { if (e.target === pb && wide.matches && !player.classList.contains('idle')) hd.click(); });   // 막대의 빈 곳을 눌러도 올리고 내린다
       document.addEventListener('econ2dock', sync); document.addEventListener('econ2mode', sync);
-      card.addEventListener('rwanswer', () => { if (!player.classList.contains('idle')) { host.classList.add('rwlow'); sync(); } });
+      card.addEventListener('rwanswer', () => { if (!player.classList.contains('idle')) { anim(); host.classList.add('rwlow'); sync(); } });
       if (window.ResizeObserver) new ResizeObserver(sync).observe(player);
       new MutationObserver(sync).observe(player, { childList: true, subtree: true });
       wide.addEventListener && wide.addEventListener('change', sync);
