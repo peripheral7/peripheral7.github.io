@@ -800,19 +800,21 @@
     const rad = runner(ad, player, opt(ad)), ras = runner(as, player, opt(as));
     let curName = 'ad';
     const R = 1.4;
-    const adEv = (t, dir, why, q) => ({ t, q, dir, stages: [
+    // pol: a shock that is not itself a policy gets a second path, stabilization policy that offsets the AD shift
+    const adEv = (t, dir, why, q, pol) => ({ t, q, dir, stages: [
       { name: 'AD ' + (dir === 'r' ? '→' : '←'), step: 'Stage 1 · Short run', ch: { add: { AD: dir === 'r' ? R : -R } }, why },
-      { name: 'SRAS adjusts → Y*', step: 'Stage 2 · Long run', ch: { abs: lrSRAS }, why: longRun }] });
+      Object.assign({ name: (pol ? 'No policy response: ' : '') + 'SRAS adjusts → Y*', ch: { abs: lrSRAS }, why: longRun }, pol ? { short: 'No policy response' } : { step: 'Stage 2 · Long run' })].concat(pol ? [
+      { name: 'Stabilization policy: AD ' + (dir === 'r' ? '←' : '→'), short: 'Stabilization policy', sw: 'with stabilization policy (' + (dir === 'r' ? 'M ↓ · G ↓' : 'M ↑ · G ↑') + ') offsetting the shift, ', sit: (dir === 'r' ? 'Y > Y*' : 'Y < Y*') + ' : stabilization policy', from: 0, ch: { abs: { AD: 0 } }, letter: 'A', chain: [dir === 'r' ? 'M ↓ · G ↓' : 'M ↑ · G ↑', 'AD ' + (dir === 'r' ? '←' : '→'), 'back to A: Y* and P restored'], at: 1 }] : []) });
     const AD = {
-      C: [adEv('Stock boom', 'r', 'Stocks ↑ → wealth ↑ → C ↑ → AD →'), adEv('Stock market crash', 'l', 'Stocks ↓ → wealth ↓ → C ↓ → AD ←', 'SA 4a'), adEv('Income tax cut', 'r', 'Income tax ↓ → disposable income ↑ → C ↑ → AD →')],
-      I: [adEv('Money supply up', 'r', 'M ↑ → r ↓ → I ↑ → AD →'), adEv('Business optimism · investment boom', 'r', 'Expected profits ↑ → new plant & equipment I ↑ → AD →', 'SA 5'), adEv('Investment tax credit', 'r', 'Tax break on investment → I ↑ → AD →')],
+      C: [adEv('Stock boom', 'r', 'Stocks ↑ → wealth ↑ → C ↑ → AD →', '', true), adEv('Stock market crash', 'l', 'Stocks ↓ → wealth ↓ → C ↓ → AD ←', 'SA 4a', true), adEv('Income tax cut', 'r', 'Income tax ↓ → disposable income ↑ → C ↑ → AD →')],
+      I: [adEv('Money supply up', 'r', 'M ↑ → r ↓ → I ↑ → AD →'), adEv('Business optimism · investment boom', 'r', 'Expected profits ↑ → new plant & equipment I ↑ → AD →', 'SA 5', true), adEv('Investment tax credit', 'r', 'Tax break on investment → I ↑ → AD →')],
       G: [adEv('Government purchases rise', 'r', 'Government purchases G ↑ → AD →', 'SA 4b')],
-      NX: [adEv('Recession abroad', 'l', 'Foreign income ↓ → our exports ↓ → NX ↓ → AD ←', 'SA 4d'), adEv('Turmoil abroad → currency appreciates', 'l', 'Currency ↑ → exports ↓ · imports ↑ → NX ↓ → AD ←', 'MC 7')]
+      NX: [adEv('Recession abroad', 'l', 'Foreign income ↓ → our exports ↓ → NX ↓ → AD ←', 'SA 4d', true), adEv('Turmoil abroad → currency appreciates', 'l', 'Currency ↑ → exports ↓ · imports ↑ → NX ↓ → AD ←', 'MC 7', true)]
     };
     const srEv = (t, why, q) => ({ t, q, dir: 'l', stages: [
       { name: 'SRAS ←', step: 'Stage 1 · Short run', ch: { add: { SRAS: -R } }, why },
-      { name: 'Do nothing: SRAS returns', short: 'Wait', ch: { abs: { SRAS: 0 } }, letter: 'A', at: 2, why: 'Y < Y* → wages · P^e adjust ↓ → SRAS → → Y* and P restored (slow)' },
-      { name: 'Accommodate: AD →', short: 'Policy', sw: 'in the long run, policy accommodates (M ↑ · G ↑): ', sit: 'Y < Y* : accommodate with policy', from: 0, ch: { abs: lrAD }, chain: ['M ↑ · G ↑', 'AD →', 'Y* restored, P higher still'], at: 1 }] });
+      { name: 'No policy response: SRAS returns', short: 'No policy response', ch: { abs: { SRAS: 0 } }, letter: 'A', at: 2, why: 'Y < Y* → wages · P^e adjust ↓ → SRAS → → Y* and P restored (slow)' },
+      { name: 'Accommodative policy: AD →', short: 'Accommodative policy', sw: 'with accommodative policy (M ↑ · G ↑), ', sit: 'Y < Y* : accommodative policy', from: 0, ch: { abs: lrAD }, chain: ['M ↑ · G ↑', 'AD →', 'Y* restored, P higher still'], at: 1 }] });
 
     const lrEv = (t, dir, why, q) => ({ t, q, dir, stages: [
       { name: 'LRAS · SRAS ' + (dir === 'r' ? '→' : '←'), ch: { add: { LRAS: dir === 'r' ? 1 : -1 }, abs: lrSRAS }, why }] });

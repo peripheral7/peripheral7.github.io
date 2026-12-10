@@ -801,19 +801,21 @@
     const rad = runner(ad, player, opt(ad)), ras = runner(as, player, opt(as));
     let curName = 'ad';
     const R = 1.4;
-    const adEv = (t, dir, why, q) => ({ t, q, dir, stages: [
+    // pol: 정책이 아닌 충격에는 둘째 길(총수요 이동을 상쇄하는 안정화 정책)을 둔다
+    const adEv = (t, dir, why, q, pol) => ({ t, q, dir, stages: [
       { name: 'AD ' + (dir === 'r' ? '→' : '←'), step: '1단계 단기', ch: { add: { AD: dir === 'r' ? R : -R } }, why },
-      { name: 'SRAS 조정 → Y*', step: '2단계 장기', ch: { abs: lrSRAS }, why: longRun }] });
+      Object.assign({ name: (pol ? '정책 대응 없음: ' : '') + 'SRAS 조정 → Y*', ch: { abs: lrSRAS }, why: longRun }, pol ? { short: '정책 대응 없음' } : { step: '2단계 장기' })].concat(pol ? [
+      { name: '안정화 정책: AD ' + (dir === 'r' ? '←' : '→'), short: '안정화 정책', sw: '안정화 정책(' + (dir === 'r' ? 'M ↓ · G ↓' : 'M ↑ · G ↑') + ')으로 이동을 상쇄하면 ', sit: (dir === 'r' ? 'Y > Y*' : 'Y < Y*') + ' : 안정화 정책', from: 0, ch: { abs: { AD: 0 } }, letter: 'A', chain: [dir === 'r' ? 'M ↓ · G ↓' : 'M ↑ · G ↑', 'AD ' + (dir === 'r' ? '←' : '→'), '원래 점 A: Y* · P 회복'], at: 1 }] : []) });
     const AD = {
-      C: [adEv('주가 급등', 'r', '주가 ↑ → 자산(부) ↑ → C ↑ → AD →'), adEv('주가 폭락', 'l', '주가 ↓ → 자산(부) ↓ → C ↓ → AD ←', 'SA 4a'), adEv('소득세 인하', 'r', '소득세 ↓ → 가처분소득 ↑ → C ↑ → AD →')],
-      I: [adEv('통화량 증가', 'r', 'M ↑ → r ↓ → I ↑ → AD →'), adEv('기업 낙관 · 투자 붐', 'r', '미래 사업 전망 ↑ → 새 설비 투자 I ↑ → AD →', 'SA 5'), adEv('투자세액공제', 'r', '투자하면 세금 감면 → I ↑ → AD →')],
+      C: [adEv('주가 급등', 'r', '주가 ↑ → 자산(부) ↑ → C ↑ → AD →', '', true), adEv('주가 폭락', 'l', '주가 ↓ → 자산(부) ↓ → C ↓ → AD ←', 'SA 4a', true), adEv('소득세 인하', 'r', '소득세 ↓ → 가처분소득 ↑ → C ↑ → AD →')],
+      I: [adEv('통화량 증가', 'r', 'M ↑ → r ↓ → I ↑ → AD →'), adEv('기업 낙관 · 투자 붐', 'r', '미래 사업 전망 ↑ → 새 설비 투자 I ↑ → AD →', 'SA 5', true), adEv('투자세액공제', 'r', '투자하면 세금 감면 → I ↑ → AD →')],
       G: [adEv('정부 구매 증가', 'r', '정부 구매 G ↑ → AD →', 'SA 4b')],
-      NX: [adEv('해외 경기 침체', 'l', '외국 소득 ↓ → 우리 수출 ↓ → NX ↓ → AD ←', 'SA 4d'), adEv('해외 정치 불안 → 원화 절상', 'l', '원화 ↑ → 수출 ↓ · 수입 ↑ → NX ↓ → AD ←', 'MC 7')]
+      NX: [adEv('해외 경기 침체', 'l', '외국 소득 ↓ → 우리 수출 ↓ → NX ↓ → AD ←', 'SA 4d', true), adEv('해외 정치 불안 → 원화 절상', 'l', '원화 ↑ → 수출 ↓ · 수입 ↑ → NX ↓ → AD ←', 'MC 7', true)]
     };
     const srEv = (t, why, q) => ({ t, q, dir: 'l', stages: [
       { name: 'SRAS ←', step: '1단계 단기', ch: { add: { SRAS: -R } }, why },
-      { name: '그대로 두면 SRAS 복귀', short: '그대로', ch: { abs: { SRAS: 0 } }, letter: 'A', at: 2, why: 'Y < Y* → 임금 · P^e 조정 ↓ → SRAS → → Y* 회복, P 회복 (오래 걸림)' },
-      { name: '정책으로 수용 AD →', short: '정책', sw: '장기에는 정책(M ↑ · G ↑)으로 수용해 ', sit: 'Y < Y* : 정책으로 수용', from: 0, ch: { abs: lrAD }, chain: ['M ↑ · G ↑', 'AD →', 'Y* 회복, P 더 ↑'], at: 1 }] });
+      { name: '정책 대응 없음: SRAS 복귀', short: '정책 대응 없음', ch: { abs: { SRAS: 0 } }, letter: 'A', at: 2, why: 'Y < Y* → 임금 · P^e 조정 ↓ → SRAS → → Y* 회복, P 회복 (오래 걸림)' },
+      { name: '수용적 정책: AD →', short: '수용적 정책', sw: '수용적 정책(M ↑ · G ↑)을 쓰면 ', sit: 'Y < Y* : 수용적 정책', from: 0, ch: { abs: lrAD }, chain: ['M ↑ · G ↑', 'AD →', 'Y* 회복, P 더 ↑'], at: 1 }] });
 
     const lrEv = (t, dir, why, q) => ({ t, q, dir, stages: [
       { name: 'LRAS · SRAS ' + (dir === 'r' ? '→' : '←'), ch: { add: { LRAS: dir === 'r' ? 1 : -1 }, abs: lrSRAS }, why }] });

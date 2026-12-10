@@ -89,8 +89,8 @@
         along(T('통화 긴축 · 디스인플레이션', 'Tight money · disinflation'), false, T('M 증가율 ↓ → AD ↓ → SRPC 상의 이동 ↘', 'Money growth ↓ → AD ↓ → Along SRPC ↘'), 'MC 17'),
         { t: T('기업 비관 → 통화 확장?', 'Business pessimism → expand money?'), q: 'SA 3b', stages: [
           { name: ALONG, label: T('단기', 'Short run'), ch: { add: { DM: R, AD: -R } }, why: T('I ↓ → AD ↓ → SRPC 상의 이동 ↘', 'I ↓ → AD ↓ → Along SRPC ↘'), at: 2 },
-          { name: T('그대로 두면 기대 하락', 'Wait: expectations fall'), short: T('기다림', 'Wait'), ch: { abs: lrPC }, why: lrWhy, at: 2 },
-          { name: T('통화 확장으로 AD 회복', 'Expand money: AD back'), short: T('통화 확장', 'Expand money'), from: 0, sw: T('장기에는 통화 확장으로 ', 'in the long run, with monetary expansion, '), sit: T('u > u* : 통화 확장', 'u > u* : expand money'),
+          { name: T('정책 대응 없음: 기대 하락', 'No policy response: expectations fall'), short: T('정책 대응 없음', 'No policy response'), ch: { abs: lrPC }, why: lrWhy, at: 2 },
+          { name: T('안정화 정책: 통화 확장', 'Stabilization policy: expand money'), short: T('안정화 정책', 'Stabilization policy'), from: 0, sw: T('안정화 정책(통화 확장)을 쓰면 ', 'with stabilization policy (monetary expansion), '), sit: T('u > u* : 안정화 정책', 'u > u* : stabilization policy'),
             ch: { abs: { DM: 0, AD: 0 } }, chain: ['M ↑', 'AD ↑', T('SRPC 상의 이동 ↖', 'Along SRPC ↖'), T('원래 점 A', 'back to A')], at: 2, letter: 'A', rs: T('u back · π back', 'u back · π back') }] },
         { t: T('신뢰받는 디스인플레이션', 'Credible disinflation'), q: 'MC 18', stages: [
           { name: 'SRPC ←', label: T('합리적 기대', 'Rational expectations'), ch: { add: { DM: R, AD: -R }, abs: (o) => Object.assign({ SRPC: 2 * (o.LRPC || 0) - o.DM }, lrAS(o)) },
@@ -100,10 +100,10 @@
         shift(T('기대인플레이션 하락', 'Expected inflation falls'), 'l', T('π^e ↓ → SRPC ←', 'π^e ↓ → SRPC ←'), 'SA 1d', { SRPC: -Z }),
         { t: T('유가 급등', 'Oil price spike'), q: 'MC 14 · 16 · SA 3c', dir: 'r', stages: [
           { name: 'SRPC →', label: T('단기', 'Short run'), ch: { add: { SRPC: Z, SRAS: -Z } }, why: T('유가 ↑ → 생산 비용 ↑ → SRPC →', 'Oil price ↑ → production costs ↑ → SRPC →'), at: 2 },
-          { name: T('그대로 두면 원래대로', 'Wait: costs fall back'), short: T('기다림', 'Wait'), ch: { abs: { SRPC: 0, SRAS: 0 } }, letter: 'A', why: T('u > u* → 임금 · 비용 ↓ → SRPC ← → 원래 점 A (오래 걸림)', 'u > u* → wages and costs ↓ → SRPC ← → back to A (slowly)'), at: 2 },
-          { name: T('수용: 통화 확장', 'Accommodate: expand money'), short: T('수용(확장)', 'Accommodate'), from: 0, sw: T('장기에는 통화 확장으로 수용해 ', 'in the long run, accommodating with monetary expansion, '), sit: T('스태그플레이션 : 수용', 'Stagflation : accommodate'),
+          { name: T('정책 대응 없음: 원래대로', 'No policy response: costs fall back'), short: T('정책 대응 없음', 'No policy response'), ch: { abs: { SRPC: 0, SRAS: 0 } }, letter: 'A', why: T('u > u* → 임금 · 비용 ↓ → SRPC ← → 원래 점 A (오래 걸림)', 'u > u* → wages and costs ↓ → SRPC ← → back to A (slowly)'), at: 2 },
+          { name: T('수용적 정책: 통화 확장', 'Accommodative policy: expand money'), short: T('수용적 정책', 'Accommodative policy'), from: 0, sw: T('수용적 정책(통화 확장)을 쓰면 ', 'with accommodative policy (monetary expansion), '), sit: T('스태그플레이션 : 수용적 정책', 'Stagflation : accommodative policy'),
             ch: { abs: (o) => ({ DM: 2 * (o.LRPC || 0) - (o.SRPC || 0), AD: 2 * (o.LRAS || 0) - (o.SRAS || 0) }) }, chain: ['M ↑', 'AD ↑', T('SRPC 상의 이동 ↖', 'Along SRPC ↖'), T('u* 회복, π 더 ↑', 'back to u*, π higher')], at: 2 },
-          { name: T('긴축', 'Tighten'), short: T('긴축', 'Tighten'), from: 0, sw: T('장기에는 긴축으로 ', 'in the long run, tightening, '), sit: T('스태그플레이션 : 긴축', 'Stagflation : tighten'),
+          { name: T('긴축 정책', 'Contractionary policy'), short: T('긴축 정책', 'Contractionary policy'), from: 0, sw: T('긴축 정책을 쓰면 ', 'with contractionary policy, '), sit: T('스태그플레이션 : 긴축 정책', 'Stagflation : contractionary policy'),
             ch: { abs: (o) => ({ DM: o.SRPC || 0, AD: o.SRAS || 0 }) }, chain: ['M ↓', 'AD ↓', T('SRPC 상의 이동 ↘', 'Along SRPC ↘'), T('π 회복, u 더 ↑', 'π back, u higher')], at: 2 }] },
         shift(T('수입 유가 하락', 'Imported oil gets cheaper'), 'l', T('유가 ↓ → 생산 비용 ↓ → SRPC ←', 'Oil price ↓ → production costs ↓ → SRPC ←'), 'SA 1b · MC 15', { SRPC: -Z })
       ],
