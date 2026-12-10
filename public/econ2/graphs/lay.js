@@ -25,7 +25,7 @@
   function view(x, v) {
     x.fig.setAttribute('data-v', v);
     $$('button', x.sw).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v)));
-    if (v === 's') x.fig.style.setProperty('--gh', Math.round(Math.max(240, (x.fig.querySelector(':scope > :not(.gsw):not(.player):not([hidden])') || x.fig).getBoundingClientRect().height)) + 'px');
+    if (v === 's') x.fig.style.setProperty('--gh', Math.round(Math.max(240, (x.fig.querySelector(':scope > :not(.gsw):not(.rwsw):not(.rwcard):not(.player):not([hidden])') || x.fig).getBoundingClientRect().height)) + 'px');
   }
 
   const more = (e) => e.classList.toggle('more', e.scrollHeight - e.scrollTop - e.clientHeight > 4);

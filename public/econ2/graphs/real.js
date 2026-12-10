@@ -544,11 +544,11 @@
   { const x1 = window.RW_X1 && (KO ? window.RW_X1.ko : window.RW_X1.en); if (x1) Object.assign(CS, x1); }   // Exam 1 사례(real-exam1.js)
   const G = KO ? KO.gloss || [] : GLOSS;
   const UI = KO ? {
-    tag: '현실 연결', cc: { US: '미국', KR: '한국' }, ccLabel: '나라', sourceKr: '출처: 한국은행 ECOS — ',
+    swLab: '보기', swC: '개념 설명', swR: '현실 문제', tag: '현실 연결', cc: { US: '미국', KR: '한국' }, ccLabel: '나라', sourceKr: '출처: 한국은행 ECOS — ',
     skip: '바로 보기', right: '✓ 정답.', wrong: '✗ 오답.', theory: '이론과 현실',
     source: '출처: FRED — ', got: ' · 받은 날 ', band: ' · 노란 칸: 사건 기간', hl: ' · 초록 선: 정답', ans: '정답', prevQ: '이전', nextQ: '다음', qWord: ' 문제', nodata: '데이터를 불러오지 못했습니다.', dockHide: '단계 해설 내리기', dockShow: '단계 해설 올리기', qz: '퀴즈', mon: (y, m, full) => (full ? y + '년 ' : '') + (m + 1) + '월', mode: '모드', basic: '기본', rw: '현실 연결'
   } : {
-    tag: 'Real world', cc: { US: 'U.S.', KR: 'Korea' }, ccLabel: 'Country', sourceKr: 'Source: Bank of Korea ECOS — ',
+    swLab: 'View', swC: 'Concept', swR: 'Real case', tag: 'Real world', cc: { US: 'U.S.', KR: 'Korea' }, ccLabel: 'Country', sourceKr: 'Source: Bank of Korea ECOS — ',
     skip: 'Just show me', right: '✓ Right.', wrong: '✗ Not quite.', theory: 'Theory vs reality',
     source: 'Source: FRED — ', got: ' · retrieved ', band: ' · shaded: event period', hl: ' · green line: answer', ans: 'Answer', prevQ: 'Prev', nextQ: 'Next', qWord: ' question', nodata: 'Data could not be loaded.', dockHide: 'Hide the steps', dockShow: 'Show the steps', qz: 'Quiz', mon: (y, m, full) => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m] + (full ? ' ' + y : ''), mode: 'Mode', basic: 'Basic', rw: 'Real world'
   };
@@ -693,6 +693,8 @@
   const SPOT = { '31f': ['#p31f .fig', '#o31f'], 35: ['#c35 .fig', '#c35 .side'], '31x': ['#p31x .fig', '#o31x'], 32: ['#c32 .fig', '#c32 .side'], 29: ['#c29 .fig', '#o29'], 30: ['#c30 .fig', '#o30'], 33: ['#c33 .fig', '#c33 .side'], '28w': ['#p28w .fig', '#o28'], '28u': ['#p28u .fig', '#o28s'], '23c': ['#p23c .fig', '#o23c'], '23r': ['#p23r .fig', '#o23r'], '24c': ['#p24c .fig', '#o24c'], '24a': ['#p24a .fig', '#o24a'], 25: ['#c25 .fig', '#o25'], 26: ['#c26 .fig', '#c26 .side'] };
 
   const redo = [];
+  const VK = 'econ2.rwview';
+  let VIEW = 'r'; try { if (localStorage.getItem(VK) === 'c') VIEW = 'c'; } catch (e) { }
 
   const rwText = (o) => { const out = []; (function walk(v, k) { if (typeof v === 'string') { if (k !== 'u' && !/^https?:/.test(v)) out.push(v); } else if (Array.isArray(v)) v.forEach((x) => walk(x)); else if (v && typeof v === 'object' && !(v instanceof RegExp)) Object.keys(v).forEach((kk) => walk(v[kk], kk)); })(o); return out.join(' ').replace(/<[^>]+>/g, ' '); };
 
@@ -703,6 +705,11 @@
     fig.appendChild(card);
     card.addEventListener('click', termClick);
     let cur = null, list = null;
+    // 사건마다 그림 자리에 무엇을 둘지 고르는 탭: 개념 설명(그래프 · 식) 또는 현실 문제(카드). 고른 쪽은 다른 사건 · 챕터에서도 이어진다
+    const sw = document.createElement('div'); sw.className = 'rwsw'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', UI.swLab); sw.hidden = true;
+    sw.innerHTML = '<button type="button" data-v="c">' + UI.swC + '</button><button type="button" data-v="r">' + UI.swR + '</button>';
+    fig.insertBefore(sw, fig.firstChild);
+    sw.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; VIEW = b.getAttribute('data-v'); try { localStorage.setItem(VK, VIEW); } catch (er) { } document.dispatchEvent(new Event('econ2rwview')); });
 
     const casesOf = (b) => cases.filter((c) => c.m.test(b.textContent.trim())).sort((x, y) => (y.cc === HOME) - (x.cc === HOME));
     const caseOf = (b) => casesOf(b)[0] || null;
@@ -754,14 +761,23 @@
       wide.addEventListener && wide.addEventListener('change', sync);
     }
 
-    const place = () => { if (wide.matches || !player) { if (card.parentNode !== fig) fig.appendChild(card); } else { const u = fig.closest('.panel') || fig.closest('.ch'); if (card.parentNode !== u) u.appendChild(card); } };
+    const place = () => { if (wide.matches || !player || host.classList.contains('rwv')) { if (card.parentNode !== fig) fig.appendChild(card); } else { const u = fig.closest('.panel') || fig.closest('.ch'); if (card.parentNode !== u) u.appendChild(card); } };
     place(); wide.addEventListener && wide.addEventListener('change', place);
+    const view = () => {
+      const has = !!cur && cur !== 'none';
+      sw.hidden = !has; host.classList.toggle('rwv', has && VIEW === 'r'); card.classList.toggle('rwoff', has && VIEW === 'c');
+      sw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === VIEW)));
+      place(); requestAnimationFrame(sync);
+    };
+    document.addEventListener('econ2rwview', view);
+    ['(max-width:900px)', '(max-width:639px)'].forEach((q) => { const m = window.matchMedia(q); m.addEventListener && m.addEventListener('change', () => setTimeout(place, 0)); });   // lay.js 가 카드를 옮긴 뒤에 다시 자리를 잡는다
+    requestAnimationFrame(place);
     const dock = () => { if (!host) return; host.classList.remove('rwlow'); host.classList.toggle('rwdock', !!cur); requestAnimationFrame(sync); };
 
     const read = () => {
       const b = Array.prototype.find.call(scope.querySelectorAll('button[aria-pressed="true"]'), (x) => !x.closest('[hidden]'));
       const all = b ? casesOf(b) : null, c = b ? all[0] || 'none' : null;
-      if (c !== cur) { cur = c; list = all; render(card, cur, list); dock(); }
+      if (c !== cur) { cur = c; list = all; render(card, cur, list); dock(); view(); }
     };
     scope.addEventListener('click', (e) => { if (e.target.closest('li button')) { cur = undefined; read(); } });
     const tabs = fig.closest('.ch') && $('.sub', fig.closest('.ch'));

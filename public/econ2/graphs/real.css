@@ -125,3 +125,16 @@ html[lang="ko"] .rwchip{letter-spacing:0}
 @media (min-width:901px) and (hover:hover){.dockh:hover{color:var(--ink);border-color:var(--ink)}}
 @media (min-width:901px) and (pointer:coarse){.rwdock .player:not(.idle) .dockh{width:64px;height:30px}}
 @media (prefers-reduced-motion:reduce){.dockh svg{transition:none}}
+
+/* 사건마다 그림 자리에 개념 설명과 현실 문제 가운데 하나를 고른다 */
+.rwsw{display:none}
+.rw .rwsw{display:flex;width:max-content;max-width:100%;margin:0 0 12px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.rw .rwsw[hidden]{display:none}
+.rwsw button{padding:6px 16px;border:0;background:#fff;font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+.rwsw button + button{border-left:1.5px solid var(--ink)}
+.rwsw button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rwsw button:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+.rw .rwv .fig > :not(.rwsw):not(.rwcard){display:none!important}
+.rw .rwv .fig > .rwcard{margin-top:0}
+.rw .rwv .lbox,.rw .rwv .cbox{display:none!important}
+.rw .rwcard.rwoff{display:none}
