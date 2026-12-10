@@ -138,3 +138,19 @@ html[lang="ko"] .rwchip{letter-spacing:0}
 .rw .rwv .fig > .rwcard{margin-top:0}
 .rw .rwv .lbox,.rw .rwv .cbox{display:none!important}
 .rw .rwcard.rwoff{display:none}
+
+.player .pbar .dockh{display:none}
+/* 하단 단계 띠: 이전 · 다음 막대가 띠의 위쪽 가장자리에 붙어 함께 오르내린다. 막대의 화살표 단추나 빈 곳을 누르면 올리고 내린다 */
+@media (min-width:901px){
+  .rwdock .player:not(.idle):not(#pl28s){padding-bottom:16px}
+  .rwdock .player:not(.idle):not(#pl28s) .pbar{position:absolute;left:50%;top:1px;bottom:auto;transform:translate(-50%,-100%);margin:0;border-bottom:0;border-radius:12px 12px 0 0;background:#fff;box-shadow:0 -5px 12px rgba(31,37,55,.07);cursor:pointer}
+  .rwdock .player:not(.idle) .pbar .dockh{display:inline-flex;position:static;transform:none;order:9;width:44px;height:36px;border:1.5px solid var(--line);border-radius:8px;box-shadow:none;color:var(--ink)}
+  .rwdock #pl28s .pbar .dockh{display:none}
+}
+/* Ch32 처럼 넓게 쓰는 챕터도 현실 문제를 볼 때는 다른 챕터와 같은 폭 */
+@media (min-width:901px){
+  main:has(.ch.multi.on.rwv){max-width:var(--max)}
+  html.rw .ch.multi.rwv{grid-template-columns:minmax(300px,1fr) minmax(0,1.3fr);gap:12px 32px}
+}
+
+@media (min-width:640px){html.rw .ch.multi.rwv > .sub{display:none}}

@@ -89,3 +89,30 @@
 @media (min-width:640px) and (max-width:900px){
   html .ch.lt.multi{grid-template-areas:"side play" "tabs tabs" "fig fig" "sit sit" "con con" "rw rw"}
 }
+
+/* 상단바를 낮게: 넓은 화면은 한 줄(제목 · Exam · 챕터 · 모드), 좁은 화면은 두 줄 */
+@media (min-width:901px){
+  html .top .in{flex-wrap:nowrap;height:44px;padding:0 12px;gap:10px}
+  html .top h1{font-size:17px}
+  html .top .tabs{order:0;width:auto;flex:1 1 auto;min-width:0;height:auto}
+  html .top .tabs button{padding:0 9px}
+  html .top .rwtog{margin-left:0}
+}
+@media (min-width:901px) and (max-width:1180px){
+  html .top h1{font-size:15px}
+  html .top .exs button{padding:4px 8px;font-size:13px}
+  html .top .tabs button{padding:0 7px;font-size:13.5px}
+}
+@media (max-width:900px){
+  html .top .in{padding:5px 8px 0;gap:2px 8px}
+  html .top h1{font-size:16px}
+  html .top .tabs button{padding:8px 10px}
+}
+@media (max-width:639px){
+  html .top h1{display:none}
+  html .top .exs::before{content:"Exam";align-self:center;padding:0 5px 0 6px;font-size:12px;font-weight:800;color:var(--soft)}
+  html .top .exs .exw{display:none}
+  html .top .exs button{padding:3px 9px;font-size:13px}
+  html .top .rwtog button{padding:3px 7px;font-size:12.5px}
+  html .top .links{font-size:12.5px}
+}

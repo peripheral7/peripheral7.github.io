@@ -726,7 +726,7 @@
       if (hd) { hd.classList.toggle('low', low); hd.setAttribute('aria-label', low ? UI.dockShow : UI.dockHide); hd.title = low ? UI.dockShow : UI.dockHide; }
       host.style.setProperty('--dockh', (wide.matches ? h : player.scrollHeight) + 'px');
 
-      host.style.setProperty('--dockv', wide.matches && !qz ? (on ? h : 64) + 'px' : '0px');
+      host.style.setProperty('--dockv', wide.matches && !qz ? (on ? h + 54 : 64) + 'px' : '0px');
     };
 
     const navQ = (d) => {
@@ -753,7 +753,8 @@
         try { localStorage.setItem(DK, low ? 'show' : 'hide'); } catch (e) { }
         document.dispatchEvent(new Event('econ2dock'));
       });
-      player.appendChild(hd);
+      pb.appendChild(hd);
+      pb.addEventListener('click', (e) => { if (e.target === pb && wide.matches && !player.classList.contains('idle')) hd.click(); });   // 막대의 빈 곳을 눌러도 올리고 내린다
       document.addEventListener('econ2dock', sync); document.addEventListener('econ2mode', sync);
       card.addEventListener('rwanswer', () => { if (!player.classList.contains('idle')) { host.classList.add('rwlow'); sync(); } });
       if (window.ResizeObserver) new ResizeObserver(sync).observe(player);
