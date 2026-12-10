@@ -10,6 +10,9 @@
 
 .sxbar{position:fixed;z-index:40;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(31,37,55,.18)}
 .sxbar[hidden]{display:none}
+.sxbar.sxgrow{animation:sxgrow .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes sxgrow{from{clip-path:inset(0 0 0 calc(100% - 56px));opacity:.6}to{clip-path:inset(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.sxbar.sxgrow{animation:none}}
 .sxin{display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;border:2px solid var(--ink);border-radius:10px;background:#fff}
 .sxin:focus-within{border-color:var(--blue)}
 .sxic{flex:none;color:var(--soft)}

@@ -229,6 +229,6 @@ html .pbar [data-a="spd"]{display:none!important}
 
 /* Ch23 지출 식(5칸): 칸이 내용보다 좁아질 수 있게 해 휴대폰에서 가로로 넘치지 않게. 영문판 요인 이름은 너무 작아지지 않게 */
 .eqrow.e5{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
-html[lang=en] .eqrow.e5 .term span{font-size:clamp(13px,1.9cqi,17px)}
-@media (min-width:901px){html[lang=en] .eqrow.e5 .term span{white-space:normal}}
-@media (max-width:639px){.eqrow.e5{gap:0 2px}.eqrow.e5 .term span{word-break:keep-all;font-size:12px}.eqrow.e5 .term i{white-space:normal;word-break:keep-all;font-size:9px;line-height:1.15}html[lang=ko] .eqrow.e5 .term i{display:none}}
+html[lang] .eqrow.e5 .term span{font-size:clamp(20px,3.2cqi,28px)}
+.eqrow.e5 .term i{white-space:nowrap}
+@media (max-width:639px){.eqrow.e5{gap:0 2px}html[lang] .eqrow.e5 .term span{font-size:19px}.eqrow.e5 .term i{white-space:normal;word-break:keep-all;font-size:9px;line-height:1.15}}

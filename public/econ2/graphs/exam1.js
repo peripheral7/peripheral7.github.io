@@ -15,6 +15,8 @@
   function eqKit(A) {
     const $ = A.$, $$ = A.$$, EN = A.lang === 'en', T = (k, e) => (EN ? e : k);
     const term = (k, ko, en) => '<div class="term" data-k="' + k + '"><i>' + (EN ? '' : en) + '</i><span>' + (EN ? en : ko) + '</span><b></b></div>';
+    // Y = C + I + G + NX: 큰 글자는 기호, 이름은 위 작은 글씨
+    const lt = (k, ko, en) => '<div class="term" data-k="' + k + '"><i>' + (EN ? en : ko) + '</i><span>' + k + '</span><b></b></div>';
     const op = (s) => '<span class="kop">' + s + '</span>';
     const frac = (top, bot) => '<div class="frac"><div class="fn">' + top + '</div><div class="fbar"></div><div class="fd">' + bot + '</div></div>';
     const blk = (id, html) => '<div class="eqblk" data-eq="' + id + '">' + html + '</div>';
@@ -54,15 +56,15 @@
       showSub(cur, false);
       return showSub;
     }
-    return { $, $$, EN, T, term, op, frac, blk, wire, subs };
+    return { $, $$, EN, T, term, lt, op, frac, blk, wire, subs };
   }
 
   /* ============================ Ch23 국민소득 (GDP) ============================ */
   EXT.push(function ch23(A) {
     if (!A.$('#c23')) return null;
-    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, op = K.op, frac = K.frac, blk = K.blk;
+    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, lt = K.lt, op = K.op, frac = K.frac, blk = K.blk;
     $('#f23').innerHTML =
-      blk('y', '<div class="eqrow e5">' + term('Y', '국내총생산 Y', 'GDP Y') + op('=') + term('C', '소비 C', 'Consumption C') + op('+') + term('I', '투자 I', 'Investment I') + op('+') + term('G', '정부구매 G', 'Gov. purchases G') + op('+') + term('NX', '순수출 NX', 'Net exports NX') + '</div>');
+      blk('y', '<div class="eqrow e5">' + lt('Y', '국내총생산', 'GDP') + op('=') + lt('C', '소비', 'Consumption') + op('+') + lt('I', '투자', 'Investment') + op('+') + lt('G', '정부구매', 'Gov. purchases') + op('+') + lt('NX', '순수출', 'Net exports') + '</div>');
     $('#x23').innerHTML =
       blk('n', '<div class="eqrow e2x">' + term('P', '올해 가격', 'Current prices') + op('×') + term('Q', '올해 생산량', 'Current output') + op('=') + term('N', '명목 GDP', 'Nominal GDP') + '</div>' +
         '<div class="eqrow e2x">' + term('P0', '기준연도 가격', 'Base-year prices') + op('×') + term('Q2', '올해 생산량', 'Current output') + op('=') + term('R', '실질 GDP', 'Real GDP') + '</div>') +

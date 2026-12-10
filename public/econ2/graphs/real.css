@@ -147,6 +147,9 @@ html[lang="ko"] .rwchip{letter-spacing:0}
   .rwdock .player:not(.idle):not(#pl28s) .pbar{position:absolute;left:50%;top:1px;bottom:auto;transform:translate(-50%,-100%);margin:0;border-bottom:0;border-radius:12px 12px 0 0;background:#fff;box-shadow:0 -5px 12px rgba(31,37,55,.07);cursor:pointer}
   .rwdock .player:not(.idle) .pbar .dockh{display:inline-flex;position:static;transform:none;order:9;width:44px;height:36px;border:1.5px solid var(--line);border-radius:8px;box-shadow:none;color:var(--ink)}
   .rwdock #pl28s .pbar .dockh{display:none}
+  /* 사건을 고르기 전에도 같은 모양: 화면 아래에 붙은 탭 + 손잡이 자리 */
+  .ch .player.idle:not(#pl28s) .pbar{bottom:-2px;border-bottom:0;border-radius:12px 12px 0 0;background:#fff;box-shadow:0 -5px 12px rgba(31,37,55,.07)}
+  .ch .player.idle:not(#pl28s) .pbar .dockh{display:inline-flex;position:static;transform:none;order:9;width:44px;height:36px;border:1.5px solid var(--line);border-radius:8px;box-shadow:none;color:#b3b8c2;pointer-events:none}
 }
 /* Ch32 처럼 넓게 쓰는 챕터도 현실 문제를 볼 때는 다른 챕터와 같은 폭 */
 @media (min-width:901px){

@@ -31,11 +31,11 @@
   document.body.appendChild(bar);
 
   function place() {
-    // 화면 왼쪽(본문 왼쪽 끝)에 붙여 연다: 오른쪽의 그래프 · 퀴즈 카드를 가리지 않게
+    // 검색 버튼 자리에서 왼쪽으로 펼친다: 입력 줄이 버튼과 같은 높이, 오른쪽 끝이 버튼 오른쪽 끝
     const r = btn.getBoundingClientRect(), w = Math.min(520, window.innerWidth - 20);
-    const inr = ($('.in', top) || top).getBoundingClientRect();
-    bar.style.top = Math.round(r.bottom + 8) + 'px';
-    bar.style.left = Math.round(Math.max(10, Math.min(inr.left, window.innerWidth - 10 - w))) + 'px';
+    const box = $('.sxin', bar), ih = box.offsetHeight || 46, pad = 8;
+    bar.style.top = Math.round(Math.max(4, r.top + r.height / 2 - pad - ih / 2)) + 'px';
+    bar.style.left = Math.round(Math.max(10, Math.min(r.right + pad, window.innerWidth - 10) - w)) + 'px';
     bar.style.width = w + 'px';
   }
   window.addEventListener('resize', () => { if (!bar.hidden) place(); });
@@ -113,7 +113,7 @@
     drawCnt();
   }
 
-  function open() { place(); bar.hidden = false; btn.setAttribute('aria-expanded', 'true'); document.documentElement.classList.add('sxon'); inp.focus(); inp.select(); if (inp.value.trim()) drawList(); }
+  function open() { bar.hidden = false; place(); bar.classList.remove('sxgrow'); void bar.offsetWidth; bar.classList.add('sxgrow'); btn.setAttribute('aria-expanded', 'true'); document.documentElement.classList.add('sxon'); inp.focus(); inp.select(); if (inp.value.trim()) drawList(); }
   function close(keepFocus) { bar.hidden = true; ul.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('sxon'); if (!keepFocus) btn.focus(); }
   btn.addEventListener('click', () => (bar.hidden ? open() : close()));
   $('.sxx', bar).addEventListener('click', close);
