@@ -19,7 +19,7 @@
 .rwq{margin:0 0 10px}
 .rwopts{display:flex;flex-wrap:wrap;gap:8px}
 .rwopts button{padding:7px 14px;border:2px solid var(--ink);border-radius:9px;background:#fff;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
-.rwopts button:hover:not(:disabled){background:var(--tint)}
+@media (hover:hover){.rwopts button:hover:not(:disabled){background:var(--tint)}}
 .rwopts button:disabled{cursor:default;opacity:.45}
 .rwopts button.ok{opacity:1;border-color:#1d8a4a;background:#e7f6ec;color:#155f34}
 .rwopts button.no{opacity:1;border-color:#c8352e;background:#fdeceb;color:#9c2620}
@@ -58,7 +58,7 @@ p.rwv .ok{color:#1d8a4a} p.rwv .no{color:#c8352e}
 
 @media (min-width:901px){
   .rwdock .player{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:var(--max);margin:0 auto;padding:12px 24px 66px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(31,37,55,.07)}
-  html.dockanim .rwdock .player{transition:bottom .22s ease,opacity .18s ease}
+  html.dockanim .rwdock .player{transition:transform .22s ease,opacity .18s ease}
 }
 
 @media (max-width:900px){
@@ -73,7 +73,7 @@ html.rw[lang="ko"] .opts li.hasrw button::after{content:"현실";letter-spacing:
 html[lang="ko"] .rwchip{letter-spacing:0}
 
 .rwterm{display:inline;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline dotted var(--blue) 1.5px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
-.rwterm:hover{color:var(--blue)}
+@media (hover:hover){.rwterm:hover{color:var(--blue)}}
 .rwterm[aria-expanded="true"]{color:var(--blue);text-decoration-style:solid;background:#e8f0fb}
 .rwterm:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .rwdef{margin:6px 0 10px;padding:8px 12px;border-left:3px solid var(--blue);border-radius:0 8px 8px 0;background:#f2f6fc;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink);animation:rwdefIn .18s ease-out}
@@ -115,7 +115,7 @@ html[lang="ko"] .rwchip{letter-spacing:0}
 /* 하단 단계 탭 내리기: 답을 누른 뒤(rwlow)와 손잡이로 내려 둔 상태(nodock). 막대와 손잡이만 남는다 */
 .player .dockh{display:none}
 @media (min-width:901px){
-  .rwdock.rwlow .player,.nodock .rwdock .player{bottom:calc(0px - var(--dockh,320px));pointer-events:none;box-shadow:none}
+  .rwdock.rwlow .player,.nodock .rwdock .player{transform:translateY(var(--dockh,320px));pointer-events:none;box-shadow:none}
   .rwdock.rwlow .player .pbar,.nodock .rwdock .player .pbar{pointer-events:auto}
   .rwdock .player:not(.idle) .dockh{display:flex;position:absolute;right:24px;top:1px;transform:translateY(-100%);align-items:center;justify-content:center;width:52px;height:22px;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:#fff;color:var(--soft);cursor:pointer;pointer-events:auto;box-shadow:0 -5px 12px rgba(31,37,55,.07)}
   .rwdock #pl28s .dockh{display:none}
@@ -156,6 +156,6 @@ html[lang="ko"] .rwchip{letter-spacing:0}
 @media (min-width:640px){html.rw .ch.multi.rwv > .sub{display:none}}
 
 /* 기본 · 현실 연결 · 퀴즈 전환: 흰 바탕에서 빠르게 다시 나타난다 */
-@keyframes modeIn{0%,25%{opacity:0}100%{opacity:1}}
-main.modefx{animation:modeIn .32s ease-out}
+@keyframes modeIn{from{opacity:0}to{opacity:1}}
+main.modefx{animation:modeIn .24s ease-out}
 @media (prefers-reduced-motion:reduce){main.modefx{animation:none}}

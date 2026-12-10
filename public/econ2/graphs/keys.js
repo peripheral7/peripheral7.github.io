@@ -152,7 +152,9 @@
       '<section class="kxr">' + d.vs.map(tbl).join('') + '</section></div>';
   }
 
-  let box = null, cur = 0, from = null;
+  let box = null, cur = 0, from = null, pushed = false;
+  // 휴대폰 뒤로 가기: 열 때 기록을 하나 쌓아 두고, 뒤로 가기를 누르면 페이지 대신 정리 장을 닫는다
+  window.addEventListener('popstate', () => { if (box && !box.hidden) { pushed = false; close(); } });
   function open(n, el) {
     if (!box) {
       box = document.createElement('div'); box.className = 'kx'; box.hidden = true;
@@ -170,14 +172,20 @@
       });
     }
     from = el || null; box.hidden = false; document.documentElement.classList.add('kxon'); show(n);
+    if (!pushed) try { history.pushState({ kx: 1 }, '', location.href); pushed = true; } catch (e) { }
     box.querySelector('.kxs').focus();
   }
   function show(n) { cur = n; const s = box.querySelector('.kxin'); s.innerHTML = sheet(n); box.querySelector('.kxs').scrollTop = 0; }
-  function close() { box.hidden = true; document.documentElement.classList.remove('kxon'); if (from && from.focus) from.focus(); }
+  function close() {
+    if (box.hidden) return;
+    box.hidden = true; document.documentElement.classList.remove('kxon'); if (from && from.focus) from.focus();
+    if (pushed) { pushed = false; history.back(); }
+  }
 
   ORDER.forEach((n) => {
     const ch = document.getElementById('c' + n); if (!ch || !D[n]) return;
-    ch.querySelectorAll('.side h2').forEach((h) => {
+    // 목록을 하나로 합친 챕터(uni.js)는 맨 위 제목 옆에만 둔다
+    Array.prototype.filter.call(ch.querySelectorAll('.side h2'), (h, i) => i === 0 || !ch.classList.contains('uni')).forEach((h) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'kxopen'; b.textContent = UI.btn;
       b.addEventListener('click', () => open(n, b));
       h.insertAdjacentElement('afterend', b);

@@ -1,6 +1,6 @@
 /* 챕터별 핵심 정리 장 — 흰 바탕, 남색 강조, 얇은 구분선, 각진 모서리 */
 .kxopen{display:inline-block;margin:2px 0 10px;padding:3px 10px;border:1.5px solid #1b2a57;border-radius:0;background:#fff;color:#1b2a57;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.kxopen:hover{background:#1b2a57;color:#fff}
+@media (hover:hover){.kxopen:hover{background:#1b2a57;color:#fff}}
 .kxopen:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 html.kxon{overflow:hidden}
 .kx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,26,44,.55)}
@@ -8,7 +8,7 @@ html.kxon{overflow:hidden}
 .kxs{position:relative;width:min(1280px,100%);height:min(900px,100%);overflow:auto;background:#fff;color:#1f2537;border-top:6px solid #1b2a57;padding:26px 36px 30px;outline:0}
 .kxn{position:absolute;top:10px;right:14px;display:flex;gap:4px}
 .kxn button{width:34px;height:34px;border:1px solid #c9ced8;border-radius:0;background:#fff;color:#1b2a57;font-size:22px;line-height:1;cursor:pointer}
-.kxn button:hover{background:#1b2a57;color:#fff}
+@media (hover:hover){.kxn button:hover{background:#1b2a57;color:#fff}}
 .kxh{padding:0 120px 12px 0;border-bottom:1px solid #1b2a57}
 .kxh small{display:block;font-size:13.5px;font-weight:700;color:#5b6170}
 .kxh h2{margin:2px 0 0;font-size:27px;line-height:1.25;color:#1b2a57}
@@ -26,8 +26,10 @@ html.kxon{overflow:hidden}
 .kxt th,.kxt td{padding:5px 8px;border-bottom:1px solid #dfe3ea;text-align:left;vertical-align:top;overflow-wrap:break-word}
 .kxt tbody tr:last-child th,.kxt tbody tr:last-child td{border-bottom:0}
 .kxt thead th{border-bottom:1px solid #1b2a57;color:#1b2a57;font-size:15px}
-.kxt tbody th{width:24%;font-weight:700;color:#5b6170}
-.kxt.c3 tbody th{width:19%}
+.kxt tbody th{font-weight:700;color:#5b6170}
+/* table-layout:fixed 는 첫 줄의 폭을 따르므로 첫 칸 폭은 머리줄 빈 칸에 준다 */
+.kxt thead th:first-child{width:24%}
+.kxt.c3 thead th:first-child{width:19%}
 
 
 @media (max-width:900px){

@@ -9,7 +9,8 @@
   const back = () => home.forEach((c, n) => { if (n.previousSibling !== c) c.after(n); });
 
   const units = $$('.ch').reduce((a, ch) => { const ps = $$(':scope > .panel', ch); return a.concat(ps.length ? ps : [ch]); }, []).map((u) => {
-    const fig = u.querySelector('.fig'), side = u.querySelector('.side'), player = u.querySelector('.player');
+    // 목록을 하나로 합친 챕터(uni.js)는 묶음의 목록 · 식이 왼쪽 칸의 [data-p] 묶음으로 옮겨져 있다
+    const fig = u.querySelector('.fig'), side = u.querySelector('.side') || u.closest('.ch').querySelector('.usec[data-p="' + u.id + '"]'), player = u.querySelector('.player');
     const sit = fig.querySelector('.sitline'), rs = sit && sit.nextElementSibling && sit.nextElementSibling.classList.contains('rsent') ? sit.nextElementSibling : null;
     const eqs = $$('.eq', side);
     eqs.forEach((e) => { const p = e.parentNode; if (p !== side && p.id) e.setAttribute('data-of', p.id); });

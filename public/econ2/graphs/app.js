@@ -584,7 +584,7 @@
     'Fed 통화량 2배', '신용카드 보급 → 현금 덜 보유',
     '주가 폭락', '통화량 증가', '정부 구매 증가', '기대물가 상승', '유가 급등', '기술 진보',
     '임금이 균형보다 높게', '실직 후 구직 포기']);
-  const keyFit = (lg) => { lg.hidden = false; if (lg.offsetTop > lg.parentNode.firstChild.offsetTop + 4 || !lg.offsetParent) lg.hidden = true; };
+  const keyFit = (lg) => { if (!lg.parentNode) return; lg.hidden = false; if (lg.offsetTop > lg.parentNode.firstChild.offsetTop + 4 || !lg.offsetParent) lg.hidden = true; };
   function keyLegend(host) {
     const box = host.closest('.panel') || host.closest('.ch') || host.parentNode, h3 = $('h3', host);
     if (!h3 || $('.keylg', box)) return;
@@ -616,17 +616,18 @@
     });
   }
 
+  // 사건 단추에 딸린 그림 칸: 묶음(panel) 안이면 그 묶음의 것, 목록을 하나로 합친 챕터면 지금 보이는 묶음의 것
+  const figOf = (from) => { const p = from.closest('.panel'); if (p) return $('.fig', p); const ch = from.closest('.ch'); return ch && ($$(':scope > .fig, :scope > .panel:not([hidden]) > .fig', ch)[0] || $('.fig', ch)); };
   function bringFig(from) {
+    const t = figOf(from), sm = reduce ? 'auto' : 'smooth';
     if (!window.matchMedia('(max-width:900px)').matches) {
-      const f = (from.closest('.panel') || from.closest('.ch')).querySelector('.fig');
-      if (f && f.scrollTop > 0) f.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-      if (window.scrollY > 0) window.scrollTo({ top: 0 });
+      if (t && t.scrollTop > 0) t.scrollTo({ top: 0, behavior: sm });
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: sm });
       return;
     }
-    const root = from.closest('.panel') || from.closest('.ch'), t = root && $('.fig', root);
     if (!t) return;
     const top = t.getBoundingClientRect().top - $('.top').offsetHeight - 8;
-    if (top < 0) window.scrollTo({ top: window.scrollY + top, behavior: reduce ? 'auto' : 'smooth' });
+    if (top < 0) window.scrollTo({ top: window.scrollY + top, behavior: sm });
   }
   const unpress = (scope) => $$('.opts button[aria-pressed="true"]', scope).forEach((b) => b.setAttribute('aria-pressed', 'false'));
 
@@ -830,7 +831,6 @@
       curName = which;
       $$('#c33 .sub button').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-sub') === which)));
       $('#plot33ad').hidden = which !== 'ad'; $('#plot33as').hidden = which !== 'as';
-      $('#side33ad').hidden = which !== 'ad'; $('#side33as').hidden = which !== 'as';
       (which === 'as' ? ras : rad).resume();
       if (push) history.replaceState(null, '', which === 'as' ? '#ch33-as' : '#ch33');
     }
@@ -1034,7 +1034,7 @@
   }
   $$('.tabs button').forEach((b) => b.addEventListener('click', () => { show(b.getAttribute('data-ch')); history.replaceState(null, '', '#' + b.getAttribute('data-ch')); }));
   function fromHash() {
-    const m = /^(ch\d+)(?:-([a-z]+))?$/.exec(location.hash.slice(1)), ok = m && $('#c' + m[1].slice(2));
+    const m = /^(ch\d+)(?:-([a-z]+))?(?:\.\d+)?$/.exec(location.hash.slice(1)), ok = m && $('#c' + m[1].slice(2));
     show(ok ? m[1] : 'ch29', ok ? m[2] : null);
   }
   window.addEventListener('hashchange', fromHash);

@@ -13,29 +13,39 @@
     tag: '퀴즈', pick: '목록에서 예시를 고르면 객관식 문제가 나옵니다. 보기를 고르면 정답 · 풀이와 그래프가 나옵니다.', start: '첫 문제부터 풀기 ›', prevEv: '이전 예시', nextEv: '다음 예시', next: '다음 예시 ›',
     right: '정답', wrong: '오답', steps: '그래프 단계', sit: '상황', none: '이 예시에는 문제가 없습니다.',
     also: '이 문제가 걸쳐 있는 다른 예시', essay: '서술형', concept: '개념 문제', model: '모범답안', pts: '점', graph: '그래프로 확인', trap: '주의', count: (n) => n + '문항',
-    reset: (n) => '기록 지우고 처음부터 (' + n + '문항 푼 기록)', ask: (n) => '이 챕터에서 푼 ' + n + '문항의 답 기록을 지울까요? 지운 뒤에는 되돌릴 수 없습니다.'
+    reset: (n) => '기록 지우고 처음부터 (' + n + '문항 푼 기록)', ask: (n) => '이 챕터에서 푼 ' + n + '문항의 답 기록을 지울까요? 지운 뒤에는 되돌릴 수 없습니다.',
+    score: (ok, n, all) => '맞힌 문항 <b>' + ok + '</b> / 푼 문항 ' + n + ' · 전체 ' + all + '문항', fail: '문제를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로 고침해 주세요.'
   } : {
     tag: 'Quiz', pick: 'Pick an example from the list to get its multiple-choice questions. Choose an answer to see the solution and the graph.', start: 'Start with the first question ›', prevEv: 'Previous example', nextEv: 'Next example', next: 'Next example ›',
     right: 'Correct', wrong: 'Not quite', steps: 'Steps on the graph', sit: 'Situation', none: 'There is no question for this example.',
     also: 'Other examples this question covers', essay: 'Essay', concept: 'Concept questions', model: 'Model answer', pts: ' pts', graph: 'Check on the graph', trap: 'Watch out', count: (n) => n + (n === 1 ? ' question' : ' questions'),
-    reset: (n) => 'Reset and start over (' + n + ' answered)', ask: (n) => 'Clear your answers to the ' + n + (n === 1 ? ' question' : ' questions') + ' you answered in this chapter? This cannot be undone.'
+    reset: (n) => 'Reset and start over (' + n + ' answered)', ask: (n) => 'Clear your answers to the ' + n + (n === 1 ? ' question' : ' questions') + ' you answered in this chapter? This cannot be undone.',
+    score: (ok, n, all) => 'Correct <b>' + ok + '</b> of ' + n + ' answered · ' + all + (all === 1 ? ' question' : ' questions') + ' in all', fail: 'The questions could not be loaded. Check your connection and reload the page.'
   };
 
   const SK = 'econ2.quiz';
   const store = (() => { try { const v = JSON.parse(localStorage.getItem(SK) || '{}'); return { mc: v.mc || {} }; } catch (e) { return { mc: {} }; } })();
   const save = () => { try { localStorage.setItem(SK, JSON.stringify(store)); } catch (e) { } };
 
-  let bank = null;
+  let bank = null, failed = false;
   const units = {};
-  const title = (b) => { const c = b.cloneNode(true); $$('.dir, .q', c).forEach((x) => x.remove()); return c.innerHTML.trim(); };
+  const title = (b) => { const c = b.cloneNode(true); $$('.dir, .q, .egt', c).forEach((x) => x.remove()); return c.innerHTML.trim(); };
   const allBtns = (u) => $$('li button', u.scope);
-  const visible = (u) => allBtns(u).filter((x) => !x.closest('[hidden]') && x.offsetParent !== null);
+  // 앞 · 다음 예시: 목록을 하나로 합친 챕터(uni.js)는 두 묶음을 이어서 넘긴다
+  const navScope = (u) => (u.ch && u.ch.classList.contains('uni') ? $(':scope > .side', u.ch) || u.scope : u.scope);
+  const visible = (u) => $$('li button', navScope(u)).filter((x) => !x.closest('[hidden]') && x.offsetParent !== null);
   const pressed = (u) => allBtns(u).find((x) => x.getAttribute('aria-pressed') === 'true' && !x.closest('[hidden]')) || null;
   const idsFor = (key, idx) => Object.keys(D.tags).filter((id) => D.tags[id][0] === key && (idx == null ? !D.tags[id][1].length : D.tags[id][1].indexOf(idx) >= 0));
 
-  // 목록 표시: 문제가 있는 예시(hasqz) · 그 예시의 문항을 모두 푼 예시(qzdone) · 문제가 하나도 없는 묶음(noqz)
+  // 목록 표시: 문제가 있는 예시(hasqz) · 그 예시의 문항을 모두 푼 예시(qzdone: 다 맞으면 qzok ✓, 하나라도 틀리면 qzno ✗) · 문제가 하나도 없는 묶음(noqz)
+  const right = (id) => bank && bank[id] && store.mc[id] === bank[id].ans;
   function mark(u) {
-    allBtns(u).forEach((b, i) => { const ids = idsFor(u.key, i), li = b.parentNode; li.classList.toggle('hasqz', ids.length > 0); li.classList.toggle('qzdone', ids.length > 0 && ids.every((id) => store.mc[id] != null)); });
+    allBtns(u).forEach((b, i) => {
+      const ids = idsFor(u.key, i), li = b.parentNode, done = ids.length > 0 && ids.every((id) => store.mc[id] != null);
+      li.classList.toggle('hasqz', ids.length > 0); li.classList.toggle('qzdone', done);
+      li.classList.toggle('qzok', done && !!bank && ids.every(right)); li.classList.toggle('qzno', done && !!bank && !ids.every(right));
+    });
+    $$('li.egrp', u.scope).forEach((g) => g.classList.toggle('hasqz', !!$('li.hasqz', g)));   // 같은 요인으로 묶은 줄(uni.js)
     (u.scope.classList.contains('opts') ? [u.scope] : $$('.opts', u.scope)).forEach((o) => o.classList.toggle('noqz', !$('li.hasqz', o)));
   }
 
@@ -71,8 +81,9 @@
   /* ── 예시를 고르지 않은 화면 ── */
   function buildIdle(u) {
     u.ev = null; u.fig.classList.add('qzhide');
-    const n = answered(u).length;
-    u.card.innerHTML = '<div class="qzhd"><span class="qztag">' + T.tag + '</span></div><p class="qznote">' + T.pick + '</p><div class="qzft">' +
+    const done = answered(u), n = done.length, all = Object.keys(D.tags).filter((id) => D.tags[id][0] === u.key).length;
+    u.card.innerHTML = '<div class="qzhd"><span class="qztag">' + T.tag + '</span></div><p class="qznote">' + T.pick + '</p>' +
+      (failed ? '<p class="qznote qzfail">' + T.fail + '</p>' : n && bank ? '<p class="qzscore">' + T.score(done.filter(right).length, n, all) + '</p>' : '') + '<div class="qzft">' +
       (n ? '<button type="button" class="qzbtn qzreset" data-act="reset">' + T.reset(n) + '</button>' : '') +
       '<button type="button" class="qzbtn" data-act="start">' + T.start + '</button></div>';
     const ids = idsFor(u.key, null);
@@ -89,7 +100,7 @@
     u.card.innerHTML =
       '<div class="qzhd"><span class="qztag">' + T.tag + '</span><span class="qznav"><button type="button" data-nav="-1" aria-label="' + T.prevEv + '">‹</button><span>' + (vis.indexOf(b) + 1) + ' / ' + vis.length + '</span><button type="button" data-nav="1" aria-label="' + T.nextEv + '">›</button></span></div>' +
       '<h3>' + ttl + '</h3>' + (sitTxt ? '<p class="qzsit"><span class="lb">' + T.sit + '</span>' + sitTxt + '</p>' : '') +
-      (ids.length ? ids.map((id) => mcHTML(id, u.key, idx)).join('') : '<p class="qznote">' + T.none + '</p>') +
+      (ids.length ? (failed ? '<p class="qznote qzfail">' + T.fail + '</p>' : ids.map((id) => mcHTML(id, u.key, idx)).join('')) : '<p class="qznote">' + T.none + '</p>') +
       '<div class="qzft"><button type="button" class="qzbtn" data-nav="1">' + T.next + '</button></div>';
     u.more.innerHTML = '';
     reveal(u);
@@ -157,6 +168,11 @@
     const u = units[key] = { key, fig, scope, host, ch: fig.closest('.ch'), ph: $('.player', host), card, more: mo, cur: undefined, ev: null };
     scope.addEventListener('click', (e) => { if (e.target.closest('li button')) setTimeout(() => refresh(u, true), 0); });
     card.addEventListener('click', (e) => onClick(u, e)); mo.addEventListener('click', (e) => onClick(u, e));
+    // 넓은 화면의 카드는 높이가 고정이라 안에서 스크롤된다: 아래에 더 있으면 끝을 흐리게 해 알린다
+    const more = () => card.classList.toggle('qzbelow', card.scrollHeight - card.scrollTop - card.clientHeight > 4);
+    card.addEventListener('scroll', more, { passive: true });
+    new MutationObserver(() => requestAnimationFrame(more)).observe(card, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    window.addEventListener('resize', more);
     mark(u);
   });
 
@@ -174,7 +190,8 @@
   enter();
   fetch('/econ2/graphs/quiz-bank.json?v=20261209b').then((r) => r.json()).then((d) => {
     bank = {}; d.ch.forEach((c) => c.mc.forEach((m) => { bank[m.id] = m; }));
+    each(mark);
     if (root.classList.contains('qz')) each((u) => { u.cur = undefined; refresh(u, true); });
-  }).catch(() => { });
+  }).catch(() => { failed = true; if (root.classList.contains('qz')) each((u) => { u.cur = undefined; refresh(u, true); }); });
   if (/[?&]qztest/.test(location.search)) window.QZ_TEST = { units, store, bank: () => bank };
 })();

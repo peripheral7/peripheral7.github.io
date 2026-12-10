@@ -558,6 +558,16 @@
   const yr = (d) => { const p = d.split('-').map(Number); return p[0] + (p[1] - 1) / 12 + ((p[2] || 1) - 1) / 365; };
   function nice(max) { const s = Math.pow(10, Math.floor(Math.log10(max / 4))); return [1, 2, 2.5, 5, 10].map((k) => k * s).find((k) => max / k <= 5); }
   const tw = (t) => [...t].reduce((w, ch) => w + (ch.charCodeAt(0) > 127 ? 22 : 13), 0);
+  const wrapY = (t) => {
+    if (tw(t) * 1.4 <= 540) return [t];   // 좁은 화면에서는 글자가 1.4배쯤 커진다
+    const mid = t.length / 2;
+    for (const sep of [', ', ' ']) {
+      let k = -1;
+      for (let i = t.indexOf(sep); i >= 0; i = t.indexOf(sep, i + 1)) if (k < 0 || Math.abs(i - mid) < Math.abs(k - mid)) k = i;
+      if (k > 0 && Math.abs(k - mid) < t.length * 0.3) return [t.slice(0, k + sep.length - 1).trim(), t.slice(k + sep.length).trim()];
+    }
+    return [t];
+  };
   function chart(c, data) {
     const rows = data[c.k].filter((r) => r[0] >= c.from && r[0] <= c.to);
     const n = rows[0].length - 1, xs = rows.map((r) => yr(r[0]));
@@ -565,7 +575,9 @@
     // fit: 0 을 포함하지 않고 자료 범위에 맞춘다(환율처럼 0 에서 먼 값의 작은 변화를 볼 때)
     const step = nice((ymax - ymin) * (c.fit ? 1.3 : 1.08)), top = c.fit ? Math.ceil((ymax + step * 0.35) / step) * step : Math.ceil(ymax * 1.15 / step) * step, bot = c.fit ? Math.floor((ymin - step * 0.2) / step) * step : -Math.ceil(-ymin * 1.08 / step) * step;
 
-    const T = c.hl ? 46 : 30, H = 260 + T;
+    // 범례 없는 차트의 y 설명이 길면(긴 영문) 두 줄로 나누고 그만큼 위를 비운다
+    const yl = c.names ? [] : wrapY(c.y);
+    const T = (c.hl ? 46 : 30) + Math.max(0, yl.length - 1) * 24, H = 260 + T;
     const x0 = Math.min(xs[0], c.hl ? yr(c.hl[0]) : Infinity), x1 = Math.max(xs[xs.length - 1], c.hl ? yr(c.hl[c.hl.length - 1]) : -Infinity);
     const L = Math.max(52, 14 + 13 * Math.max(String(+top.toFixed(2)).length, String(+bot.toFixed(2)).length));
     const X =(x) => L + (x - x0) / (x1 - x0) * (W - L - R), Y = (y) => T + (top - y) / (top - bot) * (H - T - B);
@@ -591,7 +603,7 @@
 
     let lx = L + 10;
     if (c.names) s += c.names.map((nm, j) => { const x = lx; lx += 70 + tw(nm); return '<line x1="' + x + '" x2="' + (x + 24) + '" y1="' + 18 + '" y2="' + 18 + '" stroke="' + COL[j] + '" stroke-width="3"/><text x="' + (x + 30) + '" y="' + 24 + '" class="lg">' + esc(nm) + '</text>'; }).join('');
-    else s += '<text x="' + L + '" y="' + 20 + '" class="lg">' + esc(c.y) + '</text>';
+    else s += '<text x="' + L + '" y="' + 20 + '" class="lg">' + yl.map((t, i) => '<tspan x="' + L + '"' + (i ? ' dy="1.25em"' : '') + '>' + esc(t) + '</tspan>').join('') + '</text>';
     (c.marks || []).forEach((mk) => {
       const r = rows.find((q) => q[0].indexOf(mk[0]) === 0); if (!r) return;
 
@@ -731,7 +743,8 @@
 
     const navQ = (d) => {
       const rw = document.documentElement.classList.contains('rw');
-      const all = Array.prototype.filter.call(scope.querySelectorAll('li button'), (x) => !x.closest('[hidden]') && x.offsetParent !== null && (!rw || x.parentNode.classList.contains('hasrw')));
+      const ns = scope.closest('.uni') ? $(':scope > .side', scope.closest('.ch')) || scope : scope;   // 목록을 하나로 합친 챕터(uni.js)는 두 묶음을 이어서 넘긴다
+      const all = Array.prototype.filter.call(ns.querySelectorAll('li button'), (x) => !x.closest('[hidden]') && x.offsetParent !== null && (!rw || x.parentNode.classList.contains('hasrw')));
       if (!all.length) return;
       const at = all.findIndex((x) => x.getAttribute('aria-pressed') === 'true');
       const k = at < 0 ? (d > 0 ? 0 : all.length - 1) : (at + d + all.length) % all.length;
@@ -801,7 +814,7 @@
       root.classList.toggle('rw', m === 'rw'); root.classList.toggle('qz', m === 'qz');
       tg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === m)));
     };
-    tg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = b.getAttribute('data-m'); put(m); set(m); document.dispatchEvent(new Event('econ2mode')); const mn = $('main'); if (mn) { mn.classList.remove('modefx'); void mn.offsetWidth; mn.classList.add('modefx'); } });   // 모드를 바꾸면 화면이 흰 바탕에서 빠르게 다시 나타난다
+    tg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = b.getAttribute('data-m'); if (b.getAttribute('aria-pressed') === 'true') return; put(m); set(m); document.dispatchEvent(new Event('econ2mode')); const mn = $('main'); if (mn) { mn.classList.remove('modefx'); void mn.offsetWidth; mn.classList.add('modefx'); } });   // 모드를 바꾸면 화면이 흰 바탕에서 빠르게 다시 나타난다
     // ?mode=quiz 로 들어오면 퀴즈 모드로 열고, 주소에서는 그 표시를 지운다(새로 고쳐도 사용자가 고른 모드가 남게)
     if (/[?&]mode=quiz/.test(location.search)) { put('qz'); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]mode=quiz/, '').replace(/^&/, '?') + location.hash); } catch (e) { } }
     const m0 = get();

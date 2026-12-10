@@ -10,6 +10,10 @@
 .qz .fig.qzhide > :not(.qzcard):not(.qzmore){display:none !important}
 .qz .opts li:not(.hasqz),.qz .opts.noqz{display:none}
 .qz .opts li.qzdone button::after{content:"✓";margin-left:8px;font-size:13px;font-weight:800;color:#1d8a4a}
+/* 다 맞힌 예시 ✓(초록), 하나라도 틀린 예시 ✗(빨강) */
+.qz .opts li.qzno button::after{content:"✗";color:#c8352e}
+.qz .opts li.egrp:not(.hasqz){display:none}
+.qz .opts li.egrp.hasqz{display:block}
 
 .qzhd{display:flex;align-items:center;gap:10px;min-height:30px}
 .qztag{padding:1px 8px;border-radius:6px;background:var(--ink);color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em}
@@ -26,7 +30,7 @@ html[lang="ko"] .qztag{letter-spacing:0}
 .qzo button,.qzopts button,.qzbtn{min-height:38px;padding:6px 14px;border:2px solid var(--ink);border-radius:9px;background:#fff;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
 .qzft{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px 14px;margin-top:10px}
 .qzbtn.qzreset{border-color:var(--line);color:var(--soft);font-weight:600}
-.qzbtn.qzreset:hover{border-color:var(--ink);color:var(--ink)}
+@media (hover:hover){.qzbtn.qzreset:hover{border-color:var(--ink);color:var(--ink)}}
 .qzlink{padding:4px 0;border:0;background:none;font-size:14px;font-weight:600;color:var(--soft);text-decoration:underline;cursor:pointer}
 .qzcard button:focus-visible,.qzmore button:focus-visible,.qzmore summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (hover:hover){.qzo button:hover,.qzopts button:hover:not(:disabled),.qznav button:hover,.qzchip:hover{background:var(--tint)}}
@@ -52,7 +56,7 @@ html[lang="ko"] .qztag{letter-spacing:0}
 .qzfb ol{margin:4px 0 0;padding-left:20px}
 .qztrap{margin:8px 0 0;font-size:14.5px}
 .qzalso{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px;font-size:14px}
-.qzchip{padding:3px 10px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:13.5px;font-weight:700;color:var(--blue);cursor:pointer}
+.qzchip{max-width:100%;padding:3px 10px;border:1.5px solid var(--line);border-radius:0;text-align:left;background:#fff;font-size:13.5px;font-weight:700;color:var(--blue);cursor:pointer}
 .qzstem{margin:0 0 8px;font-weight:600}
 .qzessay ol{margin:0;padding-left:22px}
 .qzessay ol > li{padding:6px 0}
@@ -92,3 +96,10 @@ html[lang="ko"] .qztag{letter-spacing:0}
 @media (min-width:901px){
   .qz .qzcard,.qz .ch.tabbed:not(.multi) .qzcard{height:min(540px,calc(100vh - var(--toph,53px) - 16px - 12px - var(--dockv,0px) - 6px))}
 }
+
+/* 점수 · 자료를 못 받았을 때 안내 */
+.qzscore{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.qzscore b{color:var(--ink);font-size:17px}
+.qzfail{color:#c8352e}
+/* 고정 높이 카드 안에 아래로 더 있으면 끝을 흐리게 */
+@media (min-width:901px){.qz .qzcard.qzbelow{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 48px),transparent)}}

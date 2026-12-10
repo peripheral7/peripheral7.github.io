@@ -47,7 +47,7 @@
       const sec = b.closest('.ch'), ch = 'ch' + sec.id.slice(1);
       const tab = $('.tabs button[data-ch="' + ch + '"]'), sub = $$('.sub button', sec).find((t) => b.closest('[id$="' + t.getAttribute('data-sub') + '"]'));
       const h3 = b.closest('.opts') && $('h3', b.closest('.opts')), x = b.cloneNode(true);
-      $$('.dir, .q', x).forEach((e) => e.remove());
+      $$('.dir, .q, .egt', x).forEach((e) => e.remove());   // .egt: 같은 요인으로 묶은 줄의 짧은 이름(uni.js). 검색에는 사건 이름 전체를 쓴다
       const hx = h3 && h3.cloneNode(true); if (hx) $$('small, .keylg', hx).forEach((e) => e.remove());
       const title = x.textContent.trim(), g0 = hx ? hx.textContent.trim() : '', grp = /^(Events|사건)$/.test(g0) ? '' : g0;
       const where = [tab ? tab.textContent.trim() : ch, sub ? sub.textContent.trim() : '', grp].filter(Boolean).join(' · ');

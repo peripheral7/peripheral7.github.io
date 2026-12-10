@@ -16,7 +16,7 @@
   .lbox .sitline{margin-top:0}
   .cbox .eq{margin:0}
   .cbox .eq + .eq{margin-top:10px}
-  .ch:has(#side33ad[hidden]) .cbox [data-of="side33ad"],.ch:has(#side33as[hidden]) .cbox [data-of="side33as"]{display:none}
+  .ch:has(#side33ad:not(.on)) .cbox [data-of="side33ad"],.ch:has(#side33as:not(.on)) .cbox [data-of="side33as"]{display:none}
   html .ch.lt .rwcard,html .ch.lm .rwcard{grid-area:rw;margin-top:0}
 
 
@@ -177,3 +177,58 @@ html .eqrow:not(.fr) .kop{align-self:end}
 
 /* 속도는 항상 빠름: 속도 단추를 숨긴다 */
 html .pbar [data-a="spd"]{display:none!important}
+
+
+/* 같은 요인의 사건을 한 줄로(uni.js): 줄 이름 아래 작은 단추로 시나리오를 고른다 */
+.opts li.egrp{position:relative;padding:3px 8px 6px 14px;font-size:17px}
+.opts .egh{display:block;line-height:1.45;color:var(--ink)}
+.opts .egh .up,.opts .egh .dn{font-size:.8em}
+.opts .egs{display:flex;flex-wrap:wrap;gap:5px 6px;margin:3px 0 0;padding:0;list-style:none}
+.opts .egs li{border:0}
+.opts .egs li button{display:inline-block;width:auto;max-width:100%;margin:0;padding:2px 10px;border:1px solid var(--line);border-radius:0;font-size:15.5px;line-height:1.4}
+.opts .egs li button[aria-pressed="true"]{border-color:var(--blue);background:#eef4fc}
+.opts .egs li button .q{margin-left:5px;font-size:12px}
+.opts .egs li button .dir{margin-left:4px}
+.opts .egs li button::before{display:none}
+.opts li.egrp.imp::before{content:"";position:absolute;left:-6px;top:calc(3px + .725em - 4px);width:8px;height:8px;border-radius:50%;background:#e8a33d;box-shadow:0 0 0 2px #fff}
+.opts .egx{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rw .opts .egs li.hasrw button::after{margin-left:6px;padding:0 4px;font-size:10px}
+.qz .opts .egs li.qzdone button::after{margin-left:6px}
+
+/* 주제 탭 대신 두 묶음의 목록을 왼쪽 칸에 잇는다(uni.js). 묶음마다 제목 · 식 · 목록, 묶음 사이는 얇은 선 */
+.ch.uni > .sub{display:none}
+.usec + .usec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+@media (min-width:901px){
+  html .ch.uni,html .ch.uni.tabbed{grid-template-areas:"side fig" "play play";grid-template-rows:1fr auto}
+  html .ch.uni .side{grid-row:auto}
+  html .ch.uni .fig,html .ch.uni .side{max-height:calc(100vh - var(--toph,53px) - 16px - 12px - var(--dockv,0px))}
+  @supports (height:100dvh){html .ch.uni .fig,html .ch.uni .side{max-height:calc(100dvh - var(--toph,53px) - 16px - 12px - var(--dockv,64px))}}
+}
+@media (min-width:901px) and (pointer:coarse),(min-width:901px) and (max-height:600px){
+  html .ch.uni .fig,html .ch.uni .side{max-height:none}
+}
+@media (min-width:640px) and (max-width:900px){
+  html .ch.lt.uni,html .ch.lt.uni.tabbed{grid-template-areas:"fig fig" "sit sit" "side play" "con con" "rw rw"}
+  html .ch.lt.uni.tabbed:has(#p28u:not([hidden])){grid-template-areas:"fig fig" "sit sit" "side side" "con con" "rw rw"}
+}
+@media (max-width:639px){
+  html .ch.lm.uni,html .ch.lm.uni.tabbed{grid-template-areas:"fig" "sit" "side" "con" "rw"}
+}
+
+/* 움직임 줄이기 설정: 칸이 살짝 뜨는 효과도 끈다 */
+@media (prefers-reduced-motion:reduce){.key,.rsent .slot{transition:none}.key.pulse{transform:none}}
+
+/* 묶음 전환 단추(Exam · 모드 · 개념/현실 · 나라): 마우스를 올리면 옅게, 누르는 동안 조금 더 진하게 */
+@media (hover:hover){.exs button:not([aria-pressed="true"]):hover,.rwtog button:not([aria-pressed="true"]):hover,.rwsw button:not([aria-pressed="true"]):hover,.rwcc button:not([aria-pressed="true"]):hover,.gsw button:not([aria-pressed="true"]):hover{background:var(--tint)}}
+.exs button:not([aria-pressed="true"]):active,.rwtog button:not([aria-pressed="true"]):active,.rwsw button:not([aria-pressed="true"]):active,.rwcc button:not([aria-pressed="true"]):active,.gsw button:not([aria-pressed="true"]):active{background:#e3e8f1}
+
+/* 상단 챕터 탭 줄이 넘치면 넘친 쪽 끝을 흐리게(app.js 가 .lft · .rgt 를 붙인다) */
+.tabs.rgt{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+.tabs.lft{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}
+.tabs.lft.rgt{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+
+/* Ch23 지출 식(5칸): 칸이 내용보다 좁아질 수 있게 해 휴대폰에서 가로로 넘치지 않게. 영문판 요인 이름은 너무 작아지지 않게 */
+.eqrow.e5{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
+html[lang=en] .eqrow.e5 .term span{font-size:clamp(13px,1.9cqi,17px)}
+@media (min-width:901px){html[lang=en] .eqrow.e5 .term span{white-space:normal}}
+@media (max-width:639px){.eqrow.e5{gap:0 2px}.eqrow.e5 .term span{word-break:keep-all;font-size:12px}.eqrow.e5 .term i{white-space:normal;word-break:keep-all;font-size:9px;line-height:1.15}html[lang=ko] .eqrow.e5 .term i{display:none}}
