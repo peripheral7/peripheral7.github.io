@@ -149,8 +149,7 @@ html[lang="ko"] .rwchip{letter-spacing:0}
 }
 /* Ch32 처럼 넓게 쓰는 챕터도 현실 문제를 볼 때는 다른 챕터와 같은 폭 */
 @media (min-width:901px){
-  main:has(.ch.multi.on.rwv){max-width:var(--max)}
-  html.rw .ch.multi.rwv{grid-template-columns:minmax(300px,1fr) minmax(0,1.3fr);gap:12px 32px}
+  html.rw .ch.multi.rwv,html.rw .ch.duo.rwv{grid-template-columns:minmax(300px,1fr) minmax(0,1.3fr);gap:12px 32px}
 }
 
 @media (min-width:640px){html.rw .ch.multi.rwv > .sub{display:none}}

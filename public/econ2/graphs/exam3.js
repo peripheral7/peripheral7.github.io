@@ -27,10 +27,30 @@
       ],
       eqs: [['SRPC', 'DM']]
     });
+    // AD–AS 그래프: 같은 사건을 물가 · 산출로 본다. 점은 SRAS 와 ADM(AD 와 같은 자리의 보이지 않는 선)의 교점 — 곡선 이동만 보이는 사건에서는 ADM 을 꺼 점을 찍지 않는다
+    const as = A.Plot($('#plot35as'), {
+      aria: T('총수요 총공급 그래프', 'Aggregate demand and supply graph'), dom: [0, 10, 0, 10], xName: 'Y', yName: 'P',
+      xTitle: T('실질 GDP Y', 'Real GDP Y'), yTitle: T('물가 P', 'Price level P'), star: true, lr: 'LRAS',
+      curves: [
+        { id: 'LRAS', kind: 'vert', x: 5, y0: 0.8, y1: 9.6, lab: 'LRAS' },
+        { id: 'SRAS', kind: 'line', x: 5, y: 5, m: SL, span: 3.8, lab: 'SRAS' },
+        { id: 'AD', kind: 'line', x: 5, y: 5, m: -SL, span: 3.8, lab: 'AD' },
+        { id: 'ADM', kind: 'line', x: 5, y: 5, m: -SL, span: 9, lab: '', invisible: true, calc: (o) => o.AD || 0 }
+      ],
+      eqs: [['SRAS', 'ADM']]
+    });
+    const both = {
+      base: () => ({ off: {}, vis: Object.assign({}, as.base().vis, plot.base().vis) }),
+      show: (states, o) => { as.show(states, o); plot.show(states, o); },
+      hilite: (h) => { as.hilite(null); plot.hilite(h); },
+      seq: (items) => plot.seq(items),
+      render: () => { as.render(); plot.render(); }
+    };
+    const lrAS = (o) => ({ SRAS: 2 * (o.LRAS || 0) - (o.AD || 0) });   // SRAS 가 움직여 Y = Y* 로 돌아온다(AD 는 그대로, 물가가 더 변한다)
     const player = A.Player($('#pl35'));
     const gapT = (off, pt) => { const L = 5 + (off.LRPC || 0); return Math.abs(pt.x - L) < 0.03 ? T('u = u* 장기균형', 'u = u* long-run equilibrium') : pt.x > L ? T('u > u* 경기 침체', 'u > u* recession') : T('u < u* 경기 과열', 'u < u* boom'); };
     const pt = (s) => plot.pointsOf(s.off, s.vis)[0];
-    const r = A.runner(plot, player, {
+    const r = A.runner(both, player, {
       start: 'A : u = u*',
       result: (a, b) => {
         const x = pt(a), y = pt(b);
@@ -46,7 +66,7 @@
     });
 
     // 기대가 실제를 따라잡아 SRPC 가 이동하고 u = u* 로 돌아온다. 맨큐 Figure 5 처럼 인플레이션은 단기 점과 같은 높이에 머문다(B → C 수평 이동)
-    const lrPC = (o) => { const L = o.LRPC || 0, h = ((o.SRPC || 0) - (o.DM || 0)) / 2; return { SRPC: L + h, DM: L - h }; };
+    const lrPC = (o) => { const L = o.LRPC || 0, h = ((o.SRPC || 0) - (o.DM || 0)) / 2; return Object.assign({ SRPC: L + h, DM: L - h }, lrAS(o)); };
     const lrWhy = (S) => {
       const b = S[S.length - 1], p = pt(b), L = 5 + (b.off.LRPC || 0);
       return p && p.x < L - 0.03
@@ -56,10 +76,10 @@
     const LR = { name: T('기대 따라잡기', 'Expectations catch up'), label: T('장기', 'Long run'), ch: { abs: lrPC }, why: lrWhy, at: 2 };
     const ALONG = T('SRPC 상의 이동', 'Along SRPC');
     const along = (t, up, why, q) => ({ t, q, stages: [
-      { name: ALONG, label: T('단기', 'Short run'), ch: { add: { DM: up ? -R : R } }, why, at: atOf(why, /SRPC/) }, LR] });
+      { name: ALONG, label: T('단기', 'Short run'), ch: { add: { DM: up ? -R : R, AD: up ? R : -R } }, why, at: atOf(why, /SRPC/) }, LR] });
     // SRPC 만 옮기는 사건: 옮겨 간 곡선만 그리고 새 균형점은 찍지 않는다(vis.DM = false → 점 없음).
     // LRPC 가 그대로일 때 경제가 새 SRPC 의 어느 점에 있을지는 AD 에 따라 달라, 한 점을 찍으면 근거 없는 u · π 변화를 그리게 된다
-    const shift = (t, dir, why, q, add) => ({ t, q, dir, stages: [{ name: 'SRPC ' + (dir === 'r' ? '→' : '←'), ch: { add, vis: { DM: false } }, why, at: atOf(why, /SRPC/) }] });
+    const shift = (t, dir, why, q, add) => ({ t, q, dir, stages: [{ name: 'SRPC ' + (dir === 'r' ? '→' : '←'), ch: { add: Object.assign({ SRAS: -(add.SRPC || 0) }, add), vis: { DM: false, ADM: false } }, why, at: atOf(why, /SRPC/) }] });
 
     const E = {
       A: [
@@ -68,30 +88,30 @@
         along(T('소비 위축 → 경기 침체', 'Consumers cut spending → recession'), false, T('C ↓ → AD ↓ → SRPC 상의 이동 ↘', 'C ↓ → AD ↓ → Along SRPC ↘'), 'SA 2'),
         along(T('통화 긴축 · 디스인플레이션', 'Tight money · disinflation'), false, T('M 증가율 ↓ → AD ↓ → SRPC 상의 이동 ↘', 'Money growth ↓ → AD ↓ → Along SRPC ↘'), 'MC 17'),
         { t: T('기업 비관 → 통화 확장?', 'Business pessimism → expand money?'), q: 'SA 3b', stages: [
-          { name: ALONG, label: T('단기', 'Short run'), ch: { add: { DM: R } }, why: T('I ↓ → AD ↓ → SRPC 상의 이동 ↘', 'I ↓ → AD ↓ → Along SRPC ↘'), at: 2 },
+          { name: ALONG, label: T('단기', 'Short run'), ch: { add: { DM: R, AD: -R } }, why: T('I ↓ → AD ↓ → SRPC 상의 이동 ↘', 'I ↓ → AD ↓ → Along SRPC ↘'), at: 2 },
           { name: T('그대로 두면 기대 하락', 'Wait: expectations fall'), short: T('기다림', 'Wait'), ch: { abs: lrPC }, why: lrWhy, at: 2 },
           { name: T('통화 확장으로 AD 회복', 'Expand money: AD back'), short: T('통화 확장', 'Expand money'), from: 0, sw: T('장기에는 통화 확장으로 ', 'in the long run, with monetary expansion, '), sit: T('u > u* : 통화 확장', 'u > u* : expand money'),
-            ch: { abs: { DM: 0 } }, chain: ['M ↑', 'AD ↑', T('SRPC 상의 이동 ↖', 'Along SRPC ↖'), T('원래 점 A', 'back to A')], at: 2, letter: 'A', rs: T('u back · π back', 'u back · π back') }] },
+            ch: { abs: { DM: 0, AD: 0 } }, chain: ['M ↑', 'AD ↑', T('SRPC 상의 이동 ↖', 'Along SRPC ↖'), T('원래 점 A', 'back to A')], at: 2, letter: 'A', rs: T('u back · π back', 'u back · π back') }] },
         { t: T('신뢰받는 디스인플레이션', 'Credible disinflation'), q: 'MC 18', stages: [
-          { name: 'SRPC ←', label: T('합리적 기대', 'Rational expectations'), ch: { add: { DM: R }, abs: (o) => ({ SRPC: 2 * (o.LRPC || 0) - o.DM }) },
+          { name: 'SRPC ←', label: T('합리적 기대', 'Rational expectations'), ch: { add: { DM: R, AD: -R }, abs: (o) => Object.assign({ SRPC: 2 * (o.LRPC || 0) - o.DM }, lrAS(o)) },
             why: T('M 증가율 ↓ 약속을 믿음 → 기대 π^e 바로 ↓ → SRPC ← → u 그대로, π ↓ (희생률 0)', 'Credible plan to slow money growth → expected π^e ↓ at once → SRPC ← → u unchanged, π ↓ (no sacrifice)'), at: 2 }] }
       ],
       S: [
         shift(T('기대인플레이션 하락', 'Expected inflation falls'), 'l', T('π^e ↓ → SRPC ←', 'π^e ↓ → SRPC ←'), 'SA 1d', { SRPC: -Z }),
         { t: T('유가 급등', 'Oil price spike'), q: 'MC 14 · 16 · SA 3c', dir: 'r', stages: [
-          { name: 'SRPC →', label: T('단기', 'Short run'), ch: { add: { SRPC: Z } }, why: T('유가 ↑ → 생산 비용 ↑ → SRPC →', 'Oil price ↑ → production costs ↑ → SRPC →'), at: 2 },
-          { name: T('그대로 두면 원래대로', 'Wait: costs fall back'), short: T('기다림', 'Wait'), ch: { abs: { SRPC: 0 } }, letter: 'A', why: T('u > u* → 임금 · 비용 ↓ → SRPC ← → 원래 점 A (오래 걸림)', 'u > u* → wages and costs ↓ → SRPC ← → back to A (slowly)'), at: 2 },
+          { name: 'SRPC →', label: T('단기', 'Short run'), ch: { add: { SRPC: Z, SRAS: -Z } }, why: T('유가 ↑ → 생산 비용 ↑ → SRPC →', 'Oil price ↑ → production costs ↑ → SRPC →'), at: 2 },
+          { name: T('그대로 두면 원래대로', 'Wait: costs fall back'), short: T('기다림', 'Wait'), ch: { abs: { SRPC: 0, SRAS: 0 } }, letter: 'A', why: T('u > u* → 임금 · 비용 ↓ → SRPC ← → 원래 점 A (오래 걸림)', 'u > u* → wages and costs ↓ → SRPC ← → back to A (slowly)'), at: 2 },
           { name: T('수용: 통화 확장', 'Accommodate: expand money'), short: T('수용(확장)', 'Accommodate'), from: 0, sw: T('장기에는 통화 확장으로 수용해 ', 'in the long run, accommodating with monetary expansion, '), sit: T('스태그플레이션 : 수용', 'Stagflation : accommodate'),
-            ch: { abs: (o) => ({ DM: 2 * (o.LRPC || 0) - (o.SRPC || 0) }) }, chain: ['M ↑', 'AD ↑', T('SRPC 상의 이동 ↖', 'Along SRPC ↖'), T('u* 회복, π 더 ↑', 'back to u*, π higher')], at: 2 },
+            ch: { abs: (o) => ({ DM: 2 * (o.LRPC || 0) - (o.SRPC || 0), AD: 2 * (o.LRAS || 0) - (o.SRAS || 0) }) }, chain: ['M ↑', 'AD ↑', T('SRPC 상의 이동 ↖', 'Along SRPC ↖'), T('u* 회복, π 더 ↑', 'back to u*, π higher')], at: 2 },
           { name: T('긴축', 'Tighten'), short: T('긴축', 'Tighten'), from: 0, sw: T('장기에는 긴축으로 ', 'in the long run, tightening, '), sit: T('스태그플레이션 : 긴축', 'Stagflation : tighten'),
-            ch: { abs: (o) => ({ DM: o.SRPC || 0 }) }, chain: ['M ↓', 'AD ↓', T('SRPC 상의 이동 ↘', 'Along SRPC ↘'), T('π 회복, u 더 ↑', 'π back, u higher')], at: 2 }] },
+            ch: { abs: (o) => ({ DM: o.SRPC || 0, AD: o.SRAS || 0 }) }, chain: ['M ↓', 'AD ↓', T('SRPC 상의 이동 ↘', 'Along SRPC ↘'), T('π 회복, u 더 ↑', 'π back, u higher')], at: 2 }] },
         shift(T('수입 유가 하락', 'Imported oil gets cheaper'), 'l', T('유가 ↓ → 생산 비용 ↓ → SRPC ←', 'Oil price ↓ → production costs ↓ → SRPC ←'), 'SA 1b · MC 15', { SRPC: -Z })
       ],
       L: [
         { t: T('자연실업률 상승', 'Natural rate of unemployment rises'), q: 'SA 1a', dir: 'r', stages: [
-          { name: 'LRPC · SRPC →', label: T('장기', 'Long run'), ch: { add: { LRPC: 1, SRPC: 1, DM: 1 } }, why: T('실업급여 ↑ · 구직 기간 ↑ → u* ↑ → LRPC · SRPC →', 'More generous benefits → u* ↑ → LRPC · SRPC →'), at: 2 }] },   // π^e 그대로 → 새 점은 같은 π 의 새 u* (DM 도 함께 옮겨 점이 수평으로 간다)
+          { name: 'LRPC · SRPC →', label: T('장기', 'Long run'), ch: { add: { LRPC: 1, SRPC: 1, DM: 1, LRAS: -1, SRAS: -2 } }, why: T('실업급여 ↑ · 구직 기간 ↑ → u* ↑ → LRPC · SRPC →', 'More generous benefits → u* ↑ → LRPC · SRPC →'), at: 2 }] },   // π^e 그대로 → 새 점은 같은 π 의 새 u* (DM 도 함께 옮겨 점이 수평으로 간다)
         { t: T('최저임금 인하 + 통화 확장', 'Lower minimum wage + monetary expansion'), q: 'MC 10', dir: 'l', stages: [
-          { name: 'LRPC · SRPC ←', label: T('1단계', 'Step 1'), ch: { add: { LRPC: -1, SRPC: -1, DM: -1 } }, why: T('최저임금 ↓ → 구조적 실업 ↓ → u* ↓ → LRPC · SRPC ←', 'Minimum wage ↓ → structural unemployment ↓ → u* ↓ → LRPC · SRPC ←'), at: 3 },
+          { name: 'LRPC · SRPC ←', label: T('1단계', 'Step 1'), ch: { add: { LRPC: -1, SRPC: -1, DM: -1, LRAS: 1, SRAS: 2 } }, why: T('최저임금 ↓ → 구조적 실업 ↓ → u* ↓ → LRPC · SRPC ←', 'Minimum wage ↓ → structural unemployment ↓ → u* ↓ → LRPC · SRPC ←'), at: 3 },
           { name: ALONG, label: T('2단계', 'Step 2'), ch: { add: { DM: -R } }, why: T('M ↑ → AD ↑ → SRPC 상의 이동 ↖', 'M ↑ → AD ↑ → Along SRPC ↖'), at: 2 },
           LR] }
       ]
@@ -109,7 +129,7 @@
     });
     const side = $('#c35 .side');
     $$('#c35 [data-o]').forEach((h) => { const L = E[h.getAttribute('data-o')]; A.list(h, L, (i) => r.pick(i < 0 ? null : L[i]), side); });
-    return { id: 'ch35', show: () => plot.render() };
+    return { id: 'ch35', show: () => both.render() };
   });
 
   /* ============================ Ch32 개방경제 이론 ============================ */
