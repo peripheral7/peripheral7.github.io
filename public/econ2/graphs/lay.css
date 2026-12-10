@@ -183,10 +183,10 @@ html .pbar [data-a="spd"]{display:none!important}
 .opts li.egrp{position:relative;padding:3px 8px 6px 14px;font-size:17px}
 .opts .egh{display:block;line-height:1.45;color:var(--ink)}
 .opts .egh .up,.opts .egh .dn{font-size:.8em}
-.opts .egs{display:flex;flex-wrap:wrap;gap:5px 6px;margin:3px 0 0;padding:0;list-style:none}
+.opts .egs{display:flex;flex-wrap:wrap;gap:2px 4px;margin:1px 0 0 -6px;padding:0;list-style:none}
 .opts .egs li{border:0}
-.opts .egs li button{display:inline-block;width:auto;max-width:100%;margin:0;padding:2px 10px;border:1px solid var(--line);border-radius:0;font-size:15.5px;line-height:1.4}
-.opts .egs li button[aria-pressed="true"]{border-color:var(--blue);background:#eef4fc}
+.opts .egs li button{display:inline-block;width:auto;max-width:100%;margin:0;padding:1px 6px;border:0;border-radius:0;background:none;font-size:15.5px;line-height:1.4}
+.opts .egs li button[aria-pressed="true"]{background:#eef4fc}
 .opts .egs li button .q{margin-left:5px;font-size:12px}
 .opts .egs li button .dir{margin-left:4px}
 .opts .egs li button::before{display:none}
