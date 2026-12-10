@@ -153,3 +153,8 @@ html[lang="ko"] .rwchip{letter-spacing:0}
 }
 
 @media (min-width:640px){html.rw .ch.multi.rwv > .sub{display:none}}
+
+/* 기본 · 현실 연결 · 퀴즈 전환: 흰 바탕에서 빠르게 다시 나타난다 */
+@keyframes modeIn{0%,25%{opacity:0}100%{opacity:1}}
+main.modefx{animation:modeIn .32s ease-out}
+@media (prefers-reduced-motion:reduce){main.modefx{animation:none}}

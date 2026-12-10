@@ -128,5 +128,37 @@
 }
 
 /* 나란히 놓아 작아진 그래프는 글자를 키운다 */
-@media (min-width:640px){html .ch.duo .fig .stage svg text{font-size:23px}html .ch.multi .fig .stage svg text{font-size:22px}}
+
 @media (min-width:640px){html .ch.multi .fig .stage,html .ch.multi .fig .stage[hidden],html .ch.duo .fig .stage{width:100%;min-width:0;height:auto!important;min-height:0!important;max-height:none!important}}
+
+/* 결과 문장: 조건절 뒤에서 줄을 바꾼다 */
+.rsent .rcond{display:block}
+/* 주제 탭(지출 항목 | 명목 · 실질 등)은 왼쪽 칸 위에 둔다. Ch32 의 세 그래프 제목 줄은 그래프 위 그대로 */
+@media (min-width:901px){
+  html .ch.tabbed:not(.multi){grid-template-areas:"tabs fig" "side fig" "play play";grid-template-rows:auto 1fr auto}
+  html .ch.tabbed:not(.multi) .side{grid-row:auto}
+  html .ch.tabbed:not(.multi) > .sub{margin-left:0!important}
+  @supports (height:100dvh){
+    html .ch.tabbed:not(.multi) .fig{max-height:calc(100dvh - var(--toph,53px) - 16px - 12px - var(--dockv,64px))}
+    html .ch.tabbed:not(.multi) .side{max-height:calc(100dvh - var(--toph,53px) - 16px - 12px - var(--dockv,64px) - 56px)}
+  }
+}
+
+/* 퀴즈 모드의 Ch32: 그래프 제목 줄을 빼고 문제 칸을 위까지 늘린다 */
+@media (min-width:640px){html.qz .ch.multi > .sub{display:none}}
+@media (min-width:901px){html.qz .ch.multi .fig{max-height:calc(100vh - var(--toph,53px) - 16px - 12px - var(--dockv,0px))}}
+
+/* 분수: 분자 · 분모는 요인 이름만 한 줄로 두고, ▲▼ 는 각 요인 옆에 붙인다 */
+html .frac .term{display:inline-grid;grid-template-columns:auto auto;align-items:baseline;column-gap:8px;padding:2px 8px 3px}
+html .frac .term i{grid-column:1/-1}
+html .frac .term b{display:inline;min-height:0;margin:0;font-size:14px}
+html .frac .term b:empty{display:none}
+html .frac .fn{align-items:center}
+html .frac .fn .kop{padding-bottom:0;font-size:24px}
+html .frac .fbar{height:2px;margin:3px 0}
+/* 식에서 이어지는 결과 줄(실질환율 → 순수출)은 아래에 작게 */
+html #x31 .eqrow.e2{max-width:380px}
+html #x31 .eqrow.e2 .term{padding:3px 4px}
+html #x31 .eqrow.e2 .term span{font-size:17px}
+html #x31 .eqrow.e2 .term b{min-height:0;margin-top:1px;font-size:13px}
+html #x31 .eqrow.e2 .kop{padding-bottom:0;font-size:18px}

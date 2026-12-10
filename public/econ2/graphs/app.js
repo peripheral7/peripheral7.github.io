@@ -51,8 +51,9 @@
     for (const ch of String(s)) { if (ch === '_') { sub = true; continue; } if (ch === ' ') sub = false; w += sub ? 0.42 : /[ㄱ-힝]/.test(ch) ? 1 : 0.58; }
     return w * (size || 17);
   }
-  function place(boxes, s, cands) {
-    const w = textW(s), h = 19;
+  function place(boxes, s, cands, k) {
+    k = k || 1;
+    const w = textW(s) * k, h = 19 * k;
     const bx = (c) => { const x = c[2] === 'middle' ? c[0] - w / 2 : c[2] === 'end' ? c[0] - w : c[0]; return [x - 2, c[1] - h + 4, w + 4, h]; };
     const hit = (a) => boxes.some((q) => a[0] < q[0] + q[2] && q[0] < a[0] + a[2] && a[1] < q[1] + q[3] && q[1] < a[1] + a[3]);
     const pick = cands.find((c) => !hit(bx(c))) || cands[0];
@@ -90,7 +91,12 @@
     return null;
   }
 
+  const LABEL = label, TEXTW = textW, PLACE = place;
   function Plot(host, cfg) {
+    let K = 1;   // 글자 배율: 그래프가 작게 그려지면(나란히 놓인 그래프) 글자를 키운다
+    const label = (pr, x, y, s, o) => LABEL(pr, x, y, s, Object.assign({}, o, { size: ((o && o.size) || 17) * K }));
+    const textW = (s, size) => TEXTW(s, (size || 17) * K);
+    const place = (boxes, s, cands) => PLACE(boxes, s, cands, K);
     const W = 640, H = 520, p = Object.assign({ l: 74, r: 118, t: 44, b: 66 }, cfg.pad || {});
     const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'plot', role: 'img', 'aria-label': cfg.aria || '' }, host);
     const box = [p.l, p.t, W - p.l - p.r, H - p.t - p.b], d = cfg.dom;
@@ -133,13 +139,14 @@
 
     function render() {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
+      { const w = svg.clientWidth; if (w) K = Math.min(1.5, Math.max(1, 440 / w)); }
       const n = S.length, cur = S[n - 1], tgt = cur.off, boxes = [];
       const offs = S.map((s, i) => (i === n - 1 ? disp : s.off));
       const g = el('g', {}, svg);
       el('path', { d: 'M' + box[0] + ' ' + (box[1] - 14) + 'V' + (box[1] + box[3]) + 'H' + (box[0] + box[2] + 14), fill: 'none', stroke: C.ink, 'stroke-width': 2 }, g);
       head(g, box[0], box[1] - 20, -Math.PI / 2, C.ink, 9); head(g, box[0] + box[2] + 20, box[1] + box[3], 0, C.ink, 9);
       label(g, box[0] - 10, box[1] - 26, cfg.yTitle, { size: 16, color: C.soft, weight: 600 });
-      label(g, box[0] + box[2] + 20, box[1] + box[3] + 50, cfg.xTitle, { anchor: 'end', size: 16, color: C.soft, weight: 600 });
+      label(g, box[0] + box[2] + 20, box[1] + box[3] + 33 + 17 * K, cfg.xTitle, { anchor: 'end', size: 16, color: C.soft, weight: 600 });
 
       const P = S.map((s, i) => (hideNow && i === n - 1 ? [] : pointsOf(offs[i], s.vis)));
       const lr = byId[cfg.lr || 'LRAS'], sx = (d[1] - d[0]) * 0.012;
@@ -149,6 +156,9 @@
         return cfg.xName + '_' + (i + 1);
       };
       const shown = P.map((pts, i) => pts.filter((a) => !P.slice(i + 1).some((later) => later.some((b) => Math.abs(X(a.x) - X(b.x)) < 3 && Math.abs(Y(a.y) - Y(b.y)) < 3))));
+      // 라벨 · 화살표가 피해야 할 자리: 세로축 제목과 균형점
+      boxes.push([box[0] - 12, box[1] - 26 - 15 * K, textW(cfg.yTitle, 16) + 6, 20 * K]);
+      shown.forEach((pts) => pts.forEach((pt) => boxes.push([X(pt.x) - 9, Y(pt.y) - 9, 18, 18])));
       shown.forEach((pts, i) => pts.forEach((pt) => {
         if (pt.o.guide === false) return;
         const em = hl && hl.axis && i === n - 1 && !hideNow;
@@ -159,7 +169,7 @@
       if (cfg.cmp0) prevPt = n > 1 && P[0][0] ? P[0][0] : null;
       else for (let i = n - 2; i >= 0; i--) if (P[i][0]) { prevPt = P[i][0]; break; }
       const tolX = (d[1] - d[0]) * 0.006, tolY = (d[3] - d[2]) * 0.006;
-      const usedY = [], usedX = [], usedT = [];
+      const usedY = [], usedX = [], usedT = [], putY = [], putX = [];   // putY · putX: 실제로 적은 자리(가까운 눈금 이름끼리 겹치지 않게 밀어 둔다)
       // 앞 단계와 같은 높이로 돌아오거나 머문 점은 그 단계의 이름을 다시 쓴다(B 와 같은 높이의 C 는 π_2. 번호는 서로 다른 높이가 처음 나온 순서). 원래 u* · Y* 로 돌아온 점에는 ▲▼ 를 붙이지 않는다(자연율 자체가 변한 것으로 읽히므로)
       const yIdx = (pt, i) => { const lv = []; for (let j = 0; j <= i; j++) { const q = j === i ? pt : P[j][0]; if (q && !lv.some((v) => Math.abs(v - q.y) < tolY)) lv.push(q.y); } return lv.findIndex((v) => Math.abs(v - pt.y) < tolY); };
       for (let i = n - 1; i >= 0; i--) shown[i].forEach((pt) => {
@@ -174,17 +184,19 @@
         if (!usedY.some((v) => Math.abs(v - Y(pt.y)) < 15) && usedT.indexOf('y' + yl) < 0) {
           usedY.push(Y(pt.y)); usedT.push('y' + yl);
           const gy = el('g', {}, g);
-          label(gy, box[0] - 8, Y(pt.y) + 7, yl, { anchor: 'end', size: big('y', dy) ? 22 : 17, color: dc(dy), weight: wt(dy) });
-          tri(gy, box[0] - 12 - textW(yl, big('y', dy) ? 22 : 17), Y(pt.y) + 6, dy, 'end');
+          let ly = Y(pt.y); const gapY = 26 * K; putY.forEach((v) => { if (Math.abs(v - ly) < gapY) ly = v + (Y(pt.y) >= v ? gapY : -gapY); }); putY.push(ly);
+          label(gy, box[0] - 8, ly + 7, yl, { anchor: 'end', size: big('y', dy) ? 22 : 17, color: dc(dy), weight: wt(dy) });
+          tri(gy, box[0] - 12 - textW(yl, big('y', dy) ? 22 : 17), ly + 6, dy, 'end');
           pop(gy, 'y', dy);
         }
         if (!usedX.some((v) => Math.abs(v - X(pt.x)) < 28) && usedT.indexOf('x' + xl) < 0) {
           usedX.push(X(pt.x)); usedT.push('x' + xl);
           const gx = el('g', {}, g);
-          label(gx, X(pt.x), box[1] + box[3] + 25, xl, { anchor: 'middle', size: big('x', dx) ? 22 : 17, color: dc(dx), weight: wt(dx) });
+          let lx = X(pt.x); const wx = textW(xl, big('x', dx) ? 22 : 17) + (dx ? 18 : 0); putX.forEach((q) => { const gap = (wx + q[1]) / 2 + 6; if (Math.abs(q[0] - lx) < gap) lx = q[0] + (X(pt.x) >= q[0] ? gap : -gap); }); putX.push([lx, wx]);
+          label(gx, lx, box[1] + box[3] + 25, xl, { anchor: 'middle', size: big('x', dx) ? 22 : 17, color: dc(dx), weight: wt(dx) });
           const xw = textW(xl, big('x', dx) ? 22 : 17) / 2 + 5;
-          if (dx > 0) tri(gx, X(pt.x) + xw, box[1] + box[3] + 24, dx);
-          else tri(gx, X(pt.x) - xw, box[1] + box[3] + 24, dx, 'end');
+          if (dx > 0) tri(gx, lx + xw, box[1] + box[3] + 24, dx);
+          else tri(gx, lx - xw, box[1] + box[3] + 24, dx, 'end');
           pop(gx, 'x', dx);
         }
       });
@@ -198,9 +210,10 @@
           const e = pts[pts.length - 1];
           if (c.axisLab) { label(g, box[0] + 8, e[1] - 8, s, { size: 18, color: col, weight: 800 }); return; }
           const dn = c.m < 0 || c.kind === 'hyper';
-          const at = place(boxes, s, c.kind === 'vert'
-            ? [[e[0], e[1] - 10, 'middle'], [e[0] - 4, e[1] - 10, 'end'], [e[0] + 4, e[1] - 10, 'start'], [e[0], e[1] - 30, 'middle']]
-            : [[e[0] + 7, e[1] + (dn ? 14 : 2), 'start'], [e[0] - 4, e[1] + (dn ? 28 : -12), 'end'], [e[0] + 7, e[1] + (dn ? 32 : -18), 'start'], [e[0] + 7, e[1] + (dn ? -8 : 22), 'start'], [e[0] + 7, e[1] + (dn ? 38 : -24), 'start']]);   // 곡선 셋이 가까이 모이면 앞의 세 자리가 모두 막힌다 → 끝점 반대쪽 자리와 한 칸 더 먼 자리
+          const fit = (q) => (q[2] === 'start' && q[0] + textW(s) > W - 3 ? [W - 3, q[1], 'end'] : q[2] === 'middle' && q[0] + textW(s) / 2 > W - 3 ? [W - 3, q[1], 'end'] : q);   // 오른쪽 밖으로 나가는 라벨은 안쪽으로 당긴다
+          const at = place(boxes, s, (c.kind === 'vert'
+            ? [[e[0], e[1] - 10, 'middle'], [e[0] - 4, e[1] - 10, 'end'], [e[0] + 4, e[1] - 10, 'start'], [e[0], e[1] - 10 - 20 * K, 'middle'], [e[0] + 7, e[1] + 22 * K, 'start'], [e[0] - 7, e[1] + 22 * K, 'end'], [e[0] + 7, e[1] + 44 * K, 'start'], [e[0], e[1] - 10 - 40 * K, 'middle']]
+            : [[e[0] + 7, e[1] + (dn ? 14 * K : 2), 'start'], [e[0] - 4, e[1] + (dn ? 28 * K : -12 * K), 'end'], [e[0] + 7, e[1] + (dn ? 32 * K : -18 * K), 'start'], [e[0] + 7, e[1] + (dn ? -8 : 22 * K), 'start'], [e[0] + 7, e[1] + (dn ? 38 * K : -24 * K), 'start'], [e[0] + 7, e[1] + (dn ? 56 * K : -42 * K), 'start'], [e[0] - 4, e[1] + (dn ? 50 * K : -34 * K), 'end']]).map(fit));   // 곡선 셋이 가까이 모이면 앞의 세 자리가 모두 막힌다 → 끝점 반대쪽 자리와 한 칸 더 먼 자리
           label(g, at[0], at[1], s, { anchor: at[2], size: 17, color: col, weight: 600 });
         };
         const now = cur.vis[c.id] ? offOf(c, tgt) : null;
@@ -229,9 +242,24 @@
           if (Math.abs(y2 - y1) > 20) arrow(g, x, y1 + Math.sign(y2 - y1) * 6, x, y2 - Math.sign(y2 - y1) * 8, C.blue);
           return;
         }
-        const yy = c.kind === 'vert' ? (c.y1 != null ? c.y1 : d[3]) - (d[3] - d[2]) * 0.08 : c.kind === 'line' ? c.y + Math.abs(c.m) * c.span * 0.78 : d[2] + (d[3] - d[2]) * 0.72;
-        const x1 = X(fx(c, oa, yy)), x2 = X(fx(c, oz, yy)), yp = Y(yy);
-        if (Math.abs(x2 - x1) > 22) arrow(g, x1 + Math.sign(x2 - x1) * 8, yp, x2 - Math.sign(x2 - x1) * 10, yp, C.blue);
+        // 화살표는 옛 곡선과 새 곡선이 둘 다 그려진 높이에서, 두 선 사이에만 둔다. 라벨 · 균형점과 겹치지 않는 높이를 고른다
+        const pa = path(c, oa), pz = path(c, oz);
+        if (pa.length < 2 || pz.length < 2) return;
+        const ya = pa.map((q) => q[1]), yz = pz.map((q) => q[1]);
+        const lo = Math.max(Math.min.apply(null, ya), Math.min.apply(null, yz)), hi = Math.min(Math.max.apply(null, ya), Math.max.apply(null, yz));
+        if (hi - lo < 16) return;
+        const inv = (py) => d[2] + (box[1] + box[3] - py) / box[3] * (d[3] - d[2]);
+        const hit = (a) => boxes.some((q) => a[0] < q[0] + q[2] && q[0] < a[0] + a[2] && a[1] < q[1] + q[3] && q[1] < a[1] + a[3]);
+        let best = null;
+        [0.12, 0.22, 0.34, 0.88, 0.76, 0.64, 0.46].some((f) => {
+          const yp = lo + (hi - lo) * f, x1 = X(fx(c, oa, inv(yp))), x2 = X(fx(c, oz, inv(yp)));
+          if (!isFinite(x1) || !isFinite(x2) || Math.abs(x2 - x1) <= 26) return false;
+          const cand = { x1, x2, yp, bx: [Math.min(x1, x2) + 4, yp - 8, Math.abs(x2 - x1) - 8, 16] };
+          if (!best) best = cand;
+          if (hit(cand.bx)) return false;
+          best = cand; return true;
+        });
+        if (best) { const sg = Math.sign(best.x2 - best.x1); arrow(g, best.x1 + sg * 9, best.yp, best.x2 - sg * 11, best.yp, C.blue); boxes.push(best.bx); }
       });
 
       const lrX = lr ? X(lr.x + offOf(lr, disp)) : null;
@@ -239,8 +267,11 @@
         const isNow = i === n - 1, col = isNow ? C.blue : C.ink, px = X(pt.x), py = Y(pt.y);
         el('circle', { cx: px, cy: py, r: isNow ? 7 : 5.5, fill: col, stroke: '#fff', 'stroke-width': 2 }, g);
         if (j || pt.o.lab === false) return;
-        const dd = cfg.ptD || (lrX != null && px < lrX - 3 ? [-28, 7] : [15, 7]);
-        label(g, px + dd[0], py + dd[1], S[i].letter || LET[i], { size: 19, weight: 800, color: col });
+        // 점 이름(A · B …)은 곡선 라벨 · 화살표 · 다른 점과 겹치지 않는 자리를 고른다
+        const L = S[i].letter || LET[i], lw = textW(L, 19);
+        const first = cfg.ptD ? [cfg.ptD[0], cfg.ptD[1]] : (lrX != null && px < lrX - 3 ? [-17 - lw, 7] : [15, 7]);
+        const at = place(boxes, L, [first, [15, 7], [-17 - lw, 7], [13, -12], [-15 - lw, -12], [13, 12 + 14 * K], [-15 - lw, 12 + 14 * K], [-lw / 2, -16], [-lw / 2, 16 + 14 * K]].map((q) => [px + q[0], py + q[1], 'start']));
+        label(g, at[0], at[1], L, { size: 19, weight: 800, color: col });
       }));
 
       const ctx = { g, S, P, off: disp, X, Y, box, dom: d, hide: hideNow };
@@ -271,6 +302,7 @@
       anim = requestAnimationFrame(tick);
     };
     render();
+    if (window.ResizeObserver) { let lw = 0; new ResizeObserver(() => { const w = svg.clientWidth; if (w && Math.abs(w - lw) > 8) { lw = w; if (!moving) render(); } }).observe(svg); }
     return self;
   }
 
@@ -331,7 +363,7 @@
       const v = t.d ? (t.d > 0 ? (qty(t.n) ? '증가' : '상승') : (qty(t.n) ? '감소' : '하락')) + (last ? '합' : '하') : '그대로' + (last ? '입' : '이');
       return '<b class="slot ' + (t.d > 0 ? 'up' : t.d < 0 ? 'dn' : 'same') + '" data-b="' + t.b + '">' + (t.d > 0 ? '▲ ' : t.d < 0 ? '▼ ' : '') + (t.x ? esc(t.x) + ' ' : '') + v + end + '</b>';
     };
-    return esc(cond || '') + ' ' + toks.map((t, k) => (k ? ' ' : '') + t.pre + (t.mv || (t.d == null && t.on) ? '' : arrows(t.n) + (/[가-힣]$/.test(t.n) ? '' : ' ') + josa(t.n) + ' ') + slot(t, k)).join('');
+    return (cond ? '<span class="rcond">' + esc(cond) + '</span> ' : '') + toks.map((t, k) => (k ? ' ' : '') + t.pre + (t.mv || (t.d == null && t.on) ? '' : arrows(t.n) + (/[가-힣]$/.test(t.n) ? '' : ' ') + josa(t.n) + ' ') + slot(t, k)).join('');
   }
   const YBACK = 'Y back';
   const sitHTML = (x) => (x ? '<span class="lb">상황</span><span class="st">' + String(x).split(' — ').map(arrows).join('<br>') + '</span>' : '');
@@ -833,8 +865,9 @@
           if (!q) return;
           el('path', { d: 'M' + X(q.x) + ' ' + Y(q.y) + 'V' + (b[1] + b[3]), stroke: C.guide, 'stroke-width': 1.4, 'stroke-dasharray': '5 5', fill: 'none' }, g);
           el('circle', { cx: X(q.x), cy: Y(q.y), r: 5, fill: C.red }, g);
-          label(g, X(q.x), b[1] + b[3] + 24, lab, { anchor: 'middle', size: 17, weight: 800 });
-          tri(g, X(q.x) + textW(lab, 17) / 2 + 4, b[1] + b[3] + 23, dd);
+          const lx = X(q.x) + dd * (textW(lab, 17) / 2 + 14);   // 균형 고용량 L_E 이름과 겹치지 않게 바깥쪽으로 둔다
+          label(g, lx, b[1] + b[3] + 24, lab, { anchor: 'middle', size: 17, weight: 800 });
+          tri(g, lx + textW(lab, 17) / 2 + 4, b[1] + b[3] + 23, dd);
         });
         if (ld && ls && X(ls.x) - X(ld.x) > 40) {
           const y = Y(w) - 22;

@@ -149,7 +149,7 @@
     return '<header class="kxh"><small>Ch' + n + ' · ' + UI.btn + '</small><h2 id="kxtt">' + fmt(d.t) + '</h2></header>' +
       '<div class="kxb"><section class="kxl"><h3>' + UI.core + '</h3><ol class="kxc">' + d.core.map((x) => '<li>' + fmt(x) + '</li>').join('') + '</ol>' +
       '<h3>' + UI.trap + '</h3><ul class="kxp">' + d.trap.map((x) => '<li>' + fmt(x) + '</li>').join('') + '</ul></section>' +
-      '<section class="kxr"><h3>' + UI.vs + '</h3>' + d.vs.map(tbl).join('') + '</section></div>';
+      '<section class="kxr">' + d.vs.map(tbl).join('') + '</section></div>';
   }
 
   let box = null, cur = 0, from = null;

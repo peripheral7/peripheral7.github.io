@@ -80,3 +80,9 @@ html[lang="ko"] .qztag{letter-spacing:0}
 /* 핵심 용어 풀이: 문제 바로 아래 강조 상자 */
 .qzterm{margin:6px 0 10px;padding:8px 12px;border-left:3px solid #7a1f1f;background:#fbf1f1;font-size:14px;line-height:1.6}
 .qzterm b{color:#7a1f1f}
+
+/* 넓은 화면: 문제 카드는 해설까지 들어가는 높이로 고정하고, 넘치면 카드 안에서 스크롤한다 */
+@media (min-width:901px){
+  .qz .qzcard{box-sizing:border-box;flex:none;height:calc(100vh - var(--toph,53px) - 16px - 12px - var(--dockv,0px) - 6px);overflow-y:auto;overscroll-behavior:contain}
+  .qz .ch.tabbed:not(.multi) .qzcard{height:calc(100vh - var(--toph,53px) - 16px - 12px - var(--dockv,0px) - 6px)}
+}

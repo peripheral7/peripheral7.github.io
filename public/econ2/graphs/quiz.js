@@ -48,7 +48,7 @@
     return '<div class="qzmc" data-id="' + id + '" data-key="' + key + '" data-idx="' + (idx == null ? '' : idx) + '">' +
       '<p class="qzq">' + esc(L(m.q)) + '</p>' +
       (m.term ? '<p class="qzterm">' + esc(L(m.term)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + '</p>' : '') +   // 핵심 용어 풀이(강조)
-      '<div class="qzopts">' + m.opts.map((o, i) => '<button type="button" data-i="' + i + '"' + (done ? ' disabled' : '') + ' class="' + (done && i === m.ans ? 'ok' : done && i === got ? 'no' : '') + '"><i>' + 'abcd'[i] + '</i>' + esc(L(o)) + '</button>').join('') + '</div>' +
+      '<div class="qzopts">' + m.opts.map((o, i) => '<button type="button" data-i="' + i + '" class="' + (done && i === m.ans ? 'ok' : done && i === got ? 'no' : '') + '"><i>' + 'abcd'[i] + '</i>' + esc(L(o)) + '</button>').join('') + '</div>' +
       (done ? '<div class="qzfb"><b class="' + (got === m.ans ? 'ok' : 'no') + '">' + (got === m.ans ? T.right : T.wrong) + '</b><ol>' + m.sol.map((s) => '<li>' + esc(L(s)) + '</li>').join('') + '</ol>' + (m.trap ? '<p class="qztrap"><span class="lb">' + T.trap + '</span>' + esc(L(m.trap)) + '</p>' : '') + '</div>' : '') +
       chips + '</div>';
   }
@@ -137,14 +137,14 @@
     if (t.hasAttribute('data-go')) { const p = t.getAttribute('data-go').split(':'); return go(p[0], +p[1]); }
     if (t.getAttribute('data-act') === 'start') return nav(u, 1);
     if (t.getAttribute('data-act') === 'reset') {
-      const ids = answered(u); if (!ids.length || !window.confirm(T.ask(ids.length))) return;
+      const ids = answered(u); if (!ids.length) return;
       ids.forEach((id) => { delete store.mc[id]; }); save();
       each((x) => { mark(x); x.cur = undefined; refresh(x, true); });
       return;
     }
     const mc = t.closest('.qzmc');
     if (mc && t.parentNode.classList.contains('qzopts')) {
-      const id = mc.getAttribute('data-id'); store.mc[id] = +t.getAttribute('data-i'); save(); reMC(id);
+      const id = mc.getAttribute('data-id'); store.mc[id] = +t.getAttribute('data-i'); save(); reMC(id);   // 이미 답한 문항도 다른 보기를 누르면 답이 바뀐다
       each((x) => { mark(x); reveal(x); });
     }
   }

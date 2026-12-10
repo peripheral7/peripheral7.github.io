@@ -800,7 +800,7 @@
       root.classList.toggle('rw', m === 'rw'); root.classList.toggle('qz', m === 'qz');
       tg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === m)));
     };
-    tg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = b.getAttribute('data-m'); put(m); set(m); document.dispatchEvent(new Event('econ2mode')); });
+    tg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = b.getAttribute('data-m'); put(m); set(m); document.dispatchEvent(new Event('econ2mode')); const mn = $('main'); if (mn) { mn.classList.remove('modefx'); void mn.offsetWidth; mn.classList.add('modefx'); } });   // 모드를 바꾸면 화면이 흰 바탕에서 빠르게 다시 나타난다
     // ?mode=quiz 로 들어오면 퀴즈 모드로 열고, 주소에서는 그 표시를 지운다(새로 고쳐도 사용자가 고른 모드가 남게)
     if (/[?&]mode=quiz/.test(location.search)) { put('qz'); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]mode=quiz/, '').replace(/^&/, '?') + location.hash); } catch (e) { } }
     const m0 = get();
