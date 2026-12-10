@@ -162,3 +162,8 @@ html #x31 .eqrow.e2 .term{padding:3px 4px}
 html #x31 .eqrow.e2 .term span{font-size:17px}
 html #x31 .eqrow.e2 .term b{min-height:0;margin-top:1px;font-size:13px}
 html #x31 .eqrow.e2 .kop{padding-bottom:0;font-size:18px}
+
+/* 상황 줄: 위 그림 · 식과 사이를 띄운다 */
+html .sitline{margin-top:22px}
+html .lbox .sitline{margin-top:0}
+html .sitline + .rsent{margin-top:12px}
