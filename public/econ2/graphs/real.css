@@ -26,8 +26,8 @@
 .rwopts .rwskip{border-color:transparent;color:var(--soft);font-weight:600;text-decoration:underline}
 .rwopts .rwskip:disabled{display:none}
 .rwans{margin-top:12px}
-.rwv{margin:0 0 8px;font-weight:700}
-.rwv .ok{color:#1d8a4a} .rwv .no{color:#c8352e}
+p.rwv{margin:0 0 8px;font-weight:700}
+p.rwv .ok{color:#1d8a4a} p.rwv .no{color:#c8352e}
 .rwfig{margin:0}
 .rwfig svg{display:block;width:100%;height:auto}
 .rwfig .ax{font-size:16px;fill:#5b6170}
