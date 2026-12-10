@@ -5,28 +5,28 @@
 html.kxon{overflow:hidden}
 .kx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,26,44,.55)}
 .kx[hidden]{display:none}
-.kxs{position:relative;width:min(1280px,100%);height:min(900px,100%);overflow:auto;background:#fff;color:#1f2537;border-top:6px solid #1b2a57;padding:26px 36px 30px;outline:0}
+.kxs{position:relative;box-sizing:border-box;width:min(1280px,100%);max-height:100%;overflow:auto;background:#fff;color:#1f2537;border-top:6px solid #1b2a57;padding:26px 36px 30px;outline:0}
 .kxn{position:absolute;top:10px;right:14px;display:flex;gap:4px}
 .kxn button{width:34px;height:34px;border:1px solid #c9ced8;border-radius:0;background:#fff;color:#1b2a57;font-size:22px;line-height:1;cursor:pointer}
 @media (hover:hover){.kxn button:hover{background:#1b2a57;color:#fff}}
 .kxh{padding:0 120px 12px 0;border-bottom:1px solid #1b2a57}
-.kxh small{display:block;font-size:13.5px;font-weight:700;color:#5b6170}
+.kxh small{display:block;font-size:14px;font-weight:700;color:#4a5060}
 .kxh h2{margin:2px 0 0;font-size:27px;line-height:1.25;color:#1b2a57}
-.kxb{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:0 34px;margin-top:14px}
-.kxb h3{margin:0 0 6px;font-size:14px;font-weight:800;color:#1b2a57}
-.kxl h3 + ol + h3,.kxl ul + h3{margin-top:18px}
+.kxb{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:0 40px;margin-top:18px}
+.kxb h3{margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid #dfe3ea;font-size:15px;font-weight:800;color:#1b2a57}
+.kxl h3 + ol + h3,.kxl ul + h3{margin-top:22px}
 .kxc,.kxp{margin:0;padding:0;list-style:none}
 .kxc{counter-reset:k}
-.kxc li{counter-increment:k;position:relative;padding:5px 0 5px 28px;font-size:16.5px;line-height:1.45}
-.kxc li::before{content:counter(k);position:absolute;left:0;top:6px;width:20px;height:20px;background:#1b2a57;color:#fff;font-size:12.5px;font-weight:800;line-height:20px;text-align:center}
-.kxp li{position:relative;padding:4px 0 4px 16px;font-size:15px;line-height:1.45}
-.kxp li::before{content:"";position:absolute;left:2px;top:12px;width:6px;height:6px;background:#c8352e}
+.kxc li{counter-increment:k;position:relative;padding:6px 0 6px 30px;font-size:17.5px;line-height:1.6;color:#1f2537}
+.kxc li::before{content:counter(k);position:absolute;left:0;top:10px;width:20px;height:20px;background:#1b2a57;color:#fff;font-size:12.5px;font-weight:800;line-height:20px;text-align:center}
+.kxp li{position:relative;padding:5px 0 5px 18px;font-size:16.5px;line-height:1.6;color:#2b3142}
+.kxp li::before{content:"";position:absolute;left:2px;top:15px;width:6px;height:6px;background:#c8352e}
 .kxb b{color:#1b2a57}
-.kxt{width:100%;margin:0 0 20px;border-collapse:collapse;table-layout:fixed;font-size:14.5px;line-height:1.4}
-.kxt th,.kxt td{padding:5px 8px;border-bottom:1px solid #dfe3ea;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.kxt{width:100%;margin:0 0 24px;border-collapse:collapse;table-layout:fixed;font-size:16px;line-height:1.5;color:#1f2537}
+.kxt th,.kxt td{padding:7px 10px;border-bottom:1px solid #dfe3ea;text-align:left;vertical-align:top;overflow-wrap:break-word}
 .kxt tbody tr:last-child th,.kxt tbody tr:last-child td{border-bottom:0}
-.kxt thead th{border-bottom:1px solid #1b2a57;color:#1b2a57;font-size:15px}
-.kxt tbody th{font-weight:700;color:#5b6170}
+.kxt thead th{border-bottom:1px solid #1b2a57;color:#1b2a57;font-size:16px}
+.kxt tbody th{font-weight:700;color:#3a4152}
 /* table-layout:fixed 는 첫 줄의 폭을 따르므로 첫 칸 폭은 머리줄 빈 칸에 준다 */
 .kxt thead th:first-child{width:24%}
 .kxt.c3 thead th:first-child{width:19%}
@@ -39,6 +39,8 @@ html.kxon{overflow:hidden}
   .kxh h2{font-size:21px}
   .kxb{grid-template-columns:minmax(0,1fr)}
   .kxr{margin-top:18px}
-  .kxt{font-size:13.5px}
-  .kxt th,.kxt td{padding:5px 6px}
+  .kxc li{font-size:16.5px}
+  .kxp li{font-size:15.5px}
+  .kxt{font-size:15px}
+  .kxt th,.kxt td{padding:6px 6px}
 }

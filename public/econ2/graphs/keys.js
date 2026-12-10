@@ -171,10 +171,20 @@
         else if (e.key === 'ArrowLeft') show(ORDER[(ORDER.indexOf(cur) - 1 + ORDER.length) % ORDER.length]);
       });
     }
-    from = el || null; box.hidden = false; document.documentElement.classList.add('kxon'); show(n);
+    from = el || null; box.hidden = false; document.documentElement.classList.add('kxon'); show(n); fit();
     if (!pushed) try { history.pushState({ kx: 1 }, '', location.href); pushed = true; } catch (e) { }
     box.querySelector('.kxs').focus();
   }
+  // 높이: 모든 챕터의 정리 장을 한 번씩 그려 가장 긴 것에 맞추고 고정한다(넘기거나 바꿔도 창 크기 그대로)
+  let fitW = 0;
+  function fit(force) {
+    const s = box.querySelector('.kxs'), inn = box.querySelector('.kxin'), w = window.innerWidth + 'x' + window.innerHeight;
+    if (!force && fitW === w) return; fitW = w;
+    const keep = inn.innerHTML; s.style.height = 'auto'; s.style.maxHeight = 'none';
+    let m = 0; ORDER.forEach((n) => { if (!D[n]) return; inn.innerHTML = sheet(n); m = Math.max(m, s.offsetHeight); });
+    inn.innerHTML = keep; s.style.maxHeight = ''; s.style.height = Math.ceil(m) + 'px';
+  }
+  window.addEventListener('resize', () => { if (box && !box.hidden) fit(); });
   function show(n) { cur = n; const s = box.querySelector('.kxin'); s.innerHTML = sheet(n); box.querySelector('.kxs').scrollTop = 0; }
   function close() {
     if (box.hidden) return;
