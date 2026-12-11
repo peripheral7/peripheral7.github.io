@@ -391,7 +391,6 @@
       '<ol class="steps" aria-live="polite"></ol>' +
       '<div class="pbar"><span class="cnt"></span><span class="seg"><button type="button" data-a="prev">‹ 이전</button>' +
       '<button type="button" data-a="play" class="pp"></button><button type="button" data-a="next">다음 ›</button></span>' +
-      '<button type="button" data-a="end" class="endb" title="단계를 거치지 않고 마지막 결과를 바로 보여 줍니다">정답 바로 보기</button>' +
       '<button type="button" data-a="spd" class="spdb"></button></div>';
     const ol = $('.steps', host), pp = $('.pp', host), cnt = $('.cnt', host), spd = $('[data-a="spd"]', host);
     let beats = [], i = -1, playing = false, timer = 0, fin = false;
@@ -407,7 +406,7 @@
       pp.classList.toggle('on', playing);
       cnt.textContent = beats.length ? (i + 1) + ' / ' + beats.length : '';
       spd.innerHTML = SPEEDS.map((x) => '<span' + (x[1] === SPEED ? '' : ' class="spg" aria-hidden="true"') + '>속도 ' + x[0] + '</span>').join('');
-      $('[data-a="prev"]', host).disabled = i <= 0; $('[data-a="next"]', host).disabled = end; $('[data-a="end"]', host).disabled = end;
+      $('[data-a="prev"]', host).disabled = i <= 0; $('[data-a="next"]', host).disabled = end;
     }
     function idle() { ol.innerHTML = ''; setSit(''); sentence(); draw(); }
     function schedule() {
@@ -471,19 +470,21 @@
       clearTimeout(timer);
       beats = list; i = -1; fin = false;
       build();
-      playing = o.play !== false && !reduce;
-      if (list.length) go(o.at || 0, o.anim !== false); else idle();
+      // 상단 '정답 바로 보기'를 켜 두면 전환 없이 마지막 단계(정답)로 연다
+      const inst = document.documentElement.classList.contains('instant');
+      playing = o.play !== false && !reduce && !inst;
+      if (list.length) { if (inst) go(list.length - 1, false); else go(o.at || 0, o.anim !== false); } else idle();
     };
     self.clear = () => { clearTimeout(timer); playing = false; fin = false; beats = []; i = -1; idle(); };
     self.index = () => i;
     self.len = () => beats.length;
     self.end = () => { if (beats.length) { playing = false; clearTimeout(timer); go(beats.length - 1, false); } };
     host._pl = self;
+    document.addEventListener('econ2instant', () => { if (document.documentElement.classList.contains('instant')) self.end(); });
     self.redrawSpeed = () => { draw(); if (playing) schedule(); };
     const step = (dk) => { if (!beats.length) return; playing = false; go(i + dk, true); };
     $('[data-a="prev"]', host).addEventListener('click', () => step(-1));
     $('[data-a="next"]', host).addEventListener('click', () => step(1));
-    $('[data-a="end"]', host).addEventListener('click', () => self.end());   // 전환 없이 마지막 단계로
 
     let tx = null, ty = 0;
     ol.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });

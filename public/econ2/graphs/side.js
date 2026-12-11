@@ -160,3 +160,19 @@
     sync(); setTimeout(sync, 0); window.addEventListener('load', sync);
   });
 })();
+
+// 상단 설정 '정답 바로 보기': 켜면 모든 챕터 · 시나리오가 단계 전환 없이 마지막 결과로 열린다(econ2.instant)
+(function () {
+  const KO = document.documentElement.lang === 'ko', IK = 'econ2.instant', root = document.documentElement;
+  let on = false;
+  try { on = localStorage.getItem(IK) === '1'; } catch (e) { }
+  root.classList.toggle('instant', on);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'instb';
+  b.title = KO ? '켜면 시나리오를 고를 때 단계 전환 없이 정답(마지막 결과)을 바로 보여 줍니다' : 'When on, every scenario opens at the final result, without the step-by-step transition';
+  b.innerHTML = '<span class="sw" aria-hidden="true"></span>' + (KO ? '정답 바로 보기' : 'Skip to answer');
+  const paint = () => { b.setAttribute('aria-pressed', on); root.classList.toggle('instant', on); };
+  b.addEventListener('click', () => { on = !on; try { localStorage.setItem(IK, on ? '1' : '0'); } catch (e) { } paint(); document.dispatchEvent(new Event('econ2instant')); });
+  const tg = document.querySelector('.top .rwtog'), links = document.querySelector('.top .links');
+  if (tg) tg.insertAdjacentElement('afterend', b); else if (links) links.parentNode.insertBefore(b, links);
+  paint();
+})();

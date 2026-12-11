@@ -341,3 +341,12 @@ html .ch .fig:has(.player.idle) .stgl{display:none}
 @media (min-width:901px){html .ch .fig{position:relative}html .ch .fig > .vsw{position:absolute;right:0;top:max(0px,calc(var(--figtop,0px) - 40px));z-index:4;margin:0}}
 /* 목록(목차)에는 방향 화살표를 두지 않는다. 방향은 그래프 · 식 쪽에서 보인다 */
 html .opts li > button .dir,html .opts .egs li button .dir{display:none}
+/* 상단 설정: 정답 바로 보기(켜고 끄는 스위치) */
+.instb{display:inline-flex;align-items:center;gap:7px;flex:none;margin-left:10px;padding:3px 4px;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap;cursor:pointer}
+.instb .sw{position:relative;width:28px;height:16px;border-radius:8px;background:var(--line);transition:background .15s}
+.instb .sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+.instb[aria-pressed="true"]{color:var(--ink)}
+.instb[aria-pressed="true"] .sw{background:var(--blue)}
+.instb[aria-pressed="true"] .sw::after{transform:translateX(12px)}
+.instb:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (max-width:900px){.instb{margin-left:6px;font-size:12px;gap:5px}}

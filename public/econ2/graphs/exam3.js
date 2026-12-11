@@ -268,7 +268,7 @@
       $$('.term', host).forEach((t) => {
         const k = t.getAttribute('data-k'), v = st[k], b = $('b', t);
         if (v == null) { b.className = ''; b.textContent = ''; }
-        else if (typeof v === 'number') { b.className = v > 0 ? 'up' : v < 0 ? 'dn' : ''; b.textContent = v > 0 ? '▲' : v < 0 ? '▼' : T('그대로', 'same');   // 화살표만(증가 · 감소 글자 없이) }
+        else if (typeof v === 'number') { b.className = v > 0 ? 'up' : v < 0 ? 'dn' : ''; b.textContent = v > 0 ? '▲' : v < 0 ? '▼' : T('그대로', 'same'); /* 화살표만(증가 · 감소 글자 없이) */ }
         else { b.className = /▲/.test(v) ? 'up' : /▼/.test(v) ? 'dn' : ''; b.textContent = v; }
         t.classList.toggle('pulse', (hi || []).indexOf(k) >= 0);
       });
