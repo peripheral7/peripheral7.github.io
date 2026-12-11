@@ -381,3 +381,6 @@ html .kxw,html .kxopen{display:none!important}
 .setl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 6px;border-top:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--soft)}
 html .top .setl a{color:var(--blue);font-weight:700;text-decoration:none}
 @media (hover:hover){.setp .instb:hover{background:var(--tint)}html .top .setl a:hover{text-decoration:underline}}
+/* 세로 구분선은 모두 연하게: 모드 단추(Basic | Real world | Quiz) · 그래프/단계 · 개념/현실 사이, 단계 막대의 묶음 경계 */
+html .rwtog button + button,html .gsw button + button,html .rwsw button + button{border-left-color:var(--line)}
+html .rows .gl.sep{border-left-color:var(--line)}
