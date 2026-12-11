@@ -37,7 +37,10 @@
     const tabs = document.querySelector('.top .tabs'), tin = document.querySelector('.top .in');
     const tr = tabs ? tabs.getBoundingClientRect() : r, ir = tin ? tin.getBoundingClientRect() : r;
     const row = tabs && Math.abs((tr.top + tr.bottom) / 2 - (r.top + r.bottom) / 2) < 12;   // 탭과 단추가 한 줄이면 탭 자리까지
-    const left = row ? Math.max(8, tr.left) : Math.max(8, r.right - Math.min(520, window.innerWidth - 16));
+    // 폭은 좁게(최대 340px). 같은 줄이면 지금 고른 챕터 탭은 가리지 않는다
+    const sel = tabs && tabs.querySelector('[aria-selected="true"]'), sr = sel && sel.getBoundingClientRect();
+    let left = Math.max(8, r.right - Math.min(340, window.innerWidth - 16));
+    if (row && sr && sr.width) left = Math.min(Math.max(left, sr.right + 8), r.right - 200);
     bar.style.top = Math.round((r.top + r.bottom) / 2 - ih / 2) + 'px';
     bar.style.left = Math.round(left) + 'px';
     bar.style.width = Math.round(r.right - left) + 'px';

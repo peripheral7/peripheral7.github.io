@@ -481,3 +481,15 @@ html .sxbar{padding:0;border:0;border-radius:0;background:transparent;box-shadow
 html .sxin{height:40px;padding:0 4px 0 12px;border:1px solid var(--ink);border-radius:0;background:#fff}
 html .sxin input{height:38px;font-size:15px}
 html .sxres{border:1px solid var(--line);border-radius:0;background:#fff}
+/* Exam 선택: 삼각형 없이 글자만. 펼친 목록도 단추 모양 없이 글자 줄(고른 것만 진하게) */
+html .exdd .extg .car{display:none}
+html .top .exdd .exs{gap:0;padding:6px 0;border:1px solid var(--line);border-radius:0;background:#fff}
+html .top .exdd .exs button,html .top .exdd .exs button[aria-pressed="true"]{padding:6px 16px;border:0;border-radius:0;background:none;color:var(--soft);font-weight:700;box-shadow:none}
+html .top .exdd .exs button[aria-pressed="true"]{color:var(--ink)}
+@media (hover:hover){html .top .exdd .exs button:hover{color:var(--blue);background:none}}
+/* 상단 오른쪽 단추(검색 · 현실 · 설정)는 높이 32px 로 통일. 현실 단추는 올리면 테두리 전체가 진해짐 */
+html .top .sxbtn,html .top .setg{width:32px;height:32px;box-sizing:border-box}
+html .rwtog.one button,html .rwtog.one button[aria-pressed="true"]{height:32px;box-sizing:border-box;padding:0 12px}
+@media (hover:hover){html .rwtog.one button:not([aria-pressed="true"]):hover{border-color:var(--ink);color:var(--ink);background:#fff}}
+/* 단계 보기 단추: 그래프 칸 아래 가운데 */
+html .ch .fig .stgl{margin-left:auto;margin-right:auto}

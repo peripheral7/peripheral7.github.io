@@ -165,7 +165,7 @@
   const shown = () => items.filter((x) => vis(x.pl) && vis(x.fig) && !x.pl.classList.contains('idle'));
   function place() {
     items.forEach((x) => { x.pl.classList.toggle('stfl', wide()); });
-    const clear = (x) => { x.pl.style.left = x.pl.style.width = x.pl.style.bottom = ''; x.fig.style.paddingBottom = ''; x.b.style.bottom = x.b.style.right = ''; x.b.classList.remove('stfix'); };
+    const clear = (x) => { x.pl.style.left = x.pl.style.width = x.pl.style.bottom = ''; x.fig.style.paddingBottom = ''; x.b.style.bottom = x.b.style.right = x.b.style.left = ''; x.b.classList.remove('stfix'); };
     if (!wide()) { items.forEach(clear); return; }
     const open = root.classList.contains('stepon') || root.classList.contains('stclosing');
     items.forEach((x) => { if (!open || !vis(x.pl) || !vis(x.fig) || x.pl.classList.contains('idle')) clear(x); });
@@ -177,7 +177,7 @@
       x.pl.style.left = (fr.left + padL) + 'px'; x.pl.style.width = Math.max(240, fr.width - padL - padR) + 'px';
       x.pl.style.bottom = Math.max(0, window.innerHeight - fr.bottom) + 'px';
       const bh = x.b.offsetHeight || 30, padR2 = parseFloat(cs.paddingRight) || 0;
-      x.b.classList.add('stfix'); x.b.style.bottom = (Math.max(0, window.innerHeight - fr.bottom) + h + 2) + 'px'; x.b.style.right = (window.innerWidth - fr.right + padR2) + 'px';
+      x.b.classList.add('stfix'); x.b.style.bottom = (Math.max(0, window.innerHeight - fr.bottom) + h + 2) + 'px'; x.b.style.left = Math.round(fr.left + fr.width / 2 - (x.b.offsetWidth || 90) / 2) + 'px'; void padR2;   // 카드 위 가운데
       x.fig.style.paddingBottom = (h + bh + 8) + 'px';
     });
   }
@@ -185,7 +185,12 @@
   function motion(el, open) {
     if (calm()) return Promise.resolve();
     let a;
-    if (wide()) a = el.animate([{ opacity: 0, transform: 'translateY(10px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)', direction: open ? 'normal' : 'reverse' });
+    if (wide()) {
+      // 카드는 칸 아래에서 밀려 올라오고(닫을 때는 내려가고), 단계 단추도 카드 위에 붙은 채 같이 움직인다
+      const h = el.offsetHeight || 200, o = { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)', direction: open ? 'normal' : 'reverse' };
+      a = el.animate([{ opacity: 0, transform: 'translateY(' + h + 'px)' }, { opacity: 1, transform: 'none' }], o);
+      const bt = items.find((x) => x.pl === el); if (bt && bt.b.classList.contains('stfix')) bt.b.animate([{ transform: 'translateY(' + h + 'px)' }, { transform: 'none' }], o);
+    }
     else { const h = el.scrollHeight; el.style.overflow = 'hidden'; a = el.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)', direction: open ? 'normal' : 'reverse' }); }
     return a.finished.catch(() => { }).then(() => { el.style.overflow = ''; });
   }
@@ -382,4 +387,20 @@
   const watch = () => document.querySelectorAll('.term > span > b').forEach((b) => { if (!b.__w) { b.__w = 1; mo.observe(b, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } });
   watch(); window.addEventListener('load', watch); setTimeout(watch, 500);
   window.addEventListener('resize', () => document.querySelectorAll('.term').forEach((t) => q.add(t)) || (raf || (raf = requestAnimationFrame(flush))));
+})();
+
+/* 넓은 화면: 상단 막대의 왼쪽 끝(제목)과 오른쪽 끝(설정)을 본문 왼쪽 칸 글 시작 · 오른쪽 칸 끝에 맞춘다 */
+(function () {
+  const tin = document.querySelector('.top .in'); if (!tin) return;
+  function al() {
+    if (!window.matchMedia('(min-width:901px)').matches) { tin.style.paddingLeft = tin.style.paddingRight = ''; return; }
+    const ch = document.querySelector('.ch.on'); if (!ch) return;
+    const sd = Array.prototype.find.call(ch.querySelectorAll('.side'), (x) => x.offsetParent !== null), fg = Array.prototype.find.call(ch.querySelectorAll('.fig'), (x) => x.offsetParent !== null);
+    const ir = tin.getBoundingClientRect();
+    if (sd) { const r = sd.getBoundingClientRect(); tin.style.paddingLeft = Math.max(8, Math.round(r.left + (parseFloat(getComputedStyle(sd).paddingLeft) || 0) - ir.left)) + 'px'; }
+    if (fg) { const r = fg.getBoundingClientRect(); tin.style.paddingRight = Math.max(8, Math.round(ir.right - r.right + (parseFloat(getComputedStyle(fg).paddingRight) || 0))) + 'px'; }
+  }
+  let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; al(); }); };
+  ['resize', 'hashchange', 'load'].forEach((t) => window.addEventListener(t, later));
+  later(); setTimeout(later, 400);
 })();
