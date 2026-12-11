@@ -32,11 +32,16 @@
 
   function place() {
     // 검색 버튼 자리에서 왼쪽으로 펼친다: 입력 줄이 버튼과 같은 높이, 오른쪽 끝이 버튼 오른쪽 끝
-    const r = btn.getBoundingClientRect(), w = Math.min(520, window.innerWidth - 20);
-    const box = $('.sxin', bar), ih = box.offsetHeight || 46, pad = 8;
-    bar.style.top = Math.round(Math.max(4, r.top + r.height / 2 - pad - ih / 2)) + 'px';
-    bar.style.left = Math.round(Math.max(10, Math.min(r.right + pad, window.innerWidth - 10) - w)) + 'px';
-    bar.style.width = w + 'px';
+    // 상단 막대 안에서 펼친다: 챕터 탭 자리부터 검색 단추 오른쪽 끝까지, 높이는 상단 막대 안
+    const r = btn.getBoundingClientRect(), box = $('.sxin', bar), ih = box.offsetHeight || 38;
+    const tabs = document.querySelector('.top .tabs'), tin = document.querySelector('.top .in');
+    const tr = tabs ? tabs.getBoundingClientRect() : r, ir = tin ? tin.getBoundingClientRect() : r;
+    const row = tabs && Math.abs((tr.top + tr.bottom) / 2 - (r.top + r.bottom) / 2) < 12;   // 탭과 단추가 한 줄이면 탭 자리까지
+    const left = row ? Math.max(8, tr.left) : Math.max(8, r.right - Math.min(520, window.innerWidth - 16));
+    bar.style.top = Math.round((r.top + r.bottom) / 2 - ih / 2) + 'px';
+    bar.style.left = Math.round(left) + 'px';
+    bar.style.width = Math.round(r.right - left) + 'px';
+    void ir;
   }
   window.addEventListener('resize', () => { if (!bar.hidden) place(); });
   const inp = $('input', bar), cnt = $('.sxcnt', bar), ul = $('.sxres', bar);

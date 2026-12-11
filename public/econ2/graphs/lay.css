@@ -474,3 +474,10 @@ html .frac .term > span{white-space:nowrap}
 html .frac .term{padding-bottom:16px}
 html .eqrow.e2p{column-gap:4px}
 html .frac .term > span > b.up,html .frac .term > span > b.dn{display:inline-flex;vertical-align:middle;margin-left:2px}
+/* 상단 막대를 조금 높게(넓은 화면) */
+@media (min-width:901px){html .top .in{height:58px}html .tabs button{font-size:14.5px}}
+/* 검색: 상단 막대 안에서 펼치는 입력 줄(떠 있는 상자 · 그림자 없음). 결과 목록만 아래로 */
+html .sxbar{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+html .sxin{height:40px;padding:0 4px 0 12px;border:1px solid var(--ink);border-radius:0;background:#fff}
+html .sxin input{height:38px;font-size:15px}
+html .sxres{border:1px solid var(--line);border-radius:0;background:#fff}
