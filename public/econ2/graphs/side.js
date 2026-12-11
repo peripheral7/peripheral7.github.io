@@ -290,3 +290,40 @@
     if (best && can(best, e.deltaY)) { best.scrollTop += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; e.preventDefault(); }
   }, { passive: false });
 })();
+
+/* 넓은 화면: 왼쪽 · 오른쪽 칸은 화면 아래 끝까지 높이를 쓰고(페이지 자체는 스크롤되지 않게), 내용이 넘칠 때만 칸 안에서 스크롤 */
+(function () {
+  const wide = () => window.matchMedia('(min-width:901px)').matches;
+  let raf = 0;
+  function fit() {
+    raf = 0;
+    const panes = Array.prototype.slice.call(document.querySelectorAll('.ch > .side, .ch > .fig, .ch .panel > .side, .ch .panel > .fig'));
+    if (!wide()) { panes.forEach((p) => { p.style.height = p.style.maxHeight = p.style.minHeight = ''; }); return; }
+    panes.filter((p) => p.offsetParent !== null).forEach((p) => {
+      const h = Math.max(240, Math.floor(window.innerHeight - (p.getBoundingClientRect().top + window.scrollY) - 10));
+      p.style.height = p.style.maxHeight = p.style.minHeight = h + 'px';
+    });
+  }
+  const later = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  ['resize', 'hashchange', 'load'].forEach((t) => window.addEventListener(t, later));
+  document.addEventListener('click', () => setTimeout(later, 0));
+  const mo = new MutationObserver(later); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  document.querySelectorAll('.ch, .panel').forEach((x) => mo.observe(x, { attributes: true, attributeFilter: ['class', 'hidden'] }));
+  later(); setTimeout(later, 300);
+})();
+
+/* 공식 상자: 화살표를 기호 오른쪽에 붙였을 때 칸(또는 공식 줄) 밖으로 나가면 그 항목만 화살표를 기호 아래로 내린다 */
+(function () {
+  const fix = (t) => {
+    t.classList.remove('bdown');
+    const b = t.querySelector(':scope > span > b'); if (!b || !b.textContent.trim() && !b.querySelector('svg')) return;
+    const box = t.closest('.eqrow') || t, r = b.getBoundingClientRect(), tr = t.getBoundingClientRect(), br = box.getBoundingClientRect();
+    if (r.width && (r.right > tr.right + 1 || r.right > br.right + 1)) t.classList.add('bdown');
+  };
+  let q = new Set(), raf = 0;
+  const flush = () => { raf = 0; q.forEach(fix); q = new Set(); };
+  const mo = new MutationObserver((ms) => { ms.forEach((m) => { const t = (m.target.nodeType === 1 ? m.target : m.target.parentNode).closest('.term'); if (t) q.add(t); }); if (!raf) raf = requestAnimationFrame(flush); });
+  const watch = () => document.querySelectorAll('.term > span > b').forEach((b) => { if (!b.__w) { b.__w = 1; mo.observe(b, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); } });
+  watch(); window.addEventListener('load', watch); setTimeout(watch, 500);
+  window.addEventListener('resize', () => document.querySelectorAll('.term').forEach((t) => q.add(t)) || (raf || (raf = requestAnimationFrame(flush))));
+})();

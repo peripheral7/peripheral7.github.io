@@ -421,7 +421,21 @@ html:not(.sumon) .side .eq,html:not(.sumon) .ch .cbox{display:none!important}
 html.sumon .sumtg{color:var(--ink)}
 html.sumon .sumtg .car{transform:rotate(180deg)}
 @media (hover:hover){.sumtg:hover{color:var(--blue)}}
-/* 공식 상자 항목: 증감 화살표(b)는 기호(span) 안 끝에 두고 기호 바로 오른쪽에 띄운다(자리는 차지하지 않음) */
-html .term > span{position:relative}
-html .term > span > b{position:absolute!important;left:100%;top:50%;transform:translateY(-50%);margin:0 0 0 3px;display:inline-flex;align-items:center;gap:1px;white-space:nowrap;font-size:.62em;line-height:1}
+/* 공식 상자 항목: 증감 표시(b)는 기호(span) 안 끝에서 자리를 차지한다(겹치지 않게).
+   화살표는 기호 바로 오른쪽, '그대로 · same' 같은 글자는 기호 아래 줄 가운데. 기호와 이름은 가운데 정렬 */
+html .term{text-align:center}
+html .term > span{position:static;display:inline-block;text-align:center}
+html .term > span > b{position:static!important;transform:none!important;display:inline-flex;align-items:center;gap:1px;margin:0 0 0 2px;vertical-align:middle;white-space:nowrap;font-size:.62em;line-height:1}
 html .term > span > b:empty{display:none}
+html .term > span > b:not(.up):not(.dn):not(:empty){display:block;margin:3px 0 0;font-size:12px;font-weight:700;color:var(--soft)}
+/* 넓은 화면: 페이지가 몇 px 넘쳐 생기던 쓸데없는 페이지 스크롤 없앰(칸 높이는 side.js 가 화면 끝까지 맞춤) */
+@media (min-width:901px){html main{padding-bottom:0!important}html .ch{row-gap:0!important}html .ch > .side,html .ch > .fig,html .ch .panel > .side,html .ch .panel > .fig{overflow-y:auto;scrollbar-gutter:auto}}
+html .term.bdown > span > b:not(:empty){display:flex;justify-content:center;margin:2px 0 0}
+/* 현실 모드: 단추 하나(스위치). 켜면 현실 모드 */
+html .rwtog.one{border:0;background:none;padding:0}
+html .rwtog.one button,html .rwtog.one button[aria-pressed="true"]{display:inline-flex;align-items:center;gap:7px;padding:3px 4px;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--soft);white-space:nowrap;cursor:pointer}
+html .rwtog.one button[aria-pressed="true"]{color:var(--ink)}
+html .rwtog.one .sw{position:relative;width:28px;height:16px;border-radius:8px;background:var(--line);transition:background .15s}
+html .rwtog.one .sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+html .rwtog.one button[aria-pressed="true"] .sw{background:var(--blue)}
+html .rwtog.one button[aria-pressed="true"] .sw::after{transform:translateX(12px)}
