@@ -421,3 +421,7 @@ html:not(.sumon) .side .eq,html:not(.sumon) .ch .cbox{display:none!important}
 html.sumon .sumtg{color:var(--ink)}
 html.sumon .sumtg .car{transform:rotate(180deg)}
 @media (hover:hover){.sumtg:hover{color:var(--blue)}}
+/* 공식 상자 항목: 증감 화살표(b)는 기호(span) 안 끝에 두고 기호 바로 오른쪽에 띄운다(자리는 차지하지 않음) */
+html .term > span{position:relative}
+html .term > span > b{position:absolute!important;left:100%;top:50%;transform:translateY(-50%);margin:0 0 0 3px;display:inline-flex;align-items:center;gap:1px;white-space:nowrap;font-size:.62em;line-height:1}
+html .term > span > b:empty{display:none}
