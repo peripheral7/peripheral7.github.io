@@ -16,7 +16,9 @@
     const $ = A.$, $$ = A.$$, EN = A.lang === 'en', T = (k, e) => (EN ? e : k);
     const term = (k, ko, en) => '<div class="term" data-k="' + k + '"><i>' + (EN ? '' : en) + '</i><span>' + (EN ? en : ko) + '</span><b></b></div>';
     // Y = C + I + G + NX: 큰 글자는 기호, 이름은 위 작은 글씨
-    const lt = (k, ko, en) => '<div class="term" data-k="' + k + '"><i>' + (EN ? en : ko) + '</i><span>' + k + '</span><b></b></div>';
+    const lt = (k, ko, en) => '<div class="term sy" data-k="' + k + '" title="' + (EN ? en : ko) + '"><i>' + (EN ? en : ko) + '</i><span>' + k + '</span><b></b></div>';
+    // 기호 칸: 큰 글자는 기호, 이름은 위 작은 글씨, 마우스를 올리면 전체 이름
+    const sym = (k, s, ko, en) => '<div class="term sy" data-k="' + k + '" title="' + (EN ? en : ko) + '"><i>' + (EN ? en : ko) + '</i><span>' + s + '</span><b></b></div>';
     const op = (s) => '<span class="kop">' + s + '</span>';
     const frac = (top, bot) => '<div class="frac"><div class="fn">' + top + '</div><div class="fbar"></div><div class="fd">' + bot + '</div></div>';
     const blk = (id, html) => '<div class="eqblk" data-eq="' + id + '">' + html + '</div>';
@@ -25,7 +27,7 @@
       $$('.term', host).forEach((t) => {
         const k = t.getAttribute('data-k'), v = st[k], b = $('b', t);
         if (v == null) { b.className = ''; b.textContent = ''; }
-        else if (typeof v === 'number') { b.className = v > 0 ? 'up' : v < 0 ? 'dn' : ''; b.textContent = v > 0 ? T('▲ 증가', '▲ up') : v < 0 ? T('▼ 감소', '▼ down') : T('그대로', 'same'); }
+        else if (typeof v === 'number') { b.className = v > 0 ? 'up' : v < 0 ? 'dn' : ''; b.textContent = v > 0 ? '▲' : v < 0 ? '▼' : T('그대로', 'same');   // 화살표만(증가 · 감소 글자 없이) }
         else { b.className = /▲/.test(v) ? 'up' : /▼/.test(v) ? 'dn' : ''; b.textContent = v; }
         t.classList.toggle('pulse', (hi || []).indexOf(k) >= 0);
       });
@@ -56,19 +58,19 @@
       showSub(cur, false);
       return showSub;
     }
-    return { $, $$, EN, T, term, lt, op, frac, blk, wire, subs };
+    return { $, $$, EN, T, term, lt, sym, op, frac, blk, wire, subs };
   }
 
   /* ============================ Ch23 국민소득 (GDP) ============================ */
   EXT.push(function ch23(A) {
     if (!A.$('#c23')) return null;
-    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, lt = K.lt, op = K.op, frac = K.frac, blk = K.blk;
+    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, lt = K.lt, sym = K.sym, op = K.op, frac = K.frac, blk = K.blk;
     $('#f23').innerHTML =
       blk('y', '<div class="eqrow e5">' + lt('Y', '국내총생산', 'GDP') + op('=') + lt('C', '소비', 'Consumption') + op('+') + lt('I', '투자', 'Investment') + op('+') + lt('G', '정부구매', 'Gov. purchases') + op('+') + lt('NX', '순수출', 'Net exports') + '</div>');
     $('#x23').innerHTML =
-      blk('n', '<div class="eqrow e2x">' + term('P', '올해 가격', 'Current prices') + op('×') + term('Q', '올해 생산량', 'Current output') + op('=') + term('N', '명목 GDP', 'Nominal GDP') + '</div>' +
-        '<div class="eqrow e2x">' + term('P0', '기준연도 가격', 'Base-year prices') + op('×') + term('Q2', '올해 생산량', 'Current output') + op('=') + term('R', '실질 GDP', 'Real GDP') + '</div>') +
-      blk('d', '<div class="eqrow fr">' + frac(term('N2', '명목 GDP', 'Nominal GDP'), term('R2', '실질 GDP', 'Real GDP')) + op('× 100 =') + term('D', 'GDP 디플레이터', 'GDP deflator') + '</div>');
+      blk('n', '<div class="eqrow e2x">' + sym('P', 'P<sub>t</sub>', '올해 가격', 'Current-year prices') + op('×') + sym('Q', 'Q<sub>t</sub>', '올해 생산량', 'Current-year output') + op('=') + sym('N', 'GDP', '명목 GDP', 'Nominal GDP') + '</div>' +
+        '<div class="eqrow e2x">' + sym('P0', 'P<sub>0</sub>', '기준연도 가격', 'Base-year prices') + op('×') + sym('Q2', 'Q<sub>t</sub>', '올해 생산량', 'Current-year output') + op('=') + sym('R', 'GDP', '실질 GDP', 'Real GDP') + '</div>') +
+      blk('d', '<div class="eqrow fr">' + frac(sym('N2', 'GDP', '명목 GDP', 'Nominal GDP'), sym('R2', 'GDP', '실질 GDP', 'Real GDP')) + op('× 100 =') + term('D', 'GDP 디플레이터', 'GDP deflator') + '</div>');
     const up = (k, t, rs) => ({ set: { Y: 1 }, k: 'GDP ↑', t: t || '', rs: 'GDP ↑' });
     const COMP = [
       { t: T('가계가 국내에서 만든 새 자동차 구매', 'A household buys a new domestically made car'), dir: 'r', eq: ['y'], steps: [
@@ -125,14 +127,14 @@
   /* ============================ Ch24 생계비 측정 (CPI) ============================ */
   EXT.push(function ch24(A) {
     if (!A.$('#c24')) return null;
-    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, op = K.op, frac = K.frac, blk = K.blk;
+    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, sym = K.sym, op = K.op, frac = K.frac, blk = K.blk;
     $('#f24').innerHTML =
-      blk('cpi', '<div class="eqrow fr">' + frac(term('B1', '올해 바구니 비용', 'Basket cost this year'), term('B0', '기준연도 바구니 비용', 'Basket cost in base year')) + op('× 100 =') + term('CPI', 'CPI', 'CPI') + '</div>') +
-      blk('inf', '<div class="eqrow fr">' + frac(term('C2', '올해 CPI', 'CPI this year') + op('−') + term('C1', '작년 CPI', 'CPI last year'), term('C1b', '작년 CPI', 'CPI last year')) + op('× 100 =') + term('PI', '물가상승률', 'Inflation rate') + '</div>') +
+      blk('cpi', '<div class="eqrow fr">' + frac(sym('B1', 'B<sub>t</sub>', '올해 바구니 비용', 'Basket cost in year t'), sym('B0', 'B<sub>0</sub>', '기준연도 바구니 비용', 'Basket cost in base year')) + op('× 100 =') + sym('CPI', 'CPI<sub>t</sub>', '올해 CPI', 'CPI in year t') + '</div>') +
+      blk('inf', '<div class="eqrow fr">' + frac(sym('C2', 'CPI<sub>t</sub>', '올해 CPI', 'CPI in year t') + op('−') + sym('C1', 'CPI<sub>t−1</sub>', '작년 CPI', 'CPI in year t−1'), sym('C1b', 'CPI<sub>t−1</sub>', '작년 CPI', 'CPI in year t−1')) + op('× 100 =') + sym('PI', 'π<sub>t</sub>', '물가상승률', 'Inflation rate') + '</div>') +
       blk('vs', '<div class="eqrow e2">' + term('CPIv', 'CPI', 'CPI') + op('vs') + term('DEF', 'GDP 디플레이터', 'GDP deflator') + '</div>');
     $('#x24').innerHTML =
-      blk('r', '<div class="eqrow">' + term('i', '명목이자율', 'Nominal interest rate') + op('−') + term('pi', '물가상승률', 'Inflation rate') + op('=') + term('r', '실질이자율', 'Real interest rate') + '</div>') +
-      blk('conv', '<div class="eqrow fr">' + term('old', '과거 금액', 'Amount then') + op('×') + frac(term('pn', '오늘의 물가', 'Price level today'), term('po', '과거의 물가', 'Price level then')) + op('=') + term('now', '오늘 가치', 'Amount in today\'s dollars') + '</div>');
+      blk('r', '<div class="eqrow">' + sym('i', 'i', '명목이자율', 'Nominal interest rate') + op('−') + sym('pi', 'π', '물가상승률', 'Inflation rate') + op('=') + sym('r', 'r', '실질이자율', 'Real interest rate') + '</div>') +
+      blk('conv', '<div class="eqrow fr">' + sym('old', '$<sub>T</sub>', 'T년의 금액', 'Amount in year T') + op('×') + frac(sym('pn', 'P<sub>today</sub>', '오늘의 물가', 'Price level today'), sym('po', 'P<sub>T</sub>', 'T년의 물가', 'Price level in year T')) + op('=') + sym('now', '$<sub>today</sub>', '오늘 가치', 'Amount in today\'s dollars') + '</div>');
     const CPI = [
       { t: T('바구니 비용: 기준연도 $200 → 올해 $250', 'Basket cost: $200 in the base year → $250 this year'), eq: ['cpi'], steps: [
         { set: { B0: '$200', B1: '$250' }, k: T('같은 바구니의 비용', 'Cost of the same basket'), t: T('바구니(수량)는 고정, 가격만 바뀜', 'the basket is fixed; only prices change'), rs: '' },
@@ -173,10 +175,10 @@
   /* ============================ Ch25 생산과 성장 ============================ */
   EXT.push(function ch25(A) {
     if (!A.$('#c25')) return null;
-    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, op = K.op, frac = K.frac, blk = K.blk;
+    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, sym = K.sym, op = K.op, frac = K.frac, blk = K.blk;
     $('#f25').innerHTML =
-      blk('p', '<div class="eqrow">' + term('YL', '생산성 Y/L', 'Productivity Y/L') + op('=') + term('A', '기술 A', 'Technology A') + op('×') + term('k', 'F(1, K/L, H/L, N/L)', 'F(1, K/L, H/L, N/L)') + '</div>') +
-      blk('y', '<div class="eqrow">' + term('YL2', '생산성 Y/L', 'Productivity Y/L') + op('×') + term('L', '노동 L', 'Labor L') + op('=') + term('Y', '총생산 Y', 'Output Y') + '</div>');
+      blk('p', '<div class="eqrow">' + sym('YL', 'Y/L', '생산성', 'Productivity') + op('=') + sym('A', 'A', '기술', 'Technology') + op('×') + sym('k', 'F(1, K/L, H/L, N/L)', '1인당 투입', 'Inputs per worker') + '</div>') +
+      blk('y', '<div class="eqrow">' + sym('YL2', 'Y/L', '생산성', 'Productivity') + op('×') + sym('L', 'L', '노동', 'Labor') + op('=') + sym('Y', 'Y', '총생산', 'Output') + '</div>');
     const EV = [
       { t: T('기술 A 가 2배', 'Technology A doubles'), dir: 'r', eq: ['p', 'y'], steps: [
         { set: { A: '▲ ' + T('2배', '×2'), k: 0 }, k: 'A ↑', t: T('1인당 투입은 그대로', 'inputs per worker unchanged'), rs: 'A ↑' },

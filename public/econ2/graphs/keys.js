@@ -6,8 +6,8 @@
 (function () {
   'use strict';
   const KO = document.documentElement.lang === 'ko';
-  const UI = KO ? { btn: '핵심 정리', core: '핵심', vs: '헷갈리는 짝', trap: '자주 틀리는 것', close: '닫기', prev: '이전 챕터', next: '다음 챕터' }
-    : { btn: 'Key points', core: 'Core', vs: 'Easily confused', trap: 'Common mistakes', close: 'Close', prev: 'Previous chapter', next: 'Next chapter' };
+  const UI = KO ? { btn: '핵심 질문', reveal: '답 보기', hide: '접기', all: '모두 펼치기', fold: '모두 접기', essay: '서술형', core: '핵심', vs: '헷갈리는 짝', trap: '자주 틀리는 것', close: '닫기', prev: '이전 챕터', next: '다음 챕터' }
+    : { btn: 'Key Questions', reveal: 'Show answer', hide: 'Hide', all: 'Show all', fold: 'Hide all', essay: 'Essay', core: 'Core', vs: 'Easily confused', trap: 'Common mistakes', close: 'Close', prev: 'Previous chapter', next: 'Next chapter' };
   const ORDER = [23, 24, 25, 26, 28, 29, 30, 31, 32, 33, 35];
 
   const ko = {
@@ -143,7 +143,20 @@
   const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   const cells = (s) => s.split(' | ').map((x) => x.trim());
 
-  function sheet(n) {
+  // 질문 · 답 장(keys-qa.js). 질문마다 답을 눌러 차례로 펼친다
+  const QA = window.KX_QA && window.KX_QA[KO ? 'ko' : 'en'];
+  const qtbl = (v) => { const h = cells(v[0]); return '<table class="kxt c' + h.length + '"><thead><tr><th></th>' + h.map((x) => '<th>' + fmt(x) + '</th>').join('') + '</tr></thead><tbody>' + v.slice(1).map((r) => { const c = cells(r); return '<tr><th>' + fmt(c[0]) + '</th>' + c.slice(1).map((x) => '<td>' + fmt(x) + '</td>').join('') + '</tr>'; }).join('') + '</tbody></table>'; };
+  function qsheet(n, open) {
+    const d = QA[n];
+    return '<header class="kxh"><small>Ch' + n + ' · ' + UI.btn + '</small><h2 id="kxtt">' + fmt(d.t) + '</h2></header>' +
+      '<ol class="kxq">' + d.q.map((x, i) => '<li' + (open ? ' class="op"' : '') + '><p class="qq">' + (x.w ? '<span class="qw">' + UI.essay + '</span>' : '') + fmt(x.q) + '</p>' +
+        '<button type="button" class="qb" aria-expanded="' + !!open + '">' + (open ? UI.hide : UI.reveal) + '</button>' +
+        '<div class="qa"' + (open ? '' : ' hidden') + '>' + (x.a ? '<ul>' + x.a.map((y) => '<li>' + fmt(y) + '</li>').join('') + '</ul>' : '') + (x.t ? qtbl(x.t) : '') + '</div></li>').join('') + '</ol>' +
+      '<p class="kxall"><button type="button" class="qall">' + UI.all + '</button></p>';
+  }
+
+  function sheet(n, open) {
+    if (QA && QA[n]) return qsheet(n, open);
     const d = D[n];
     const tbl = (v) => { const h = cells(v[0]); return '<table class="kxt c' + h.length + '"><thead><tr><th></th>' + h.map((x) => '<th>' + fmt(x) + '</th>').join('') + '</tr></thead><tbody>' + v.slice(1).map((r) => { const c = cells(r); return '<tr><th>' + fmt(c[0]) + '</th>' + c.slice(1).map((x) => '<td>' + fmt(x) + '</td>').join('') + '</tr>'; }).join('') + '</tbody></table>'; };
     return '<header class="kxh"><small>Ch' + n + ' · ' + UI.btn + '</small><h2 id="kxtt">' + fmt(d.t) + '</h2></header>' +
@@ -162,6 +175,10 @@
       document.body.appendChild(box);
       box.addEventListener('click', (e) => {
         if (e.target === box || e.target.closest('.kxx')) return close();
+        const qb = e.target.closest('.qb');
+        if (qb) { const li = qb.parentNode, on = !li.classList.contains('op'); tog(li, on); if (on) { const nx = li.nextElementSibling; if (nx && !nx.classList.contains('op')) nx.querySelector('.qb').focus({ preventScroll: true }); } return; }
+        const qa = e.target.closest('.qall');
+        if (qa) { const ls = box.querySelectorAll('.kxq > li'), on = Array.prototype.some.call(ls, (x) => !x.classList.contains('op')); ls.forEach((x) => tog(x, on)); qa.textContent = on ? UI.fold : UI.all; return; }
         const a = e.target.closest('.kxa'); if (a) show(ORDER[(ORDER.indexOf(cur) + +a.getAttribute('data-d') + ORDER.length) % ORDER.length]);
       });
       document.addEventListener('keydown', (e) => {
@@ -181,10 +198,11 @@
     const s = box.querySelector('.kxs'), inn = box.querySelector('.kxin'), w = window.innerWidth + 'x' + window.innerHeight;
     if (!force && fitW === w) return; fitW = w;
     const keep = inn.innerHTML; s.style.height = 'auto'; s.style.maxHeight = 'none';
-    let m = 0; ORDER.forEach((n) => { if (!D[n]) return; inn.innerHTML = sheet(n); m = Math.max(m, s.offsetHeight); });
+    let m = 0; ORDER.forEach((n) => { if (!D[n] && !(QA && QA[n])) return; inn.innerHTML = sheet(n, true); m = Math.max(m, s.offsetHeight); });
     inn.innerHTML = keep; s.style.maxHeight = ''; s.style.height = Math.ceil(m) + 'px';
   }
   window.addEventListener('resize', () => { if (box && !box.hidden) fit(); });
+  function tog(li, on) { li.classList.toggle('op', on); const b = li.querySelector('.qb'); b.setAttribute('aria-expanded', on); b.textContent = on ? UI.hide : UI.reveal; li.querySelector('.qa').hidden = !on; }
   function show(n) { cur = n; const s = box.querySelector('.kxin'); s.innerHTML = sheet(n); box.querySelector('.kxs').scrollTop = 0; }
   function close() {
     if (box.hidden) return;
@@ -193,12 +211,11 @@
   }
 
   ORDER.forEach((n) => {
-    const ch = document.getElementById('c' + n); if (!ch || !D[n]) return;
-    // 목록을 하나로 합친 챕터(uni.js)는 맨 위 제목 옆에만 둔다
-    Array.prototype.filter.call(ch.querySelectorAll('.side h2'), (h, i) => i === 0 || !ch.classList.contains('uni')).forEach((h) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'kxopen'; b.textContent = UI.btn;
-      b.addEventListener('click', () => open(n, b));
-      h.insertAdjacentElement('afterend', b);
-    });
+    const ch = document.getElementById('c' + n); if (!ch || !(D[n] || (QA && QA[n]))) return;
+    // 요약 상자(.eq) 안 맨 아래, 오른쪽. 상자가 없으면 제목 아래
+    const eq = ch.querySelector('.side .eq'), h = ch.querySelector('.side h2');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kxopen'; b.textContent = UI.btn + ' →';
+    b.addEventListener('click', () => open(n, b));
+    if (eq) { const w = document.createElement('div'); w.className = 'kxw'; w.appendChild(b); eq.appendChild(w); } else if (h) h.insertAdjacentElement('afterend', b);
   });
 })();

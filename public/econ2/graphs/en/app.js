@@ -108,6 +108,7 @@
     cfg.curves.forEach((c) => { baseVis[c.id] = !c.hidden; });
     const offOf = (c, off) => (c.calc ? c.calc(off) : off[c.id] || 0);
     const base = () => ({ off: Object.assign({}, cfg.start || {}), vis: Object.assign({}, baseVis) });
+    const labOff = {};
     let S = [base()], disp = Object.assign({}, S[0].off), anim = 0, hideNow = false, moving = false, hl = null;
     const self = { X, Y, box, dom: d, byId, offOf, base, on: null, extra: cfg.extra || null, states: () => S, hidden: () => hideNow };
 
@@ -279,10 +280,13 @@
         const inBox = (r) => boxes.some((q) => r[0] < q[0] + q[2] && q[0] < r[0] + r[2] && r[1] < q[1] + q[3] && q[1] < r[1] + r[3]);
         // 글자를 한 번 그려 두고 자리마다 실제 크기(getBBox)를 잰다. 그래프가 작아 글자가 커져도 정확하다(못 재면 추정치)
         const t = label(g, cands[0][0], cands[0][1], L, { size: 19, weight: 800, color: col });
+        // 그래프가 움직이는 동안에는 겹침 검사를 하지 않고 직전 자리(없으면 첫 자리)를 그대로 쓴다. 멈춘 마지막 장면에서만 자리를 고른다
+        if (moving) { const lo = labOff[L]; if (lo) { t.setAttribute('x', px + lo[0]); t.setAttribute('y', py + lo[1]); } return; }
         const real = (c) => { t.setAttribute('x', c[0]); t.setAttribute('y', c[1]); try { const b = t.getBBox(); if (b.width) { const h = b.height * 0.62; return [b.x - 1, c[1] - h, b.width + 2, h + 1]; } /* 줄 높이 대신 대문자 글자 높이만 */ } catch (e) { } return lbx(c); };
         const rs = cands.map((c) => [c, real(c)]), free = rs.filter((q) => !inBox(q[1]));
         const best = free.find((q) => !onLine(q[1], lines) && !onLine(q[1], guides)) || free.find((q) => !onLine(q[1], lines)) || free[0] || rs[0];
         real(best[0]); boxes.push(best[1]);
+        labOff[L] = [best[0][0] - px, best[0][1] - py];
       }));
 
       const ctx = { g, S, P, off: disp, X, Y, box, dom: d, hide: hideNow };
@@ -386,6 +390,7 @@
       '<ol class="steps" aria-live="polite"></ol>' +
       '<div class="pbar"><span class="cnt"></span><span class="seg"><button type="button" data-a="prev">‹ Prev</button>' +
       '<button type="button" data-a="play" class="pp"></button><button type="button" data-a="next">Next ›</button></span>' +
+      '<button type="button" data-a="end" class="endb" title="Jump straight to the final result, without the steps">Skip to answer</button>' +
       '<button type="button" data-a="spd" class="spdb"></button></div>';
     const ol = $('.steps', host), pp = $('.pp', host), cnt = $('.cnt', host), spd = $('[data-a="spd"]', host);
     let beats = [], i = -1, playing = false, timer = 0, fin = false;
@@ -401,7 +406,7 @@
       pp.classList.toggle('on', playing);
       cnt.textContent = beats.length ? (i + 1) + ' / ' + beats.length : '';
       spd.innerHTML = SPEEDS.map((x) => '<span' + (x[1] === SPEED ? '' : ' class="spg" aria-hidden="true"') + '>Speed ' + x[0] + '</span>').join('');
-      $('[data-a="prev"]', host).disabled = i <= 0; $('[data-a="next"]', host).disabled = end;
+      $('[data-a="prev"]', host).disabled = i <= 0; $('[data-a="next"]', host).disabled = end; $('[data-a="end"]', host).disabled = end;
     }
     function idle() { ol.innerHTML = ''; setSit(''); sentence(); draw(); }
     function schedule() {
@@ -477,6 +482,7 @@
     const step = (dk) => { if (!beats.length) return; playing = false; go(i + dk, true); };
     $('[data-a="prev"]', host).addEventListener('click', () => step(-1));
     $('[data-a="next"]', host).addEventListener('click', () => step(1));
+    $('[data-a="end"]', host).addEventListener('click', () => self.end());   // 전환 없이 마지막 단계로
 
     let tx = null, ty = 0;
     ol.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
@@ -506,7 +512,7 @@
   }
   const dur = () => 750 / SPEED;
 
-  const DIR = (d, w) => { w = w || ['up', 'down']; return d > 0 ? '<span class="kdir up">▲ ' + w[0] + '</span>' : d < 0 ? '<span class="kdir dn">▼ ' + w[1] + '</span>' : '<span class="kdir same">— unchanged</span>'; };
+  const DIR = (d, w) => { w = w || ['', '']; return d > 0 ? '<span class="kdir up">▲' + (w[0] ? ' ' + w[0] : '') + '</span>' : d < 0 ? '<span class="kdir dn">▼' + (w[1] ? ' ' + w[1] : '') + '</span>' : '<span class="kdir same">— unchanged</span>'; };
   function Keys(host, defs, ops) {
     host.innerHTML = defs.map((d, i) => (i && ops ? '<span class="kop">' + ops[i - 1] + '</span>' : '') +
       '<div class="key" data-k="' + d.k + '"><div class="kh"><span>' + esc(d.t) + '</span><i>' + esc(d.s || '') + '</i></div><div class="kv"></div><div class="kd"></div></div>').join('');
@@ -943,7 +949,7 @@
       stop() { rkt.forEach(clearTimeout); rkt = []; $$('#k28s .slot').forEach((e) => e.classList.remove('pulse')); }
     };
     const tri = (d) => (d > 0 ? '<b class="up">▲</b>' : d < 0 ? '<b class="dn">▼</b>' : '');
-    const wordOf = (d, w) => { w = w || ['up', 'down']; return d > 0 ? '<span class="t up">▲ ' + w[0] + '</span>' : d < 0 ? '<span class="t dn">▼ ' + w[1] + '</span>' : '<span class="t same">unchanged</span>'; };
+    const wordOf = (d) => { return d > 0 ? '<span class="t up">▲</span>' : d < 0 ? '<span class="t dn">▼</span>' : '<span class="t same">unchanged</span>'; };
     const ur = (x) => x.U / (x.E + x.U), lf = (x) => (x.E + x.U) / (x.E + x.U + x.N);
 
     function rates(m, lv) {

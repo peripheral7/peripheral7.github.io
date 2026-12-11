@@ -246,27 +246,29 @@
     if (!$('#c31')) return null;
     const EN = A.lang === 'en', T = (k, e) => (EN ? e : k);
     const term = (k, ko, en) => '<div class="term" data-k="' + k + '"><i>' + (EN ? '' : en) + '</i><span>' + (EN ? en : ko) + '</span><b></b></div>';
+    // 기호 칸: 큰 글자는 기호, 이름은 위 작은 글씨, 마우스를 올리면 전체 이름
+    const sym = (k, s, ko, en) => '<div class="term sy" data-k="' + k + '" title="' + (EN ? en : ko) + '"><i>' + (EN ? en : ko) + '</i><span>' + s + '</span><b></b></div>';
     const op = (s) => '<span class="kop">' + s + '</span>';
     // 나누기는 분수(가로줄 위 · 아래)로 쓴다
     const frac = (top, bot) => '<div class="frac"><div class="fn">' + top + '</div><div class="fbar"></div><div class="fd">' + bot + '</div></div>';
     // 식 한 묶음(eqblk). 사건을 고르면 그 사건의 eq 에 든 묶음만 보이고, 보이는 묶음 사이에 가는 구분선이 생긴다
     const blk = (id, html) => '<div class="eqblk" data-eq="' + id + '">' + html + '</div>';
     $('#f31').innerHTML =
-      blk('nx', '<div class="eqrow">' + term('X', '수출', 'Exports') + op('−') + term('M', '수입', 'Imports') + op('=') + term('NX', '순수출 NX', 'Net exports NX') + '</div>') +
-      blk('nco', '<div class="eqrow">' + term('A', '해외 자산 매입', 'Buying foreign assets') + op('−') + term('F', '외국인의 국내 자산 매입', 'Foreigners buying ours') + op('=') + term('NCO', '순자본유출 NCO', 'Net capital outflow NCO') + '</div>') +
-      blk('snco', '<div class="eqrow">' + term('S', '국민저축 S', 'National saving S') + op('=') + term('I', '국내투자 I', 'Investment I') + op('+') + term('NCO2', '순자본유출 NCO', 'NCO') + '</div>');
+      blk('nx', '<div class="eqrow">' + sym('X', 'X', '수출', 'Exports') + op('−') + sym('M', 'M', '수입', 'Imports') + op('=') + sym('NX', 'NX', '순수출', 'Net exports') + '</div>') +
+      blk('nco', '<div class="eqrow">' + sym('A', 'A<sub>f</sub>', '해외 자산 매입', 'Buying foreign assets') + op('−') + sym('F', 'A<sub>d</sub>', '외국인의 국내 자산 매입', 'Foreigners buying ours') + op('=') + sym('NCO', 'NCO', '순자본유출', 'Net capital outflow') + '</div>') +
+      blk('snco', '<div class="eqrow">' + sym('S', 'S', '국민저축', 'National saving') + op('=') + sym('I', 'I', '국내투자', 'Domestic investment') + op('+') + sym('NCO2', 'NCO', '순자본유출', 'Net capital outflow') + '</div>');
     $('#x31').innerHTML =
-      blk('eps', '<div class="eqrow fr">' + frac(term('e', '명목환율 e', 'Nominal rate e') + op('×') + term('P', '국내 물가 P', 'Domestic prices P'), term('Ps', '외국 물가 P*', 'Foreign prices P*')) + op('=') + term('eps', '실질환율 ε', 'Real rate ε') + '</div>') +
-      blk('nx', '<div class="eqrow e2">' + term('eps2', '실질환율 ε', 'Real rate ε') + op('→') + term('NXx', '순수출 NX', 'Net exports NX') + '</div>') +
+      blk('eps', '<div class="eqrow fr">' + frac(sym('e', 'e', '명목환율', 'Nominal exchange rate') + op('×') + sym('P', 'P', '국내 물가', 'Domestic price level'), sym('Ps', 'P*', '외국 물가', 'Foreign price level')) + op('=') + sym('eps', 'ε', '실질환율', 'Real exchange rate') + '</div>') +
+      blk('nx', '<div class="eqrow e2">' + sym('eps2', 'ε', '실질환율', 'Real exchange rate') + op('→') + sym('NXx', 'NX', '순수출', 'Net exports') + '</div>') +
       blk('ppp', '<p class="eqdetail">' + T('구매력평가(PPP): 같은 재화는 어디서나 같은 가격 → ε = 1', 'Purchasing-power parity: one price everywhere → ε = 1') + '</p>' +
-        '<div class="eqrow fr">' + term('pe', 'PPP 환율 e', 'PPP rate e') + op('=') + frac(term('Ps2', '외국 물가 P*', 'Foreign prices P*'), term('P2', '국내 물가 P', 'Domestic prices P')) + '</div>');
+        '<div class="eqrow fr">' + sym('pe', 'e', 'PPP 환율', 'PPP exchange rate') + op('=') + frac(sym('Ps2', 'P*', '외국 물가', 'Foreign price level'), sym('P2', 'P', '국내 물가', 'Domestic price level')) + '</div>');
     const only = (host, eq) => $$('.eqblk', host).forEach((b) => { b.hidden = !!eq && eq.indexOf(b.getAttribute('data-eq')) < 0; });
 
     function paint(host, st, hi) {
       $$('.term', host).forEach((t) => {
         const k = t.getAttribute('data-k'), v = st[k], b = $('b', t);
         if (v == null) { b.className = ''; b.textContent = ''; }
-        else if (typeof v === 'number') { b.className = v > 0 ? 'up' : v < 0 ? 'dn' : ''; b.textContent = v > 0 ? T('▲ 증가', '▲ up') : v < 0 ? T('▼ 감소', '▼ down') : T('그대로', 'same'); }
+        else if (typeof v === 'number') { b.className = v > 0 ? 'up' : v < 0 ? 'dn' : ''; b.textContent = v > 0 ? '▲' : v < 0 ? '▼' : T('그대로', 'same');   // 화살표만(증가 · 감소 글자 없이) }
         else { b.className = /▲/.test(v) ? 'up' : /▼/.test(v) ? 'dn' : ''; b.textContent = v; }
         t.classList.toggle('pulse', (hi || []).indexOf(k) >= 0);
       });

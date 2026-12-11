@@ -36,7 +36,8 @@
   .foot a{color:var(--soft)}
   .foot .mail{margin-left:auto;color:var(--soft)}
   .foot .cp{padding:0;border:0;background:none;font:inherit;color:var(--soft);text-decoration:underline;cursor:copy}
-  .foot .cp.ok{color:var(--blue);text-decoration:none}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,12px);padding:9px 16px;border-radius:8px;background:var(--ink);color:#fff;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
   @media (max-width:640px){main{padding:36px 16px 40px}h1{font-size:34px}.grid a{grid-template-columns:52px minmax(0,1fr) 20px;column-gap:10px;margin:0 -8px;padding:11px 8px}.grid .nm{font-size:18px}}
 </style>
 </head>
@@ -65,8 +66,8 @@
     <li><a href="/econ2/graphs/en/#ch31"><span class="ch">CH 31</span><span class="nm">Open-economy basics</span><span class="ds">NX = NCO, S = I + NCO, the real exchange rate, purchasing-power parity</span></a></li>
     <li><a href="/econ2/graphs/en/#ch32"><span class="ch">CH 32</span><span class="nm">Open-economy theory</span><span class="ds">Loanable funds · NCO · foreign-currency exchange; deficits, trade policy, capital flight</span></a></li>
   </ul>
-  <p class="foot"><a href="/econ2/">TA session</a><a href="/econ2/graphs/en/">Open the graphs</a><a href="/econ2/ko/">한국어</a><span class="mail">Contact <button type="button" class="cp" data-mail="mooncg0916@khu.ac.kr" data-done="Copied">mooncg0916@khu.ac.kr</button></span></p>
+  <p class="foot"><a href="/econ2/">TA session</a><a href="/econ2/ko/">한국어</a><span class="mail">Contact <button type="button" class="cp" data-mail="mooncg0916@khu.ac.kr" data-done="Copied">mooncg0916@khu.ac.kr</button></span></p>
 </main>
-<script>/* 문의 메일: 누르면 주소를 복사하고 잠깐 "복사됨" 표시 */document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){var m=b.dataset.mail,done=function(){b.textContent=b.dataset.done+" ✓";b.classList.add("ok");clearTimeout(b.t);b.t=setTimeout(function(){b.textContent=m;b.classList.remove("ok")},1600)};var old=function(){var t=document.createElement("textarea");t.value=m;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();if(ok)done();else window.prompt(b.dataset.done==="복사됨"?"주소를 복사하세요":"Copy the address",m)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(m).then(done,old)}else old()})})</script>
+<script>/* 문의 메일: 누르면 주소를 복사하고, 메일 문구는 그대로 둔 채 아래에 잠깐 알림(토스트) */document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){var m=b.dataset.mail,done=function(){var t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m+" · "+b.dataset.done+" ✓";t.classList.add("on");clearTimeout(t.h);t.h=setTimeout(function(){t.classList.remove("on")},1800)};var old=function(){var t=document.createElement("textarea");t.value=m;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();if(ok)done();else window.prompt(b.dataset.done==="복사됨"?"주소를 복사하세요":"Copy the address",m)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(m).then(done,old)}else old()})})</script>
 </body>
 </html>
