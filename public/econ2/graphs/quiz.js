@@ -54,7 +54,7 @@
     const m = bank && bank[id]; if (!m) return '';
     const got = store.mc[id], done = got != null, tg = D.tags[id] || [key, []], others = tg[1].filter((i) => i !== idx);
     const u = units[tg[0]], bs = u ? allBtns(u) : [];
-    const chips = others.length && u ? '<p class="qzalso"><span class="lb">' + T.also + '</span>' + others.map((i) => (bs[i] ? '<button type="button" class="qzchip" data-go="' + tg[0] + ':' + i + '">' + title(bs[i]) + '</button>' : '')).join('') + '</p>' : '';
+    const chips = '';   // 같은 문항이 다루는 다른 예시 칩은 두지 않는다
     return '<div class="qzmc" data-id="' + id + '" data-key="' + key + '" data-idx="' + (idx == null ? '' : idx) + '">' +
       '<p class="qzq">' + esc(L(m.q)) + '</p>' +
       (m.term ? '<p class="qzterm">' + esc(L(m.term)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + '</p>' : '') +   // 핵심 용어 풀이(강조)
@@ -71,7 +71,6 @@
     return '<details class="qzbox qzessay"><summary><span class="lb">' + T.essay + '</span>' + esc(L(e.t)) + '</summary>' +
       '<p class="qzstem">' + esc(L(e.stem)) + '</p><ol>' +
       e.parts.map((p) => '<li><p>' + esc(L(p.q)) + ' <span class="qzpt">(' + p.p + T.pts + ')</span></p><details class="qzans"><summary>' + T.model + '</summary><p>' + esc(L(p.a)) + '</p></details></li>').join('') + '</ol>' +
-      (e.rel && e.rel.length ? '<p class="qzalso"><span class="lb">' + T.graph + '</span>' + e.rel.map((i) => (bs[i] ? '<button type="button" class="qzchip" data-go="' + u.key + ':' + i + '">' + title(bs[i]) + '</button>' : '')).join('') + '</p>' : '') +
       '</details>';
   }
 
