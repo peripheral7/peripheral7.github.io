@@ -175,7 +175,21 @@
   b.innerHTML = '<span class="sw" aria-hidden="true"></span>' + (KO ? '정답 바로 보기' : 'Skip to answer');
   const paint = () => { b.setAttribute('aria-pressed', on); root.classList.toggle('instant', on); };
   b.addEventListener('click', () => { on = !on; try { localStorage.setItem(IK, on ? '1' : '0'); } catch (e) { } paint(); document.dispatchEvent(new Event('econ2instant')); });
-  const tg = document.querySelector('.top .rwtog'), links = document.querySelector('.top .links');
-  if (tg) tg.insertAdjacentElement('afterend', b); else if (links) links.parentNode.insertBefore(b, links);
   paint();
+
+  // 설정 단추(톱니): 누르면(넓은 화면은 올리면) 아래로 펼침 — 정답 바로 보기 · 언어
+  const links = document.querySelector('.top .links'), lang = links && links.querySelector('a');
+  const dd = document.createElement('div'), g = document.createElement('button'), pn = document.createElement('div');
+  dd.className = 'setdd'; g.type = 'button'; g.className = 'setg'; g.setAttribute('aria-haspopup', 'true'); g.setAttribute('aria-expanded', 'false');
+  g.setAttribute('aria-label', KO ? '설정' : 'Settings'); g.title = KO ? '설정' : 'Settings';
+  g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>';
+  pn.className = 'setp'; pn.setAttribute('role', 'menu');
+  pn.appendChild(b);
+  if (lang) { const row = document.createElement('div'); row.className = 'setl'; row.innerHTML = '<span>' + (KO ? '언어' : 'Language') + '</span>'; lang.textContent = KO ? 'English' : '한국어'; row.appendChild(lang); pn.appendChild(row); }
+  dd.appendChild(g); dd.appendChild(pn);
+  if (links) links.appendChild(dd); else (document.querySelector('.top') || document.body).appendChild(dd);
+  const shut = () => { dd.classList.remove('open'); g.setAttribute('aria-expanded', 'false'); };
+  g.addEventListener('click', () => { const o = !dd.classList.contains('open'); dd.classList.toggle('open', o); g.setAttribute('aria-expanded', o); });
+  document.addEventListener('click', (e) => { if (!dd.contains(e.target)) shut(); });
+  dd.addEventListener('keydown', (e) => { if (e.key === 'Escape') { shut(); g.focus(); } });
 })();

@@ -367,3 +367,17 @@ html .opts li > button .dir,html .opts .egs li button .dir{display:none}
 @media (min-width:901px){html .ch > .fig,html .ch .panel > .fig{padding-top:max(14px,calc(var(--figtop,0px) - 1px))}}
 /* 핵심 질문(Key Questions)은 당분간 숨긴다. 내용(keys-qa.js)과 기능은 남겨 둔다 */
 html .kxw,html .kxopen{display:none!important}
+/* 설정(톱니) 펼침: 정답 바로 보기 · 언어 */
+.setdd{position:relative;display:flex;align-items:center}
+.setg{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--soft);cursor:pointer}
+.setg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.setdd.open .setg,.setdd:hover .setg{color:var(--ink);border-color:var(--ink)}
+.setdd.open .setg svg{transform:rotate(45deg)}
+.setp{position:absolute;right:0;top:100%;z-index:45;display:none;flex-direction:column;gap:4px;min-width:190px;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.setdd::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px}
+.setdd.open .setp{display:flex}
+@media (hover:hover) and (min-width:901px){.setdd:hover .setp{display:flex}}
+.setp .instb{margin:0;padding:8px 6px;border-radius:6px;font-size:13.5px;justify-content:flex-start}
+.setl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 6px;border-top:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--soft)}
+html .top .setl a{color:var(--blue);font-weight:700;text-decoration:none}
+@media (hover:hover){.setp .instb:hover{background:var(--tint)}html .top .setl a:hover{text-decoration:underline}}
