@@ -27,7 +27,7 @@
     });
     return t;
   }
-  const tri = (parent, x, y, dir, anchor) => (dir ? label(parent, x, y, dir > 0 ? '▲' : '▼', { size: 18, weight: 800, anchor: anchor || 'start', color: dir > 0 ? C.up : C.down }) : null);
+  const tri = (parent, x, y, dir, anchor) => null && (dir ? label(parent, x, y, dir > 0 ? '▲' : '▼', { size: 18, weight: 800, anchor: anchor || 'start', color: dir > 0 ? C.up : C.down }) : null);
   function head(parent, x, y, ang, color, s) {
     s = s || 10;
     const a1 = ang + 2.6, a2 = ang - 2.6;
@@ -383,7 +383,7 @@
       if (t.d == null) return '<b class="slot same" data-b="' + t.b + '">' + esc(t.n) + '</b>' + (last ? '.' : '');
       if (t.back) return '<b class="slot back" data-b="' + t.b + '">' + (t.n === 'Y' ? 'Y* 로 ' + (last ? '돌아옵니다.' : t.partEnd ? '돌아오며,' : '돌아오고') : '이전 수준을 ' + (last ? '회복합니다.' : t.partEnd ? '회복하며,' : '회복하고')) + '</b>';
       const v = t.d ? (t.d > 0 ? (qty(t.n) ? '증가' : '상승') : (qty(t.n) ? '감소' : '하락')) + (last ? '합' : '하') : '그대로' + (last ? '입' : '이');
-      return '<b class="slot ' + (t.d > 0 ? 'up' : t.d < 0 ? 'dn' : 'same') + '" data-b="' + t.b + '">' + (t.d > 0 ? '▲ ' : t.d < 0 ? '▼ ' : '') + (t.x ? esc(t.x) + ' ' : '') + v + end + '</b>';
+      return '<b class="slot ' + (t.d > 0 ? 'up' : t.d < 0 ? 'dn' : 'same') + '" data-b="' + t.b + '">' + (t.x ? esc(t.x) + ' ' : '') + v + end + '</b>';
     };
     return (cond ? '<span class="rcond">' + esc(cond) + '</span> ' : '') + phases(toks, multi, (t, k) => (k && !(multi && t.g !== toks[k - 1].g) ? ' ' : '') + t.pre + (t.mv || (t.d == null && t.on) ? '' : arrows(t.n) + (/[가-힣]$/.test(t.n) ? '' : ' ') + josa(t.n) + ' ') + slot(t, k));
   }
