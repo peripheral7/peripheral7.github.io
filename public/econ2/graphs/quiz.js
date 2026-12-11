@@ -30,10 +30,12 @@
   let bank = null, failed = false;
   const units = {};
   const title = (b) => { const c = b.cloneNode(true); $$('.dir, .q, .egt', c).forEach((x) => x.remove()); return c.innerHTML.trim(); };
-  const allBtns = (u) => $$('li button', u.scope);
+  // 사건 단추만(갈래 묶음 한 줄 egb 는 사건이 아니므로 뺀다. 빼지 않으면 문항 번호가 밀린다)
+  const allBtns = (u) => $$('li button', u.scope).filter((x) => !x.classList.contains('egb'));
   // 앞 · 다음 예시: 목록을 하나로 합친 챕터(uni.js)는 두 묶음을 이어서 넘긴다
   const navScope = (u) => (u.ch && u.ch.classList.contains('uni') ? $(':scope > .side', u.ch) || u.scope : u.scope);
-  const visible = (u) => $$('li button', navScope(u)).filter((x) => !x.closest('[hidden]') && x.offsetParent !== null);
+  // 왼쪽 칸이 요약 화면이거나 갈래가 접혀 있어 화면에 안 보여도 넘길 수 있게, 숨긴 묶음([hidden])만 뺀다
+  const visible = (u) => $$('li button', navScope(u)).filter((x) => !x.closest('[hidden]') && !x.classList.contains('egb'));
   const pressed = (u) => allBtns(u).find((x) => x.getAttribute('aria-pressed') === 'true' && !x.closest('[hidden]')) || null;
   const idsFor = (key, idx) => Object.keys(D.tags).filter((id) => D.tags[id][0] === key && (idx == null ? !D.tags[id][1].length : D.tags[id][1].indexOf(idx) >= 0));
 
@@ -86,7 +88,7 @@
       (n ? '<button type="button" class="qzbtn qzreset" data-act="reset">' + T.reset(n) + '</button>' : '') +
       '<button type="button" class="qzbtn" data-act="start">' + T.start + '</button></div>';
     const ids = idsFor(u.key, null);
-    u.more.innerHTML = essayHTML(u) + (ids.length && bank ? '<details class="qzbox"><summary><span class="lb">' + T.concept + '</span>' + T.count(ids.length) + '</summary>' + ids.map((id) => mcHTML(id, u.key, null)).join('') + '</details>' : '');
+    u.more.innerHTML = '';   // 아래쪽 서술형 · 개념 문항 묶음은 두지 않는다
   }
 
   /* ── 예시 한 개: 그 예시의 객관식 문항. 하나라도 답하면 그래프(마지막 단계)와 단계 해설을 보인다 ── */
