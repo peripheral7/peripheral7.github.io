@@ -322,7 +322,7 @@ html .top .exdd .exs button{padding:6px 12px;border-radius:6px;font-size:13.5px;
 .arw.ad svg{transform:rotate(180deg)}
 /* 단계 막대: 아래 고정 띠를 없애고 그래프 칸 맨 아래에서 단추로 펼친다(side.js). 폭은 그래프 칸 */
 html .ch,html .panel{--dockv:0px!important}
-html .ch .fig .player{display:none;position:static!important;left:auto;right:auto;bottom:auto;transform:none!important;max-width:none;margin:0;padding:12px 0 4px!important;border-top:1px solid var(--line);background:none;box-shadow:none!important;opacity:1!important;pointer-events:auto!important}
+html .ch .fig .player{display:none;position:static!important;left:auto;right:auto;bottom:auto;transform:none;max-width:none;margin:0;padding:12px 0 4px!important;border-top:1px solid var(--line);background:none;box-shadow:none!important;opacity:1!important;pointer-events:auto!important}
 html.stepon .ch .fig .player:not(.idle){display:block}
 html .ch .fig .player .pbar{position:static!important;left:auto;bottom:auto;transform:none!important;display:flex;justify-content:center;margin:12px 0 0;border:0;border-radius:0;box-shadow:none!important;background:none}
 html .ch .fig .dockh{display:none!important}
@@ -439,3 +439,38 @@ html .rwtog.one .sw{position:relative;width:28px;height:16px;border-radius:8px;b
 html .rwtog.one .sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
 html .rwtog.one button[aria-pressed="true"] .sw{background:var(--blue)}
 html .rwtog.one button[aria-pressed="true"] .sw::after{transform:translateX(12px)}
+/* 단계 카드(넓은 화면): 그래프 칸 오른쪽 아래에서 떠오른다. 단계 보기 단추는 칸 아래에 붙어 있다 */
+@media (min-width:901px){
+  html.stepon .ch .fig .player.stfl:not(.idle),html.stclosing .ch .fig .player.stfl:not(.idle){display:block;position:fixed!important;z-index:30;margin:0;padding:12px 14px 8px!important;border:1px solid var(--line);border-top:1px solid var(--line);background:#fff;transform-origin:100% 100%}
+  html .ch .fig .stgl{position:sticky;bottom:0;z-index:5;margin:14px 0 0 auto;padding:6px 2px;background:#fff}
+}
+html.stclosing .ch .fig .player:not(.idle){display:block}
+.stgl .car{transition:transform .2s ease}
+/* 현실 모드: 글자가 들어간 단추(켜면 채워짐) */
+html .rwtog.one button,html .rwtog.one button[aria-pressed="true"]{gap:0;padding:4px 12px;border:1px solid var(--line);border-radius:0;font-size:13.5px;color:var(--soft)}
+html .rwtog.one button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+@media (hover:hover){html .rwtog.one button:not([aria-pressed="true"]):hover{border-color:var(--ink);color:var(--ink)}}
+html .rwtog.one .sw{display:none}
+/* (P × Q) = GDP 줄: 괄호로 묶고 가운데 모아 둔다 */
+html .eqrow.e2p{grid-template-columns:repeat(7,auto);justify-content:center;column-gap:10px}
+html .eqrow.e2p > .kop:first-child,html .eqrow.e2p > .kop:nth-child(5){font-size:1.5em;font-weight:400;align-self:end;padding-bottom:2px}
+/* 같은 공식이면 시나리오를 바꿔도 높이가 같게: 항목 아래 한 줄('그대로' · 아래로 내린 화살표 자리)을 늘 비워 둔다 */
+html .term{position:relative;padding-bottom:16px}
+html .term > span > b:not(.up):not(.dn):not(:empty),html .term.bdown > span > b:not(:empty){position:absolute!important;left:0;right:0;bottom:0;display:flex;justify-content:center;margin:0;font-size:12px}
+html .term.bdown > span > b:not(:empty){font-size:.62em}
+/* 넓은 화면: 단계 카드가 열리면 단추는 카드 바로 위 오른쪽에 고정 */
+.stgl.stfix{position:fixed!important;z-index:31;margin:0!important}
+/* 설정 메뉴 언어: KO | EN */
+.setl .lgs{display:inline-flex}
+html .top .setl .lgs a{padding:2px 9px;border:1px solid var(--line);color:var(--soft);font-weight:700;text-decoration:none}
+html .top .setl .lgs a + a{border-left:0}
+html .top .setl .lgs a[aria-current="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+/* Exam 선택: 단추 모양 없이 배경에 녹인 글자(올리면 진해짐) */
+html .exdd .extg{padding:4px 4px;border:0;border-radius:0;background:none;color:var(--ink);font-size:14px;font-weight:800}
+html .exdd .extg .car{opacity:.55}
+@media (hover:hover){html .exdd:hover .extg{color:var(--blue)}}
+/* 분수 안 항목: 화살표가 기호 옆에 붙게(줄바꿈 금지), '그대로' 자리도 늘 확보 */
+html .frac .term > span{white-space:nowrap}
+html .frac .term{padding-bottom:16px}
+html .eqrow.e2p{column-gap:4px}
+html .frac .term > span > b.up,html .frac .term > span > b.dn{display:inline-flex;vertical-align:middle;margin-left:2px}

@@ -18,7 +18,15 @@
     Array.prototype.forEach.call(document.querySelectorAll('.side .eq'), (eq) => {   // 요약 상자마다(한 칸에 여러 묶음이면 묶음마다)
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sumtg';
       b.innerHTML = '<span>' + LAB[0] + '</span><span class="car" aria-hidden="true">▾</span>';
-      b.addEventListener('click', () => { open = !open; try { localStorage.setItem(SK, open ? '1' : '0'); } catch (e) { } paint(); window.dispatchEvent(new Event('resize')); });
+      b.addEventListener('click', () => {
+        open = !open; try { localStorage.setItem(SK, open ? '1' : '0'); } catch (e) { }
+        const calm = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+        const els = () => Array.prototype.filter.call(document.querySelectorAll('.side .eq, .ch .cbox'), (x) => x.offsetParent !== null);
+        const run = (list, opening) => Promise.all(list.map((x) => { if (calm) return null; const h = x.scrollHeight; x.style.overflow = 'hidden';
+          return x.animate([{ height: '0px', opacity: 0, marginTop: '0px', marginBottom: '0px' }, { height: h + 'px', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)', direction: opening ? 'normal' : 'reverse' }).finished.catch(() => { }).then(() => { x.style.overflow = ''; }); }));
+        if (open) { paint(); run(els(), true); window.dispatchEvent(new Event('resize')); }
+        else { tgs.forEach((t) => t.setAttribute('aria-expanded', false)); run(els(), false).then(() => { paint(); window.dispatchEvent(new Event('resize')); }); }
+      });
       eq.parentNode.insertBefore(b, eq); tgs.push(b);
     });
     paint();
@@ -143,25 +151,63 @@
   dd.addEventListener('keydown', (e) => { if (e.key === 'Escape') { shut(); tg.focus(); } });
 })();
 
-// 단계 막대: 화면 아래 고정 띠 대신, 그래프 칸 맨 아래 단추로 그 자리에 펼친다(폭은 그래프 칸). 펼친 상태는 econ2.steps 에 남는다
+// 단계 막대: 그래프 칸 맨 아래 '단계 보기' 단추로 연다. 넓은 화면은 그래프 칸 오른쪽 아래에서 떠오르는 카드(폭은 그래프 칸),
+// 좁은 화면은 그 자리 아래로 펼친다. 열고 닫을 때 부드럽게 움직인다. 펼친 상태는 econ2.steps 에 남는다
 (function () {
-  const KO = document.documentElement.lang === 'ko', SK = 'econ2.steps';
+  const KO = document.documentElement.lang === 'ko', SK = 'econ2.steps', root = document.documentElement;
   const L = KO ? ['단계 보기', '단계 접기'] : ['Show steps', 'Hide steps'];
+  const wide = () => window.matchMedia('(min-width:901px)').matches;
+  const calm = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   let on = false;
   try { on = localStorage.getItem(SK) === '1'; } catch (e) { }
-  const btns = [];
-  const paint = () => { document.documentElement.classList.toggle('stepon', on); btns.forEach((b) => { b.setAttribute('aria-expanded', on); b.querySelector('.t').textContent = L[on ? 1 : 0]; }); };
+  const items = [];
+  const vis = (el) => el.getClientRects().length > 0;   // position:fixed 는 offsetParent 가 null 이라 이것으로 본다
+  const shown = () => items.filter((x) => vis(x.pl) && vis(x.fig) && !x.pl.classList.contains('idle'));
+  function place() {
+    items.forEach((x) => { x.pl.classList.toggle('stfl', wide()); });
+    const clear = (x) => { x.pl.style.left = x.pl.style.width = x.pl.style.bottom = ''; x.fig.style.paddingBottom = ''; x.b.style.bottom = x.b.style.right = ''; x.b.classList.remove('stfix'); };
+    if (!wide()) { items.forEach(clear); return; }
+    const open = root.classList.contains('stepon') || root.classList.contains('stclosing');
+    items.forEach((x) => { if (!open || !vis(x.pl) || !vis(x.fig) || x.pl.classList.contains('idle')) clear(x); });
+    if (!open) return;
+    // 카드는 그래프 칸 아래 끝에 붙고, 칸의 스크롤 끝은 카드 위(아래 여백 = 카드 높이). 단계 단추는 카드 바로 위
+    shown().forEach((x) => {
+      const fr = x.fig.getBoundingClientRect(), cs = getComputedStyle(x.fig);
+      const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0, h = x.pl.offsetHeight;
+      x.pl.style.left = (fr.left + padL) + 'px'; x.pl.style.width = Math.max(240, fr.width - padL - padR) + 'px';
+      x.pl.style.bottom = Math.max(0, window.innerHeight - fr.bottom) + 'px';
+      const bh = x.b.offsetHeight || 30, padR2 = parseFloat(cs.paddingRight) || 0;
+      x.b.classList.add('stfix'); x.b.style.bottom = (Math.max(0, window.innerHeight - fr.bottom) + h + 2) + 'px'; x.b.style.right = (window.innerWidth - fr.right + padR2) + 'px';
+      x.fig.style.paddingBottom = (h + bh + 8) + 'px';
+    });
+  }
+  const paint = () => { root.classList.toggle('stepon', on); items.forEach((x) => { x.b.setAttribute('aria-expanded', on); x.b.querySelector('.t').textContent = L[on ? 1 : 0]; }); place(); };
+  function motion(el, open) {
+    if (calm()) return Promise.resolve();
+    let a;
+    if (wide()) a = el.animate([{ opacity: 0, transform: 'translateY(10px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)', direction: open ? 'normal' : 'reverse' });
+    else { const h = el.scrollHeight; el.style.overflow = 'hidden'; a = el.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)', direction: open ? 'normal' : 'reverse' }); }
+    return a.finished.catch(() => { }).then(() => { el.style.overflow = ''; });
+  }
+  function toggle(x) {
+    on = !on; try { localStorage.setItem(SK, on ? '1' : '0'); } catch (e) { }
+    if (on) { paint(); motion(x.pl, true); if (!wide()) setTimeout(() => window.scrollBy({ top: 140, behavior: 'smooth' }), 60); }
+    else { root.classList.add('stclosing'); motion(x.pl, false).then(() => { root.classList.remove('stclosing'); paint(); }); items.forEach((y) => { y.b.setAttribute('aria-expanded', false); y.b.querySelector('.t').textContent = L[0]; }); }
+  }
   document.querySelectorAll('.player').forEach((pl) => {
     const host = pl.closest('.panel') || pl.closest('.ch'), fig = host && host.querySelector('.fig');
     if (!fig || fig.contains(pl)) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'stgl';
     b.innerHTML = '<span class="t"></span><span class="car" aria-hidden="true">▾</span>';
-    b.addEventListener('click', () => { on = !on; try { localStorage.setItem(SK, on ? '1' : '0'); } catch (e) { } paint();
-      // 위쪽은 그대로 두고, 펼칠 때만 아래로 살짝 내려 준다(넓은 화면은 그래프 칸 안에서, 좁은 화면은 페이지에서)
-      if (on) setTimeout(() => { if (window.matchMedia('(min-width:901px)').matches) fig.scrollBy({ top: 160, behavior: 'smooth' }); else window.scrollBy({ top: 160, behavior: 'smooth' }); }, 30);
-    });
-    fig.appendChild(b); fig.appendChild(pl); btns.push(b);
+    const x = { pl, fig, b }; items.push(x);
+    b.addEventListener('click', () => toggle(x));
+    fig.appendChild(b); fig.appendChild(pl);
+    fig.addEventListener('scroll', place, { passive: true });
   });
+  let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; place(); }); };
+  ['resize', 'hashchange', 'load'].forEach((t) => window.addEventListener(t, later));
+  document.addEventListener('click', () => setTimeout(later, 0));
+  const mo = new MutationObserver(later); items.forEach((x) => mo.observe(x.pl, { attributes: true, attributeFilter: ['class'] }));
   paint();
 })();
 
@@ -232,7 +278,17 @@
   g.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>';
   pn.className = 'setp'; pn.setAttribute('role', 'menu');
   pn.appendChild(b);
-  if (lang) { const row = document.createElement('div'); row.className = 'setl'; row.innerHTML = '<span>' + (KO ? '언어' : 'Language') + '</span>'; lang.textContent = KO ? 'English' : '한국어'; row.appendChild(lang); pn.appendChild(row); }
+  // 언어: KO | EN 두 단추(지금 언어가 채워짐). 고른 언어는 slides.lang 에 남기고 같은 챕터 주소로 옮긴다
+  {
+    const row = document.createElement('div'); row.className = 'setl';
+    row.innerHTML = '<span>' + (KO ? '언어' : 'Language') + '</span><span class="lgs" role="group"><a href="/econ2/graphs/" data-l="ko">KO</a><a href="/econ2/graphs/en/" data-l="en">EN</a></span>';
+    row.querySelectorAll('.lgs a').forEach((a) => {
+      const cur = (a.dataset.l === 'ko') === KO; a.setAttribute('aria-current', cur ? 'true' : 'false');
+      a.addEventListener('click', (e) => { e.preventDefault(); if (cur) return; try { localStorage.setItem('slides.lang', a.dataset.l); } catch (er) { } location.href = a.getAttribute('href') + location.search + location.hash; });
+    });
+    if (lang) lang.remove();
+    pn.appendChild(row);
+  }
   dd.appendChild(g); dd.appendChild(pn);
   if (links) links.appendChild(dd); else (document.querySelector('.top') || document.body).appendChild(dd);
   const shut = () => { dd.classList.remove('open'); g.setAttribute('aria-expanded', 'false'); };
@@ -317,8 +373,8 @@
   const fix = (t) => {
     t.classList.remove('bdown');
     const b = t.querySelector(':scope > span > b'); if (!b || !b.textContent.trim() && !b.querySelector('svg')) return;
-    const box = t.closest('.eqrow') || t, r = b.getBoundingClientRect(), tr = t.getBoundingClientRect(), br = box.getBoundingClientRect();
-    if (r.width && (r.right > tr.right + 1 || r.right > br.right + 1)) t.classList.add('bdown');
+    const box = t.closest('.eqrow') || t.closest('.eq') || t, r = b.getBoundingClientRect(), tr = t.getBoundingClientRect(), br = box.getBoundingClientRect();
+    if (r.width && r.right > br.right + 1) t.classList.add('bdown');
   };
   let q = new Set(), raf = 0;
   const flush = () => { raf = 0; q.forEach(fix); q = new Set(); };

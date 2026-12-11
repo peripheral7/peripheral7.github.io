@@ -68,8 +68,8 @@
     $('#f23').innerHTML =
       blk('y', '<div class="eqrow e5">' + lt('Y', '국내총생산', 'GDP') + op('=') + lt('C', '소비', 'Consumption') + op('+') + lt('I', '투자', 'Investment') + op('+') + lt('G', '정부구매', 'Gov. purchases') + op('+') + lt('NX', '순수출', 'Net exports') + '</div>');
     $('#x23').innerHTML =
-      blk('n', '<div class="eqrow e2x">' + sym('P', 'P<sub>t</sub>', '올해 가격', 'Current-year prices') + op('×') + sym('Q', 'Q<sub>t</sub>', '올해 생산량', 'Current-year output') + op('=') + sym('N', 'GDP', '명목 GDP', 'Nominal GDP') + '</div>' +
-        '<div class="eqrow e2x">' + sym('P0', 'P<sub>0</sub>', '기준연도 가격', 'Base-year prices') + op('×') + sym('Q2', 'Q<sub>t</sub>', '올해 생산량', 'Current-year output') + op('=') + sym('R', 'GDP', '실질 GDP', 'Real GDP') + '</div>') +
+      blk('n', '<div class="eqrow e2x e2p">' + op('(') + sym('P', 'P<sub>t</sub>', '올해 가격', 'Current-year prices') + op('×') + sym('Q', 'Q<sub>t</sub>', '올해 생산량', 'Current-year output') + op(')') + op('=') + sym('N', 'GDP', '명목 GDP', 'Nominal GDP') + '</div>' +
+        '<div class="eqrow e2x e2p">' + op('(') + sym('P0', 'P<sub>0</sub>', '기준연도 가격', 'Base-year prices') + op('×') + sym('Q2', 'Q<sub>t</sub>', '올해 생산량', 'Current-year output') + op(')') + op('=') + sym('R', 'GDP', '실질 GDP', 'Real GDP') + '</div>') +
       blk('d', '<div class="eqrow fr">' + frac(sym('N2', 'GDP', '명목 GDP', 'Nominal GDP'), sym('R2', 'GDP', '실질 GDP', 'Real GDP')) + op('× 100 =') + term('D', 'GDP 디플레이터', 'GDP deflator') + '</div>');
     const up = (k, t, rs) => ({ set: { Y: 1 }, k: 'GDP ↑', t: t || '', rs: 'GDP ↑' });
     const COMP = [

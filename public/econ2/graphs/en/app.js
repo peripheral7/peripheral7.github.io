@@ -614,7 +614,10 @@
     return out;
   }
 
-  const KEY = new Set(['Reserve ratio raised 10% → 20%', 'Deposits up $100', 'Fed buys $100 of bonds', 'Bad loans → bank capital falls',
+  const KEY = new Set([
+    // Ch23 · 24 · 25 · 26 · 31 · 32 주요 요인(헷갈리기 쉽고 시험에 자주 나오는 것)
+    'Cars built this year stay unsold in inventory', 'A household buys imported wine', 'The government pays unemployment benefits', 'Nominal GDP up 8%, deflator up 3%', 'Consumers switch away from goods that got more expensive', 'Imported consumer goods get more expensive', 'Inflation turns out higher than expected', 'Technology A doubles', 'Saving and investment rise', 'The same investment in a poor and in a rich country', 'Tax incentives for saving', 'Larger budget deficit', 'Investment tax credit', 'National saving rises', 'The won appreciates', 'Bank of Korea expands money (PPP)', 'Capital flight', 'Import quota or tariff',
+    'Reserve ratio raised 10% → 20%', 'Deposits up $100', 'Fed buys $100 of bonds', 'Bad loans → bank capital falls',
     'Fed doubles the money supply', 'Credit cards spread → less money held',
     'Stock market crash', 'Money supply up', 'Government purchases rise', 'Expected price level rises', 'Oil price spike', 'Technological progress',
     'Wage above equilibrium', 'Laid off, gives up searching']);
