@@ -603,7 +603,7 @@
       const li = document.createElement('li'), b = document.createElement('button');
       if (KEY.has(it.t)) li.className = 'imp';
       b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('data-s', flatText(it));
-      b.innerHTML = arrows(it.t) + (it.dir ? '<span class="dir' + (it.dir === 'l' ? ' l' : '') + '"' + (tri ? ' title="' + (it.dl || '통화량') + ' ' + (it.dir === 'l' ? '▼' : '▲') + '"' : '') + '>' + (tri ? (it.dir === 'l' ? '▼' : '▲') : it.dir === 'l' ? '←' : '→') + '</span>' : '') + (it.q ? '<span class="q">' + esc(it.q) + '</span>' : '');
+      b.innerHTML = arrows(it.t) + (it.dir ? '<span class="dir' + (it.dir === 'l' ? ' l' : '') + '"' + (tri ? ' title="' + (it.dl || '통화량') + ' ' + (it.dir === 'l' ? '▼' : '▲') + '"' : '') + '>' + (tri ? (it.dir === 'l' ? '▼' : '▲') : it.dir === 'l' ? '←' : '→') + '</span>' : '');   // 문항 번호(MC · SA) 표시는 쓰지 않는다
       b.addEventListener('click', () => {
         const was = b.getAttribute('aria-pressed') === 'true';
         unpress(scope || host);

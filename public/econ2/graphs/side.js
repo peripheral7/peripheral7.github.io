@@ -1,5 +1,5 @@
 /*
-  Econ 2 Interactive — 왼쪽 칸 전환. keys.js 뒤에서 읽힌다. 한·영 두 판이 함께 쓴다.
+  ECON II Interactive — 왼쪽 칸 전환. keys.js 뒤에서 읽힌다. 한·영 두 판이 함께 쓴다.
   왼쪽 칸의 요약(파란 상자 .eq)과 사건 목록(.opts)을 한 번에 하나만 보인다. 맨 위 두 칸 단추로 바꾸고,
   터치 기기에서는 칸을 좌우로 밀어서 바꾼다. 고른 쪽은 localStorage econ2.sv('k' 요약 · 's' 사건)에 남는다.
 */

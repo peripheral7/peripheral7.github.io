@@ -1,5 +1,5 @@
 /*
-  Econ 2 Interactive — 현실 연결, Exam 1(Ch23 · 24 · 25 · 26) 사례. real.js 보다 먼저 읽히고 real.js 가 자기 사례 목록에 합친다.
+  ECON II Interactive — 현실 연결, Exam 1(Ch23 · 24 · 25 · 26) 사례. real.js 보다 먼저 읽히고 real.js 가 자기 사례 목록에 합친다.
   차트 자료는 scripts/econ2-real-data-exam1.mjs 가 FRED 에서 받아 real-data.json 에 넣는다. 그 값이 바뀌면 아래 문장의 숫자도 함께 고친다.
   출처 요약은 2026-12-09 에 해당 페이지를 열어 확인한 내용만 적었다.
 */

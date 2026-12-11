@@ -1,5 +1,5 @@
 /*
-  Econ 2 Interactive — Exam 1 챕터 (Ch23 GDP · Ch24 물가지수 · Ch25 생산과 성장 · Ch26 저축 · 투자 · 대부자금시장).
+  ECON II Interactive — Exam 1 챕터 (Ch23 GDP · Ch24 물가지수 · Ch25 생산과 성장 · Ch26 저축 · 투자 · 대부자금시장).
   app.js 보다 먼저 읽힌다. exam3.js 와 같은 방식으로 window.E2_EXT 에 챕터 함수를 넣는다.
   Ch23 · 24 · 25 는 식 칸(term)이 단계마다 바뀌는 그림, Ch26 은 대부자금시장 그래프.
   한·영 두 판이 이 파일 하나를 함께 쓰고, 글자는 <html lang> 으로 고른다.

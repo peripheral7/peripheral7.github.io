@@ -1,5 +1,5 @@
 /*
-  Econ 2 Interactive — Exam 3 챕터 (Ch35 필립스곡선 · Ch31 개방경제 기본 개념 · Ch32 개방경제 이론).
+  ECON II Interactive — Exam 3 챕터 (Ch35 필립스곡선 · Ch31 개방경제 기본 개념 · Ch32 개방경제 이론).
   app.js 보다 먼저 읽힌다. app.js 가 Ch29·30·33·28 을 만든 뒤 window.E2_EXT 의 함수들을 엔진 API(Plot · Player · runner · list …)와 함께 부른다.
   한·영 두 판(/econ2/graphs/, /econ2/graphs/en/)이 이 파일 하나를 함께 쓰고, 글자는 <html lang> 으로 고른다.
   사건 꼬리표(q)는 문제집 번호: MC = Questions ChXX 객관식, SA = 교재 8판 Problems and Applications(Ch35 SA 1·2·3 = 교재 Q2·3·4), AL = 강의 Active Learning.
@@ -277,7 +277,7 @@
       return ev.steps.map((s) => {
         st = Object.assign({}, st, s.set);
         const snap = Object.assign({}, st);
-        return { g: ev.t, ev: ev.t, sit: (ev.q ? ev.q + ' · ' : '') + ev.t, k: s.k, t: s.t || '', rs: s.rs, run: () => paint(host, snap, Object.keys(s.set)), wait: 1.6 };
+        return { g: ev.t, ev: ev.t, sit: ev.t, k: s.k, t: s.t || '', rs: s.rs, run: () => paint(host, snap, Object.keys(s.set)), wait: 1.6 };
       });
     }
     const FLOW = [
