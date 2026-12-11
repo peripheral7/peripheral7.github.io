@@ -365,3 +365,5 @@ html .opts li > button .dir,html .opts .egs li button .dir{display:none}
   html .ch .side .svw{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;border-radius:0 0 10px 10px}
 }
 @media (min-width:901px){html .ch > .fig,html .ch .panel > .fig{padding-top:max(14px,calc(var(--figtop,0px) - 1px))}}
+/* 핵심 질문(Key Questions)은 당분간 숨긴다. 내용(keys-qa.js)과 기능은 남겨 둔다 */
+html .kxw,html .kxopen{display:none!important}
