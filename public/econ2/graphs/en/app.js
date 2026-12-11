@@ -159,9 +159,11 @@
       // 라벨 · 화살표가 피해야 할 자리: 세로축 제목과 균형점
       boxes.push([box[0] - 12, box[1] - 26 - 15 * K, textW(cfg.yTitle, 16) + 6, 20 * K]);
       shown.forEach((pts) => pts.forEach((pt) => boxes.push([X(pt.x) - 9, Y(pt.y) - 9, 18, 18])));
+      const lines = [], guides = [];   // 점 이름이 피할 선: 곡선(lines) · 점선 안내선(guides)
       shown.forEach((pts, i) => pts.forEach((pt) => {
         if (pt.o.guide === false) return;
         const em = hl && hl.axis && i === n - 1 && !hideNow;
+        guides.push([[box[0], Y(pt.y)], [X(pt.x), Y(pt.y)], [X(pt.x), box[1] + box[3]]]);
         el('path', { d: 'M' + box[0] + ' ' + Y(pt.y) + 'H' + X(pt.x) + 'V' + (box[1] + box[3]), fill: 'none', stroke: em ? C.blue : i === n - 1 ? C.guide : C.ghost, 'stroke-width': em ? 2.6 : 1.4, 'stroke-dasharray': em ? '7 5' : '5 5' }, g);
       }));
 
@@ -220,13 +222,14 @@
         if (c.ghost !== false) pos.forEach((v) => {
           if (now != null && same(v, now)) return;
           const pts = path(c, v);
-          if (pts.length > 1) { el('path', { d: dstr(pts), fill: 'none', stroke: C.ghost, 'stroke-width': 2.2 }, g); drawLab(pts, lab(v), C.ghost); }
+          if (pts.length > 1) { lines.push(pts); el('path', { d: dstr(pts), fill: 'none', stroke: C.ghost, 'stroke-width': 2.2 }, g); drawLab(pts, lab(v), C.ghost); }
         });
         if (now == null) return;
         const pts = path(c, offOf(c, disp));
         if (pts.length < 2) return;
         const moved = !S[0].vis[c.id] || !same(offOf(c, S[0].off), now);
         const col = c.color || (moved ? C.blue : C.ink);
+        lines.push(pts);
         el('path', { d: dstr(pts), fill: 'none', stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
         drawLab(pts, lab(now), col);
       });
@@ -270,8 +273,16 @@
         // 점 이름(A · B …)은 곡선 라벨 · 화살표 · 다른 점과 겹치지 않는 자리를 고른다
         const L = S[i].letter || LET[i], lw = textW(L, 19);
         const first = cfg.ptD ? [cfg.ptD[0], cfg.ptD[1]] : (lrX != null && px < lrX - 3 ? [-17 - lw, 7] : [15, 7]);
-        const at = place(boxes, L, [first, [15, 7], [-17 - lw, 7], [13, -12], [-15 - lw, -12], [13, 12 + 14 * K], [-15 - lw, 12 + 14 * K], [-lw / 2, -16], [-lw / 2, 16 + 14 * K]].map((q) => [px + q[0], py + q[1], 'start']));
-        label(g, at[0], at[1], L, { size: 19, weight: 800, color: col });
+        const cands = [first, [15, 7], [-17 - lw, 7], [13, -12], [-15 - lw, -12], [13, 12 + 14 * K], [-15 - lw, 12 + 14 * K], [-lw / 2, -16], [-lw / 2, 16 + 14 * K], [20, -20], [-22 - lw, -20], [20, 22 + 14 * K], [-22 - lw, 22 + 14 * K]].map((q) => [px + q[0], py + q[1], 'start']);
+        const lbx = (c) => [c[0] - 2, c[1] - 19 * K + 4, lw * K + 4, 19 * K];
+        const onLine = (r, ls) => ls.some((pl) => pl.some((p0, k) => { const p1 = pl[k + 1]; if (!p1) return false; const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), m = Math.max(1, Math.ceil(len / 3)); for (let t = 0; t <= m; t++) { const x = p0[0] + (p1[0] - p0[0]) * t / m, y = p0[1] + (p1[1] - p0[1]) * t / m; if (x > r[0] - 2 && x < r[0] + r[2] + 2 && y > r[1] - 2 && y < r[1] + r[3] + 2) return true; } return false; }));
+        const inBox = (r) => boxes.some((q) => r[0] < q[0] + q[2] && q[0] < r[0] + r[2] && r[1] < q[1] + q[3] && q[1] < r[1] + r[3]);
+        // 글자를 한 번 그려 두고 자리마다 실제 크기(getBBox)를 잰다. 그래프가 작아 글자가 커져도 정확하다(못 재면 추정치)
+        const t = label(g, cands[0][0], cands[0][1], L, { size: 19, weight: 800, color: col });
+        const real = (c) => { t.setAttribute('x', c[0]); t.setAttribute('y', c[1]); try { const b = t.getBBox(); if (b.width) { const h = b.height * 0.62; return [b.x - 1, c[1] - h, b.width + 2, h + 1]; } /* 줄 높이 대신 대문자 글자 높이만 */ } catch (e) { } return lbx(c); };
+        const rs = cands.map((c) => [c, real(c)]), free = rs.filter((q) => !inBox(q[1]));
+        const best = free.find((q) => !onLine(q[1], lines) && !onLine(q[1], guides)) || free.find((q) => !onLine(q[1], lines)) || free[0] || rs[0];
+        real(best[0]); boxes.push(best[1]);
       }));
 
       const ctx = { g, S, P, off: disp, X, Y, box, dom: d, hide: hideNow };
