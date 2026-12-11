@@ -165,7 +165,9 @@
   const shown = () => items.filter((x) => vis(x.pl) && vis(x.fig) && !x.pl.classList.contains('idle'));
   function place() {
     items.forEach((x) => { x.pl.classList.toggle('stfl', wide()); });
-    const clear = (x) => { x.pl.style.left = x.pl.style.width = x.pl.style.bottom = ''; x.fig.style.paddingBottom = ''; x.b.style.bottom = x.b.style.right = x.b.style.left = ''; x.b.classList.remove('stfix'); };
+    // 닫을 때 그래프 칸이 위로 튀지 않게: 지금 스크롤 위치를 지키는 만큼만 아래 여백을 남기고, 위로 올리면 줄어든다
+    const keep = (f) => { if (!f.style.paddingBottom) return; const cur = parseFloat(f.style.paddingBottom) || 0, nat = f.scrollHeight - cur, k = Math.max(0, Math.ceil(f.scrollTop + f.clientHeight - nat)); f.style.paddingBottom = k ? k + 'px' : ''; };
+    const clear = (x) => { x.pl.style.left = x.pl.style.width = x.pl.style.bottom = ''; keep(x.fig); x.b.style.bottom = x.b.style.right = x.b.style.left = ''; x.b.classList.remove('stfix'); };
     if (!wide()) { items.forEach(clear); return; }
     const open = root.classList.contains('stepon') || root.classList.contains('stclosing');
     items.forEach((x) => { if (!open || !vis(x.pl) || !vis(x.fig) || x.pl.classList.contains('idle')) clear(x); });
