@@ -706,7 +706,8 @@
 
   const redo = [];
   const VK = 'econ2.rwview';
-  let VIEW = 'r'; try { if (localStorage.getItem(VK) === 'c') VIEW = 'c'; } catch (e) { }
+  // 현실 문제 카드는 기본 화면(그래프 · 식 · 표) 아래에 함께 둔다. 예전의 개념 | 현실 전환은 쓰지 않는다(VIEW 'b' = 둘 다)
+  let VIEW = 'b';
 
   const rwText = (o) => { const out = []; (function walk(v, k) { if (typeof v === 'string') { if (k !== 'u' && !/^https?:/.test(v)) out.push(v); } else if (Array.isArray(v)) v.forEach((x) => walk(x)); else if (v && typeof v === 'object' && !(v instanceof RegExp)) Object.keys(v).forEach((kk) => walk(v[kk], kk)); })(o); return out.join(' ').replace(/<[^>]+>/g, ' '); };
 
@@ -780,7 +781,7 @@
     place(); wide.addEventListener && wide.addEventListener('change', place);
     const view = () => {
       const has = !!cur && cur !== 'none';
-      sw.hidden = !has; host.classList.toggle('rwv', has && VIEW === 'r'); card.classList.toggle('rwoff', has && VIEW === 'c');
+      sw.hidden = true; host.classList.toggle('rwv', has && VIEW === 'r'); card.classList.toggle('rwoff', has && VIEW === 'c');
       sw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === VIEW)));
       place(); requestAnimationFrame(sync);
     };
