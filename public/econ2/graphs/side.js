@@ -24,6 +24,9 @@
     }));
     if (from) {
       const s = from.closest('.side');
+      // 넘기듯 바뀌게: 시나리오(다음)는 오른쪽에서, 요약(이전)은 왼쪽에서 들어온다
+      s.classList.remove('svin-r', 'svin-l'); void s.offsetWidth; s.classList.add(v === 's' ? 'svin-r' : 'svin-l');
+      clearTimeout(s._svt); s._svt = setTimeout(() => s.classList.remove('svin-r', 'svin-l'), 320);
       // 칸이 따로 스크롤되면 맨 위로, 페이지가 스크롤되면 칸 맨 위가 보이게
       if (s.scrollHeight > s.clientHeight + 4 || getComputedStyle(s).overflowY === 'auto') s.scrollTop = 0;
       const top = s.getBoundingClientRect().top, th = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toph')) || 53;

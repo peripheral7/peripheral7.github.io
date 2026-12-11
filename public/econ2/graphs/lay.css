@@ -330,7 +330,7 @@ html .ch .fig .dockh{display:none!important}
 .stgl .car{font-size:11px;transition:transform .15s}
 html.stepon .stgl .car{transform:rotate(180deg)}
 @media (hover:hover){.stgl:hover{color:var(--blue)}}
-html .ch .fig:has(.player.idle) .stgl{display:none}
+html .ch .fig:not(:has(.player:not(.idle))) .stgl{display:none}
 /* 갈래 묶음: 목록에는 한 줄(egb), 갈래는 그래프 칸 오른쪽 위(.vsw) */
 .opts li.egrp.egfold{display:none}
 .vsw{display:flex;justify-content:flex-end;gap:6px;margin:0 0 8px}
@@ -350,3 +350,18 @@ html .opts li > button .dir,html .opts .egs li button .dir{display:none}
 .instb[aria-pressed="true"] .sw::after{transform:translateX(12px)}
 .instb:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (max-width:900px){.instb{margin-left:6px;font-size:12px;gap:5px}}
+/* 핵심 질문 단추: 요약 상자 맨 아래 가운데 */
+.eq .kxw{justify-content:center}
+/* 요약 ↔ 시나리오: 넘기듯 들어온다 */
+@keyframes svinr{from{transform:translateX(32px);opacity:0}to{transform:none;opacity:1}}
+@keyframes svinl{from{transform:translateX(-32px);opacity:0}to{transform:none;opacity:1}}
+.side.svin-r .eq,.side.svin-r .opts,.side.svin-r .kxw{animation:svinr .26s ease-out}
+.side.svin-l .eq,.side.svin-l .opts,.side.svin-l .kxw{animation:svinl .26s ease-out}
+@media (prefers-reduced-motion:reduce){.side.svin-r .eq,.side.svin-r .opts,.side.svin-l .eq,.side.svin-l .opts{animation:none}}
+.side{overflow-x:hidden}
+/* 넓은 화면: 왼쪽 · 오른쪽 칸을 연하고 얇은 선으로 두른다 */
+@media (min-width:901px){
+  html .ch > .side,html .ch .panel > .side,html .ch > .fig,html .ch .panel > .fig{border:1px solid #e6e9ee;border-radius:10px;padding:14px 16px}
+  html .ch .side .svw{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;border-radius:0 0 10px 10px}
+}
+@media (min-width:901px){html .ch > .fig,html .ch .panel > .fig{padding-top:max(14px,calc(var(--figtop,0px) - 1px))}}

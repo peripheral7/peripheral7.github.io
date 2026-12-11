@@ -143,16 +143,15 @@
   const fmt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   const cells = (s) => s.split(' | ').map((x) => x.trim());
 
-  // 질문 · 답 장(keys-qa.js). 질문마다 답을 눌러 차례로 펼친다
+  // 질문 · 답 장(keys-qa.js). 질문마다 답을 바로 아래에 모두 보인다
   const QA = window.KX_QA && window.KX_QA[KO ? 'ko' : 'en'];
   const qtbl = (v) => { const h = cells(v[0]); return '<table class="kxt c' + h.length + '"><thead><tr><th></th>' + h.map((x) => '<th>' + fmt(x) + '</th>').join('') + '</tr></thead><tbody>' + v.slice(1).map((r) => { const c = cells(r); return '<tr><th>' + fmt(c[0]) + '</th>' + c.slice(1).map((x) => '<td>' + fmt(x) + '</td>').join('') + '</tr>'; }).join('') + '</tbody></table>'; };
   function qsheet(n, open) {
     const d = QA[n];
     return '<header class="kxh"><small>Ch' + n + ' · ' + UI.btn + '</small><h2 id="kxtt">' + fmt(d.t) + '</h2></header>' +
-      '<ol class="kxq">' + d.q.map((x, i) => '<li' + (open ? ' class="op"' : '') + '><p class="qq">' + (x.w ? '<span class="qw">' + UI.essay + '</span>' : '') + fmt(x.q) + '</p>' +
-        '<button type="button" class="qb" aria-expanded="' + !!open + '">' + (open ? UI.hide : UI.reveal) + '</button>' +
-        '<div class="qa"' + (open ? '' : ' hidden') + '>' + (x.a ? '<ul>' + x.a.map((y) => '<li>' + fmt(y) + '</li>').join('') + '</ul>' : '') + (x.t ? qtbl(x.t) : '') + '</div></li>').join('') + '</ol>' +
-      '<p class="kxall"><button type="button" class="qall">' + UI.all + '</button></p>';
+      '<ol class="kxq">' + d.q.map((x, i) => '<li class="op"><p class="qq">' + (x.w ? '<span class="qw">' + UI.essay + '</span>' : '') + fmt(x.q) + '</p>' +
+        '<div class="qa">' + (x.a ? '<ul>' + x.a.map((y) => '<li>' + fmt(y) + '</li>').join('') + '</ul>' : '') + (x.t ? qtbl(x.t) : '') + '</div></li>').join('') + '</ol>' +
+      '';
   }
 
   function sheet(n, open) {
