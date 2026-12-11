@@ -25,6 +25,7 @@
 .rwopts button.no{opacity:1;border-color:#c8352e;background:#fdeceb;color:#9c2620}
 .rwopts .rwskip{border-color:transparent;color:var(--soft);font-weight:600;text-decoration:underline}
 .rwopts .rwskip:disabled{display:none}
+.rwcard > p.rwv{margin:10px 0 0}
 .rwans{margin-top:12px}
 p.rwv{margin:0 0 8px;font-weight:700}
 p.rwv .ok{color:#1d8a4a} p.rwv .no{color:#c8352e}

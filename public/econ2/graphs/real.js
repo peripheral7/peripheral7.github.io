@@ -545,11 +545,11 @@
   const G = KO ? KO.gloss || [] : GLOSS;
   const UI = KO ? {
     swLab: '보기', swC: '개념 설명', swR: '현실 문제', tag: '현실 연결', cc: { US: '미국', KR: '한국' }, ccLabel: '나라', sourceKr: '출처: 한국은행 ECOS — ',
-    skip: '바로 보기', right: '✓ 정답.', wrong: '✗ 오답.', theory: '이론과 현실',
+    skip: '바로 보기', right: '✓ 정답.', wrong: '✗ 오답.', retry: '다시 골라 보세요.', theory: '이론과 현실',
     source: '출처: FRED — ', got: ' · 받은 날 ', band: ' · 노란 칸: 사건 기간', hl: ' · 초록 선: 정답', ans: '정답', prevQ: '이전', nextQ: '다음', qWord: ' 문제', nodata: '데이터를 불러오지 못했습니다.', dockHide: '단계 해설 내리기', dockShow: '단계 해설 올리기', qz: '퀴즈', mon: (y, m, full) => (full ? y + '년 ' : '') + (m + 1) + '월', mode: '모드', basic: '기본', rw: '현실 연결'
   } : {
     swLab: 'View', swC: 'Concept', swR: 'Real case', tag: 'Real world', cc: { US: 'U.S.', KR: 'Korea' }, ccLabel: 'Country', sourceKr: 'Source: Bank of Korea ECOS — ',
-    skip: 'Just show me', right: '✓ Right.', wrong: '✗ Not quite.', theory: 'Theory vs reality',
+    skip: 'Just show me', right: '✓ Right.', wrong: '✗ Not quite.', retry: 'Pick again.', theory: 'Theory vs reality',
     source: 'Source: FRED — ', got: ' · retrieved ', band: ' · shaded: event period', hl: ' · green line: answer', ans: 'Answer', prevQ: 'Prev', nextQ: 'Next', qWord: ' question', nodata: 'Data could not be loaded.', dockHide: 'Hide the steps', dockShow: 'Show the steps', qz: 'Quiz', mon: (y, m, full) => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m] + (full ? ' ' + y : ''), mode: 'Mode', basic: 'Basic', rw: 'Real world'
   };
 
@@ -692,12 +692,14 @@
       '<ul class="rwsrc">' + c.src.map((x) => '<li><span class="lb">' + x.k + '</span><div><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><small>' + esc(x.by) + ' · ' + esc(x.d) + '</small><p>' + gloss(esc(x.s), used) + '</p></div></li>').join('') + '</ul>' +
       '</div>';
     card.querySelectorAll('.rwopts button').forEach((b) => b.addEventListener('click', () => {
-      const i = +b.getAttribute('data-i');
-      card.querySelectorAll('.rwopts button').forEach((x) => { const k = +x.getAttribute('data-i'); x.disabled = true; x.classList.toggle('ok', k === c.ans); x.classList.toggle('no', k === i && i !== c.ans); });
-      $('.rwv', card).innerHTML = (i < 0 ? '' : i === c.ans ? '<b class="ok">' + UI.right + '</b> ' : '<b class="no">' + UI.wrong + '</b> ') + vh;
-      $('.rwans', card).hidden = false;
-      card.dispatchEvent(new CustomEvent('rwanswer'));
-      toTop(card);
+      // 보기를 잠그지 않는다: 언제든 다른 보기를 다시 고를 수 있다. 틀리면 정답 · 해설은 감추고 다시 고르게, 맞히거나 '바로 보기'면 해설을 연다
+      const i = +b.getAttribute('data-i'), ok = i === c.ans, show = i < 0 || ok;
+      card.querySelectorAll('.rwopts button').forEach((x) => { const k = +x.getAttribute('data-i'); x.classList.toggle('ok', k === c.ans && show); x.classList.toggle('no', k === i && !ok && i >= 0); });
+      const was = !$('.rwans', card).hidden;
+      $('.rwv', card).innerHTML = (i < 0 ? '' : ok ? '<b class="ok">' + UI.right + '</b> ' : '<b class="no">' + UI.wrong + '</b> ') + (show ? vh : UI.retry);
+      $('.rwans', card).hidden = !show;
+      if (!show) { $('.rwans', card).before($('.rwv', card)); } else if ($('.rwv', card).parentNode !== $('.rwans', card)) $('.rwans', card).prepend($('.rwv', card));
+      if (show && !was) { card.dispatchEvent(new CustomEvent('rwanswer')); toTop(card); }
     }));
     card.querySelectorAll('.rwcc button').forEach((b) => b.addEventListener('click', () => card.dispatchEvent(new CustomEvent('rwcountry', { detail: list[+b.getAttribute('data-c')] }))));
   }
