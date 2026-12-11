@@ -384,3 +384,8 @@ html .top .setl a{color:var(--blue);font-weight:700;text-decoration:none}
 /* 세로 구분선은 모두 연하게: 모드 단추(Basic | Real world | Quiz) · 그래프/단계 · 개념/현실 사이, 단계 막대의 묶음 경계 */
 html .rwtog button + button,html .gsw button + button,html .rwsw button + button{border-left-color:var(--line)}
 html .rows .gl.sep{border-left-color:var(--line)}
+/* 전환 줄을 칸 바닥에 붙인다(칸 끝 여백 ::after 를 없앰). 오른쪽 칸도 왼쪽 칸과 같은 높이 */
+html .ch .side:has(.svw)::after{display:none}
+@media (min-width:901px){html .ch > .fig,html .ch .panel > .fig{min-height:calc(100vh - var(--toph,53px) - 28px - var(--dockv,64px))}}
+/* 본문을 마우스로 끌어 넘기는 동안 글자가 선택되지 않게 */
+.side.svdrag{user-select:none;cursor:grabbing}

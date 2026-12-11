@@ -48,6 +48,23 @@
     s.appendChild(bar);
     bars.push(bar);
 
+    // 마우스로 본문을 눌러 좌우로 끌어 넘기기(가로 60px 넘게, 세로보다 크게). 단추 · 입력칸 위에서 시작하면 무시
+    let mx = null, my = 0;
+    s.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button,a,input,select,textarea,summary')) return;
+      mx = e.clientX; my = e.clientY;
+    });
+    s.addEventListener('pointermove', (e) => { if (mx !== null && Math.abs(e.clientX - mx) > 12 && Math.abs(e.clientX - mx) > Math.abs(e.clientY - my)) s.classList.add('svdrag'); });
+    const up = (e) => {
+      if (mx === null) return;
+      const dx = e.clientX - mx, dy = e.clientY - my; mx = null; s.classList.remove('svdrag');
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const sel = window.getSelection && window.getSelection(); if (sel && sel.removeAllRanges) sel.removeAllRanges();
+      const nv = dx < 0 ? 's' : 'k';
+      if (nv !== v) set(nv, bar);
+    };
+    s.addEventListener('pointerup', up); s.addEventListener('pointerleave', (e) => { if (mx !== null) up(e); });
+
     // 좌우로 밀어 바꾸기(가로 이동이 세로보다 크고 50px 넘을 때만)
     let x0 = null, y0 = 0;
     s.addEventListener('touchstart', (e) => { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
