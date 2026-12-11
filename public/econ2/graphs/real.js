@@ -817,11 +817,14 @@
       root.classList.toggle('rw', m === 'rw'); root.classList.toggle('qz', m === 'qz');
       tg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === m)));
     };
-    tg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = b.getAttribute('data-m'); if (b.getAttribute('aria-pressed') === 'true') return; put(m); set(m); document.dispatchEvent(new Event('econ2mode')); const mn = $('main'); if (mn) { mn.classList.remove('modefx'); void mn.offsetWidth; mn.classList.add('modefx'); } });   // 모드를 바꾸면 화면이 흰 바탕에서 빠르게 다시 나타난다
+    // 퀴즈는 시험별 따로 된 페이지(/econ2/quiz/examN.html)로 간다. 지금 보는 챕터의 시험을 연다
+    const exNow = () => { const h = (location.hash.match(/^#(ch\d+)/) || [])[1], t = (h && $('.tabs button[data-ch="' + h + '"]')) || $('.tabs button[aria-selected="true"]'); return (t && t.getAttribute('data-ex')) || '1'; };
+    const toQuiz = () => { location.href = '/econ2/quiz/exam' + exNow() + '.html'; };
+    tg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const m = b.getAttribute('data-m'); if (m === 'qz') return toQuiz(); if (b.getAttribute('aria-pressed') === 'true') return; put(m); set(m); document.dispatchEvent(new Event('econ2mode')); const mn = $('main'); if (mn) { mn.classList.remove('modefx'); void mn.offsetWidth; mn.classList.add('modefx'); } });   // 모드를 바꾸면 화면이 흰 바탕에서 빠르게 다시 나타난다
     // ?mode=quiz 로 들어오면 퀴즈 모드로 열고, 주소에서는 그 표시를 지운다(새로 고쳐도 사용자가 고른 모드가 남게)
-    if (/[?&]mode=quiz/.test(location.search)) { put('qz'); try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]mode=quiz/, '').replace(/^&/, '?') + location.hash); } catch (e) { } }
+    if (/[?&]mode=quiz/.test(location.search)) { put('basic'); setTimeout(toQuiz, 0); return; try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]mode=quiz/, '').replace(/^&/, '?') + location.hash); } catch (e) { } }
     const m0 = get();
-    set(m0 === 'rw' || m0 === 'qz' ? m0 : 'basic');
+    set(m0 === 'rw' ? m0 : 'basic');
   }
   init();
 })();

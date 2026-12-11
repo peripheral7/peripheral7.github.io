@@ -21,7 +21,7 @@
       aria: T('필립스곡선 그래프', 'Phillips curve graph'), dom: [0, 10, 0, 10], xName: 'u', yName: 'π',
       xTitle: T('실업률 u', 'Unemployment rate u'), yTitle: T('인플레이션율 π', 'Inflation rate π'), star: true, lr: 'LRPC',
       curves: [
-        { id: 'LRPC', kind: 'vert', x: 5, y0: 0.8, y1: 9.6, lab: 'LRPC' },
+        { id: 'LRPC', kind: 'vert', x: 5, y1: 9.6, lab: 'LRPC' },
         { id: 'SRPC', kind: 'line', x: 5, y: Y0, m: -SL, span: 3.8, lab: 'SRPC' },
         { id: 'DM', kind: 'line', x: 5, y: Y0, m: SL, span: 9, lab: '', invisible: true }
       ],
@@ -32,7 +32,7 @@
       aria: T('총수요 총공급 그래프', 'Aggregate demand and supply graph'), dom: [0, 10, 0, 10], xName: 'Y', yName: 'P',
       xTitle: T('실질 GDP Y', 'Real GDP Y'), yTitle: T('물가 P', 'Price level P'), star: true, lr: 'LRAS',
       curves: [
-        { id: 'LRAS', kind: 'vert', x: 5, y0: 0.8, y1: 9.6, lab: 'LRAS' },
+        { id: 'LRAS', kind: 'vert', x: 5, y1: 9.6, lab: 'LRAS' },
         { id: 'SRAS', kind: 'line', x: 5, y: 5, m: SL, span: 3.8, lab: 'SRAS' },
         { id: 'AD', kind: 'line', x: 5, y: 5, m: -SL, span: 3.8, lab: 'AD' },
         { id: 'ADM', kind: 'line', x: 5, y: 5, m: -SL, span: 9, lab: '', invisible: true, calc: (o) => o.AD || 0 }

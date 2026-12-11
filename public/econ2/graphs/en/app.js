@@ -363,11 +363,18 @@
     const c = m[1].split(/\s*·\s*/);
     return c.join(' and ') + (c.length > 1 ? ' shift ' : ' shifts ') + (m[2] ? 'further ' : '') + (m[3] === '←' ? 'left' : 'right');
   }
+  // 여러 국면이면 국면마다 <span class="ph" data-g> 로 묶고 새 줄에서 시작한다(누르면 그 국면만 다시 보여 줌)
+  function phases(toks, multi, one, sep, tail) {
+    if (!multi) return toks.map(one).join('') + (tail || '');
+    let out = '';
+    toks.forEach((t, k) => { if (!k || t.g !== toks[k - 1].g) out += (k ? (sep || '') + '</span><br>' : '') + '<span class="ph" data-g="' + esc(t.g) + '" role="button" tabindex="0">'; out += one(t, k); });
+    return out + (tail || '') + '</span>';
+  }
   function rsHTML(cond, parts) {
     const multi = new Set(parts.map((p) => p.g)).size > 1, when = { 'Short run': 'in the short run ', 'Long run': 'in the long run ' };
     const lead = (p, pi) => (pi && parts[pi - 1].g === p.g ? '' : p.sw || (multi ? (p.adj && p.g === 'Long run' ? 'in the long run, as wages and P<sup>e</sup> adjust, ' : when[p.g] || (pi ? 'then ' : '')) : ''));
     const toks = [];
-    parts.forEach((p, pi) => (p.mv ? [{ mv: p.mv }] : rsTok(p.rs)).forEach((t, ti) => toks.push(Object.assign({ pre: ti ? '' : lead(p, pi), on: p.on, b: p.b, first: !ti && (!pi || parts[pi - 1].g !== p.g) }, t))));
+    parts.forEach((p, pi) => (p.mv ? [{ mv: p.mv }] : rsTok(p.rs)).forEach((t, ti) => toks.push(Object.assign({ g: p.g, pre: ti ? '' : lead(p, pi), on: p.on, b: p.b, first: !ti && (!pi || parts[pi - 1].g !== p.g) }, t))));
     const nm = (n) => (/^[A-Z][a-z]/.test(n) ? n[0].toLowerCase() + n.slice(1) : n);
     const verb = (t) => { const pl = /[^s]s$/.test(t.n); return t.back ? (t.n === 'Y' ? 'returns to Y*' : 'returns to its previous level') : t.d > 0 ? (pl ? 'rise' : 'rises') : t.d < 0 ? (pl ? 'fall' : 'falls') : 'stays the same'; };
     const slot = (t) => {
@@ -377,7 +384,7 @@
       if (t.d == null) return '<b class="slot same" data-b="' + t.b + '">' + esc(nm(t.n)) + '</b>';
       return '<b class="slot ' + (t.d > 0 ? 'up' : t.d < 0 ? 'dn' : 'same') + '" data-b="' + t.b + '">' + (t.d > 0 ? '▲ ' : t.d < 0 ? '▼ ' : '') + verb(t) + (t.x ? ' by ' + esc(t.x) : '') + '</b>';
     };
-    return (cond ? '<span class="rcond">' + esc(cond) + '</span> ' : '') + toks.map((t, k) => (k ? (toks[k - 1].mv ? ', so ' : t.first && multi ? '; ' : ' and ') : '') + t.pre + (t.mv || (t.d == null && t.on) ? '' : arrows(nm(t.n)) + ' ') + slot(t)).join('') + '.';
+    return (cond ? '<span class="rcond">' + esc(cond) + '</span> ' : '') + phases(toks, multi, (t, k) => (k && !(multi && t.g !== toks[k - 1].g) ? (toks[k - 1].mv ? ', so ' : ' and ') : '') + t.pre + (t.mv || (t.d == null && t.on) ? '' : arrows(nm(t.n)) + ' ') + slot(t), ';', '.');
   }
   const YBACK = 'Y back';
   const sitHTML = (x) => (x ? '<span class="lb">Situation</span><span class="st">' + String(x).split(' — ').map(arrows).join('<br>') + '</span>' : '');
@@ -426,8 +433,18 @@
       clearTimeout(rsT);
       if (anim && beats[i] && (beats[i].rs || mvText(beats[i].mv))) { const hs = $$('[data-b="' + i + '"]', el); hs.forEach((h) => h.classList.add('pulse')); rsT = setTimeout(() => hs.forEach((h) => h.classList.remove('pulse')), 1000); }
     }
+    let stopAt = -1;
+    function playPhase(g) {
+      const ks = beats.map((b, k) => (b.g === g ? k : -1)).filter((k) => k >= 0); if (!ks.length) return;
+      const a0 = ks[0], a1 = ks[ks.length - 1];
+      playing = true; stopAt = a1;
+      if (a0 > 0) go(a0 - 1, false); else { beats[0].run(false); }
+      clearTimeout(timer); timer = setTimeout(() => go(a0, true), 350);
+    }
+    host.__phase = playPhase;
     function go(k, anim) {
       i = Math.max(0, Math.min(beats.length - 1, k)); fin = false;
+      if (stopAt >= 0 && i >= stopAt) { playing = false; stopAt = -1; }
       setSit(beats[0].sit); sentence(anim !== false);
       beats[i].run(anim !== false);
       draw(); schedule();
@@ -780,7 +797,7 @@
   }
 
   const adasCurves = () => [
-    { id: 'LRAS', kind: 'vert', x: 5, y0: 0.8, y1: 9.6, lab: 'LRAS' },
+    { id: 'LRAS', kind: 'vert', x: 5, y1: 9.6, lab: 'LRAS' },
     { id: 'SRAS', kind: 'line', x: 5, y: 5, m: 0.85, span: 3.8, lab: 'SRAS' },
     { id: 'AD', kind: 'line', x: 5, y: 5, m: -0.85, span: 3.8, lab: 'AD' }
   ];

@@ -8,6 +8,22 @@
   const KO = document.documentElement.lang === 'ko';
   const LAB = KO ? ['요약', '시나리오'] : ['Summary', 'Scenarios'];
   const KEY = 'econ2.sv';
+  // 요약 · 시나리오 전환 줄은 없앴다. 시나리오 목록은 늘 보이고, 요약(파란 상자)은 위 '요약' 줄을 눌러 펼치고 접는다(처음엔 접힘, econ2.sum)
+  {
+    const SK = 'econ2.sum', root = document.documentElement;
+    let open = false;
+    try { open = localStorage.getItem(SK) === '1'; } catch (e) { /* 저장 불가 */ }
+    const tgs = [];
+    const paint = () => { root.classList.toggle('sumon', open); tgs.forEach((b) => b.setAttribute('aria-expanded', open)); };
+    Array.prototype.forEach.call(document.querySelectorAll('.side .eq'), (eq) => {   // 요약 상자마다(한 칸에 여러 묶음이면 묶음마다)
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sumtg';
+      b.innerHTML = '<span>' + LAB[0] + '</span><span class="car" aria-hidden="true">▾</span>';
+      b.addEventListener('click', () => { open = !open; try { localStorage.setItem(SK, open ? '1' : '0'); } catch (e) { } paint(); window.dispatchEvent(new Event('resize')); });
+      eq.parentNode.insertBefore(b, eq); tgs.push(b);
+    });
+    paint();
+    return;
+  }
   let v = 'k';
   try { if (localStorage.getItem(KEY) === 's') v = 's'; } catch (e) { /* 저장 불가 */ }
 
@@ -140,7 +156,10 @@
     if (!fig || fig.contains(pl)) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'stgl';
     b.innerHTML = '<span class="t"></span><span class="car" aria-hidden="true">▾</span>';
-    b.addEventListener('click', () => { on = !on; try { localStorage.setItem(SK, on ? '1' : '0'); } catch (e) { } paint(); if (on) pl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    b.addEventListener('click', () => { on = !on; try { localStorage.setItem(SK, on ? '1' : '0'); } catch (e) { } paint();
+      // 위쪽은 그대로 두고, 펼칠 때만 아래로 살짝 내려 준다(넓은 화면은 그래프 칸 안에서, 좁은 화면은 페이지에서)
+      if (on) setTimeout(() => { if (window.matchMedia('(min-width:901px)').matches) fig.scrollBy({ top: 160, behavior: 'smooth' }); else window.scrollBy({ top: 160, behavior: 'smooth' }); }, 30);
+    });
     fig.appendChild(b); fig.appendChild(pl); btns.push(b);
   });
   paint();
@@ -155,8 +174,14 @@
   const lab = (b) => { const t = b.querySelector('.egt'); if (t) return t.innerHTML; const c = b.cloneNode(true); c.querySelectorAll('.egx,.q').forEach((x) => x.remove()); return c.innerHTML; };
   function paint(fig) {
     const v = hosts.get(fig); if (!v) return;
+    if (!fig.isConnected && v.groups[0]) { const nf = figOf(v.groups[0].row); if (nf) fig = nf; }   // 챕터가 그래프 칸을 새로 만든 경우
     const g = v.groups.find((x) => x.subs.some((s) => s.getAttribute('aria-pressed') === 'true'));
     v.box.hidden = !g; if (!g) { v.box.innerHTML = ''; return; }
+    // 갈래 고르기는 그래프 위가 아니라 '상황' 제목 바로 옆(글자형 단추)
+    const sl = Array.prototype.slice.call(fig.querySelectorAll('.sitline')).find((x) => x.offsetParent !== null) || fig.querySelector('.sitline');
+    if (sl && v.box.parentNode !== sl) sl.appendChild(v.box);
+    // 상황 줄은 단계가 바뀔 때마다 새로 쓰이므로, 지워지면 다시 붙인다
+    if (sl && v.obs !== sl) { v.obs = sl; new MutationObserver(() => { if (!v.box.hidden && v.box.parentNode !== sl) sl.appendChild(v.box); }).observe(sl, { childList: true }); }
     v.box.innerHTML = '';
     g.subs.forEach((s) => {
       const b = document.createElement('button'); b.type = 'button'; b.innerHTML = lab(s); b.setAttribute('aria-pressed', s.getAttribute('aria-pressed') === 'true');
@@ -178,7 +203,12 @@
     const sync = () => { b.setAttribute('aria-pressed', subs.some((s) => s.getAttribute('aria-pressed') === 'true')); if (subs.some((s) => s.closest('li').classList.contains('hasrw'))) li.classList.add('hasrw'); paint(fig); };
     subs.forEach((s) => new MutationObserver(sync).observe(s, { attributes: true, attributeFilter: ['aria-pressed'] }));
     sync(); setTimeout(sync, 0); window.addEventListener('load', sync);
+    b._hd = hd;
   });
+  // 같은 목록에서 이름이 겹치면(예: AD ▲ · AD ▼) 그 줄만 화살표를 남겨 구별한다
+  const seen = {};
+  document.querySelectorAll('.egb').forEach((b) => { const k = (b.closest('ul,ol') ? b.closest('.opts, .side') : document).id + '|' + b.textContent.trim(); (seen[k] = seen[k] || []).push(b); });
+  Object.keys(seen).forEach((k) => { if (seen[k].length > 1) seen[k].forEach((b) => { if (b._hd) b.innerHTML = b._hd.innerHTML; }); });
 })();
 
 // 상단 설정 '정답 바로 보기': 켜면 모든 챕터 · 시나리오가 단계 전환 없이 마지막 결과로 열린다(econ2.instant)
@@ -209,4 +239,54 @@
   g.addEventListener('click', () => { const o = !dd.classList.contains('open'); dd.classList.toggle('open', o); g.setAttribute('aria-expanded', o); });
   document.addEventListener('click', (e) => { if (!dd.contains(e.target)) shut(); });
   dd.addEventListener('keydown', (e) => { if (e.key === 'Escape') { shut(); g.focus(); } });
+})();
+
+/* 상단 챕터 탭 줄이 잘려 있으면 마우스로 눌러 좌우로 끌어 넘긴다. 끈 뒤에는 그 클릭으로 탭이 바뀌지 않게 */
+(function () {
+  const t = document.querySelector('.top .tabs'); if (!t) return;
+  let x0 = null, s0 = 0, moved = false;
+  t.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || t.scrollWidth <= t.clientWidth) return;
+    x0 = e.clientX; s0 = t.scrollLeft; moved = false;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0;
+    if (!moved && Math.abs(dx) > 5) { moved = true; t.classList.add('tdrag'); }
+    if (moved) { t.scrollLeft = s0 - dx; e.preventDefault(); }
+  });
+  window.addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; t.classList.remove('tdrag'); });
+  t.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+})();
+
+/* 설명 문장의 국면(단기 · 장기 줄)을 누르면 그 국면의 그래프 이동만 다시 보여 준다 */
+(function () {
+  const run = (ph) => {
+    const r = ph.closest('.panel') || ph.closest('.ch'); if (!r) return;
+    const pl = Array.prototype.slice.call(r.querySelectorAll('.player')).find((p) => !p.classList.contains('idle') && p.__phase);
+    if (pl) pl.__phase(ph.getAttribute('data-g'));
+  };
+  document.addEventListener('click', (e) => { const ph = e.target.closest('.ph[data-g]'); if (ph) run(ph); });
+  document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.ph[data-g]')) { e.preventDefault(); run(e.target); } });
+})();
+
+/* 넓은 화면: 마우스 휠이 어디서든 먹히게. 휠 아래에 스크롤할 수 있는 칸이 없으면(여백 · 테두리 · 상단 막대 등)
+   커서가 있는 쪽(왼쪽/오른쪽) 칸을 대신 스크롤한다 */
+(function () {
+  const can = (el, dy) => {
+    const cs = getComputedStyle(el); if (!/(auto|scroll)/.test(cs.overflowY)) return false;
+    return dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
+  };
+  document.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || !e.deltaY || !window.matchMedia('(min-width:901px)').matches) return;
+    for (let el = e.target; el && el !== document.body && el.nodeType === 1; el = el.parentElement) if (can(el, e.deltaY)) return;
+    // 페이지가 몇 px 만 넘치는 경우(넓은 화면)는 페이지 스크롤로 치지 않는다
+    const se = document.scrollingElement; if (se && se.scrollHeight - innerHeight > 40 && (e.deltaY > 0 ? se.scrollTop + innerHeight < se.scrollHeight - 1 : se.scrollTop > 0)) return;
+    const ch = document.querySelector('.ch.on'); if (!ch) return;
+    const panes = Array.prototype.slice.call(ch.querySelectorAll('.side, .fig')).filter((p) => p.offsetParent !== null);
+    if (!panes.length) return;
+    let best = null, bd = Infinity;
+    panes.forEach((p) => { const r = p.getBoundingClientRect(), d = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0; if (d < bd) { bd = d; best = p; } });
+    if (best && can(best, e.deltaY)) { best.scrollTop += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; e.preventDefault(); }
+  }, { passive: false });
 })();
