@@ -214,3 +214,7 @@ article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-c
 .askset .asks-seg button+button{border-left:1px solid var(--ink)}
 .askset .asks-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .asks-sep{margin:6px 0 -4px;padding-top:10px;border-top:1px solid var(--hair);font-size:0.8125rem;font-weight:600}
+/* 2026-12-12: on wide screens the panel sits in the middle of the right margin; height capped at 1200px (27-inch 2560×1440) and centred vertically */
+@media (min-width:861px) and (hover:hover){
+  .askp{right:max(12px, calc((100vw - max(240px, (100vw - 760px) / 2) - 760px - var(--askw)) / 2));max-height:1200px;margin-block:auto}
+}
