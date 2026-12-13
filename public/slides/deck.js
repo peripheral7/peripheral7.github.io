@@ -55,7 +55,7 @@
     lang: '',
     turn: LS.get('turn') !== 'off',                                  // 휴대폰 눕혀 보기: 기본 켜짐
     scroll: { off: 'off', one: 'one' }[LS.get('scroll')] || 'page',   // 스크롤로 넘기기: page = 보이는 만큼(쌓아 보기 3장이면 3장씩, 기본) · one = 한 장씩 · off = 끔
-    flow: LS.get('flow') === 'on'                                    // 끊지 않고 쭉 이어서 넘기기(data-stack 덱만)
+    flow: LS.get('flow') !== 'off'                                   // 끊지 않고 쭉 이어서 넘기기(기본, data-stack 덱만)
   };
 
   /* ───────── 휴대폰: 눕혀 보기 ─────────
@@ -563,9 +563,9 @@
   const modeAt = () => modes().findIndex((m) => (state.scroll === 'off' ? m[0] === 'off' : m[0] === (rows > 1 ? state.scroll : 'page') && m[1] === (state.flow && STACK > 1)));
   function setMode(m) {
     stopFlow();
-    if (m[0] === 'off') state.scroll = 'off'; else { state.scroll = m[0]; state.flow = m[1]; }
+    if (m[0] === 'off') state.scroll = 'off'; else { state.scroll = m[0]; if (STACK > 1) state.flow = m[1]; }
     if (state.scroll === 'page') LS.del('scroll'); else LS.set('scroll', state.scroll);
-    if (state.flow) LS.set('flow', 'on'); else LS.del('flow');
+    if (state.flow) LS.del('flow'); else LS.set('flow', 'off');
     applyScroll(); if (cur >= 0) { place(true); updateUi(); }
   }
   function toggleScroll() { const l = modes(); setMode(l[(modeAt() + 1) % l.length]); }

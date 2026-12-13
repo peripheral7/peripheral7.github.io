@@ -167,7 +167,7 @@ class Deck:
 <main id="stage">
 ''' + '\n\n'.join(out) + '''
 </main>
-<script src="/slides/deck.js?v=20261213h"></script>
+<script src="/slides/deck.js?v=20261213i"></script>
 </body>
 </html>
 '''
