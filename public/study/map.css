@@ -1,0 +1,116 @@
+/* BF·IA 시험범위 구조화 덱(/study/bf/, /study/ia/) — /slides/deck.css 다음에 부른다. 덱은 scripts/study-decks/build.py 가 만든다.
+   글자 크기는 단계가 넷뿐이다. 같은 단계는 어느 장에서든 같은 크기이고, 슬라이드마다 따로 줄이지 않는다(넘치면 내용을 줄이거나 장을 나눈다).
+     --t1 장 제목 44 · --t2 가지(묶음) 28 · --t3 항목·공식 24 · --t4 설명·표·축 21
+   색은 검정(진하기 세 단계) + 강조 하나(--acc: 답이 되는 값·함정). */
+.map{
+  --t1:44px; --t2:28px; --t3:24px; --t4:21px;
+  --soft:color-mix(in srgb, currentColor 68%, transparent);
+  --faint:color-mix(in srgb, currentColor 44%, transparent);
+  --line:color-mix(in srgb, currentColor 34%, transparent);
+  --hair:color-mix(in srgb, currentColor 18%, transparent);
+  --acc:#b3261e;
+}
+html.dark .map{--acc:#ff8f85}
+.map .slide{padding:40px 64px 36px; font-size:var(--t4); line-height:1.38; letter-spacing:-.006em; font-variant-numeric:tabular-nums lining-nums}
+.map .slide :is(p,ul,ol,table,td,th,h3){font-size:inherit; line-height:inherit; margin:0}
+.map .slide a{text-decoration:none}
+.map .slide b{font-weight:650}
+.map .slide sub,.map .slide sup{font-size:.7em; line-height:0}
+.map .slide sub{padding-right:.08em}
+.map .k{font-style:normal; color:var(--acc); font-weight:600}
+.map .s{color:var(--soft)}
+.map .m{font-family:"Cambria Math",Cambria,"STIX Two Text",Georgia,serif; letter-spacing:0; white-space:nowrap}
+.map .dim{color:var(--faint)}
+.map .dim :is(.s,b,.k,.ko,.dim){color:inherit !important}
+
+/* 장 안의 위치: 이 장이 어떻게 나뉘는지와 지금 어디인지 */
+.map .rail{display:flex; align-items:baseline; gap:26px; height:30px; color:var(--faint); font-weight:500; white-space:nowrap}
+.map .rail .ch{color:inherit; margin-right:6px}
+.map .rail .on{color:var(--acc); font-weight:650}
+.map .rail a:hover{color:currentColor; text-decoration:underline}
+.map .rail .all{padding-left:26px; border-left:1.5px solid var(--hair)}      /* 오른쪽 끝에 두면 마우스를 움직일 때 뜨는 도구줄에 가려진다 */
+.map .slide h2{margin:12px 0 0; padding:0 0 16px; border:0; border-bottom:2px solid currentColor; font-size:var(--t1); line-height:1.15; font-weight:700; letter-spacing:-.024em}
+.map .slide h2 .ko{margin-left:.5em; font-size:var(--t2); font-weight:450; letter-spacing:-.01em; color:var(--soft)}
+.map .body{flex:1; min-height:0; display:flex; flex-direction:column; justify-content:space-between; gap:22px; padding-top:22px}
+.map .body>*{min-width:0}
+.map .body>.bk:first-child>.flow{margin-top:16px}
+.map .body>.bk:has(>.tree:only-child){flex:1 0 auto; display:flex}
+.map .bk>.tree:only-child{flex:1 1 0; min-width:0}
+.map .slide .body>.bk:first-child>table:first-child{border-top:0; margin-top:-14px}
+
+/* 단계별 글자 */
+.map .L2,.map .slide h3{font-size:var(--t2); line-height:1.2; font-weight:650; letter-spacing:-.014em}
+.map .L2 .ko,.map .slide h3 .ko{display:block; margin-top:3px; font-size:var(--t4); font-weight:450; letter-spacing:-.005em; color:var(--soft)}
+.map .slide h3 .ko{display:inline; margin-left:.5em}
+.map .L3{font-size:var(--t3); line-height:1.28; font-weight:600; letter-spacing:-.01em}
+.map .fx{font-size:var(--t3); line-height:1.4}
+
+/* 구조도: 뿌리 → 가지 → 항목. 선은 부모 가운데에서 자식 가운데로 */
+.tree{display:flex; align-items:center; flex:1 0 auto}
+.tree>.kids{align-self:stretch}
+.tree .root{flex:none; width:var(--w0,190px); padding-right:14px}
+.tree .kids{position:relative; flex:1; min-width:0; padding-left:26px; display:flex; flex-direction:column}
+.tree .kids::before{content:""; position:absolute; left:0; top:50%; width:26px; border-top:1.5px solid var(--line)}
+.tree .node{position:relative; display:flex; align-items:center; padding-left:26px}
+.tree .node::before{content:""; position:absolute; left:0; top:50%; width:18px; border-top:1.5px solid var(--line)}
+.tree .node::after{content:""; position:absolute; left:0; top:0; bottom:0; border-left:1.5px solid var(--line)}
+.tree .node:first-child::after{top:50%}
+.tree .node:last-child::after{bottom:50%}
+.tree .node:only-child::after{display:none}
+.tree .lab{flex:none; width:var(--w1,250px); padding-right:14px}
+.tree .root+.kids>.node{flex:var(--n,1) 1 auto; padding-top:5px; padding-bottom:5px}
+.tree .leaf{flex:1; display:grid; grid-template-columns:var(--w2,270px) minmax(0,1fr); gap:20px; align-items:center; padding:var(--lp,5px) 0}
+.tree .leaf a:hover{text-decoration:underline; text-underline-offset:.16em}
+.tree a:hover .L2,.tree a:hover.L2{text-decoration:underline; text-underline-offset:.16em}
+
+/* 흐름도: 왼쪽에서 오른쪽으로 */
+.flow{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:56px}
+.flow>div{position:relative; border-top:2px solid currentColor; padding-top:12px}
+.flow>div+div::before{content:""; position:absolute; left:-46px; top:-2px; width:30px; border-top:2px solid var(--line)}
+.flow>div+div::after{content:""; position:absolute; left:-25px; top:-6px; width:8px; height:8px; border-top:2px solid var(--line); border-right:2px solid var(--line); transform:rotate(45deg)}
+.flow .L3+*{margin-top:6px !important}
+
+/* 단 */
+.map .cols{display:grid; gap:56px; align-items:start; grid-template-columns:var(--c,1fr 1fr)}
+.map .cols.mid{align-items:center}
+.map .stack{display:flex; flex-direction:column; gap:22px}
+
+/* 이름–설명 목록 */
+.map .defs{display:grid; grid-template-columns:var(--d,190px) minmax(0,1fr); gap:0 20px}
+.map .defs>*{padding:9px 0; border-top:1px solid var(--hair)}
+.map .defs>:nth-child(-n+2){border-top:0; padding-top:0}
+.map h3+*{margin-top:12px !important}
+
+/* 표: 가로선만 */
+.map .slide table{width:100%; border:0; border-top:1.5px solid currentColor; border-bottom:1.5px solid currentColor}
+.map .slide :is(th,td){border:0; border-bottom:1px solid var(--hair); padding:7px 18px 7px 0; vertical-align:baseline; text-align:left}
+.map .slide :is(th,td):last-child{padding-right:0}
+.map .slide th{font-weight:500; color:var(--soft); border-bottom:1.5px solid var(--line)}
+.map .slide td:first-child{font-size:var(--t3); font-weight:600; letter-spacing:-.01em; line-height:1.28}
+.map .slide table:not(.num) td:not(:first-child){color:var(--soft)}
+.map .slide table.num :is(th,td):not(:first-child){text-align:right}
+.map .slide tr:last-child td{border-bottom:0}
+.map .slide tr.sum td{border-top:1.5px solid var(--line); font-weight:650}
+.map .slide tr.grp td{padding-top:15px; border-bottom:1.5px solid var(--line); font-size:var(--t2); font-weight:650}
+
+/* 맨 아래 한 줄: 헷갈리는 곳 */
+.map .trap{display:grid; grid-template-columns:auto minmax(0,1fr); gap:20px; padding-top:13px; border-top:1px solid var(--hair)}
+.map .trap>b{color:var(--acc)}
+
+/* 그래프 */
+.map svg{display:block; width:100%; height:auto; overflow:visible; font-family:inherit; font-size:21px}
+.map svg text{fill:currentColor}
+.map svg .t3{font-size:24px; font-weight:600}
+.map svg .ts{fill:var(--soft)}
+.map svg .inv{fill:#fff} html.dark .map svg .inv{fill:#000}
+.map svg .ta{fill:var(--acc); font-weight:600}
+.map svg .ax{stroke:var(--line); stroke-width:1.5; fill:none}
+.map svg .ln{stroke:currentColor; stroke-width:3; fill:none; stroke-linejoin:round}
+.map svg .la{stroke:var(--acc); stroke-width:3.5; fill:none; stroke-linejoin:round}
+.map svg .ld{stroke:var(--line); stroke-width:2.5; fill:none; stroke-dasharray:7 6}
+.map svg .lh{stroke:var(--line); stroke-width:1.5; fill:none; stroke-dasharray:3 5}
+.map svg .fa{fill:var(--acc)} .map svg .fi{fill:currentColor}
+.map svg .b1{fill:color-mix(in srgb, currentColor 78%, transparent)} .map svg .b2{fill:color-mix(in srgb, currentColor 20%, transparent)} .map svg .b0{fill:color-mix(in srgb, currentColor 7%, transparent)}
+.map svg .bx{fill:none; stroke:var(--line); stroke-width:1.5}
+@media print{.map .slide{padding:40px 64px 36px}}
+.flow.par>div+div::before,.flow.par>div+div::after{display:none}

@@ -8,275 +8,66 @@
 <script src="/study/gate.js"></script>
 <title>학습자료</title>
 <!--
-  Business Finance · Investment Analysis 학습자료 목차. 메인 화면 기능모음(lib/features.ts)의 "학습자료" 가 여기로 온다.
-  과목별로 장을 챕터 순서(오름차순)로 한 줄씩. 버튼 순서: 예습자료 → 슬라이드 → PDF → 복습 문제 → 퀴즈(맨 오른쪽). 강조 버튼은 퀴즈, 퀴즈가 없으면 예습자료. 장마다 폴더 하나(bf12, ia9 …):
-    index.html = 빈칸 채운 슬라이드 덱 · *_filled.pdf · preview/ = 예습 덱 · review/ = 복습 문제 덱 · quiz.html = 복습 퀴즈(quiz_template_integrated 기반)
-    · quiz.pdf(문제지)·quiz_solution.pdf(정답 포함) = 퀴즈 인쇄본. 퀴즈를 고치면 다시 뽑는다:
-      node scripts/quiz-to-pdf.mjs --blank public/study/<장>/quiz.html public/study/<장>/quiz.pdf  (정답본은 --blank 없이 quiz_solution.pdf)
-  PDF 버튼은 내려받지 않고 이 페이지의 보기 창(#pv)에서 연다 — data-pdfs="경로|이름;경로|이름". 보기 창에서 바로 인쇄할 수 있다.
-  덱은 /slides/deck.css·deck.js 엔진을 쓴다. 새 장을 더하면 폴더를 만들고 해당 과목 <ol> 의 챕터 순서 자리에 <li class="ch"> 한 줄을 더한다.
-  안내 문구는 화면에 늘어놓지 않고 ⓘ 버튼(.tip) 안에 둔다 — 마우스는 호버, 터치는 탭으로 연다.
+  BF·IA 학습자료 목차. 과목마다 시험범위 구조화 덱 하나(/study/bf/, /study/ia/)와 두 과목 통합 문제·해설(/study/final/).
+  덱 내용은 scripts/study-decks/ 에서 고치고 python scripts/study-decks/build.py 로 다시 만든다. 장 링크의 #번호(data-ch)도 그때 맞춰진다.
 -->
 <style>
   @font-face{ font-family:"Pretendard"; src:url("/fonts/PretendardVariable.woff2") format("woff2"); font-weight:45 920; font-display:swap; }
-  :root{
-    color-scheme:light;
-    --bg:#f6f7f9; --surface:#ffffff; --ink:#0f1115; --ink-2:#3d424b; --muted:#7a808a; --line:#e7e9ee; --line-2:#d9dce3;
-    --accent:#1f4fd8; --next:#0d7a55; --next-soft:#e8f5ef;
-    --glass:rgba(255,255,255,.66); --glass-line:rgba(255,255,255,.75);
-    --r:14px; --shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 1px rgba(16,24,40,.03);
-  }
+  :root{ --ink:#000; --soft:#555; --hair:#dcdcdc; --acc:#b3261e; }
   *{ box-sizing:border-box; }
-  html{ -webkit-text-size-adjust:100%; }
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font:15px/1.55 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-    font-feature-settings:"tnum" 1; -webkit-font-smoothing:antialiased;
-    background-image:radial-gradient(60rem 28rem at 85% -8rem, #e9eefc 0%, transparent 60%), radial-gradient(40rem 22rem at -10% 10rem, #eef6f2 0%, transparent 60%);
-    background-repeat:no-repeat; min-height:100vh;
-  }
-  a{ color:inherit; }
-
-  /* glass bar */
-  .bar{ position:sticky; top:0; z-index:20; padding:12px 16px; padding-top:max(12px, env(safe-area-inset-top));
-        background:var(--glass); -webkit-backdrop-filter:saturate(180%) blur(18px); backdrop-filter:saturate(180%) blur(18px);
-        border-bottom:1px solid rgba(15,17,21,.06); }
-  .bar-in{ max-width:56rem; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .brand{ display:flex; align-items:center; gap:8px; min-width:0; }
-  .brand h1{ font-size:16px; font-weight:700; letter-spacing:-.01em; margin:0; white-space:nowrap; }
-
-  main{ max-width:56rem; margin:0 auto; padding:28px 16px 72px; }
-  section{ scroll-margin-top:72px; }
-  section + section{ margin-top:40px; }
-  .sec-head{ display:flex; align-items:baseline; gap:10px; margin:0 0 12px 2px; }
-  .sec-head h2{ font-size:20px; font-weight:750; letter-spacing:-.02em; margin:0; }
-
-  /* chapter list */
-  ol.chs{ list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); }
-  .ch{ display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:4px 14px; padding:14px 16px; }
-  .ch + .ch{ border-top:1px solid var(--line); }
-  .num{ font-size:22px; font-weight:700; letter-spacing:-.03em; color:var(--ink-2); text-align:center; line-height:1; }
-  .num small{ display:block; font-size:10px; font-weight:600; letter-spacing:.06em; color:var(--muted); margin-bottom:3px; }
-  .title{ display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; min-width:0; }
-  .title b{ font-size:15.5px; font-weight:650; letter-spacing:-.01em; }
-  .tag{ font-size:11.5px; font-weight:650; padding:2px 8px; border-radius:999px; background:#f1f2f5; color:var(--ink-2); }
-  .tag.next{ background:var(--next-soft); color:var(--next); }
-  .tag.m{ display:none; }   /* 휴대폰 전용: 챕터 숫자 아래에 놓는 복습/예습 표시 */
-  /* 버튼은 고정 칸: 1 예습자료 · 2 슬라이드(빈칸 채운 강의 슬라이드) · 3 PDF · 4 복습 문제 · 5 퀴즈 — 없는 버튼 자리는 비워 둔다(모든 줄에서 같은 세로줄) */
-  .act{ display:grid; grid-template-columns:76px 72px 52px 86px 56px; gap:6px; justify-content:end; }
-  .act .btn{ justify-content:center; padding:0 8px; }
-  .act .s1{ grid-column:1; } .act .s2{ grid-column:2; } .act .s3{ grid-column:3; } .act .s4{ grid-column:4; } .act .s5{ grid-column:5; }
-  @media (max-width:899px){ .ch{ grid-template-columns:44px minmax(0,1fr); } .act{ grid-column:2; justify-content:start; margin-top:6px; } }
-  .btn{ display:inline-flex; align-items:center; height:32px; padding:0 12px; font-size:13px; font-weight:600; text-decoration:none; white-space:nowrap;
-        color:var(--ink-2); background:var(--surface); border:1px solid var(--line-2); border-radius:9px; transition:background .15s, border-color .15s, color .15s; }
-  button.btn{ font-family:inherit; cursor:pointer; }
-  .btn:hover{ background:#f6f7f9; color:var(--ink); }
-  .btn.pri{ color:#fff; background:var(--ink); border-color:var(--ink); }
-  .btn.pri:hover{ background:#262a31; color:#fff; }
-  .btn:focus-visible, .tip-btn:focus-visible, .pv button:focus-visible, .pv a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-
-  /* ⓘ tooltip */
-  .tip{ position:relative; display:inline-flex; }
-  .tip:hover, .tip:focus-within, .tip.open{ z-index:40; }
-  .tip-btn{ width:20px; height:20px; padding:0; border-radius:50%; border:1px solid var(--line-2); background:var(--surface); color:var(--muted);
-            font:italic 700 11.5px/18px Georgia,"Times New Roman",serif; cursor:help; display:inline-grid; place-items:center; }
-  .tip-btn:hover, .tip.open .tip-btn{ color:var(--accent); border-color:var(--accent); }
-  .tip-box{ position:absolute; z-index:30; top:calc(100% + 8px); left:0; width:max-content; max-width:min(19rem, calc(100vw - 32px));
-            padding:10px 12px; font-size:12.5px; line-height:1.55; color:var(--ink-2); text-align:left; font-weight:450; white-space:normal;
-            background:rgba(255,255,255,.9); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px);
-            border:1px solid rgba(15,17,21,.08); border-radius:12px; box-shadow:0 10px 30px -8px rgba(16,24,40,.18);
-            display:none; }
-  .tip:hover .tip-box, .tip:focus-within .tip-box, .tip.open .tip-box{ display:block; }
-  .tip-box p{ margin:0; } .tip-box p + p{ margin-top:6px; }
-  .tip-box .tip-sub{ color:var(--muted); font-size:12px; }
-  .tip-box b{ font-weight:650; color:var(--ink); margin-right:4px; }
-  .tip-box kbd{ font:600 11px/1 "Pretendard",system-ui,sans-serif; padding:2px 5px; border:1px solid var(--line-2); border-bottom-width:2px; border-radius:5px; background:#fff; color:var(--ink); }
-
-  @media (max-width:640px){
-    .ch{ grid-template-columns:36px minmax(0,1fr); align-items:start; padding:14px; }
-    /* 휴대폰: 복습/예습 표시는 챕터 숫자 아래로, 장마다 붙은 ⓘ 는 숨김(상단 사용 안내 ⓘ 는 유지) */
-    .tag.m{ display:block; margin-top:6px; padding:2px 0; font-size:10.5px; text-align:center; letter-spacing:-.02em; }
-    .title .tag, .title .tip{ display:none; }
-    .num{ font-size:19px; padding-top:1px; }
-    /* 휴대폰: 버튼은 한 줄, 넘치면 옆으로 밀어서 본다(스크롤바 숨김, 오른쪽 끝은 카드 가장자리까지) */
-    .act{ display:flex; flex-wrap:nowrap; grid-column:1 / -1; justify-content:flex-start; margin:6px -14px 0 0; padding:0 14px 2px 50px;
-          overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; scroll-padding-left:50px; scroll-snap-type:x proximity; }
-    .act::-webkit-scrollbar{ display:none; }
-    .act .btn{ padding:0 12px; flex:none; scroll-snap-align:start; }
-  }
-
-  /* PDF 보기 창: 페이지 안에서 바로 보고 인쇄 */
-  .pv{ width:min(64rem, calc(100vw - 32px)); height:calc(100dvh - 48px); max-width:none; max-height:none; padding:0; border:1px solid var(--line); border-radius:var(--r);
-       background:var(--surface); color:var(--ink); box-shadow:0 24px 60px -12px rgba(16,24,40,.35); overflow:hidden; }
-  .pv[open]{ display:flex; flex-direction:column; }
-  .pv::backdrop{ background:rgba(15,17,21,.45); }
-  .pv-head{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 12px; border-bottom:1px solid var(--line); }
-  .pv-head h2{ font-size:15px; font-weight:700; margin:0 4px 0 2px; white-space:nowrap; }
-  .pv-tabs{ display:flex; gap:2px; padding:3px; border-radius:10px; background:#f1f2f5; overflow-x:auto; scrollbar-width:none; }
-  .pv-tabs button{ font-family:inherit; font-size:13px; font-weight:600; line-height:1; color:var(--ink-2); background:none; border:0; border-radius:7px; padding:7px 10px; cursor:pointer; white-space:nowrap; }
-  .pv-tabs button[aria-selected="true"]{ background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(16,24,40,.12); }
-  .pv-acts{ display:flex; gap:6px; margin-left:auto; }
-  .pv [hidden]{ display:none !important; }
-  .pv-x{ width:32px; padding:0 !important; justify-content:center; font-size:18px !important; }
-  .pv-body{ flex:1; min-height:0; background:#e9ebef; }
-  .pv-body iframe{ display:block; width:100%; height:100%; border:0; }
-  .pv-alt{ padding:18px 16px; font-size:13.5px; color:var(--ink-2); }
-  .pv-alt p{ margin:0 0 12px; }
-  @media (max-width:640px){ .pv{ width:100vw; height:100dvh; border-radius:0; border:0; } .pv-acts{ margin-left:0; } }
-
-  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
+  body{ margin:0; background:#fff; color:var(--ink); font:16px/1.5 "Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+  main{ max-width:62rem; margin:0 auto; padding:clamp(28px,6vw,64px) 20px 72px; }
+  h1{ margin:0 0 clamp(28px,5vw,48px); font-size:30px; line-height:1.2; font-weight:700; letter-spacing:-.02em; }
+  .cols{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:40px 56px; }
+  a{ color:inherit; text-decoration:none; }
+  a:focus-visible{ outline:2px solid var(--acc); outline-offset:3px; }
+  h2{ margin:0; font-size:22px; line-height:1.25; font-weight:700; letter-spacing:-.015em; }
+  p{ margin:2px 0 0; color:var(--soft); }
+  .deck{ display:block; padding-bottom:14px; border-bottom:2px solid var(--ink); }
+  .deck:hover h2,li a:hover .t{ color:var(--acc); }
+  ol,ul{ list-style:none; margin:0; padding:0; }
+  li a{ display:grid; grid-template-columns:2rem minmax(0,1fr) auto; gap:8px; align-items:baseline; min-height:46px; padding:11px 0; border-bottom:1px solid var(--hair); }
+  .n,.k{ color:var(--soft); } .t{ font-weight:600; }
+  .more{ margin-top:48px; }
+  .more .deck{ border-bottom-width:1px; }
+  .old{ margin-top:28px; color:var(--soft); }
+  .old a{ display:inline-block; margin:6px 18px 0 0; text-decoration:underline; text-underline-offset:.2em; }
 </style>
 </head>
 <body>
-<header class="bar">
-  <div class="bar-in">
-    <div class="brand">
-      <h1>학습자료</h1>
-      <span class="tip"><button class="tip-btn" type="button" aria-label="사용 안내">i</button>
-        <span class="tip-box" role="tooltip">
-          <p><b>슬라이드</b> <kbd>→</kbd> <kbd>←</kbd> 넘기기, <kbd>O</kbd> 목록, <kbd>F</kbd> 전체 화면. 연습문제에서는 <kbd>→</kbd> 를 누르면 풀이가 나옵니다.</p>
-          <p><b>퀴즈</b> 객관식은 고르면 바로 채점되고, 서술형과 표는 쓰고 나서 확인을 누릅니다. 푼 내용은 이 브라우저에 남고, 정답을 넣어 인쇄할 수도 있습니다.</p>
-          <p><b>PDF</b> 슬라이드·퀴즈 문제지·퀴즈 정답을 이 화면에서 바로 보고 인쇄합니다.</p>
-          <p><b>슬라이드</b> 빈칸을 채워 둔 강의 슬라이드입니다. 빨간 글자가 채운 답입니다.</p>
-        </span></span>
-    </div>
-  </div>
-</header>
-
 <main>
-  <section id="bf" aria-labelledby="bf-h">
-    <div class="sec-head"><h2 id="bf-h">Business Finance</h2></div>
-    <ol class="chs">
-      <li class="ch">
-        <div class="num"><small>CH</small>8<span class="tag m">복습</span></div>
-        <div class="title"><b>NPV and Other Investment Criteria</b><span class="tag">복습</span>
-          <span class="tip"><button class="tip-btn" type="button" aria-label="BF Ch.8 안내">i</button><span class="tip-box" role="tooltip"><p>NPV, 회수기간·할인회수기간, 평균회계이익률(AAR), IRR과 한계(복수 IRR·상호배타 투자·교차율), MIRR, 수익성지수(PI)와 자본 할당</p><p class="tip-sub">퀴즈 15문항(객관식 12, 계산 문제 3)</p></span></span></div>
-        <div class="act"><button class="btn s3" type="button" data-title="BF Ch.8" data-pdfs="bf8/quiz.pdf|퀴즈 문제지;bf8/quiz_solution.pdf|퀴즈 정답">PDF</button><a class="btn pri s5" href="bf8/quiz.html">퀴즈</a></div>
-      </li>
-      <li class="ch">
-        <div class="num"><small>CH</small>9<span class="tag m">복습</span></div>
-        <div class="title"><b>Making Capital Investment Decisions</b><span class="tag">복습</span>
-          <span class="tip"><button class="tip-btn" type="button" aria-label="Ch.9 안내">i</button><span class="tip-box" role="tooltip"><p>증분현금흐름, 영업현금흐름(OCF), 순운전자본, MACRS 감가상각, 세후 잔존가치, NPV</p><p class="tip-sub">복습 문제: 요약 11장, 문제 20개 · 퀴즈 14문항(객관식 11, 계산 문제 3 중 표 1)</p></span></span></div>
-        <div class="act"><button class="btn s3" type="button" data-title="BF Ch.9" data-pdfs="bf9/quiz.pdf|퀴즈 문제지;bf9/quiz_solution.pdf|퀴즈 정답">PDF</button><a class="btn s4" href="bf9/review/">복습 문제</a><a class="btn pri s5" href="bf9/quiz.html">퀴즈</a></div>
-      </li>
-      <li class="ch">
-        <div class="num"><small>CH</small>10<span class="tag m">복습</span></div>
-        <div class="title"><b>Some Lessons from Capital Market History</b><span class="tag">복습</span>
-          <span class="tip"><button class="tip-btn" type="button" aria-label="Ch.10 안내">i</button><span class="tip-box" role="tooltip"><p>배당·자본이득 수익률, 위험프리미엄, 분산·표준편차, 정규분포 범위, 산술·기하평균, 시장 효율성</p><p class="tip-sub">퀴즈 13문항(객관식 10, 계산 문제 3)</p></span></span></div>
-        <div class="act"><button class="btn s3" type="button" data-title="BF Ch.10" data-pdfs="bf10/quiz.pdf|퀴즈 문제지;bf10/quiz_solution.pdf|퀴즈 정답">PDF</button><a class="btn pri s5" href="bf10/quiz.html">퀴즈</a></div>
-      </li>
-      <li class="ch">
-        <div class="num"><small>CH</small>11<span class="tag m">복습</span></div>
-        <div class="title"><b>Risk and Return</b><span class="tag">복습</span>
-          <span class="tip"><button class="tip-btn" type="button" aria-label="Ch.11 안내">i</button><span class="tip-box" role="tooltip"><p>기대수익률·분산, 포트폴리오, 예상한 수익률과 예상 밖 수익률, 체계적·비체계적 위험, 베타, SML·CAPM, 프로젝트 할인율</p><p class="tip-sub">복습 문제: 요약 13장, 문제 20개 · 퀴즈 9문항(객관식 7, 계산 문제 2 중 표 1) · 슬라이드 빈칸 약 40곳 채움</p></span></span></div>
-        <div class="act"><a class="btn s1" href="bf11/preview/">예습자료</a><a class="btn s2" href="bf11/">슬라이드</a><button class="btn s3" type="button" data-title="BF Ch.11" data-pdfs="bf11/BF_Ch11_filled.pdf|슬라이드;bf11/quiz.pdf|퀴즈 문제지;bf11/quiz_solution.pdf|퀴즈 정답">PDF</button><a class="btn s4" href="bf11/review/">복습 문제</a><a class="btn pri s5" href="bf11/quiz.html">퀴즈</a></div>
-      </li>
-      <li class="ch">
-        <div class="num"><small>CH</small>12<span class="tag m next">예습</span></div>
-        <div class="title"><b>Cost of Capital</b><span class="tag next">예습</span>
-          <span class="tip"><button class="tip-btn" type="button" aria-label="Ch.12 안내">i</button><span class="tip-box" role="tooltip"><p>자기자본비용(배당성장모형·SML), 세후 부채비용, 우선주, 시장가치 가중 WACC, 사업부·프로젝트별 할인율, WACC로 기업가치 평가</p><p class="tip-sub">예습자료 12장. 12.7 발행비용은 슬라이드에 없어서 교재 내용에 임의 숫자를 넣어 만들었습니다.</p></span></span></div>
-        <div class="act"><a class="btn pri s1" href="bf12/preview/">예습자료</a></div>
-      </li>
+  <h1>학습자료</h1>
+  <div class="cols">
+  <section aria-labelledby="bf-h">
+    <a class="deck" href="bf/"><h2 id="bf-h">Business Finance</h2><p>전체 지도부터 보기 · Ch 8–14</p></a>
+    <ol>
+      <li><a href="bf/#4" data-ch="c8"><span class="n">8</span><span class="t">Investment Criteria</span><span class="k">투자 결정 기준</span></a></li>
+      <li><a href="bf/#10" data-ch="c9"><span class="n">9</span><span class="t">Project Cash Flows</span><span class="k">증분현금흐름</span></a></li>
+      <li><a href="bf/#16" data-ch="c10"><span class="n">10</span><span class="t">Market History</span><span class="k">자본시장 역사</span></a></li>
+      <li><a href="bf/#22" data-ch="c11"><span class="n">11</span><span class="t">Risk and Return</span><span class="k">위험과 수익률</span></a></li>
+      <li><a href="bf/#28" data-ch="c12"><span class="n">12</span><span class="t">Cost of Capital</span><span class="k">자본비용</span></a></li>
+      <li><a href="bf/#34" data-ch="c13"><span class="n">13</span><span class="t">Capital Structure</span><span class="k">자본구조</span></a></li>
+      <li><a href="bf/#40" data-ch="c14"><span class="n">14</span><span class="t">Dividends and Payout</span><span class="k">배당정책</span></a></li>
     </ol>
   </section>
 
-  <section id="ia" aria-labelledby="ia-h">
-    <div class="sec-head"><h2 id="ia-h">Investment Analysis</h2></div>
-    <ol class="chs">
-      <li class="ch">
-        <div class="num"><small>CH</small>7<span class="tag m">복습</span></div>
-        <div class="title"><b>CAPM and APT</b><span class="tag">복습</span>
-          <span class="tip"><button class="tip-btn" type="button" aria-label="IA Ch.7 안내">i</button><span class="tip-box" role="tooltip"><p>CAPM, SML, 알파, 지수모형, 파마-프렌치 모형, APT</p><p class="tip-sub">복습 문제: 요약 12장, 문제 18개 · 퀴즈 19문항(객관식 16, 계산 문제 3)</p></span></span></div>
-        <div class="act"><button class="btn s3" type="button" data-title="IA Ch.7" data-pdfs="ia7/quiz.pdf|퀴즈 문제지;ia7/quiz_solution.pdf|퀴즈 정답">PDF</button><a class="btn s4" href="ia7/review/">복습 문제</a><a class="btn pri s5" href="ia7/quiz.html">퀴즈</a></div>
-      </li>
-      <li class="ch">
-        <div class="num"><small>CH</small>8<span class="tag m">복습</span></div>
-        <div class="title"><b>The Efficient Market Hypothesis</b><span class="tag">복습</span>
-          <span class="tip"><button class="tip-btn" type="button" aria-label="IA Ch.8 안내">i</button><span class="tip-box" role="tooltip"><p>랜덤워크, 효율적 시장의 세 형태, 결합가설, 사건연구(AR·CAR), 이상현상, 펀드·애널리스트 성과</p><p class="tip-sub">복습 문제: 요약 13장, 문제 18개 · 퀴즈 17문항(객관식 14, 계산 문제 3)</p></span></span></div>
-        <div class="act"><button class="btn s3" type="button" data-title="IA Ch.8" data-pdfs="ia8/quiz.pdf|퀴즈 문제지;ia8/quiz_solution.pdf|퀴즈 정답">PDF</button><a class="btn s4" href="ia8/review/">복습 문제</a><a class="btn pri s5" href="ia8/quiz.html">퀴즈</a></div>
-      </li>
-      <li class="ch">
-        <div class="num"><small>CH</small>9<span class="tag m next">예습</span></div>
-        <div class="title"><b>Behavioral Finance and Technical Analysis</b><span class="tag next">예습</span>
-          <span class="tip"><button class="tip-btn" type="button" aria-label="IA Ch.9 안내">i</button><span class="tip-box" role="tooltip"><p>전망이론, 차익거래의 한계, 이동평균, 상대강도, Trin, 신뢰지수, 풋/콜 비율</p><p class="tip-sub">퀴즈 19문항(객관식 17, 계산 문제 2 중 표 1)</p></span></span></div>
-        <div class="act"><a class="btn s1" href="ia9/preview/">예습자료</a><a class="btn s2" href="ia9/">슬라이드</a><button class="btn s3" type="button" data-title="IA Ch.9" data-pdfs="ia9/IA_Ch09_filled.pdf|슬라이드;ia9/quiz.pdf|퀴즈 문제지;ia9/quiz_solution.pdf|퀴즈 정답">PDF</button><a class="btn pri s5" href="ia9/quiz.html">퀴즈</a></div>
-      </li>
+  <section aria-labelledby="ia-h">
+    <a class="deck" href="ia/"><h2 id="ia-h">Investment Analysis</h2><p>전체 지도부터 보기 · Ch 6.5–11, 15</p></a>
+    <ol>
+      <li><a href="ia/#4" data-ch="c6"><span class="n">6</span><span class="t">Efficient Diversification</span><span class="k">분산투자</span></a></li>
+      <li><a href="ia/#7" data-ch="c7"><span class="n">7</span><span class="t">CAPM and APT</span><span class="k">자산가격결정</span></a></li>
+      <li><a href="ia/#13" data-ch="c8"><span class="n">8</span><span class="t">Efficient Markets</span><span class="k">효율적 시장</span></a></li>
+      <li><a href="ia/#19" data-ch="c9"><span class="n">9</span><span class="t">Behavioral Finance</span><span class="k">행동재무</span></a></li>
+      <li><a href="ia/#25" data-ch="c10"><span class="n">10</span><span class="t">Bond Prices and Yields</span><span class="k">채권 가격과 수익률</span></a></li>
+      <li><a href="ia/#31" data-ch="c11"><span class="n">11</span><span class="t">Managing Bond Portfolios</span><span class="k">채권 운용</span></a></li>
+      <li><a href="ia/#37" data-ch="c15"><span class="n">15</span><span class="t">Options Markets</span><span class="k">옵션</span></a></li>
     </ol>
   </section>
-</main>
-
-<dialog class="pv" id="pv" aria-labelledby="pv-h">
-  <div class="pv-head">
-    <h2 id="pv-h">PDF</h2>
-    <div class="pv-tabs" role="tablist" aria-label="문서"></div>
-    <div class="pv-acts">
-      <button class="btn pri" type="button" id="pv-print">인쇄</button>
-      <a class="btn" id="pv-open" target="_blank" rel="noopener">새 창</a>
-      <a class="btn" id="pv-dl" download>내려받기</a>
-      <button class="btn pv-x" type="button" id="pv-close" aria-label="닫기">×</button>
-    </div>
   </div>
-  <div class="pv-body"></div>
-</dialog>
-
-<script>
-  // 터치에서는 호버가 없으니 ⓘ 를 탭하면 열고, 바깥을 누르거나 Esc 로 닫는다. 화면 끝에 가까운 툴팁은 안쪽으로 펼친다.
-  (function(){
-    var tips = document.querySelectorAll('.tip');
-    function closeAll(except){ tips.forEach(function(t){ if(t !== except){ t.classList.remove('open'); t.querySelector('.tip-btn').setAttribute('aria-expanded','false'); } }); }
-    tips.forEach(function(t){
-      var btn = t.querySelector('.tip-btn'), box = t.querySelector('.tip-box');
-      btn.setAttribute('aria-expanded','false');
-      function place(){   // 버튼 가운데 기준으로 펼치되, 화면 좌우 16px 안으로 들어오게 left 를 맞춘다
-        var r = btn.getBoundingClientRect(), tr = t.getBoundingClientRect(), w = box.offsetWidth, vw = document.documentElement.clientWidth;
-        var x = Math.max(16, Math.min(r.left + r.width / 2 - w / 2, vw - 16 - w));
-        box.style.left = (x - tr.left) + 'px';
-      }
-      t.addEventListener('mouseenter', function(){ requestAnimationFrame(place); }); btn.addEventListener('focus', function(){ requestAnimationFrame(place); });
-      btn.addEventListener('click', function(e){ e.stopPropagation(); var on = !t.classList.contains('open'); closeAll(t); t.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); if(on) place(); });
-      box.addEventListener('click', function(e){ e.stopPropagation(); });
-    });
-    document.addEventListener('click', function(){ closeAll(); });
-    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAll(); });
-  })();
-
-  // PDF 보기 창. PDF 를 페이지 안 iframe 으로 열고 [인쇄]는 그 iframe 을 인쇄한다(같은 출처라 가능).
-  // 브라우저가 PDF 를 페이지 안에 못 띄우면(안드로이드 Chrome 등) 새 탭으로 여는 안내만 보여 준다.
-  (function(){
-    var dlg = document.getElementById('pv'), head = document.getElementById('pv-h'), tabs = dlg.querySelector('.pv-tabs'), body = dlg.querySelector('.pv-body');
-    var openA = document.getElementById('pv-open'), dlA = document.getElementById('pv-dl'), printB = document.getElementById('pv-print');
-    var inline = navigator.pdfViewerEnabled !== false && !/Android/i.test(navigator.userAgent);
-    var frame = null, cur = null;
-    function show(doc){
-      cur = doc;
-      tabs.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.url === doc.url)); });
-      openA.href = doc.url; dlA.href = doc.url; dlA.setAttribute('download', doc.url.split('/').pop());
-      if(inline){
-        if(!frame){ body.innerHTML = ''; frame = document.createElement('iframe'); body.appendChild(frame); }
-        frame.title = doc.name; frame.src = doc.url + '#view=FitH';
-      } else {
-        body.innerHTML = '<div class="pv-alt"><p>이 기기에서는 PDF 를 화면 안에 띄울 수 없어 새 탭에서 엽니다. 인쇄는 열린 화면의 공유 · 인쇄 메뉴를 쓰세요.</p><a class="btn pri" target="_blank" rel="noopener"></a></div>';
-        var a = body.querySelector('a'); a.href = doc.url; a.textContent = doc.name + ' 열기';
-      }
-    }
-    document.querySelectorAll('[data-pdfs]').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        var docs = btn.dataset.pdfs.split(';').map(function(x){ var p = x.split('|'); return { url:p[0], name:p[1] }; });
-        head.textContent = (btn.dataset.title || '') + ' PDF';
-        tabs.innerHTML = ''; frame = null; body.innerHTML = '';
-        docs.forEach(function(d){ var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.url = d.url; b.textContent = d.name;
-          b.addEventListener('click', function(){ show(d); }); tabs.appendChild(b); });
-        printB.hidden = !inline;
-        dlg.showModal(); show(docs[0]);
-      });
-    });
-    printB.addEventListener('click', function(){
-      try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch(e){ window.open(cur.url, '_blank', 'noopener'); }
-    });
-    document.getElementById('pv-close').addEventListener('click', function(){ dlg.close(); });
-    dlg.addEventListener('click', function(e){ if(e.target === dlg) dlg.close(); });
-    dlg.addEventListener('close', function(){ body.innerHTML = ''; frame = null; });
-  })();
-</script>
+  <section class="more" aria-labelledby="fin-h">
+    <a class="deck" href="final/"><h2 id="fin-h">문제와 해설</h2><p>BF, IA 기말 문제 통합본</p></a>
+  </section>
+  <div class="old" id="old">이전 자료<br><a href="bf11/">BF 11 채운 강의 슬라이드</a><a href="bf11/preview/">BF 11 예습</a><a href="bf12/preview/">BF 12 예습</a><a href="ia9/">IA 9 채운 강의 슬라이드</a><a href="ia9/preview/">IA 9 예습</a></div>
+</main>
 </body>
 </html>

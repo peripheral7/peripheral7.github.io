@@ -1,5 +1,8 @@
 /* 슬라이드 덱 엔진 — deck.css 와 짝. 슬라이드는 덱 HTML 의 <main id="stage"> 안에 <section class="slide"> 로 쓴다(사용법은 /slides/ 덱 맨 위 주석).
    · 주소창은 건드리지 않는다. 흑/백·글꼴 선택은 이 브라우저(localStorage)에, 보고 있던 장은 이 탭(sessionStorage)에만 저장한다.
+   · 스크롤(휠·터치패드·위아래로 쓸기)로도 넘어간다. 도구줄의 Scroll 단추(S 키)로 끄고 켠다(이 브라우저에 저장).
+   · <body data-stack="3">: 세로로 긴 화면에서는 들어가는 만큼(최대 3장) 위아래로 쌓아 보여 준다. 가로 화면에서는 지금까지처럼 한 장.
+   · 글 안의 <a href="#12"> 는 12번 장으로 간다.
    · 임베드: data-src 가 있는 슬라이드/칸에 iframe 을 만든다. 현재 장과 바로 앞뒤 장의 것만 불러오고 나머지는 없애(소리·부하 방지) 다시 오면 새로 불러온다. */
 (function () {
   'use strict';
@@ -47,7 +50,8 @@
   const state = {
     dark: params.has('theme') ? /^(dark|black)$/.test(params.get('theme')) : LS.get('theme') === 'dark',
     serif: (params.has('font') ? params.get('font') : LS.get('font')) === 'serif',    // 'serif' 가 아니면 모두 기본 고딕체(Pretendard)
-    lang: ''
+    lang: '',
+    scroll: LS.get('scroll') !== 'off'                              // 스크롤로 넘기기: 기본 켜짐
   };
 
   /* ───────── 슬라이드 준비 ───────── */
@@ -68,29 +72,33 @@
   ui.appendChild(counter);
   function btn(id, label, title, fn) {
     const b = el('button', { type: 'button', id, title }, label);
-    b.addEventListener('click', () => { fn(); b.blur(); });         // 눌렀다 놓은 뒤 포커스를 비워야 스페이스·엔터가 단추를 또 누르지 않는다
+    b.addEventListener('click', (e) => { fn(e); b.blur(); });         // 눌렀다 놓은 뒤 포커스를 비워야 스페이스·엔터가 단추를 또 누르지 않는다
     ui.appendChild(b);
     return b;
   }
   const bPrev = btn('bPrev', 'Prev', 'Previous (←)', prev);
   const bNext = btn('bNext', 'Next', 'Next (→)', next);
   const bOpen = btn('bOpen', 'Open', 'Open the embedded page in a new tab', openEmbed);
-  const bOver = btn('bOver', 'Overview', 'Slide overview (O)', openOverview);
-  const bFull = btn('bFull', 'Full screen', 'Full screen (F)', toggleFull);
-  // … 단추: 흑/백 · 글꼴은 아래로 펼치는 메뉴 안에(고르면 닫힘, 바깥을 누르거나 Esc 로도 닫힘)
+  const bScroll = btn('bScroll', 'Scroll', 'Turn slides by scrolling (S)', toggleScroll);
+  // … 단추: 목록 · 전체 화면 · 언어 · 흑/백 · 글꼴은 아래로 펼치는 메뉴 안에. 마우스를 올리면 열리고 벗어나면 닫힌다(터치·키보드는 눌러서). 고르거나 바깥을 누르거나 Esc 로도 닫힌다
   const more = el('div', { id: 'more' });
-  const bMore = btn('bMore', '…', 'More', () => (menuOpen() ? closeMenu() : openMenu()));
+  const bMore = btn('bMore', '…', 'More', (e) => (menuOpen() && e.pointerType !== 'mouse' ? closeMenu() : openMenu()));
   bMore.setAttribute('aria-haspopup', 'true'); bMore.setAttribute('aria-expanded', 'false');
   const menu = el('div', { id: 'menu', hidden: '' });
+  const bOver = btn('bOver', 'Overview', 'Slide overview (O)', openOverview);
+  const bFull = btn('bFull', 'Full screen', 'Full screen (F)', () => { toggleFull(); closeMenu(); });
   const bTheme = btn('bTheme', 'Black / white', 'Black / white (D)', () => { toggleTheme(); closeMenu(); });
   const bFont = btn('bFont', 'Font: Sans', 'Font: Sans = Pretendard, Serif = Baskerville (T)', () => { toggleFont(); closeMenu(); });
-  more.appendChild(bMore); menu.appendChild(bTheme); menu.appendChild(bFont); more.appendChild(menu); ui.appendChild(more);
+  more.appendChild(bMore); menu.appendChild(bOver); menu.appendChild(bFull); menu.appendChild(bTheme); menu.appendChild(bFont); more.appendChild(menu); ui.appendChild(more);
   // 언어: <html data-langs="ko,en"> 처럼 여러 언어를 가진 덱만. 첫 값이 기본 언어
   const langs = (root.getAttribute('data-langs') || '').split(',').map((x) => x.trim()).filter(Boolean);
   const LANG_NAME = { ko: '한국어', en: 'English' };
-  // 언어 단추는 도구줄에 바로 보이게(… 앞) — 단추 글자는 "바꿀 언어" 이름(영어 화면이면 '한국어'). L 키로도 바꾼다
+  // 언어 단추도 … 메뉴 안에 — 단추 글자는 "바꿀 언어" 이름(영어 화면이면 '한국어'). L 키로도 바꾼다
   const bLang = langs.length > 1 ? btn('bLang', 'Language', 'Language (L)', cycleLang) : null;
-  if (bLang) ui.insertBefore(bLang, more);
+  if (bLang) menu.insertBefore(bLang, bTheme);
+  let menuTimer = 0;
+  more.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(menuTimer); openMenu(); } });
+  more.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearTimeout(menuTimer); menuTimer = setTimeout(closeMenu, 220); } });
   function cycleLang() { setLang(langs[(langs.indexOf(state.lang) + 1) % langs.length], true); closeMenu(); }
   function menuOpen() { return !menu.hidden; }
   function openMenu() {
@@ -117,13 +125,37 @@
     if (!overviewOpen()) body.classList.add('idle');
   }
 
-  /* ───────── 배치: 무대를 화면에 맞춰 확대·축소 ───────── */
+  /* ───────── 배치: 무대를 화면에 맞춰 확대·축소 ─────────
+     rows = 한 화면에 쌓아 보이는 장 수. data-stack 이 있는 덱만 2 이상이 된다. 화면 높이가 조금 모자라면(10%까지) 장을 살짝 줄여서라도 한 장 더 넣는다 */
+  const STACK = Math.max(1, parseInt(body.getAttribute('data-stack'), 10) || 1), GAP = 14;
+  let rows = 1;
+  const stackH = (n) => n * H + (n - 1) * GAP;
+  const lastTop = () => Math.max(0, slides.length - rows);             // 맨 위에 올 수 있는 마지막 장
+  const inView = (j) => j >= cur && j < cur + rows;
   function fit() {
-    const vw = window.innerWidth || root.clientWidth, vh = window.innerHeight || root.clientHeight, s = Math.min(vw / W, vh / H);
+    const vw = window.innerWidth || root.clientWidth, vh = window.innerHeight || root.clientHeight;
+    let n = 1;
+    for (let k = 2; k <= Math.min(STACK, slides.length); k++) if (vh >= stackH(k) * (vw / W) * 0.9) n = k;
+    const s = Math.min(vw / W, vh / stackH(n));
+    stage.style.height = stackH(n) + 'px';
     stage.style.left = Math.round((vw - W * s) / 2) + 'px';
-    stage.style.top = Math.round((vh - H * s) / 2) + 'px';
+    stage.style.top = Math.round((vh - stackH(n) * s) / 2) + 'px';
     stage.style.webkitTransform = stage.style.transform = 'scale(' + s + ')';
+    if (n !== rows) {
+      rows = n;
+      body.classList.toggle('stacked', rows > 1);
+      if (cur >= 0) { cur = Math.min(cur, lastTop()); place(true); settle(); }
+    }
     if (overviewOpen()) fitThumbs();
+  }
+  function place(instant) {                                            // 쌓아 보기: 각 장을 제 줄로 옮긴다(한 장 보기에서는 자리를 비워 원래대로)
+    if (STACK < 2) return;
+    if (instant) stage.classList.add('instant');
+    slides.forEach((s, j) => {
+      s.style.transform = rows > 1 ? 'translateY(' + (j - cur) * (H + GAP) + 'px)' : '';
+      s.classList.toggle('near', rows > 1 && j >= cur - rows && j < cur + 2 * rows);
+    });
+    if (instant) { void stage.offsetWidth; stage.classList.remove('instant'); }
   }
 
   /* ───────── 이동 ───────── */
@@ -134,13 +166,18 @@
     if (instant) { void s.offsetWidth; s.classList.remove('instant'); }
   }
   function show(i) {
-    i = clamp(i);
+    i = Math.min(clamp(i), lastTop());
     if (i === cur) return;
     const back = cur >= 0 && i < cur;                              // 앞 장으로 돌아온 경우엔 완성된 모습(단계 모두 표시), 앞으로 갈 때는 처음부터
+    const far = cur < 0 || Math.abs(i - cur) > rows;
     cur = i;
-    slides.forEach((s, j) => { s.classList.toggle('active', j === cur); s.setAttribute('aria-hidden', j === cur ? 'false' : 'true'); });
-    const s = slides[cur];
-    setSteps(s, back ? s._steps.length : 0, true);
+    place(far);
+    settle(back);
+  }
+  function settle(back) {
+    slides.forEach((s, j) => { s.classList.toggle('active', inView(j)); s.setAttribute('aria-hidden', inView(j) ? 'false' : 'true'); });
+    if (rows > 1) slides.forEach((s) => { if (s._shown < s._steps.length) setSteps(s, s._steps.length, true); });   // 여러 장을 함께 볼 때는 단계를 나누지 않는다
+    else setSteps(slides[cur], back ? slides[cur]._steps.length : 0, true);
     syncEmbeds();
     const ff = focusedFrame();                                          // 임베드 안을 클릭해 둔 채 장을 넘기면, 숨겨진 iframe 이 포커스를 쥐고 있어 O·D·F 같은 단축키가 안 먹는다 → 포커스를 덱으로 되돌린다
     if (ff) { ff.blur(); try { window.focus(); } catch (e) { /* 무시 */ } }
@@ -150,20 +187,22 @@
   }
   function next() {
     const s = slides[cur];
-    if (s._shown < s._steps.length) { setSteps(s, s._shown + 1); updateUi(); return; }
+    if (rows === 1 && s._shown < s._steps.length) { setSteps(s, s._shown + 1); updateUi(); return; }
     show(cur + 1);
   }
   function prev() {
     const s = slides[cur];
-    if (s._shown > 0) { setSteps(s, s._shown - 1); updateUi(); return; }
+    if (rows === 1 && s._shown > 0) { setSteps(s, s._shown - 1); updateUi(); return; }
     show(cur - 1);
   }
+  const pageNext = () => (rows > 1 ? show((Math.floor(cur / rows) + 1) * rows) : next());         // PageDown · 스페이스: 쌓아 볼 때는 다음 묶음(3장이면 1·4·7…)의 첫 장으로
+  const pagePrev = () => (rows > 1 ? show(Math.max(0, (Math.ceil(cur / rows) - 1) * rows)) : prev());
   function updateUi() {
-    const s = slides[cur], t = slideTitle(s);
-    counter.textContent = (cur + 1) + ' / ' + slides.length;
-    bar.style.width = ((cur + 1) / slides.length * 100) + '%';
-    bPrev.disabled = cur === 0 && s._shown === 0;
-    bNext.disabled = cur === slides.length - 1 && s._shown === s._steps.length;
+    const s = slides[cur], t = slideTitle(s), end = Math.min(slides.length, cur + rows);
+    counter.textContent = (cur + 1) + (rows > 1 ? '–' + end : '') + ' / ' + slides.length;
+    bar.style.width = (end / slides.length * 100) + '%';
+    bPrev.disabled = cur === 0 && (rows > 1 || s._shown === 0);
+    bNext.disabled = cur === lastTop() && (rows > 1 || s._shown === s._steps.length);
     bOpen.hidden = !s._embeds.length;
     sr.textContent = (cur + 1) + ' / ' + slides.length + (t ? ' — ' + t : '');
   }
@@ -203,7 +242,7 @@
   }
   function syncEmbeds() {
     slides.forEach((s, j) => {
-      const dist = Math.abs(j - cur);
+      const dist = inView(j) ? 0 : Math.min(Math.abs(j - cur), Math.abs(j - (cur + rows - 1)));
       s._embeds.forEach((b) => {
         const want = dist === 0 || (dist === 1 && b.getAttribute('data-preload') !== 'off');
         if (want) mount(b); else unmount(b);
@@ -222,8 +261,8 @@
   function onFrameKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey || isEditable(e.target)) return;
     const k = e.key;
-    if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); next(); }
-    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
+    if (k === 'ArrowRight') { e.preventDefault(); next(); } else if (k === 'PageDown') { e.preventDefault(); pageNext(); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); prev(); } else if (k === 'PageUp') { e.preventDefault(); pagePrev(); }
     else if (k === 'Home') { e.preventDefault(); show(0); }
     else if (k === 'End') { e.preventDefault(); show(slides.length - 1); }
     else if (k === 'Escape') showUi();
@@ -248,14 +287,14 @@
     closeMenu();
     overview.textContent = '';
     slides.forEach((s, i) => {
-      const t = el('button', { type: 'button', class: 'thumb' + (i === cur ? ' cur' : ''), title: (i + 1) + (slideTitle(s) ? ' · ' + slideTitle(s) : '') });
+      const t = el('button', { type: 'button', class: 'thumb' + (inView(i) ? ' cur' : ''), title: (i + 1) + (slideTitle(s) ? ' · ' + slideTitle(s) : '') });
       const inner = el('div', { class: 'in' });
       const c = s.cloneNode(true);
       each(c.querySelectorAll('iframe'), (f) => f.remove());              // 축소판에는 실제 페이지 대신 이름과 주소만
       each(c.querySelectorAll('[id]'), (n) => n.removeAttribute('id'));
       each(c.querySelectorAll('[data-src]'), (n) => n.classList.add('ph'));
       if (c.hasAttribute('data-src')) c.classList.add('ph');
-      c.removeAttribute('id'); c.classList.remove('active');
+      c.removeAttribute('id'); c.classList.remove('active', 'near'); c.style.transform = '';
       inner.appendChild(c); t.appendChild(inner); t.appendChild(el('span', { class: 'num' }, String(i + 1)));
       t.addEventListener('click', () => { closeOverview(); show(i); });
       overview.appendChild(t);
@@ -323,6 +362,8 @@
     body.appendChild(box);
     yes.focus();
   }
+  function applyScroll() { bScroll.textContent = 'Scroll: ' + (state.scroll ? 'On' : 'Off'); bScroll.setAttribute('aria-pressed', String(state.scroll)); }
+  function toggleScroll() { state.scroll = !state.scroll; applyScroll(); if (state.scroll) LS.del('scroll'); else LS.set('scroll', 'off'); }
   function toggleFull() {
     const d = document, e = root, f = d.fullscreenElement || d.webkitFullscreenElement;
     try {
@@ -345,8 +386,10 @@
       return;
     }
     let used = true;
-    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) next();
-    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) prev();
+    if (k === 'ArrowRight' || k === 'ArrowDown') next();
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') prev();
+    else if (k === 'PageDown' || (k === ' ' && !e.shiftKey)) pageNext();
+    else if (k === 'PageUp' || (k === ' ' && e.shiftKey)) pagePrev();
     else if (k === 'Home') show(0);
     else if (k === 'End') show(slides.length - 1);
     else if (k === 'Enter') { if (digits) jumpDigits(); else next(); }
@@ -356,6 +399,7 @@
     else if (k === 'd' || k === 'D') toggleTheme();
     else if (k === 't' || k === 'T') toggleFont();
     else if (k === 'f' || k === 'F') toggleFull();
+    else if (k === 's' || k === 'S') toggleScroll();
     else if ((k === 'l' || k === 'L') && bLang) cycleLang();
     else used = false;
     if (used) e.preventDefault();
@@ -366,16 +410,49 @@
     if (overviewOpen() || !e.changedTouches.length) return;
     const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
     if (Date.now() - tt < 800 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
+    else if (state.scroll && !menuOpen() && Date.now() - tt < 800 && Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.5 && !canScroll(e.target, -dy)) { if (dy < 0) next(); else prev(); }
   }, { passive: true });
+
+  /* ───────── 스크롤로 넘기기 ─────────
+     한 번 굴리면 한 장. 터치패드는 손을 뗀 뒤에도 값이 줄어들며 계속 오므로(관성), 줄어드는 동안은 세지 않는다.
+     안쪽에 따로 스크롤되는 칸(목록·표 등)이 더 움직일 수 있으면 그 칸에 맡긴다. Ctrl+휠(확대)과 좌우 스크롤은 건드리지 않는다. */
+  function canScroll(n, dy) {
+    for (; n && n.nodeType === 1 && n !== body; n = n.parentElement) {
+      if (n.scrollHeight <= n.clientHeight + 1 || !/(auto|scroll)/.test(getComputedStyle(n).overflowY)) continue;
+      if (dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0) return true;
+    }
+    return false;
+  }
+  let wSum = 0, wLast = 0, wAbs = 0, wLock = 0;
+  document.addEventListener('wheel', (e) => {
+    if (!state.scroll || e.ctrlKey || e.metaKey || overviewOpen() || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+    const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1), now = e.timeStamp, abs = Math.abs(dy);
+    if (canScroll(e.target, dy)) return;
+    e.preventDefault();
+    const fresh = now - wLast > 160, fading = !fresh && abs < wAbs;
+    wLast = now; wAbs = abs;
+    if (fresh || (wSum && (wSum > 0) !== (dy > 0))) wSum = 0;
+    if (now < wLock || (fading && !wSum)) return;
+    wSum += dy;
+    if (Math.abs(wSum) < 40) return;
+    wSum = 0; wLock = now + 280;
+    if (dy > 0) next(); else prev();
+  }, { passive: false });
+  stage.addEventListener('click', (e) => {                              // <a href="#12"> → 12번 장. 주소창은 그대로 둔다
+    const a = e.target.closest && e.target.closest('a[href^="#"]'), m = a && /^#(\d+)$/.exec(a.getAttribute('href'));
+    if (m) { e.preventDefault(); a.blur(); show(parseInt(m[1], 10) - 1); }
+  });
 
   /* ───────── 시작 ───────── */
   function startIndex() {
     // 같은 탭에서 새로 고침하면 보던 장으로(주소가 그대로일 때만), 주소에 #번호 가 있으면 그 장, 아니면 첫 장
     const saved = SS.get(), m = /^#(\d+)$/.exec(location.hash);
+    const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    if (m && nav && nav.type === 'navigate') return clamp(parseInt(m[1], 10) - 1);      // 목차에서 장을 골라 들어온 경우
     if (saved !== null) { const p = saved.split('|'); if (p[0] === location.hash && /^\d+$/.test(p[1] || '')) return clamp(parseInt(p[1], 10)); }
     return m ? clamp(parseInt(m[1], 10) - 1) : 0;
   }
-  applyTheme(); applyFont(); fit();
+  applyTheme(); applyFont(); applyScroll(); fit();
   if (langs.length > 1) {
     const want = params.get('lang') || LS.get('lang');
     setLang(want || langs[0], false);

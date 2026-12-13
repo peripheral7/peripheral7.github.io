@@ -1,0 +1,139 @@
+"""BF·IA 구조화 덱을 쓰는 도구. 글자 크기·색은 public/study/map.css 에만 있다.
+글 표기: **굵게**  ==강조==  [[수식]]  R_f · R_{E} 아래첨자  ^{2} 위첨자."""
+import re, html
+
+def t(s):
+    s = re.sub(r'\[\[(.+?)\]\]', r'<span class="m">\1</span>', s)
+    s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
+    s = re.sub(r'==(.+?)==', r'<em class="k">\1</em>', s)
+    s = re.sub(r'_\{([^}]*)\}', r'<sub>\1</sub>', s)
+    s = re.sub(r'_([A-Za-z0-9])', r'<sub>\1</sub>', s)
+    s = re.sub(r'\^\{([^}]*)\}', r'<sup>\1</sup>', s)
+    return s
+
+def lab(en, ko='', cls='L2', href=None):
+    h = f'<div class="{cls}">{t(en)}' + (f'<span class="ko">{t(ko)}</span>' if ko else '') + '</div>'
+    return f'<a href="{href}">{h}</a>' if href else h
+
+def tree(root, kids, w0=190, w1=250, w2=270, lp=5):
+    """root=(en,ko) · kids=[(en, ko, [(항목, 설명[, 흐리게, 장 key])…], {dim, href})]"""
+    out = [f'<div class="tree" style="--w0:{w0}px;--w1:{w1}px;--w2:{w2}px;--lp:{lp}px"><div class="root">{lab(*root)}</div><div class="kids">']
+    for k in kids:
+        en, ko, leaves = k[:3]; o = k[3] if len(k) > 3 else {}
+        d = ' dim' if o.get('dim') else ''
+        out.append(f'<div class="node{d}" style="--n:{len(leaves)}"><div class="lab">{lab(en, ko, href=o.get("href"))}</div><div class="kids">')
+        for l in leaves:
+            ld = ' dim' if len(l) > 2 and l[2] else ''
+            nm = f'<a href="@{l[3]}">{t(l[0])}</a>' if len(l) > 3 else t(l[0])
+            out.append(f'<div class="node{ld}"><div class="leaf"><span class="L3">{nm}</span><span class="s">{t(l[1])}</span></div></div>')
+        out.append('</div></div>')
+    return ''.join(out) + '</div></div>'
+
+GAP = '<div style="height:18px"></div>'
+
+def flow(items, par=False):
+    """par=True: 순서가 없는 나란한 항목(화살표 없음)"""
+    return f'<div class="flow{" par" if par else ""}">' + ''.join(f'<div><div class="L3">{t(a)}</div><p class="s">{t(b)}</p></div>' for a, b in items) + '</div>'
+
+def cols(*parts, c=None, mid=False):
+    st = f' style="--c:{c}"' if c else ''
+    return f'<div class="cols{" mid" if mid else ""}"{st}>' + ''.join(f'<div>{p}</div>' for p in parts) + '</div>'
+
+def stack(*parts): return '<div class="stack">' + ''.join(f'<div>{p}</div>' for p in parts) + '</div>'
+
+def h3(en, ko=''): return f'<h3>{t(en)}' + (f'<span class="ko">{t(ko)}</span>' if ko else '') + '</h3>'
+
+def defs(rows, d=190):
+    return f'<div class="defs" style="--d:{d}px">' + ''.join(f'<div class="L3">{t(a)}</div><div class="s">{t(b)}</div>' for a, b in rows) + '</div>'
+
+def tbl(head, rows, num=False, w=None):
+    o = f'<table class="{"num" if num else ""}">'
+    if w: o += '<colgroup>' + ''.join(f'<col style="width:{x}">' for x in w) + '</colgroup>'
+    if head: o += '<tr>' + ''.join(f'<th>{t(x)}</th>' for x in head) + '</tr>'
+    n = len(head or rows[0])
+    for r in rows:
+        if isinstance(r, str): o += f'<tr class="grp"><td colspan="{n}">{t(r)}</td></tr>'; continue
+        c = ''
+        if r and r[0] == '#sum': c, r = ' class="sum"', r[1:]
+        o += f'<tr{c}>' + ''.join(f'<td>{t(x)}</td>' for x in r) + '</tr>'
+    return o + '</table>'
+
+def trap(s, name='Trap'): return f'<div class="trap"><b>{name}</b><span>{t(s)}</span></div>'
+def p(s, cls='s'): return f'<p class="{cls}">{t(s)}</p>'
+
+class Chart:
+    """좌표 → SVG. 축 글자와 설명은 모두 21px(--t4)."""
+    def __init__(s, w, h, x, y, l=64, r=16, top=16, b=62):
+        s.w, s.h, s.x, s.y, s.l, s.r, s.t, s.b = w, h, x, y, l, r, top, b; s.o = []
+    def X(s, v): return round(s.l + (v - s.x[0]) / (s.x[1] - s.x[0]) * (s.w - s.l - s.r), 1)
+    def Y(s, v): return round(s.h - s.b - (v - s.y[0]) / (s.y[1] - s.y[0]) * (s.h - s.t - s.b), 1)
+    def axes(s, xt=(), yt=(), xl='', yl='', zero=False):
+        y0 = s.Y(0) if zero else s.h - s.b
+        s.o.append(f'<path class="ax" d="M{s.l} {s.t}V{s.h - s.b}M{s.l} {y0}H{s.w - s.r}"/>')
+        for v, a in xt: s.o.append(f'<text class="ts" x="{s.X(v)}" y="{s.h - s.b + 25}" text-anchor="middle">{a}</text>')
+        for v, a in yt: s.o.append(f'<text class="ts" x="{s.l - 10}" y="{s.Y(v) + 7}" text-anchor="end">{a}</text>')
+        if xl: s.o.append(f'<text class="ts" x="{s.w - s.r}" y="{s.h - s.b + (52 if xt else 27)}" text-anchor="end">{t_svg(xl)}</text>')
+        if yl: s.o.append(f'<text class="ts" x="{s.l + 10}" y="{s.t + 8}">{t_svg(yl)}</text>')
+        return s
+    def line(s, pts, c='ln'): s.o.append(f'<path class="{c}" d="M' + 'L'.join(f'{s.X(a)} {s.Y(b)}' for a, b in pts) + '"/>'); return s
+    def fn(s, f, a, b, c='ln', n=80): return s.line([(a + (b - a) * i / n, f(a + (b - a) * i / n)) for i in range(n + 1)], c)
+    def area(s, f, a, b, c='b2', base=0, n=60):
+        q = [(a + (b - a) * i / n, f(a + (b - a) * i / n)) for i in range(n + 1)]
+        s.o.append(f'<path class="{c}" d="M{s.X(a)} {s.Y(base)}L' + 'L'.join(f'{s.X(u)} {s.Y(v)}' for u, v in q) + f'L{s.X(b)} {s.Y(base)}Z"/>'); return s
+    def dot(s, x, y, c='fi', r=6.5): s.o.append(f'<circle class="{c}" cx="{s.X(x)}" cy="{s.Y(y)}" r="{r}"/>'); return s
+    def text(s, x, y, a, dx=0, dy=0, c='', an='start'): s.o.append(f'<text class="{c}" x="{s.X(x) + dx}" y="{s.Y(y) + 7 + dy}" text-anchor="{an}">{t_svg(a)}</text>'); return s
+    def rect(s, x0, x1, y0, y1, c='b1'):
+        X0, X1, Y0, Y1 = s.X(x0), s.X(x1), s.Y(y1), s.Y(y0)
+        s.o.append(f'<rect class="{c}" x="{X0}" y="{Y0}" width="{round(X1 - X0, 1)}" height="{round(Y1 - Y0, 1)}"/>'); return s
+    def raw(s, x): s.o.append(x); return s
+    def __str__(s): return f'<svg viewBox="0 0 {s.w} {s.h}" role="img">' + ''.join(s.o) + '</svg>'
+
+def t_svg(a):
+    a = a.replace('&', '&amp;').replace('<', '&lt;')
+    def sub(m): return f'<tspan dy="5" font-size="15">{m.group(1)}</tspan><tspan dy="-5">​</tspan>'
+    a = re.sub(r'_\{([^}]*)\}', sub, a); return re.sub(r'_([A-Za-z0-9])', sub, a)
+
+class Deck:
+    """ch(key, 번호, 이름) 로 장을 열고 add(짧은 이름, 제목, 한국어, 내용…) 로 슬라이드를 더한다."""
+    def __init__(s, title, course): s.title, s.course, s.groups = title, course, []
+    def ch(s, key, tag, name): s.groups.append((key, tag, name, []))
+    def add(s, short, title, ko, *body): s.groups[-1][3].append((short, title, ko, body))
+    def html(s):
+        n, start, pos = 0, {}, {}
+        for key, _, _, sl in s.groups:
+            assert len(sl) % 3 == 0, (key, len(sl), '한 화면 3장에 맞게 장마다 3의 배수로')
+            start[key] = n + 1
+            for i, x in enumerate(sl): n += 1; pos[(key, i)] = n
+        out = []
+        for key, tag, name, sl in s.groups:
+            for i, (short, title, ko, body) in enumerate(sl):
+                rail = f'<span class="ch">{tag} {name}</span>' + ''.join(
+                    f'<a href="#{pos[(key, j)]}"{" class=on" if j == i else ""}>{t(x[0])}</a>' for j, x in enumerate(sl))
+                if key != 'front': rail += '<a class="all" href="#1">All chapters</a>'
+                dt = html.escape(f'{tag} · {re.sub(r"<[^>]+>", "", t(title))}'.strip(' ·'))
+                k = f'<span class="ko">{ko}</span>' if ko else ''
+                b = re.sub(r'href="@(\w+)"', lambda m: f'href="#{start[m.group(1)]}"', '\n'.join(f'<div class="bk">{x}</div>' for x in body))
+                out.append(f'<section class="slide" data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
+        return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="pinterest" content="nopin">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<script src="/study/gate.js"></script>
+<title>{s.title}</title>
+<link rel="stylesheet" href="/slides/deck.css?v=20261213">
+<link rel="stylesheet" href="/study/map.css?v=20261213">
+<!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
+     data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
+</head>
+<body class="map" data-stack="3">
+<noscript>JavaScript is required.</noscript>
+<main id="stage">
+''' + '\n\n'.join(out) + '''
+</main>
+<script src="/slides/deck.js?v=20261213"></script>
+</body>
+</html>
+'''

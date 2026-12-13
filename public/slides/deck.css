@@ -25,6 +25,13 @@ noscript{position:fixed;left:0;top:0;right:0;padding:24px;font-size:20px}
 @keyframes deckIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.slide.active{animation:none}}
 
+/* 쌓아 보기(body data-stack, 세로로 긴 화면): 여러 장이 위아래로 보이고, 넘기면 통째로 밀려 올라간다. 장 사이는 가는 선 */
+body.stacked .slide{bottom:auto;height:900px;animation:none;transition:transform .34s cubic-bezier(.22,.7,.2,1)}
+body.stacked .slide.near{visibility:visible}
+body.stacked #stage.instant .slide{transition:none}
+body.stacked .slide.near::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:2px solid currentColor;opacity:.16;pointer-events:none}
+@media (prefers-reduced-motion:reduce){body.stacked .slide{transition:none}}
+
 /* 한 줄씩 나타나는 항목: 자리는 미리 잡혀 있어 나타나도 글이 밀리지 않는다.
    (visibility 를 쓰면 안 된다 — 자식의 visibility:visible 이 숨겨진 슬라이드의 visibility:hidden 을 덮어써서 지난 장의 글이 남아 보인다) */
 .step{opacity:0;pointer-events:none;transition:opacity .15s}
@@ -91,7 +98,8 @@ body.ui #ui{opacity:1;pointer-events:auto}
 #more{position:relative}
 #bMore{min-width:44px;font-weight:700;letter-spacing:.05em}
 #bMore[aria-expanded="true"]{background:#000;color:#fff}
-#menu{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:6px;min-width:150px}
+#bScroll[aria-pressed="false"]{color:#777;border-style:dashed}
+#menu{position:absolute;right:0;top:100%;padding-top:6px;display:flex;flex-direction:column;gap:6px;min-width:150px}
 #menu button{text-align:left;white-space:nowrap}
 #menu.left{right:auto;left:0}
 html.dark #bMore[aria-expanded="true"]{background:#fff;color:#000}
@@ -133,8 +141,8 @@ html.dark #overview .thumb .num{background:#fff;color:#000}
   @page{size:1600px 900px;margin:0}
   html,html.dark{height:auto;overflow:visible;background:#fff;color:#000}
   body{height:auto;overflow:visible}
-  #stage{position:static !important;left:auto !important;top:auto !important;width:1600px;height:auto;overflow:visible;-webkit-transform:none !important;transform:none !important}
-  .slide,.slide.embed{position:relative !important;width:1600px;height:900px;visibility:visible !important;animation:none;break-after:page;page-break-after:always;overflow:hidden}
+  #stage{position:static !important;left:auto !important;top:auto !important;width:1600px;height:auto !important;overflow:visible;-webkit-transform:none !important;transform:none !important}
+  .slide,.slide.embed{position:relative !important;width:1600px;height:900px;visibility:visible !important;transform:none !important;animation:none;break-after:page;page-break-after:always;overflow:hidden}
   .step{opacity:1 !important}
   iframe,#ui,#bar,#overview,#sr,noscript{display:none !important}
   .slide[data-src],.embed-box{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:44px;line-height:1.4;white-space:pre-line}
