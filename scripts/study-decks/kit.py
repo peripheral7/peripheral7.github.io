@@ -123,7 +123,7 @@ def lec_text(v): return v[1:] if v.startswith('~') else ('Lecture slides ' if re
 
 class Deck:
     """ch(key, 번호, 이름) 로 장을 열고 add(짧은 이름, 제목, 한국어, 내용…) 로 슬라이드를 더한다."""
-    def __init__(s, title, course, home=''): s.title, s.course, s.home, s.groups = title, course, home, []   # home='주소|이름': 도구줄의 대문 단추
+    def __init__(s, title, course, home='', gate=True): s.title, s.course, s.home, s.gate, s.groups = title, course, home, gate, []   # home='주소|이름': 도구줄의 대문 단추 · gate=False: 학습자료 비밀번호 없이 열린다
     def ch(s, key, tag, name): s.groups.append((key, tag, name, []))
     def add(s, short, title, ko, *body): s.groups[-1][3].append((short, title, ko, body))
     def html(s):
@@ -148,6 +148,7 @@ class Deck:
                 hl = f' data-lec="{lec_text(lec[i][""])}"' if lec[i].get('') else ''
                 ch = '' if i else f' data-ch="{"Map" if key == "front" else html.escape(name)}" data-chno="{tag.replace("Ch ", "")}"'
                 out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2{hl}>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
+        gate = '<script src="/study/gate.js"></script>\n' if s.gate else ''
         home = ' data-home="%s" data-home-name="%s"' % tuple(s.home.split('|')) if s.home else ''
         return f'''<!DOCTYPE html>
 <html lang="en">
@@ -156,8 +157,7 @@ class Deck:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<script src="/study/gate.js"></script>
-<title>{s.title}</title>
+{gate}<title>{s.title}</title>
 <link rel="stylesheet" href="/slides/deck.css?v=20261213r">
 <link rel="stylesheet" href="/study/map.css?v=20261213q">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
