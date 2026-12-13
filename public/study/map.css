@@ -40,8 +40,8 @@ html.dark .map #chaps{--chap:#ff8f85; --chap-ink:#000}
 .map .bk>.tree:only-child{flex:1 1 0; min-width:0}
 .map .slide .body>.bk:first-child>table:first-child{border-top:0; margin-top:-14px}
 
-/* 슬라이드 번호: 설명 글자 크기, 오른쪽 여백 선에 맞춤 */
-.map .slide>.pageno{right:64px; bottom:9px; font-size:var(--t4); line-height:1; color:var(--soft); opacity:1}
+/* 슬라이드 번호: 맨 아래 Trap 줄과 같은 높이, 오른쪽 여백 선에 맞춤 */
+.map .slide>.pageno{right:64px; bottom:36px; font-size:var(--t4); line-height:1.38; color:var(--soft); opacity:1}
 
 /* 큰 항목에 마우스를 올리면 강의 슬라이드 범위(data-lec, scripts/study-decks/lec.py). 화면에서만 보인다 */
 .map [data-lec]{position:relative}
@@ -53,6 +53,8 @@ html.dark .map #chaps{--chap:#ff8f85; --chap-ink:#000}
   html.dark .map [data-lec]::after{background:#fff; color:#000}
   #overview [data-lec]::after{display:none}
 }
+
+.map .slide:not(:has(.body>.bk:last-child>.trap)) .body{padding-bottom:32px}   /* Trap 줄이 없는 장은 내용이 번호 줄 위에서 끝난다 */
 
 /* 단계별 글자 */
 .map .L2,.map .slide h3{font-size:var(--t2); line-height:1.2; font-weight:650; letter-spacing:-.014em}
@@ -111,6 +113,7 @@ html.dark .map #chaps{--chap:#ff8f85; --chap-ink:#000}
 
 /* 맨 아래 한 줄: 헷갈리는 곳 */
 .map .trap{display:grid; grid-template-columns:auto minmax(0,1fr); gap:20px; padding-top:13px; border-top:1px solid var(--hair)}
+.map .trap{padding-right:56px}   /* 같은 줄 오른쪽 끝은 슬라이드 번호 자리 */
 .map .trap>b{color:var(--acc)}
 
 /* 그래프 */

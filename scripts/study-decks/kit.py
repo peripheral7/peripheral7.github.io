@@ -119,11 +119,11 @@ def lec_marks(b, rng, where):
     assert not left, (where, 'lec.py 의 항목이 슬라이드에 없다', left)
     return b
 
-def lec_text(v): return v[1:] if v.startswith('~') else '강의 슬라이드 ' + v
+def lec_text(v): return v[1:] if v.startswith('~') else ('Lecture slides ' if re.search('[–,]', v) else 'Lecture slide ') + v
 
 class Deck:
     """ch(key, 번호, 이름) 로 장을 열고 add(짧은 이름, 제목, 한국어, 내용…) 로 슬라이드를 더한다."""
-    def __init__(s, title, course): s.title, s.course, s.groups = title, course, []
+    def __init__(s, title, course, home=''): s.title, s.course, s.home, s.groups = title, course, home, []   # home='주소|이름': 도구줄의 대문 단추
     def ch(s, key, tag, name): s.groups.append((key, tag, name, []))
     def add(s, short, title, ko, *body): s.groups[-1][3].append((short, title, ko, body))
     def html(s):
@@ -148,6 +148,7 @@ class Deck:
                 hl = f' data-lec="{lec_text(lec[i][""])}"' if lec[i].get('') else ''
                 ch = '' if i else f' data-ch="{"Map" if key == "front" else html.escape(name)}" data-chno="{tag.replace("Ch ", "")}"'
                 out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2{hl}>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
+        home = ' data-home="%s" data-home-name="%s"' % tuple(s.home.split('|')) if s.home else ''
         return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -157,17 +158,17 @@ class Deck:
 <meta name="robots" content="noindex">
 <script src="/study/gate.js"></script>
 <title>{s.title}</title>
-<link rel="stylesheet" href="/slides/deck.css?v=20261213k">
-<link rel="stylesheet" href="/study/map.css?v=20261213lec">
+<link rel="stylesheet" href="/slides/deck.css?v=20261213r">
+<link rel="stylesheet" href="/study/map.css?v=20261213q">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>
-<body class="map" data-stack="3">
+<body class="map" data-stack="3"{home}>
 <noscript>JavaScript is required.</noscript>
 <main id="stage">
 ''' + '\n\n'.join(out) + '''
 </main>
-<script src="/slides/deck.js?v=20261213k"></script>
+<script src="/slides/deck.js?v=20261213r"></script>
 </body>
 </html>
 '''

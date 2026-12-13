@@ -26,7 +26,7 @@ def add(d):
         ('Technical analysis', '기술적 분석: 추세가 있을 수 있다', [
             ('Trend tools', 'Dow theory, moving average, breadth, relative strength'),
             ('Sentiment indicators', 'Trin, confidence index, put/call ratio')]),
-      ], w0=215, w1=330, w2=255, lp=2))
+      ], w0=215, w1=330, w2=255, lp=1))
 
     under = reaction(700, 300, 2, 6, 9, 3.2, 10, 2.5, (), 'Time', ('Overreaction: falls back', 'Fair value', 'Underreaction: drifts up'), l=8)
     d.add('Errors', 'Information-processing errors', '정보처리 오류',

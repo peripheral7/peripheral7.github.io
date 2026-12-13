@@ -25,11 +25,10 @@ noscript{position:fixed;left:0;top:0;right:0;padding:24px;font-size:20px}
 @keyframes deckIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.slide.active{animation:none}}
 
-/* 쌓아 보기(body data-stack, 세로로 긴 화면): 여러 장이 위아래로 보이고, 넘기면 통째로 밀려 올라간다. 장 사이는 가는 선 */
+/* 쌓아 보기(body data-stack, 세로로 긴 화면): 여러 장이 위아래로 보이고, 넘기면 통째로 밀려 올라간다. 화면에서는 장 사이에 선을 긋지 않는다(구분선은 A4 3장 인쇄에만) */
 body.stacked .slide{bottom:auto;height:900px;animation:none;transition:transform .34s cubic-bezier(.22,.7,.2,1)}
 body.stacked .slide.near{visibility:visible}
 body.stacked #stage.instant .slide{transition:none}
-body.stacked .slide.near::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:2px solid currentColor;opacity:.16;pointer-events:none}
 @media (prefers-reduced-motion:reduce){body.stacked .slide{transition:none}}
 
 /* 한 줄씩 나타나는 항목: 자리는 미리 잡혀 있어 나타나도 글이 밀리지 않는다.

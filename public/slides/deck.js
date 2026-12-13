@@ -3,6 +3,7 @@
    · 스크롤(휠·터치패드·위아래로 쓸기)로도 넘어간다. 도구줄의 Scroll 단추(S 키)로 끄고 켠다(이 브라우저에 저장).
    · <body data-stack="3">: 세로로 긴 화면에서는 들어가는 만큼(최대 3장) 위아래로 쌓아 보여 준다. 가로 화면에서는 지금까지처럼 한 장.
    · 글 안의 <a href="#12"> 는 12번 장으로 간다.
+   · <body data-home="/econ2/ko/" data-home-name="Econ II">: 도구줄 맨 앞에 대문으로 가는 단추.
    · 슬라이드 번호가 오른쪽 아래에 붙는다(화면·인쇄). 빼려면 그 장에 data-nonum, 화면을 꽉 채운 임베드 장에는 붙지 않는다.
    · <section data-ch="이름" data-chno="9">: 화면 위에 챕터 단추 줄(챕터가 시작하는 장에 쓴다).
    · 임베드: data-src 가 있는 슬라이드/칸에 iframe 을 만든다. 현재 장과 바로 앞뒤 장의 것만 불러오고 나머지는 없애(소리·부하 방지) 다시 오면 새로 불러온다. */
@@ -96,6 +97,11 @@
     b.addEventListener('click', (e) => { fn(e); b.blur(); });         // 눌렀다 놓은 뒤 포커스를 비워야 스페이스·엔터가 단추를 또 누르지 않는다
     ui.appendChild(b);
     return b;
+  }
+  // <body data-home="주소" data-home-name="이름">: 도구줄 맨 앞에 그 덱이 속한 대문으로 가는 단추
+  if (body.dataset.home) {
+    const bHome = btn('bHome', body.dataset.homeName || 'Home', 'Go to ' + (body.dataset.homeName || 'home'), () => { location.href = body.dataset.home; });
+    ui.insertBefore(bHome, counter);
   }
   const bPrev = btn('bPrev', 'Prev', 'Previous (←)', prev);
   const bNext = btn('bNext', 'Next', 'Next (→)', next);

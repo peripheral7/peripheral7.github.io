@@ -115,7 +115,7 @@ def econ2_map(exam):
     for i, (en, ko, leaves) in enumerate(E, 1):
         on = i == exam
         kids.append((en, ko, [(a, b, 0, k) if on else (a, b, 1) for a, b, k in leaves], {} if on else dict(dim=1)))
-    return tree(('How does a whole economy work?', '거시경제: 재고, 설명하고, 고친다'), kids, w0=200, w1=330, w2=290, lp=9)
+    return tree(('How does a whole economy work?', '거시경제: 재고, 설명하고, 고친다'), kids, w0=200, w1=330, w2=290, lp=4)
 
 
 def tacc(name, A, L, w=440, note=''):
