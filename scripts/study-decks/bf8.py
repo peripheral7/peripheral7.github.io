@@ -1,4 +1,5 @@
 from kit import *
+import mirr
 
 npv = lambda cf, r: sum(c / (1 + r) ** t for t, c in enumerate(cf))
 
@@ -16,11 +17,11 @@ def add(d):
             ('AAR', 'Average net income ÷ average book value')]),
         ('Rate of return', '수익률로 판단', [
             ('IRR', 'The rate where NPV = 0. Accept if IRR > r'),
-            ('MIRR', 'One rate even when signs change twice'),
+            (mirr.BTN, 'One rate even when signs change twice'),
             ('Crossover rate', 'IRR of the difference between two projects')]),
         ('Value per dollar', '투자 1달러당 가치', [
             ('PI', '[[PV ÷ C_0]] > 1. Ranks projects under a fixed budget')]),
-      ], w0=210, w1=300, w2=250, lp=8))
+      ], w0=210, w1=300, w2=250, lp=8), mirr.POP())
 
     d.add('NPV', 'Net present value', '순현재가치',
       cols(h3('Properties of NPV') + defs([
