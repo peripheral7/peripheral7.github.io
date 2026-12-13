@@ -102,9 +102,13 @@ body.ui #ui{opacity:1;pointer-events:auto}
 #more{position:relative}
 #bMore{min-width:44px;font-weight:700;letter-spacing:.05em}
 #bMore[aria-expanded="true"]{background:#000;color:#fff}
+#scrollMenu button[aria-current]{background:#000;color:#fff}
+html.dark #scrollMenu button[aria-current]{background:#fff !important;color:#000 !important}
 #bScroll[aria-pressed="false"]{color:#777;border-style:dashed}
-#menu{position:absolute;right:0;top:100%;padding-top:6px;display:flex;flex-direction:column;gap:6px;min-width:150px}
-#menu button{text-align:left;white-space:nowrap}
+#scrollBox{position:relative}
+#bScroll{white-space:nowrap}
+#menu,#scrollMenu{position:absolute;right:0;top:100%;padding-top:6px;display:flex;flex-direction:column;gap:6px;min-width:150px}
+#menu button,#scrollMenu button{text-align:left;white-space:nowrap}
 #menu.left{right:auto;left:0}
 html.dark #bMore[aria-expanded="true"]{background:#fff;color:#000}
 /* 영어 브라우저에 한 번 묻는 언어 상자(아래 가운데) */
@@ -140,8 +144,12 @@ html.dark #overview .thumb .num{background:#fff;color:#000}
 #overview .ph::after{content:"▶ " attr(data-title) "\A" attr(data-src);display:block;margin-top:.4em;font-size:.7em;opacity:.7;overflow-wrap:anywhere}
 #overview .embed-box.ph{border-style:dashed}
 
-/* ───────── 챕터 줄: 화면 맨 아래(무대는 이 높이만큼 위로) ───────── */
-#chaps{--chap:#000;--chap-ink:#fff;position:fixed;left:0;right:0;bottom:0;z-index:19;height:52px;padding:0 14px;display:flex;align-items:center;gap:6px;background:#fff;color:#000;border-top:1px solid #dcdcdc;font-size:15px;line-height:1}
+/* ───────── 챕터 줄: 화면 맨 위, 쪽 번호와 도구 단추 사이(자리는 deck.js topBar 가 잡는다) ───────── */
+#chaps{--chap:#000;--chap-ink:#fff;position:fixed;top:10px;z-index:19;height:36px;display:flex;align-items:center;gap:4px;color:#000;font-size:15px;line-height:1}
+body.chapped #ui{opacity:1;pointer-events:none;flex-wrap:nowrap}
+body.chapped #ui>*{pointer-events:auto}
+body.chapped #counter{min-width:102px;text-align:center}
+@media (max-width:480px){body.chapped #ui{gap:4px;left:8px;right:8px;font-size:13px} body.chapped #ui button{padding:6px 9px} body.chapped #counter{min-width:0;padding:6px 8px} #bMore{min-width:34px}}
 #chaps .view{flex:1;min-width:0;overflow:hidden;touch-action:pan-y}
 #chaps .track{display:flex;gap:4px;width:max-content;margin:0 auto;will-change:transform;user-select:none;-webkit-user-select:none}
 #chaps.more .track{margin:0}
@@ -162,9 +170,24 @@ html.dark #overview .thumb .num{background:#fff;color:#000}
 #chaps .arrow:hover:not(:disabled){background:rgba(0,0,0,.06)}
 #chaps .arrow:disabled{opacity:.22;cursor:default}
 #chaps button:focus-visible{outline:2px solid #888;outline-offset:-2px}
-html.dark #chaps{--chap:#fff;--chap-ink:#000;background:#000;color:#fff;border-color:#333}
+html.dark #chaps{--chap:#fff;--chap-ink:#000;color:#fff}
 html.dark #chaps :is(.chap:hover:not([aria-current]),.arrow:hover:not(:disabled)){background:rgba(255,255,255,.14)}
-@media print{#chaps{display:none !important}}body.stacked #chaps{border-top-color:transparent}
+@media print{#chaps{display:none !important}}
+/* ───────── 휴대폰 ─────────
+   turned: 세로로 든 휴대폰에서 화면을 90° 돌려 가로로(크기·위치는 deck.js setTurn) · compact: 높이가 낮은 화면, 도구줄·챕터 줄은 톡 누를 때만 뜬다 */
+body.turned{position:fixed;top:0;transform:rotate(90deg);transform-origin:0 0}
+body.turned #stage{touch-action:none}
+body.turned #chaps .view{touch-action:pan-x}
+body.compact::before{content:"";position:fixed;left:0;right:0;top:0;height:56px;z-index:18;background:#fff;border-bottom:1px solid #dcdcdc;opacity:0;pointer-events:none;transition:opacity .25s}
+html.dark body.compact::before{background:#000;border-color:#333}
+body.compact #chaps{opacity:0;transition:opacity .25s}
+body.compact.chapped:not(.ui) #ui{opacity:0}
+body.compact:not(.ui) #ui>*,body.compact:not(.ui) #chaps{pointer-events:none !important}
+body.compact.ui::before,body.compact.ui #chaps{opacity:1}
+body.compact #ui{gap:4px;left:8px;right:8px;font-size:13px}
+body.compact #ui button{padding:6px 10px}
+body.compact #counter{min-width:72px;padding:6px 8px}
+@media print{body.turned{position:static !important;transform:none !important;width:auto !important;height:auto !important} body.compact::before{display:none}}
 #sheets{display:none}
 /* ───────── 인쇄(PDF 저장): 슬라이드 한 장 = 한 쪽, 임베드는 이름·주소만 ───────── */
 @media print{
