@@ -136,6 +136,31 @@ html.dark #overview .thumb .num{background:#fff;color:#000}
 #overview .ph::after{content:"▶ " attr(data-title) "\A" attr(data-src);display:block;margin-top:.4em;font-size:.7em;opacity:.7;overflow-wrap:anywhere}
 #overview .embed-box.ph{border-style:dashed}
 
+/* ───────── 챕터 줄: 화면 맨 아래(무대는 이 높이만큼 위로) ───────── */
+#chaps{--chap:#000;--chap-ink:#fff;position:fixed;left:0;right:0;bottom:0;z-index:19;height:52px;padding:0 14px;display:flex;align-items:center;gap:6px;background:#fff;color:#000;border-top:1px solid #dcdcdc;font-size:15px;line-height:1}
+#chaps .view{flex:1;min-width:0;overflow:hidden;touch-action:pan-y}
+#chaps .track{display:flex;gap:4px;width:max-content;margin:0 auto;will-change:transform;user-select:none;-webkit-user-select:none}
+#chaps.more .track{margin:0}
+#chaps.more .view{cursor:grab}
+#chaps.drag,#chaps.drag *{cursor:grabbing !important}
+#chaps.cut-l .view{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+#chaps.cut-r .view{-webkit-mask-image:linear-gradient(270deg,transparent,#000 28px);mask-image:linear-gradient(270deg,transparent,#000 28px)}
+#chaps.cut-l.cut-r .view{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+#chaps button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+#chaps .chap{flex:none;height:36px;padding:0 10px;border-radius:8px;font-weight:550;white-space:nowrap;cursor:inherit;transition:background-color .18s,color .18s}
+#chaps:not(.more) .chap{cursor:pointer}
+#chaps .no{margin-right:.45em;opacity:.55;font-variant-numeric:tabular-nums}
+#chaps .chap:hover{background:rgba(0,0,0,.06)}
+#chaps .chap[aria-current]{background:var(--chap);color:var(--chap-ink)}
+#chaps .chap[aria-current] .no{opacity:.8}
+#chaps .arrow{display:none;flex:none;width:36px;height:36px;border-radius:8px;place-items:center}
+#chaps.more .arrow{display:grid} #chaps .arrow svg{display:block;width:9px;height:15px}
+#chaps .arrow:hover:not(:disabled){background:rgba(0,0,0,.06)}
+#chaps .arrow:disabled{opacity:.22;cursor:default}
+#chaps button:focus-visible{outline:2px solid #888;outline-offset:-2px}
+html.dark #chaps{--chap:#fff;--chap-ink:#000;background:#000;color:#fff;border-color:#333}
+html.dark #chaps :is(.chap:hover:not([aria-current]),.arrow:hover:not(:disabled)){background:rgba(255,255,255,.14)}
+@media print{#chaps{display:none !important}}body.stacked #chaps{border-top-color:transparent}
 #sheets{display:none}
 /* ───────── 인쇄(PDF 저장): 슬라이드 한 장 = 한 쪽, 임베드는 이름·주소만 ───────── */
 @media print{

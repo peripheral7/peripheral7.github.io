@@ -3,6 +3,7 @@
    · 스크롤(휠·터치패드·위아래로 쓸기)로도 넘어간다. 도구줄의 Scroll 단추(S 키)로 끄고 켠다(이 브라우저에 저장).
    · <body data-stack="3">: 세로로 긴 화면에서는 들어가는 만큼(최대 3장) 위아래로 쌓아 보여 준다. 가로 화면에서는 지금까지처럼 한 장.
    · 글 안의 <a href="#12"> 는 12번 장으로 간다.
+   · <section data-ch="이름" data-chno="9">: 화면 아래에 챕터 단추 줄(챕터가 시작하는 장에 쓴다).
    · 임베드: data-src 가 있는 슬라이드/칸에 iframe 을 만든다. 현재 장과 바로 앞뒤 장의 것만 불러오고 나머지는 없애(소리·부하 방지) 다시 오면 새로 불러온다. */
 (function () {
   'use strict';
@@ -126,6 +127,116 @@
     if (!overviewOpen()) body.classList.add('idle');
   }
 
+  /* ───────── 챕터 줄 ─────────
+     <section class="slide" data-ch="이름" data-chno="9"> 가 있는 덱만: 화면 맨 아래에 챕터 단추를 늘 보여 주고, 보고 있는 챕터를 칠한다.
+     자리가 모자라면 양끝에 < > 가 나오고, 줄을 잡아끌어 옆으로 넘길 수 있다. 끝을 지나 끌면 고무줄처럼 버티다가 돌아온다. */
+  const chaps = slides.map((s, i) => ({ i, no: s.getAttribute('data-chno') || '', name: s.getAttribute('data-ch') })).filter((c) => c.name);
+  const CHAP_H = chaps.length ? 52 : 0;                                // 무대가 비워 두는 높이(css px)
+  let syncChaps = () => {}, layChaps = () => {};
+  if (chaps.length) (function () {
+    const nav = el('nav', { id: 'chaps', 'aria-label': 'Chapters' }), view = el('div', { class: 'view' }), track = el('div', { class: 'track' });
+    const arrow = (cls, path, label, dir) => {
+      const b = el('button', { type: 'button', class: 'arrow ' + cls, 'aria-label': label });
+      b.innerHTML = '<svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener('click', () => { glide(clampX(x + dir * view.clientWidth * 0.7)); b.blur(); });
+      return b;
+    };
+    const left = arrow('l', 'M8 1 1.5 8 8 15', 'Earlier chapters', 1), right = arrow('r', 'M2 1 8.5 8 2 15', 'Later chapters', -1);
+    const btns = chaps.map((c) => {
+      const b = el('button', { type: 'button', class: 'chap' });
+      if (c.no) b.appendChild(el('span', { class: 'no' }, c.no));
+      b.appendChild(document.createTextNode(c.name));
+      b.addEventListener('click', () => { show(c.i); b.blur(); });
+      track.appendChild(b);
+      return b;
+    });
+    view.appendChild(track); nav.appendChild(left); nav.appendChild(view); nav.appendChild(right); body.appendChild(nav);
+
+    const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion:reduce)') : { matches: false };
+    let x = 0, v = 0, goal = null, raf = 0, last = 0, on = -1;
+    const minX = () => Math.min(0, view.clientWidth - track.offsetWidth);
+    const clampX = (n) => Math.max(minX(), Math.min(0, n));
+    const stretch = (d) => { const w = view.clientWidth || 1; return Math.sign(d) * w * (1 - 1 / (Math.abs(d) * 0.5 / w + 1)); };   // 끝을 지날수록 덜 따라온다
+    function draw() {
+      track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+      const m = minX(), more = m < -1;
+      nav.classList.toggle('more', more);
+      nav.classList.toggle('cut-l', more && x < -1); nav.classList.toggle('cut-r', more && x > m + 1);
+      left.disabled = !more || x >= -1; right.disabled = !more || x <= m + 1;
+    }
+    function stop() { cancelAnimationFrame(raf); raf = 0; }
+    function tick(now) {
+      let left_ = Math.min(0.048, (now - last) / 1000); last = now;
+      while (left_ > 0) {                                              // 4ms 씩 나눠 풀어 화면 주사율과 상관없이 같은 느낌
+        const h = Math.min(0.004, left_); left_ -= h;
+        const edge = clampX(x), to = goal !== null ? goal : edge !== x ? edge : null;
+        if (to !== null) v += (-260 * (x - to) - 30 * v) * h;          // 용수철(거의 임계 감쇠: 살짝 넘쳤다 멈춘다)
+        else v *= Math.exp(-4.2 * h);                                  // 끌던 힘으로 미끄러짐
+        x += v * h;
+      }
+      const rest = goal !== null ? goal : clampX(x);
+      if (Math.abs(v) < 6 && Math.abs(x - rest) < 0.4) { x = rest; v = 0; goal = null; raf = 0; draw(); return; }
+      draw(); raf = requestAnimationFrame(tick);
+    }
+    function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+    function glide(to) { if (calm.matches) { stop(); x = to; v = 0; goal = null; draw(); } else { goal = to; run(); } }
+
+    /* 끌기: 5px 넘게 움직여야 끌기로 본다(그 전에는 단추 누르기) */
+    let drag = null, dragged = false;
+    view.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      dragged = false; stop(); v = 0; goal = null;
+      drag = { id: e.pointerId, px: e.clientX, raw: x, moved: false, log: [[e.timeStamp, e.clientX]] };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = e.clientX - drag.px;
+      if (!drag.moved) {
+        if (Math.abs(d) < 5) return;
+        drag.moved = dragged = true; drag.px = e.clientX; nav.classList.add('drag');
+        try { view.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+        return;
+      }
+      const want = drag.raw + d, edge = clampX(want);
+      x = edge + stretch(want - edge);
+      drag.log.push([e.timeStamp, e.clientX]); if (drag.log.length > 6) drag.log.shift();
+      draw();
+    });
+    function drop(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const a = drag.log[0], z = drag.log[drag.log.length - 1], dt = z[0] - a[0];
+      v = drag.moved && dt > 0 && e.timeStamp - z[0] < 80 ? Math.max(-3200, Math.min(3200, (z[1] - a[1]) / dt * 1000)) : 0;
+      if (clampX(x) !== x) v *= 0.25;                                  // 이미 끝을 지났으면 더 튀어 나가지 않게
+      drag = null; nav.classList.remove('drag');
+      if (calm.matches) { x = clampX(x); v = 0; draw(); } else run();
+    }
+    window.addEventListener('pointerup', drop); window.addEventListener('pointercancel', drop);
+    view.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+    view.addEventListener('dragstart', (e) => e.preventDefault());
+    nav.addEventListener('wheel', (e) => {                              // 줄 위에서 굴리면 줄이 움직인다(넘칠 때만, 아니면 슬라이드 넘기기)
+      if (minX() > -1 || e.ctrlKey) return;
+      e.preventDefault(); e.stopPropagation();
+      const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 33 : 1);
+      glide(clampX((goal !== null ? goal : x) - d));
+    }, { passive: false });
+    ['touchstart', 'touchend'].forEach((t) => nav.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));   // 줄을 쓸 때 슬라이드가 넘어가지 않게
+    nav.addEventListener('focusin', (e) => { if (e.target.classList.contains('chap') && e.target.matches(':focus-visible')) reveal(e.target); });
+
+    function reveal(b) {                                                // 단추를 줄 가운데로(끝에서는 끝까지만)
+      const to = clampX(view.clientWidth / 2 - b.offsetLeft - b.offsetWidth / 2);
+      if (Math.abs(to - x) > 1) glide(to);
+    }
+    syncChaps = () => {
+      const at = Math.min(slides.length - 1, cur + Math.floor((rows - 1) / 2));   // 쌓아 보기에서는 가운데 장이 속한 챕터
+      let n = 0; chaps.forEach((c, k) => { if (c.i <= at) n = k; });
+      if (n === on) return;
+      on = n; btns.forEach((b, k) => { if (k === n) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      reveal(btns[n]);
+    };
+    layChaps = () => { view.scrollLeft = 0; draw(); if (!drag) { stop(); v = 0; goal = null; x = on < 0 ? clampX(x) : clampX(view.clientWidth / 2 - btns[on].offsetLeft - btns[on].offsetWidth / 2); draw(); } };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layChaps());
+  })();
+
   /* ───────── 배치: 무대를 화면에 맞춰 확대·축소 ─────────
      rows = 한 화면에 쌓아 보이는 장 수. data-stack 이 있는 덱만 2 이상이 된다. 화면 높이가 조금 모자라면(10%까지) 장을 살짝 줄여서라도 한 장 더 넣는다 */
   const STACK = Math.max(1, parseInt(body.getAttribute('data-stack'), 10) || 1), GAP = 14;
@@ -134,7 +245,7 @@
   const lastTop = () => Math.max(0, slides.length - rows);             // 맨 위에 올 수 있는 마지막 장
   const inView = (j) => j >= cur && j < cur + rows;
   function fit() {
-    const vw = window.innerWidth || root.clientWidth, vh = window.innerHeight || root.clientHeight;
+    const vw = window.innerWidth || root.clientWidth, vh = (window.innerHeight || root.clientHeight) - CHAP_H;
     let n = 1;
     for (let k = 2; k <= Math.min(STACK, slides.length); k++) if (vh >= stackH(k) * (vw / W) * 0.9) n = k;
     const s = Math.min(vw / W, vh / stackH(n));
@@ -148,6 +259,7 @@
       applyScroll();
       if (cur >= 0) { cur = Math.min(cur, lastTop()); place(true); settle(); }
     }
+    layChaps();
     if (overviewOpen()) fitThumbs();
   }
   function place(instant) {                                            // 쌓아 보기: 각 장을 제 줄로 옮긴다(한 장 보기에서는 자리를 비워 원래대로)
@@ -206,6 +318,7 @@
     bPrev.disabled = cur === 0 && (rows > 1 || s._shown === 0);
     bNext.disabled = cur === lastTop() && (rows > 1 || s._shown === s._steps.length);
     bOpen.hidden = !s._embeds.length;
+    syncChaps();
     sr.textContent = (cur + 1) + ' / ' + slides.length + (t ? ' — ' + t : '');
   }
 

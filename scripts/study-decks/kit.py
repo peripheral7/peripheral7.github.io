@@ -122,11 +122,11 @@ class Deck:
             for i, (short, title, ko, body) in enumerate(sl):
                 rail = f'<span class="ch">{tag} {name}</span>' + ''.join(
                     f'<a href="#{pos[(key, j)]}"{" class=on" if j == i else ""}>{t(x[0])}</a>' for j, x in enumerate(sl))
-                if key != 'front': rail += '<a class="all" href="#1">All chapters</a>'
                 dt = html.escape(f'{tag} · {re.sub(r"<[^>]+>", "", t(title))}'.strip(' ·'))
                 k = f'<span class="ko">{ko}</span>' if ko else ''
                 b = re.sub(r'href="@(\w+)"', lambda m: f'href="#{start[m.group(1)]}"', '\n'.join(f'<div class="bk">{x}</div>' for x in body))
-                out.append(f'<section class="slide" data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
+                ch = '' if i else f' data-ch="{"All" if key == "front" else html.escape(name)}" data-chno="{tag.replace("Ch ", "")}"'
+                out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
         return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -136,8 +136,8 @@ class Deck:
 <meta name="robots" content="noindex">
 <script src="/study/gate.js"></script>
 <title>{s.title}</title>
-<link rel="stylesheet" href="/slides/deck.css?v=20261213d">
-<link rel="stylesheet" href="/study/map.css?v=20261213d">
+<link rel="stylesheet" href="/slides/deck.css?v=20261213e">
+<link rel="stylesheet" href="/study/map.css?v=20261213e">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>
@@ -146,7 +146,7 @@ class Deck:
 <main id="stage">
 ''' + '\n\n'.join(out) + '''
 </main>
-<script src="/slides/deck.js?v=20261213d"></script>
+<script src="/slides/deck.js?v=20261213e"></script>
 </body>
 </html>
 '''
