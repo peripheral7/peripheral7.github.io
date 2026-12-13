@@ -5,8 +5,8 @@ rer = lambda e, p, ps: e * p / ps          # 실질환율 = e × P ÷ P*
 
 def add(d):
     d.ch('c31', 'Ch 31', 'Open Economy: Concepts')
-    d.add('Map', 'Open-economy macroeconomics: basic concepts', '개방경제의 기본 개념',
-      tree(('Open economy', '재화도 거래하고 자산도 거래한다'), [
+    d.add('Map', 'Open economy: basic concepts', '개방경제의 기본 개념',
+      tree(('Open economy', '재화와 자산의 거래'), [
         ('Flow of goods', '재화의 흐름', [
             ('Net exports', '[[NX = exports – imports]], the trade balance'),
             ('Surplus or deficit', 'NX > 0, or NX < 0')]),
@@ -87,14 +87,14 @@ def add(d):
       flow([('Money supply grows', 'The central bank’s choice'), ('Price level P rises', 'Quantity theory, Ch 30'), ('e = P* ÷ P falls', 'The currency depreciates'), ('Real rate unchanged', 'If PPP holds exactly')]),
       trap('PPP does not always hold: many goods are not traded, and traded goods are not perfect substitutes. It explains large, lasting moves in e.'))
 
-    d.add('Trade deficit', 'Is a trade deficit a problem?', '무역적자를 읽는 법',
+    d.add('Trade deficit', 'Trade deficits', '무역적자',
       tbl(['U.S. period', 'Saving and investment', 'Trade balance', 'Verdict'], [
         ['Before 1980', 'S and I close together', 'NCO within ±1% of GDP', ''],
         ['1980–1987', 'Saving fell: large budget deficits', 'Deficit, capital inflow', 'Less is put away for the future'],
         ['1991–2000', 'Investment boomed, saving rose too', 'Deficit, capital inflow', 'Borrowing abroad to buy new capital'],
         ['2000–2009', 'Both fell about 6 points of GDP', 'Deficit', 'Weak investment, huge budget deficits'],
         ['2009–2015', 'Both recovered about 3 points', 'Deficit', '']], w=['16%', '34%', '22%', '28%']),
-      cols(h3('How to judge it', '판단 기준') + defs([
+      cols(h3('Evaluation', '판단 기준') + defs([
             ('Not a problem itself', 'A country, like a person, can borrow for good reasons or bad ones.'),
             ('A symptom', 'Ask why S is below I: low saving, or high investment?'),
             ('Low saving', 'Still better that foreigners invest than nobody.')], 190),

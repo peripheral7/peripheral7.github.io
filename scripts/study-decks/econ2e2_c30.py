@@ -10,7 +10,7 @@ aft = lambda nom, inf, tax: nom * (1 - tax) - inf
 
 def add(d):
     d.ch('c30', 'Ch 30', 'Money Growth and Inflation')
-    d.add('Map', 'Why prices rise when money grows', '화폐 증가와 인플레이션',
+    d.add('Map', 'Money growth and inflation', '화폐 증가와 인플레이션',
       tree(('Inflation in the long run', '화폐수량설: 통화량이 물가를 정한다'), [
         ('Value of money', '화폐의 가치 1/P', [
             ('Money supply', 'Fixed by the central bank: a vertical line'),
@@ -22,7 +22,7 @@ def add(d):
         ('Quantity equation', '교환방정식', [
             ('[[M × V = P × Y]]', 'V is stable and Y is set by resources, so M moves P'),
             ('Velocity', '[[V = P × Y ÷ M]]: how often a dollar changes hands')]),
-        ('What follows', '귀결', [
+        ('Implications', '귀결', [
             ('Hyperinflation', 'Above 50% a month, always from printing money'),
             ('Inflation tax', 'Printing money taxes everyone who holds it'),
             ('Fisher effect', 'The nominal interest rate moves one for one with inflation')]),
@@ -45,7 +45,7 @@ def add(d):
     c.text(1000, 1.06, 'MS_1', 0, -16, 'ts', 'middle').text(2000, 1.06, 'MS_2', 0, -16, 'ta', 'middle').text(2550, md(2550), 'MD', 0, 26, 't3', 'end')
     c.text(1000, .5, 'A', 12, -14, 't3').text(2000, .25, 'B', 12, -14, 'ta')
     arrow(c, 1150, .92, 1850, .92)
-    d.add('Value of money', 'Money supply, money demand and the price level', '화폐의 가치로 본 화폐시장',
+    d.add('Value of money', 'Money market and the price level', '화폐의 가치로 본 화폐시장',
       cols(str(c), defs([
         ('P and 1/P', 'P is the price of a basket in money. 1/P is the value of a dollar in goods. P = 2: a dollar buys half a basket.'),
         ('Supply', 'Assumed fixed by the central bank, whatever P is.'),
@@ -86,7 +86,7 @@ def add(d):
     f.raw('<text class="ts" x="4" y="14">Nominal interest rate</text>')
     f.line([(0, 3), (11.5, 14.5)], 'la').line([(1, 0), (1, 4)], 'lh').line([(10, 0), (10, 13), (0, 13)], 'lh').dot(1, 4).dot(10, 13)
     f.text(3, 1.4, 'Intercept: the real rate, 3%', 0, 0, 'ts').text(1, 4, 'Hannah 4%', 16, 20, '').text(10, 13, 'Miley', -14, -8, '', 'end').text(6.2, 9.2, 'One for one', 12, 18, 'ta')
-    d.add('Fisher effect', 'Hyperinflation, the inflation tax and the Fisher effect', '인플레이션 조세와 피셔 효과',
+    d.add('Fisher effect', 'Inflation tax and the Fisher effect', '인플레이션 조세와 피셔 효과',
       cols(str(f), defs([
         ('Fisher effect', '[[Nominal rate = real rate + inflation rate]]. Money growth does not move the real rate, so the nominal rate adjusts one for one.'),
         ('Example', 'Both earn a real 3%. Inflation of 1% gives a nominal 4%, inflation of 10% gives 13%.'),

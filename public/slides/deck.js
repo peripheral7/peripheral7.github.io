@@ -54,6 +54,7 @@
     dark: params.has('theme') ? /^(dark|black)$/.test(params.get('theme')) : LS.get('theme') === 'dark',
     serif: (params.has('font') ? params.get('font') : LS.get('font')) === 'serif',    // 'serif' 가 아니면 모두 기본 고딕체(Pretendard)
     lang: '',
+    lec: LS.get('lec') !== 'off',                                    // 마우스를 올리면 강의 슬라이드 범위(data-lec 이 있는 덱만): 기본 켜짐
     turn: LS.get('turn') !== 'off',                                  // 휴대폰 눕혀 보기: 기본 켜짐
     scroll: { off: 'off', one: 'one' }[LS.get('scroll')] || 'page',   // 스크롤로 넘기기: page = 보이는 만큼(쌓아 보기 3장이면 3장씩, 기본) · one = 한 장씩 · off = 끔
     flow: LS.get('flow') !== 'off'                                   // 끊지 않고 쭉 이어서 넘기기(기본, data-stack 덱만)
@@ -131,6 +132,12 @@
   // 언어 단추도 … 메뉴 안에 — 단추 글자는 "바꿀 언어" 이름(영어 화면이면 '한국어'). L 키로도 바꾼다
   const bLang = langs.length > 1 ? btn('bLang', 'Language', 'Language (L)', cycleLang) : null;
   if (bLang) menu.insertBefore(bLang, bTheme);
+  // 강의 슬라이드 범위 호버(data-lec 이 있는 학습 덱만): 켜고 끄기
+  if (document.querySelector('[data-lec]')) {
+    const bLec = btn('bLec', '', 'Show lecture slide ranges on hover', () => { state.lec = !state.lec; if (state.lec) LS.del('lec'); else LS.set('lec', 'off'); applyLec(); });
+    const applyLec = () => { body.classList.toggle('nolec', !state.lec); bLec.textContent = 'Lecture slides: ' + (state.lec ? 'On' : 'Off'); bLec.setAttribute('aria-pressed', String(state.lec)); };
+    applyLec(); menu.insertBefore(bLec, bTheme);
+  }
   let menuTimer = 0;
   more.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(menuTimer); openMenu(); } });
   more.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearTimeout(menuTimer); menuTimer = setTimeout(closeMenu, 220); } });

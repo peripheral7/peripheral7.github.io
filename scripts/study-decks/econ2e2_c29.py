@@ -7,9 +7,9 @@ CUM = [sum(ROUND[:k + 1]) for k in range(40)]
 
 def add(d):
     d.ch('c29', 'Ch 29', 'The Monetary System')
-    d.add('Map', 'Money, banks and the central bank', '화폐제도',
+    d.add('Map', 'The monetary system', '화폐제도',
       tree(('Money supply', '통화량 = 통화승수 × 지급준비금'), [
-        ('What money is', '화폐의 기능과 종류', [
+        ('Money', '화폐의 기능과 종류', [
             ('Three functions', 'Medium of exchange, unit of account, store of value'),
             ('Two kinds', 'Commodity money, fiat money'),
             ('Measures', 'Currency + demand deposits. M1, M2')]),
@@ -29,7 +29,7 @@ def add(d):
             ('Bank runs', 'More currency and reserves held: money supply falls')]),
       ], w0=170, w1=260, w2=270, lp=5))
 
-    d.add('Money', 'What counts as money', '화폐의 기능, 종류, 통화량',
+    d.add('Money', 'Functions and measures of money', '화폐의 기능, 종류, 통화량',
       tbl(['Function', 'Meaning', 'Cryptocurrency', 'Central bank digital currency'], [
         ['Medium of exchange', 'What buyers give sellers', 'Not widely accepted', 'Settles payments like cash'],
         ['Unit of account', 'The yardstick for prices and debts', 'Prices are not posted in it', 'The national currency'],
@@ -43,9 +43,9 @@ def add(d):
             ('Demand deposits', 'Balances available on demand by check.'),
             ('M1', 'Currency, demand deposits, other checkable deposits. $3.2 trillion, May 2016.'),
             ('M2', 'M1 + savings deposits, small time deposits, money market funds. $12.7 trillion.')], 170)),
-      trap('Without money, trade needs a **double coincidence of wants**. Barter is the problem money solves.'))
+      trap('Credit cards are not money: they defer payment. Bank deposits are money, whether spent by check or debit card.'))
 
-    d.add('T-accounts', 'How banks create money', '부분지급준비제도와 T계정',
+    d.add('T-accounts', 'Banks and money creation', '부분지급준비제도와 T계정',
       cols(tacc('First National Bank', [('Reserves', '$10'), ('Loans', '$90', 1)], [('Deposits', '$100')]),
            tacc('Second National Bank', [('Reserves', '$9'), ('Loans', '$81', 1)], [('Deposits', '$90')]),
            tacc('Third National Bank', [('Reserves', '$8.10'), ('Loans', '$72.90', 1)], [('Deposits', '$81')]), c='1fr 1fr 1fr'),
@@ -55,7 +55,7 @@ def add(d):
         ['Fractional, after one loan', 'Reserves $10, loans $90', '$90 + $100 = ==$190=='],
         ['Fractional, every loan redeposited', 'Reserves $100 in total', f'100 + 90 + 81 + 72.90 + … = ==${100 / R:,.0f}==']], w=['34%', '26%', '40%']),
       cols(h3('Reserve ratio', 'R') + p('Reserves as a fraction of deposits: $10 ÷ $100 = 10%. The Fed sets a minimum, and banks may hold more.'),
-           h3('Money, not wealth', '통화는 늘고 부는 그대로') + p('The borrower holds $90 of new money and owes $90. Liquidity rose, net wealth did not.')),
+           h3('Money and wealth', '통화 창출과 부') + p('The borrower holds $90 of new money and owes $90. Liquidity rose, net wealth did not.')),
       trap('A bank’s deposits are its **liabilities**. Reserves and loans are its assets. Loans, not deposits, are what create money.'))
 
     c = Chart(660, 330, (-.6, 30.6), (0, 1100), l=84, r=20, top=14, b=58)
@@ -85,11 +85,11 @@ def add(d):
         ['+5%', '$1,050', '$950', '$100', '+100%'], ['–5%', '$950', '$950', '$0', '==–100%=='], ['More than –5%', 'Below $950', '$950', 'Negative', 'Insolvent']], num=True),
       flow([('Loans default', 'Mortgages, 2008–2009'), ('Capital shrinks', '166 U.S. banks failed, 27 in 2000–2007'), ('Banks lend less', 'A credit crunch'),
             ('Recapitalize', 'Treasury and Fed inject capital')]),
-      trap('% change in capital = % change in assets × leverage ratio. Happy Bank, leverage 5: assets –9%, capital –45%.'))
+      trap('% change in capital = % change in assets × leverage ratio. Happy Bank, leverage 5: assets –9%, capital –45%.', 'Key'))
 
     m = Mkt(560, 330, 'Quantity of federal funds', 'Federal funds rate', l=84, r=50, top=36, b=58)
     m.S(0, 'ld', 'S_1', lo=3).S(2, 'la', 'S_2').D(0, 'ln', 'D').mark(5, 5, None, '1.50%').mark(4, 6, None, '1.75%', 'fa').arrow(7.1, 7.5, 5.8, 7.5)
-    d.add('Tools', 'How the central bank moves the money supply', '통화정책 수단과 기준금리',
+    d.add('Tools', 'Tools of monetary control', '통화정책 수단과 기준금리',
       tbl(['Tool', 'To raise the money supply', 'Works on'], [
         ['Open-market operations', 'Buy government bonds: the seller’s bank gets new reserves', 'Reserves'],
         ['Lending to banks', 'Lower the discount rate, or auction more reserves', 'Reserves'],
@@ -100,4 +100,4 @@ def add(d):
         ('BOK Base Rate', 'Set by the seven-member Monetary Policy Board, eight times a year. It moves the call rate first.'),
         ('Inflation target', '2%, measured by the CPI.'),
         ('Reserve ratios', '0% to 7% by type of deposit.')], 185), c='1fr 1.35fr', mid=True),
-      trap('Not fully controlled: households choose currency or deposits, banks choose how much to lend. In 1929–1933 bank runs cut the U.S. money supply by 28%.'))
+      trap('Not fully controlled: households choose currency or deposits, banks choose how much to lend. In 1929–1933 bank runs cut the U.S. money supply by 28%.', 'Key'))

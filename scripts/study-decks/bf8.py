@@ -5,10 +5,10 @@ npv = lambda cf, r: sum(c / (1 + r) ** t for t, c in enumerate(cf))
 
 def add(d):
     d.ch('c8', 'Ch 8', 'Investment Criteria')
-    d.add('Map', 'Six rules, and the one that decides', '투자 결정 기준',
-      tree(('Accept the project?', '충돌하면 NPV'), [
+    d.add('Map', 'Investment criteria', '투자 결정 기준',
+      tree(('Investment criteria', 'NPV가 우선'), [
         ('Value in dollars', '가치로 판단', [
-            ('NPV', '[[–C_0 + ΣCF_t ÷ (1 + r)^{t}]] > 0: ==settles every conflict==')]),
+            ('NPV', '[[–C_0 + ΣCF_t ÷ (1 + r)^{t}]] > 0: ==decides when rules conflict==')]),
         ('Speed', '회수 속도로 판단', [
             ('Payback', 'Years to recover C_0, against a cutoff'),
             ('Discounted payback', 'The same, with present values')]),
@@ -22,11 +22,11 @@ def add(d):
             ('PI', '[[PV ÷ C_0]] > 1. Ranks projects under a fixed budget')]),
       ], w0=210, w1=300, w2=250, lp=8))
 
-    d.add('NPV', 'NPV: the value a project adds today', '순현재가치',
-      cols(h3('Why NPV passes every test') + defs([
+    d.add('NPV', 'Net present value', '순현재가치',
+      cols(h3('Properties of NPV') + defs([
             ('Time value', 'Discounts each year’s cash flow.'), ('Risk', 'r is what investors earn at comparable risk.'),
             ('Value', 'The answer is in dollars added to the firm.'), ('All cash flows', 'No cutoff: nothing is ignored.')], 180)
-           + '<div style="height:8px"></div>' + h3('Between two projects') + p('Mutually exclusive: take the larger positive NPV, not the higher IRR.'),
+           + '<div style="height:8px"></div>' + h3('Two projects') + p('Mutually exclusive: take the larger positive NPV, not the higher IRR.'),
         tbl(['Example 1, r = 10%', 'Cash flow', 'PV'], [
             ['Year 0', '–80,000', '–80,000.00'], ['Year 1', '25,000', '22,727.27'], ['Year 2', '30,000', '24,793.39'],
             ['Year 3', '35,000', '26,296.02'], ['Year 4', '20,000', '13,660.27'], ['#sum', 'NPV', '', '==$7,476.95==']], num=True), c='1.1fr 1fr'),
@@ -35,15 +35,14 @@ def add(d):
         ['IRR', 'IRR > r', 'Yes', 'Two sign changes, exclusive projects', '75.6%'],
         ['Payback', '≤ cutoff', 'No', 'Arbitrary cutoff, blind past it', '56.7%'],
         ['AAR', '> target', 'No', 'Book income, not cash', '20.3%'],
-        ['PI', 'PI > 1', 'Yes', 'Exclusive projects of different size', '11.9%']], w=['14%', '17%', '15%', '37%', '17%']),
-      trap('Discount year t by (1 + r)^{t}, not (1 + r) × t. C_0 is an outflow: subtract it.'))
+        ['PI', 'PI > 1', 'Yes', 'Exclusive projects of different size', '11.9%']], w=['14%', '17%', '15%', '37%', '17%']))
 
-    d.add('Payback and AAR', 'Two simple rules and what they ignore', '회수기간과 평균회계이익률',
+    d.add('Payback and AAR', 'Payback and average accounting return', '회수기간과 평균회계이익률',
       tbl(['Cost $60,000, r = 10%', 'Year 1', 'Year 2', 'Year 3', 'Year 4', 'Answer'], [
         ['Cash flow', '20,000', '25,000', '30,000', '10,000', ''], ['Cumulative', '–40,000', '–15,000', '+15,000', '+25,000', '2 + 15,000 ÷ 30,000 = **2.50 years**'],
         ['Discounted', '18,181.82', '20,661.16', '22,539.44', '6,830.13', ''], ['Cumulative', '–41,818.18', '–21,157.02', '+1,382.42', '+8,212.55', '2 + 21,157.02 ÷ 22,539.44 = **2.94 years**']], num=True),
-      cols(h3('What payback gets right', '유동성 점검용') + p('Simple, favours quick cash, and distant forecasts are weak anyway. Use it as a liquidity check, never as the decision.'),
-           h3('What it gets wrong', '컷오프 뒤를 못 본다') + p('The cutoff comes from no theory. Year 4 could be $0 or $1 million and the answer would not change.')),
+      cols(h3('Advantages of payback', '유동성 점검용') + p('Simple, favours quick cash, and distant forecasts are weak anyway. Use it as a liquidity check, never as the decision.'),
+           h3('Disadvantages', '기준 기간 뒤를 무시') + p('The cutoff comes from no theory. Year 4 could be $0 or $1 million and the answer would not change.')),
       h3('Average accounting return', '$300,000 over 3 years, target 20%') + tbl(['Average net income', 'Average book value', 'AAR'], [
         ['(40,000 + 55,000 + 25,000) ÷ 3 = 40,000', '(300,000 + 0) ÷ 2 = 150,000', '40,000 ÷ 150,000 = ==26.67%==: accept']], w=['38%', '32%', '30%']),
       trap('The last cumulative discounted value **is** the NPV ($8,212.55). AAR divides by average book value, not by the cost.'))
@@ -58,7 +57,7 @@ def add(d):
     cm.axes([(.2, '20%'), (.25, '25%'), (.3333, '33.3%'), (.45, '45%')], [(0, '$0'), (-1000, '–$1,000')], 'Discount rate', '')
     cm.line([(.15, 0), (.45, 0)], 'lh').fn(mine, .155, .45, 'la').dot(.25, 0, 'fi').dot(1 / 3, 0, 'fi').dot(.2, mine(.2))
     cm.text(.29, 0, 'Two IRRs', 0, 26, 't3', 'middle').text(.2, mine(.2), 'NPV –$277.78', 14, 24, 'ta')
-    d.add('IRR', 'IRR: when it works and when it misleads', '내부수익률',
+    d.add('IRR', 'Internal rate of return', '내부수익률',
       cols(h3('Packaging line, $20,000, r = 16%') + str(c4), h3('Strip mine: –60,000, +155,000, –100,000') + str(cm)),
       tbl(['Case', 'What happens', 'What to do'], [
         ['One outflow, then inflows', 'NPV falls as r rises and crosses zero once', 'IRR and NPV agree: accept if IRR > r'],
@@ -67,19 +66,19 @@ def add(d):
       h3('MIRR', '현금흐름을 r로 옮긴 뒤 IRR 하나') + tbl(['Strip mine, r = 20%', 'Discounting', 'Reinvestment', 'Combination'], [
         ['MIRR', 'Outflows to year 0: 19.74%', 'All but CF_0 to T: 19.72%', 'Both: 19.87%. All reject']], w=['25%', '23%', '24%', '28%']))
 
-    d.add('Exclusive projects', 'When two projects compete', '상호배타적 투자와 교차율',
+    d.add('Exclusive projects', 'Mutually exclusive projects', '상호배타적 투자와 교차율',
       EXCL(),
       tbl(['X or Y, each costs $5,000', 'Year 1', 'Year 2', 'Year 3', 'IRR', 'NPV at 5%'], [
         ['X: paid early', '3,000', '2,500', '1,000', '17.21%', '$988.55'], ['Y: paid late', '1,000', '2,000', '3,800', '13.81%', '==$1,049.02=='],
         ['#sum', 'X – Y', '+2,000', '+500', '–2,800', '6.48%', 'the crossover']], num=True),
       trap('Below the crossover the project paid later wins. The higher IRR does not decide: at 5% choose Y, although X has the higher IRR.'))
 
-    d.add('PI and budget', 'Profitability index and a fixed budget', '수익성지수와 자본할당',
+    d.add('PI and budget', 'Profitability index and capital rationing', '수익성지수와 자본할당',
       tbl(['Budget $100,000', 'Cost', 'PV of cash flows', 'NPV', 'PI', 'Rank', 'Taken'], [
         ['D', '20,000', '30,000', '10,000', '1.50', '1', 'Yes'], ['B', '30,000', '42,000', '12,000', '1.40', '2', 'Yes'], ['A', '50,000', '65,000', '15,000', '1.30', '3', 'Yes'],
         ['E', '60,000', '76,800', '16,800', '1.28', '4', ''], ['C', '40,000', '50,000', '10,000', '1.25', '5', '']], num=True),
       cols(h3('Rank by PI', 'D + B + A') + p('Spends all $100,000. Total NPV ==$37,000==.'), h3('Rank by NPV', 'E + B') + p('Leaves $10,000 idle. Total NPV $28,800.')),
-      h3('Working order for any problem', '문제 푸는 순서') + '<div style="height:14px"></div>' + flow([
+      h3('Solution steps', '문제 푸는 순서') + '<div style="height:14px"></div>' + flow([
         ('Lay out cash flows', 'CF_0 negative, count sign changes'), ('NPV at r', 'This is the answer to trust'), ('IRR or MIRR', 'IRR only with one sign change'), ('Two projects?', 'Crossover, larger NPV'), ('Budget?', 'Rank by PI, fill it')]),
       trap('PI > 1 exactly when NPV > 0. With a budget, maximise the NPV of the **bundle**, not the single largest NPV. Exclusive projects: PI can mislead.'))
 

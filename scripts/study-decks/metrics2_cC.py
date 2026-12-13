@@ -6,7 +6,7 @@ power = lambda zc: Phi(0.5 / (1 / 25 ** .5) - zc)
 
 def add(d):
     d.ch('cC', 'App C', 'Statistics')
-    d.add('Map', 'Fundamentals of mathematical statistics', '수리통계의 기초',
+    d.add('Map', 'Mathematical statistics', '수리통계의 기초',
       tree(('From a sample to the population', '추정량의 성질과 추론'), [
         ('Estimators', '추정량: C.1–C.2', [
             ('Estimator and estimate', 'A rule, which is random. One number'),
@@ -51,6 +51,6 @@ def add(d):
       tbl(['μ = 0 against μ > 0, n = 25, σ = 1, true μ = 0.5', 'Critical value', 'Power'], [
         ['α = 0.05', '1.645', f'{power(1.645):.3f}'],
         ['α = 0.10', '1.282', f'=={power(1.2816):.3f}==: raise α and power rises, but so does the Type I error']], w=['50%', '20%', '30%']),
-      cols(h3('What is random?', '강의 강조') + p('μ never is. The interval is. A bus may be on time on 95% of trips, but today it either was or was not.'),
-           h3('Two different questions', '강의 강조') + p('Statistical: is there evidence? Practical: is it large enough to matter?')),
+      cols(h3('Meaning of 95%', '강의 강조') + p('μ never is. The interval is. A bus may be on time on 95% of trips, but today it either was or was not.'),
+           h3('Two kinds of significance', '강의 강조') + p('Statistical: is there evidence? Practical: is it large enough to matter?')),
       trap('α is P(reject | H_0 true). A small α is paid for with more Type II errors.'))

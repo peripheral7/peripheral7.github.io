@@ -11,7 +11,7 @@ emp = lambda e, u, n: 100 * e / (e + u + n)
 
 def add(d):
     d.ch('c28', 'Ch 28', 'Unemployment')
-    d.add('Map', 'Why there is always some unemployment', '실업',
+    d.add('Map', 'Unemployment', '실업',
       tree(('Unemployment', '자연실업률 + 경기적 실업'), [
         ('Measuring it', '측정', [
             ('Three groups', 'Employed, unemployed, not in the labor force'),
@@ -46,7 +46,7 @@ def add(d):
         ['Formula', 'E + U', '100 × U ÷ LF', 'LF + not in LF', '100 × LF ÷ adults', '100 × E ÷ adults'], row('U.S., June 2016', US), row('Korea, 2024', KR), row('Korea, ages 15–29', YOUTH)], num=True),
       trap('The unemployment rate divides by the **labor force**, the participation rate by the **adult population**.'))
 
-    d.add('Limits', 'What the unemployment rate misses', '실업률의 한계와 실업 기간',
+    d.add('Limits', 'Limits of the unemployment rate', '실업률의 한계와 실업 기간',
       tbl(['Case', 'Counted as', 'Unemployment rate', 'Does the rate tell the truth?'], [
         ['Sue loses her job and starts looking', 'Unemployed', 'Rises', 'Yes: the market is worse'],
         ['Jon, long out of work, gives up looking', 'Not in the labor force', '==Falls==', 'No: he is a discouraged worker'],
@@ -81,7 +81,7 @@ def add(d):
     m.c.line([(0, 7), (8.9, 7)], 'la').dot(3, 7, 'fa').dot(7, 7, 'fa'); ytick(m.c, 7, 'W_1', 'ta')
     m.c.line([(3, 7), (3, 0)], 'lh').line([(7, 7), (7, 0)], 'lh'); xtick(m.c, 3, 'L_D'); xtick(m.c, 7, 'L_S')
     m.text(5, 7, 'Unemployment', 0, -22, 'ta', 'middle')
-    d.add('Structural', 'A wage held above equilibrium', '구조적 실업의 노동시장',
+    d.add('Structural', 'Wages above equilibrium', '구조적 실업의 노동시장',
       cols(str(m), defs([
         ('At W_E', 'Quantity of labor supplied equals quantity demanded. Anyone willing to work at that wage has a job.'),
         ('At W_1', 'Firms want only L_D workers, while L_S want to work. The gap is a ==surplus of labor==: structural unemployment.'),
@@ -99,7 +99,7 @@ def add(d):
             ('Outsiders', 'Lose jobs. Some move to non-union markets, where labor supply rises and wages fall.'),
             ('Critics', 'A cartel that causes unemployment and lowers non-union wages.'),
             ('Advocates', 'A counterweight to the market power of large firms.')], 130),
-           h3('Efficiency wages', '효율임금: 기업이 스스로 더 준다') + defs([
+           h3('Efficiency wages', '효율임금') + defs([
             ('Health', 'Better-paid workers eat better and produce more. Matters in poor countries.'),
             ('Turnover', 'Hiring and training are costly. High pay makes workers stay.'),
             ('Quality', 'A higher wage attracts better applicants.'),

@@ -6,10 +6,10 @@ def add(d):
     d.add('Course map', 'Introduction to Economics II', '전체 구조',
       econ2_map(1))
 
-    d.add('How it connects', 'How the chapters connect', '장 사이의 연결',
-      flow([('23 How big is the economy?', 'GDP: total income = total spending'), ('24 How much of it is prices?', 'CPI and the deflator take inflation out'),
-            ('25 Why are some countries rich?', 'Productivity, which needs capital'), ('26 Where does capital come from?', 'Saving, through the financial system')]),
-      tbl(['The same idea appears twice', 'First', 'Again'], [
+    d.add('How it connects', 'Chapter connections', '장 사이의 연결',
+      flow([('23 GDP', 'GDP: total income = total spending'), ('24 Cost of living', 'CPI and the deflator correct for inflation'),
+            ('25 Production and growth', 'Productivity, which needs capital'), ('26 Saving and investment', 'Saving, through the financial system')]),
+      tbl(['Recurring idea', 'First', 'Again'], [
         ['Take inflation out', 'Ch 23: real GDP uses base-year prices', 'Ch 24: real interest rate, dollars of another year'],
         ['Fixed basket or current output', 'Ch 23: the deflator prices what is produced now', 'Ch 24: the CPI prices a fixed consumer basket'],
         ['Investment means new capital', 'Ch 23: I in GDP, never stocks and bonds', 'Ch 26: the demand for loanable funds'],
@@ -17,7 +17,7 @@ def add(d):
         ['Transfers are not purchases', 'Ch 23: left out of G', 'Ch 26: T is taxes minus transfers'],
         ['Capital per worker', 'Ch 25: raises Y/L, with diminishing returns', 'Ch 26: a deficit crowds out I, so growth slows']], w=['28%', '34%', '38%']))
 
-    d.add('Easily confused', 'Pairs that are easy to confuse', '헷갈리기 쉬운 짝',
+    d.add('Easily confused', 'Easily confused pairs', '헷갈리는 개념',
       tbl(['Ch', 'This', 'Not this', 'Tell them apart by'], [
         ['23', '**GDP**: produced inside the borders', '**GNP**: earned by the nation’s residents', 'Where it is made, or who earns it'],
         ['23', '**Investment**: new capital, housing, inventory', '**Buying stocks or bonds**', 'Was anything new produced?'],

@@ -51,7 +51,7 @@ html.dark .map #chaps{--chap:#ff8f85; --chap-ink:#000}
   .map h2[data-lec]::after{left:auto; right:0; bottom:auto; top:2px}
   .map [data-lec]:hover::after{opacity:1}
   html.dark .map [data-lec]::after{background:#fff; color:#000}
-  #overview [data-lec]::after{display:none}
+  #overview [data-lec]::after,body.nolec [data-lec]::after{display:none}   /* nolec: … 메뉴의 Lecture slides 를 끈 상태 */
 }
 
 .map .slide:not(:has(.trap)) .pageno{display:none}   /* 번호는 Trap 줄에 붙는다. 지도처럼 Trap 줄이 없는 장에는 번호도 없다(화면·인쇄, 사용자 2026-12-13) */

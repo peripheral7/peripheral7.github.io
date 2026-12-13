@@ -12,8 +12,8 @@ sepred = lambda x0: (seavg(x0) ** 2 + S2) ** .5
 
 def add(d):
     d.ch('c6', 'Ch 6', 'Functional Form')
-    d.add('Map', 'Multiple regression: further issues', '함수형과 예측',
-      tree(('The shape of the model', '추정량은 그대로, 식에 넣는 것이 바뀐다'), [
+    d.add('Map', 'Functional form and prediction', '함수형과 예측',
+      tree(('Functional form', '함수형 선택'), [
         ('Logs', '로그', [
             ('Exact change', '[[%Δŷ = 100[exp(β̂_1Δx) – 1]]] when log(y) is on the left')]),
         ('Quadratic', '이차항', [
@@ -22,14 +22,14 @@ def add(d):
         ('Interaction', '교호항', [
             ('Slope', '[[Δy ÷ Δx_1 = β_1 + β_3x_2]]: it depends on another variable')]),
         ('Choosing a model', '모형 선택', [
-            ('Adjusted R^{2}', 'Charges for each parameter. Same y only'),
+            ('Adjusted R^{2}', 'Penalizes added regressors. Same y only'),
             ('Bad controls', 'Do not hold fixed the channel through which x works')]),
         ('Prediction', '예측', [
             ('Confidence interval', 'For the average y at given x'),
             ('Prediction interval', 'For one unit: adds [[σ̂^{2}]]')]),
       ], w0=170, w1=260, w2=240, lp=6))
 
-    d.add('Reading forms', 'What each coefficient means', '로그, 이차항, 교호항 해석표',
+    d.add('Reading forms', 'Interpreting coefficients', '로그, 이차항, 교호항 해석표',
       tbl(['Form', 'Model', 'Effect of x', 'β_1 by itself', 'Test “x does not matter”'], [
         ['Log of y', '[[log(y) = β_0 + β_1x]]', '[[100[exp(β̂_1Δx) – 1]]]%, about 100β̂_1Δx', 'Approximate % change per unit', 't on β_1'],
         ['Quadratic', '[[y = β_0 + β_1x + β_2x^{2}]]', '[[β_1 + 2β_2x]]', 'The slope at x = 0 only', '==Joint F== on β_1 and β_2'],
@@ -47,7 +47,7 @@ def add(d):
     for h_ in (10, 45):
         s = A1 + 2 * A2 * h_; c.dot(h_, sat(h_)).text(h_, sat(h_), f'slope {s:+.2f}'.replace('-', '–'), 12 if h_ < 30 else -12, 22, 'ts', 'start' if h_ < 30 else 'end')
     c.text(TURN, sat(TURN), 'Maximum', 0, -18, 'ta', 'middle')
-    d.add('Quadratic', 'A quadratic: slope and turning point', '이차항: 기울기와 전환점',
+    d.add('Quadratic', 'Quadratic terms', '이차항: 기울기와 전환점',
       cols(str(c), defs([
         ('Model', f'[[wage = {A0} + {A1:.2f}exper – {-A2}exper^{{2}}]], made-up numbers.'),
         ('Slope', f'[[{A1:.2f} – 2 × {-A2} × exper]]: each year adds less than the one before.'),
@@ -63,7 +63,7 @@ def add(d):
     i.raw('<text class="ts" x="636" y="352" text-anchor="end">x_1</text>'.replace('x_1', 'x<tspan dy="5" font-size="15">1</tspan>') + '<text class="ts" x="4" y="14">y</text>')
     for k, (b0, sl, cls, a) in enumerate(((1.5, .25, 'ld', 'x_2 low'), (2.2, .5, 'ln', 'x_2 at its mean'), (2.9, .75, 'la', 'x_2 high'))):
         i.line([(0, b0), (9.2, b0 + sl * 9.2)], cls).text(9.2, b0 + sl * 9.2, a, 8, 0, 'ta' if cls == 'la' else 'ts')
-    d.add('Interaction', 'An interaction: the slope depends on another variable', '교호항',
+    d.add('Interaction', 'Interaction terms', '교호항',
       cols(str(i), defs([
         ('Model', '[[y = β_0 + β_1x_1 + β_2x_2 + β_3x_1x_2 + u]]'),
         ('Slope', '[[Δy ÷ Δx_1 = β_1 + β_3x_2]]. One line for each value of x_2.'),
@@ -75,14 +75,14 @@ def add(d):
         ['Still linear?', 'Yes, in the parameters', 'Linear in x_1 with x_2 held constant, a different slope at each level']], w=['28%', '32%', '40%']),
       trap('With an interaction in the model, never read β_1 as “the effect of x_1”. Say at which value of x_2.'))
 
-    d.add('Choosing', 'Choosing between specifications', '모형 선택과 통제변수',
+    d.add('Choosing', 'Model selection and controls', '모형 선택과 통제변수',
       p('[[R̄^{2} = 1 – (1 – R^{2})(n – 1) ÷ (n – k – 1)]]', 'fx'),
       tbl(['Rule', 'Statement'], [
         ['Why adjust', 'R^{2} never falls when a regressor is added, so it cannot choose between models'],
         ['When it rises', 'Adjusted R^{2} rises if and only if the added variable has |t| > 1. For a group: F > 1'],
         ['Where it works', 'Between models with the same y, including nonnested ones'],
         ['Where it fails', 'y against log(y): the dependent variables differ, so the two R^{2} are not comparable']], w=['22%', '78%']),
-      tbl(['Should it be a control?', 'Decision', 'Reason'], [
+      tbl(['Candidate control', 'Decision', 'Reason'], [
         ['The channel through which x affects y', '==Leave out==', 'Holding it fixed removes part of the effect: β_1 is no longer the total effect'],
         ['A predictor of y unrelated to x', 'Add', 'No bias either way, and σ̂^{2} falls: smaller standard errors'],
         ['A cause of both x and y', 'Add', 'Otherwise omitted variable bias, Ch 3']], w=['34%', '16%', '50%']),
@@ -96,7 +96,7 @@ def add(d):
     c2.line([(x, fit(x) + C3 * seavg(x)) for x in xs], 'ln').line([(x, fit(x) - C3 * seavg(x)) for x in xs], 'ln').line([(.2, fit(.2)), (5.8, fit(5.8))], 'la')
     for x, y in zip(X, Y): c2.dot(x, y)
     c2.text(5.8, fit(5.8), 'ŷ', 8, 0, 'ta').text(5.8, fit(5.8) + C3 * seavg(5.8), 'average', 8, 0, 't3').text(5.8, fit(5.8) + C3 * sepred(5.8), 'one unit', 8, 0, 'ts')
-    d.add('Prediction', 'Two intervals for one prediction', '예측: 신뢰구간과 예측구간',
+    d.add('Prediction', 'Confidence and prediction intervals', '신뢰구간과 예측구간',
       cols(str(c2), defs([
         ('Average y', '[[ŷ^{0} ± t_{0.025} × se(ŷ^{0})]]. Uncertainty about the line only.'),
         ('One unit', '[[ŷ^{0} ± t_{0.025} × √(se(ŷ^{0})^{2} + σ̂^{2})]]. One person also carries an own error u^{0}.'),

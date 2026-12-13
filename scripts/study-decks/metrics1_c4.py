@@ -15,7 +15,7 @@ def tdens(w=640, h=330, df=DF):
 def add(d):
     d.ch('c4', 'Ch 4', 'Inference')
     d.add('Map', 'Multiple regression: inference', '다중회귀: 추론',
-      tree(('Could it be chance?', '표본 하나로 모집단 계수를 판단한다'), [
+      tree(('Statistical inference', '표본 하나로 모집단 계수를 판단한다'), [
         ('t test', '계수 하나', [
             ('Statistic', '[[t = (β̂_j – a) ÷ se(β̂_j)]]: distance from H_0 in standard errors'),
             ('Decision', 'Compare with a critical value from t_{n–k–1}')]),
@@ -38,7 +38,7 @@ def add(d):
     c.line([(T, 0), (T, tpdf(T, DF))], 'la').line([(C05, 0), (C05, tpdf(C05, DF) + .1)], 'lh')
     xtick(c, 0, '0'); c.text(T, 0, f't = {T:.2f}', -2, 18, 'ta', 'end').text(C05, 0, f'c = {C05:.3f}', 4, 18, 'ts')
     c.text(C05, tpdf(C05, DF) + .1, 'Reject H_0 here: 5%', 8, 0, 'ts').text(-4.4, .4, f't distribution, {DF} df', 0, 0, 'ts')
-    d.add('t test', 'Testing one coefficient', 't 검정',
+    d.add('t test', 't test', 't 검정',
       cols(str(c), tbl(['Example: β̂ = 4, se = 2, df = 20', 'Reject if', 'Critical value', 'Decision'], [
         ['[[H_1: β ≠ 1]], 5%', '|t| > c', f'{C025:.3f}', 'Fail to reject'],
         ['[[H_1: β > 1]], 5%', 't > c', f'{C05:.3f}', 'Fail to reject'],
@@ -55,7 +55,7 @@ def add(d):
     q.line([(T, 0), (T, tpdf(T, DF))], 'la').line([(-T, 0), (-T, tpdf(-T, DF))], 'la')
     xtick(q, T, f'{T:.2f}', 'ta'); xtick(q, -T, f'–{T:.2f}', 'ta'); xtick(q, 0, '0')
     q.text(-4.4, .4, f'Two tails: {PV:.3f}', 0, 0, 'ta')
-    d.add('p-value', 'The p-value', '유의확률',
+    d.add('p-value', 'p-value', '유의확률',
       cols(str(q), defs([
         ('Definition', '[[p = P(|T| ≥ |t_{obs}|)]], computed as if H_0 were true.'),
         ('Decision', 'Reject H_0 if p ≤ α. It shows how strong the evidence is, which “reject at 5%” hides.'),
@@ -82,7 +82,7 @@ def add(d):
         ['“A wider interval means a larger effect”', 'No', 'Width is 2 × c × se: it measures precision, not size']], w=['46%', '10%', '44%']),
       trap('==Lecture:== a large but imprecise estimate still matters. Report its size and say the evidence is weak.'))
 
-    d.add('F test', 'Testing several coefficients', '여러 계수의 검정',
+    d.add('F test', 'F test', '여러 계수의 검정',
       tbl(['Hypothesis', 'Tool', 'How'], [
         ['One coefficient: [[β_j = a]]', 't test', 'Printed by R for a = 0'],
         ['One combination: [[β_2 = β_3]]', 't test on [[θ = β_2 – β_3]]', '[[se(β̂_2 – β̂_3) = √(se_2^{2} + se_3^{2} – 2Cov)]], or regress on x_2 and (x_2 + x_3) and read θ directly'],
@@ -92,7 +92,7 @@ def add(d):
         ['SSR_r = 120, SSR_{ur} = 100', 'F = ((120 – 100) ÷ 2) ÷ (100 ÷ 60) = ==6.0==', 'Above 3.15: reject at 5%, at least one is not zero']], w=['30%', '36%', '34%']),
       trap('Each t insignificant but F significant: the regressors are correlated, so each SE is large while together they matter. With q = 1, F = t^{2}.'))
 
-    d.add('Wording', 'Saying what a test shows', '검정 결과를 쓰는 법',
+    d.add('Wording', 'Reporting test results', '검정 결과 쓰기',
       tbl(['Write', 'Not', 'Reason'], [
         ['“We fail to reject H_0”', '“We accept H_0”', 'The data are also consistent with nearby values'],
         ['“…because t = 1.5 is below 1.725”', 'The decision alone', 'The reader can check the reason'],
@@ -100,6 +100,6 @@ def add(d):
         ['“Reject at 5%, p = 0.03”', '“Proved”', 'A test controls error rates, it proves nothing'],
         ['“Jointly significant”', '“Each one is significant”', 'F tests the group, not each member']], w=['36%', '26%', '38%']),
       flow([('Sign', 'Is it the expected one?'), ('Size', 'In the units of y and x'), ('Standard error', 'How precise'), ('Stars', 'Last, not first')]),
-      cols(h3('What Ch 4 assumes', 'MLR.6') + p('Normal errors make t and F exact in small samples. Ch 5 drops normality for large n, and Ch 8 repairs the tests when the error variance is not constant.'),
-           h3('Is there no effect?', '강의 강조') + p('A test that does not reject has not shown that the effect is zero. Absence of evidence is not evidence of absence.')),
+      cols(h3('Normality assumption', 'MLR.6') + p('Normal errors make t and F exact in small samples. Ch 5 drops normality for large n, and Ch 8 repairs the tests when the error variance is not constant.'),
+           h3('Insignificant results', '강의 강조') + p('A test that does not reject has not shown that the effect is zero. Absence of evidence is not evidence of absence.')),
       trap('Statistical significance depends on n as much as on the effect. A tiny effect can have three stars, and a large one none.'))

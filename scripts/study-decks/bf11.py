@@ -3,7 +3,7 @@ from kit import *
 
 def add(d):
     d.ch('c11', 'Ch 11', 'Risk and Return')
-    d.add('Map', 'How much of a stock’s risk is paid?', '보상받는 위험은 얼마인가',
+    d.add('Map', 'Risk and return', '위험과 수익률',
       tree(('Risk and return', ''), [
         ('One asset', '한 자산', [
             ('Expected return', '[[E(R) = Σp_s × R_s]]'),
@@ -40,7 +40,7 @@ def add(d):
     c.axes([(1, '1'), (10, '10'), (30, '30'), (50, '50')], [(22.2, '22%'), (49, '49%')], 'Number of stocks', 'Portfolio SD')
     c.line([(0, 19.2), (50, 19.2)], 'la').line([(k / 2, tot(k / 2)) for k in range(2, 101)], 'ln').dot(10, tot(10))
     c.text(10, 22.2, '10 stocks: 22.2%', 10, -24, '').text(50, 19.2, 'Systematic risk', 10, 14, 'ta').text(50, 21, 'Total risk', 10, -14, 't3').text(2.6, 34, 'Unsystematic risk falls away', 26, -10, 'ts')
-    d.add('Portfolio', 'What diversification can and cannot do', '포트폴리오와 분산투자',
+    d.add('Portfolio', 'Portfolios and diversification', '포트폴리오와 분산투자',
       cols(str(c), h3('Half A, half B') + tbl(['', 'Recession', 'Boom', 'Expected'], [['Portfolio', '+5%', '+40%', '22.5%']], num=True)
            + '<div style="height:14px"></div>' + defs([('SD', '√[0.50 × (–0.175)^{2} + 0.50 × 0.175^{2}] = ==17.5%=='), ('Not', '0.50 × 45% + 0.50 × 10% = 27.5%'), ('Why', 'A and B move in opposite directions.')], 70), c='1.15fr 1fr', mid=True),
       tbl(['', 'Systematic', 'Unsystematic'], [
@@ -50,7 +50,7 @@ def add(d):
         ['Reward', '==Paid==', 'Not paid: it can be shed for free']], w=['18%', '38%', '44%']),
       trap('For portfolio SD, compute the portfolio’s return in each state first. Never average the standard deviations.'))
 
-    d.add('Surprises', 'Only surprises move prices', '예상한 수익률과 예상 밖 수익률',
+    d.add('Surprises', 'Expected and unexpected returns', '예상한 수익률과 예상 밖 수익률',
       tree(('R = E(R) + U', 'Expected 25%, actual 30%: U = +5%'), [
         ('Expected part', '이미 가격에 있다', [('E(R)', 'Already in the price you paid')]),
         ('Surprise, U', '평균은 0', [
@@ -75,11 +75,11 @@ def add(d):
       flow([('Ratios differ', 'A pays 8.75% per unit of beta, B 4.17%'), ('Investors trade', 'Sell B, buy A'), ('Prices move', 'A rises, so its E(R) falls. B the opposite'), ('Equilibrium', 'Every ratio = the market’s 7.00%')]),
       trap('The market risk premium is E(R_M) – R_f = 7%, not E(R_M) = 15%. Above the line means **under**valued.'))
 
-    d.add('Projects', 'From the SML to a project’s discount rate', '프로젝트 할인율',
+    d.add('Projects', 'Project discount rates', '프로젝트 할인율',
       tbl(['40% at β 1.60, 60% at β 0.80', 'Working', 'Result'], [
         ['Portfolio beta', '0.40 × 1.60 + 0.60 × 0.80', '1.12'], ['Required return', '8% + 1.12 × 7%', '15.84%'],
         ['Check with the stocks', '0.40 × 19.2% + 0.60 × 13.6%', '15.84%']], num=True),
-      h3('One test, said three ways', '같은 판정') + tbl(['Compare', 'Accept', 'Reject'], [
+      h3('Equivalent tests', '같은 판정') + tbl(['Compare', 'Accept', 'Reject'], [
         ['Expected return and the SML', 'Expected is higher', 'Expected is lower'], ['Position on the graph', 'Above the line', 'Below the line'], ['NPV at the SML rate', 'Positive', 'Negative']], w=['40%', '30%', '30%']),
       cols(h3('A firm-wide rate on a risky project') + p('Too low, so bad projects are **accepted**. A β = 1.6 project needs 19.2%, whatever the firm’s beta.'),
            h3('A firm-wide rate on a safe project') + p('Too high, so good projects are **rejected**. The firm drifts toward risk.')),

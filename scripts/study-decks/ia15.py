@@ -19,7 +19,7 @@ def mini(f, knots, w, h, yr, be=(), ticks=(100,), note=None, ghost=None):
 
 def add(d):
     d.ch('c15', 'Ch 15', 'Options Markets')
-    d.add('Map', 'Rights, payoffs, and what they build', '옵션: 권리, 손익, 조합',
+    d.add('Map', 'Options markets', '옵션',
       tree(('Option', '의무가 아닌 권리'), [
         ('15.1 Contract', '계약', [
             ('Call and put', 'Right to buy at X, right to sell at X'),
@@ -48,7 +48,7 @@ def add(d):
         tbl(['X, stock at $100', 'Call', 'Put', 'Call is', 'Put is'], [
             [f'${x}', f'${C[x]:.2f}', f'${P[x]:.2f}', a, b] for x, a, b in ((90, 'in', 'out'), (95, 'in', 'out'), (100, 'at', 'at'), (105, 'out', 'in'), (110, 'out', 'in'))], num=True)
         + '<div style="height:14px"></div>' + p('The $100 call costs $1.00 more than the $100 put: the call buyer pays the $100 later and earns interest meanwhile.'), c='1.1fr 1fr'),
-      h3('How they trade', '거래') + defs([
+      h3('Trading', '거래') + defs([
         ('American, European', 'American: exercise any time up to expiration. European: only at expiration. American ≥ European.'),
         ('Clearinghouse', 'The OCC is buyer to every writer and writer to every buyer. Writers post margin.'),
         ('Exchange or OTC', 'Standard contracts with a guarantee, or any terms with the other side’s default risk.')], 250),
@@ -56,7 +56,7 @@ def add(d):
 
     W, H, R = 340, 190, (-42, 42)
     def pos(n, svg, g, l, b, v): return f'<div>{svg}<div class="L3" style="margin-top:8px">{n}</div>' + p(v) + '<div style="height:6px"></div>' + p(f'Max gain {g}<br>Max loss {l}<br>Break-even {b}') + '</div>'
-    d.add('Positions', 'Four basic positions', '만기 손익: 네 가지 기본 포지션',
+    d.add('Positions', 'Basic option positions', '만기 손익',
       '<div class="cols" style="--c:repeat(4,1fr);gap:40px">' +
       pos('Buy a call', mini(lambda s: call(100, s) - 6.46, [100], W, H, R, [106.46]), '==unlimited==', '$6.46', '$106.46', 'Bullish') +
       pos('Write a call', mini(lambda s: 6.46 - call(100, s), [100], W, H, R, [106.46]), '$6.46', '==unlimited==', '$106.46', 'Flat or down') +
@@ -70,7 +70,7 @@ def add(d):
     W, H = 276, 150
     def st(n, svg, build, view, g, l, b): return f'<div>{svg}<div class="L3" style="margin-top:8px">{n}</div>' + p(build) + '<div style="height:8px"></div>' + p(f'{view}') + '<div style="height:8px"></div>' + p(f'Best {g}<br>Worst {l}<br>Break-even {b}') + '</div>'
     stk = lambda s: s - 100
-    d.add('Strategies', 'Five strategies and the view behind each', '전략과 그 전망',
+    d.add('Strategies', 'Option strategies', '옵션 전략',
       '<div class="cols" style="--c:repeat(5,1fr);gap:24px">' +
       st('Protective put', mini(lambda s: stk(s) + put(100, s) - 5.46, [100], W, H, R, [105.46], (100,), ghost=stk), 'Stock + buy $100 put', 'Up, but fears a crash. A **floor**.', 'unlimited', '–$5.46', '$105.46') +
       st('Covered call', mini(lambda s: stk(s) + 2.77 - call(110, s), [110], W, H, R, [97.23], (110,), ghost=stk), 'Stock + write $110 call', 'Flat. Income for a **cap**.', '+$12.77', '–$97.23', '$97.23') +
@@ -83,30 +83,30 @@ def add(d):
         ['3. Read it', 'Flat on the left: a floor. Flat on the right: a cap. Zero: break-even']], w=['24%', '76%']),
       trap('Dashed: the stock alone, bought at $100. Red: the whole strategy at expiration. A collar’s floor costs the gains above $110.', 'Reading'))
 
-    d.add('Optionlike', 'Options hidden in other securities', '옵션이 숨은 증권',
+    d.add('Optionlike', 'Optionlike securities', '옵션이 숨은 증권',
       tbl(['Security', 'Who holds the option', 'Written as', 'Lecture numbers'], [
         ['Callable bond', 'The **issuer** may buy it back: you wrote a call', 'Straight bond – call', '1,050 – 30 = $1,020. Higher yield'],
         ['Convertible bond', '**You** may swap it for shares', 'Straight bond + call', '40 shares: convert above $25. Lower coupon'],
         ['Warrant', '**You** hold a call issued by the firm', 'Call with dilution', '54m ÷ 1.1m = $49.09: gain ==$9.09==, not $10'],
         ['Collateralized loan', 'The **borrower** may walk away', 'Lender: safe loan – put', 'Keeps max(S – 1,050,000, 0)'],
         ['Equity', '**Shareholders** may hand over the firm', 'Call on the firm, X = debt', 'max(V – 50, 0). Debt = safe debt – put']], w=['17%', '31%', '22%', '30%']),
-      cols(h3('A firm that owes $50m', '자기자본 = 회사 자산에 대한 콜') + tbl(['Assets at maturity', 'Equity', 'Debt'], [['$30m', '$0', '$30m'], ['$50m', '$0', '$50m'], ['$80m', '$30m', '$50m']], num=True),
-           h3('Why it matters') + p('Like any option holder, shareholders of a weak firm gain from more risk, and lenders lose.')
+      cols(h3('Equity as a call option', '자기자본 = 회사 자산에 대한 콜') + tbl(['Assets at maturity', 'Equity', 'Debt'], [['$30m', '$0', '$30m'], ['$50m', '$0', '$50m'], ['$80m', '$30m', '$50m']], num=True),
+           h3('Risk shifting') + p('Like any option holder, shareholders of a weak firm gain from more risk, and lenders lose.')
            + GAP + h3('Floor value of a convertible') + p('The larger of the straight bond value ($950) and the conversion value (40 × S). The market price is above it, because the right to convert later has value.')),
       trap('Exercising a warrant creates new shares and brings cash into the firm. Exercising a listed call does neither.'))
 
     q = Chart(560, 250, (90, 120), (-2, 22), l=50, r=130, top=8)
     q.axes([(100, '$100'), (110, '$110')], [(10, '$10'), (20, '$20')], 'Stock at expiration', '')
     q.line([(90, 0), (100, 0), (120, 20)], 'ln').line([(90, 0), (100, 0), (100, 10), (120, 10)], 'la').text(120, 20, 'Standard', 10, 0, 't3').text(120, 10, 'Digital', 10, 0, 'ta')
-    d.add('Exotic', 'Exotic options change one term', '이색옵션: 조건 하나를 바꾼다',
+    d.add('Exotic', 'Exotic options', '이색옵션',
       tbl(['Option', 'What changes', 'Example, X = $100', 'Why use it'], [
         ['Asian', 'Payoff uses the **average** price', '$96, $104, $112: average $104 pays $4, not $12', 'Cheaper, harder to manipulate, fits monthly buyers'],
         ['Quanto', 'Exchange rate is **fixed** today', '$10 at ₩1,400 = ₩14,000, whatever the rate becomes', 'Stock risk without currency risk'],
         ['Digital', 'Pays a **fixed amount** or nothing', '$100.01 pays $10, and $150 also pays $10', 'A yes-or-no view. Found in step-down ELS coupons']], w=['12%', '27%', '34%', '27%']),
-      cols(h3('A step, not a slope', '디지털 옵션') + str(q),
+      cols(h3('Digital option payoff', '디지털 옵션') + str(q),
            h3('Other listed options', '기초자산이 다른 옵션') + defs([
             ('Stock index', 'Settled in cash: (5,100 – 5,000) × $100 = $10,000.'),
             ('Futures', 'Right to take a long (call) or short (put) futures position.'),
             ('Currency', 'Right to buy or sell at a fixed exchange rate.'),
             ('Interest rates', 'Options on Treasury bonds, notes or bond futures.')], 160), c='1fr 1.15fr'),
-      trap('An average moves less than a single price, so an Asian option is worth less than a standard one.'))
+      trap('An average moves less than a single price, so an Asian option is worth less than a standard one.', 'Key'))

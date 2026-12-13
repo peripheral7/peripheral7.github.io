@@ -6,10 +6,10 @@ def add(d):
     d.add('Course map', 'Introduction to Economics II', '전체 구조',
       econ2_map(2))
 
-    d.add('How it connects', 'How the chapters connect', '장 사이의 연결',
-      flow([('29 What is money, and who makes it?', 'The central bank and banks together'), ('30 What does more money do in the long run?', 'Only prices rise: money is neutral'),
-            ('33 And in the short run?', 'Output and jobs move too, until prices adjust'), ('28 Why are some always jobless?', 'Search takes time, some wages stay too high')]),
-      tbl(['The same idea appears twice', 'First', 'Again'], [
+    d.add('How it connects', 'Chapter connections', '장 사이의 연결',
+      flow([('29 Monetary system', 'The central bank and banks together'), ('30 Money and inflation', 'Long run: only prices rise'),
+            ('33 AD and AS', 'Short run: output and employment also change'), ('28 Unemployment', 'Search takes time, some wages stay too high')]),
+      tbl(['Recurring idea', 'First', 'Again'], [
         ['The money supply', 'Ch 29: multiplier × reserves', 'Ch 30 and 33: a vertical line the central bank moves'],
         ['Open-market operations', 'Ch 29: buying bonds adds reserves', 'Ch 33: more money, lower interest rate, AD shifts right'],
         ['Money demand', 'Ch 30: depends on the price level', 'Ch 33: depends on the interest rate'],
@@ -18,7 +18,7 @@ def add(d):
         ['Expected and actual prices', 'Ch 30: surprise inflation moves wealth', 'Ch 33: P above the expected level raises output'],
         ['The natural rate', 'Ch 33: output Y_N at natural unemployment', 'Ch 28: frictional + structural unemployment']], w=['24%', '36%', '40%']))
 
-    d.add('Easily confused', 'Pairs that are easy to confuse', '헷갈리기 쉬운 짝',
+    d.add('Easily confused', 'Easily confused pairs', '헷갈리는 개념',
       tbl(['Ch', 'This', 'Not this', 'Tell them apart by'], [
         ['29', '**Commodity money**: has intrinsic value', '**Fiat money**: money by decree', 'Is it worth anything as a good?'],
         ['29', '**Reserve requirement**: against deposits', '**Capital requirement**: owners’ funds', 'Paying depositors today, or absorbing losses'],

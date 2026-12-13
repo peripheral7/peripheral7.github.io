@@ -9,9 +9,9 @@ pct = lambda a, b: f'{(b / a - 1) * 100:.1f}%'
 
 def add(d):
     d.ch('c23', 'Ch 23', 'GDP')
-    d.add('Map', 'Measuring a nation’s income', '국내총생산: 총소득 = 총지출',
+    d.add('Map', 'Gross domestic product', '국내총생산',
       tree(('GDP', '한 나라 안에서 일정 기간 생산된 최종재의 시장가치'), [
-        ('Definition', '정의: 단어마다 포함과 제외가 갈린다', [
+        ('Definition', '정의', [
             ('Market value', 'One unit for everything. Housework for yourself has no price: out'),
             ('Final', 'Intermediate goods are already inside the final price'),
             ('Produced', 'This period only. Used goods and last year’s output: out'),
@@ -21,7 +21,7 @@ def add(d):
             ('I', 'Business capital, new housing, inventory'),
             ('G', 'Government purchases, ==not transfer payments=='),
             ('NX', 'Exports – imports')]),
-        ('Real and nominal', '물가 효과 걷어내기', [
+        ('Real and nominal', '물가 효과 제거', [
             ('Nominal GDP', 'Current prices: moves with prices and quantities'),
             ('Real GDP', 'Base-year prices: moves with quantities only'),
             ('GDP deflator', '[[100 × nominal ÷ real]]: the overall price level')]),
@@ -39,7 +39,7 @@ def add(d):
     f.text(544, 46, 'Spending', 'ts', 'middle').text(156, 46, 'Revenue', 'ts', 'middle')
     f.text(96, 262, 'Wages, rent,', 'ts').text(96, 288, 'profit', 'ts').text(604, 288, 'Income', 'ts', 'end')
     f.text(350, 194, 'Every flow equals GDP', 'ta', 'middle')
-    d.add('Definition', 'What GDP counts', '정의와 경제순환모형',
+    d.add('Definition', 'Definition of GDP', '정의와 경제순환모형',
       cols(str(f) , defs([
         ('Market value', 'Goods are added up at their prices. No market price, no entry: housework, most illegal sales.'),
         ('Final', 'For the end user. Counting intermediate goods as well would count them twice.'),
@@ -47,8 +47,8 @@ def add(d):
         ('Produced', 'Currently produced. A used car or last year’s computer adds nothing now.'),
         ('Within a country', 'Inside the borders, whoever owns the firm.'),
         ('In a period', 'A year or a quarter.')], 215), c='1fr 1.05fr', mid=True),
-      cols(h3('Why income equals spending', '소득 = 지출') + p('Every dollar a buyer spends is a dollar of income for a seller. So GDP can be added up as spending, revenue, factor payments or income.'),
-           h3('What the diagram leaves out', '생략된 것') + p('The government (taxes, purchases), the financial system (savers to borrowers) and the foreign sector.')),
+      cols(h3('Income and expenditure', '소득 = 지출') + p('Every dollar a buyer spends is a dollar of income for a seller. So GDP can be added up as spending, revenue, factor payments or income.'),
+           h3('Omitted sectors', '생략된 것') + p('The government (taxes, purchases), the financial system (savers to borrowers) and the foreign sector.')),
       trap('Homeowners: the **imputed rent** is in C. The purchase price of an existing house and mortgage payments are not in GDP.'))
 
     b = Fig(700, 190)
@@ -63,13 +63,13 @@ def add(d):
         ['I Investment', 'Business structures, equipment, intellectual property. New housing. Inventory accumulation', 'Stocks, bonds and other financial assets'],
         ['G Government purchases', 'Goods and services bought at every level of government, education included', 'Transfer payments: Social Security, unemployment benefits'],
         ['NX Net exports', 'Exports: foreign spending on domestic output', 'Imports: the part of C, I and G made abroad, subtracted']], w=['23%', '46%', '31%']),
-      cols(str(b), h3('Reading the shares', '한국과 미국') + defs([
+      cols(str(b), h3('Expenditure shares', '한국과 미국') + defs([
         ('Korea', 'C is half of GDP and I almost a third. Exports 41.5% and imports 41.2% nearly cancel.'),
         ('U.S.', 'C is over two thirds. Imports exceed exports, so NX is negative.'),
         ('Size', 'Korea’s nominal GDP in 2023: 2,401 trillion won.')], 90), c='1.15fr 1fr', mid=True),
       trap('Imports are subtracted because they are already inside C, I or G. Subtracting them leaves only domestic production.'))
 
-    d.add('Cases', 'Which component moves?', '거래별 분류 연습',
+    d.add('Cases', 'Classifying transactions', '거래별 분류 연습',
       tbl(['Transaction', 'C', 'I', 'NX', 'GDP', 'Why'], [
         ['Dinner at a restaurant, $300', '+300', '', '', '+300', 'A final service'],
         ['Laptop for a business, made in China, $1,200', '', '+1,200', '–1,200', '0', 'Not produced here'],
@@ -100,15 +100,15 @@ def add(d):
         ('Deflator', '[[100 × nominal ÷ real]]. 2015: 100 × 8,250 ÷ 7,200 = 114.6.'),
         ('Inflation', 'Percentage change in the deflator: 14.6%, then 12.2%.'),
         ('Check', 'Goods A and B, 2016: 100 × 58,300 ÷ 52,000 = 112.1.')], 120), c='1fr 1.25fr', mid=True),
-      trap('In the base year nominal = real and the deflator is 100. Real GDP growth is the growth economists mean: quantities only.'))
+      trap('Nominal GDP can rise while production falls. Judge growth by real GDP.'))
 
-    d.add('Beyond GDP', 'Other income measures, and what GDP misses', '다른 소득 지표와 후생',
+    d.add('Beyond GDP', 'Other income measures and welfare', '다른 소득 지표와 후생',
       flow([('GDP', 'Produced inside the borders'), ('GNP', '+ income residents earn abroad – income foreigners earn here'), ('NNP', '– depreciation'),
             ('National income', '– indirect business taxes + business subsidies'), ('Personal income', 'Received by households and non-corporate businesses'), ('Disposable', '– taxes and other payments to government')]),
-      cols(h3('GDP does not value', '빠지는 것') + defs([
+      cols(h3('Not counted in GDP', 'GDP에 없는 것') + defs([
             ('Leisure', 'More hours worked raise GDP.'), ('Environment', 'Its quality has no market price.'),
             ('Non-market activity', 'Child care a parent gives at home.'), ('Distribution', 'GDP per capita is an average.')], 215),
-           h3('Why it still matters', '그래도 쓰는 이유') + defs([
+           h3('Usefulness of GDP', 'GDP의 쓸모') + defs([
             ('Real GDP per capita', 'The main indicator of the average person’s standard of living.'),
             ('It buys', 'Better schools, health care, a cleaner environment.'),
             ('It tracks', 'Life expectancy, schooling and life satisfaction rise with it across countries.')], 215)),

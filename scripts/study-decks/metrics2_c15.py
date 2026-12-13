@@ -4,8 +4,8 @@ from econ_kit import *
 def add(d):
     d.ch('c15', 'Ch 15', 'Instrumental Variables')
     d.add('Map', 'Instrumental variables and 2SLS', '도구변수와 2단계 최소제곱',
-      tree(('x moves with u', '내생성: 자료를 늘려도 고쳐지지 않는다'), [
-        ('Why OLS fails', '내생성의 원인', [
+      tree(('Endogeneity', '내생성'), [
+        ('Causes of endogeneity', '내생성의 원인', [
             ('Three sources', 'Omitted variable, simultaneity, measurement error'),
             ('Result', '[[plim β̂_1 = β_1 + Cov(x, u) ÷ Var(x)]]')]),
         ('The instrument', '도구변수의 조건', [
@@ -23,15 +23,15 @@ def add(d):
             ('Sargan', 'Do extra instruments agree?')]),
       ], w0=160, w1=240, w2=220, lp=5))
 
-    d.add('Endogeneity', 'Why OLS fails', '내생성',
-      p('[[plim β̂_1 = β_1 + Cov(x, u) ÷ Var(x)]]. A piece of the error sits inside x, so the estimate settles on the wrong number.', 'fx'),
+    d.add('Endogeneity', 'Endogeneity', '내생성',
+      p('[[plim β̂_1 = β_1 + Cov(x, u) ÷ Var(x)]]. x is correlated with u, so the estimate is inconsistent.', 'fx'),
       tbl(['Source', 'What happens', 'Example'], [
         ['Omitted variable', 'A cause of y that moves with x is left in u', 'Ability in a wage equation'],
         ['Simultaneity', 'y also causes x', 'Health spending improves health, but healthy people spend less'],
         ['Measurement error', 'x is observed with noise', 'Hours worked, as people remember them']], w=['22%', '40%', '38%']),
       flow([('More data?', 'No: the spread shrinks around the wrong value'), ('More controls?', 'Only for what can be measured'), ('Instrument', 'Use only the part of x that is unrelated to u')]),
       cols(h3('Direction of the bias', '편의의 방향') + p('It follows the sign of Cov(x, u). Example: confidence lowers what you get in a bargain, but confident people are also assertive. OLS is pulled toward 0.'),
-           h3('Be ready to defend it', '강의 강조') + p('Say why you think the regression works, and why it might be a problem. Admit a real flaw, and do not give way when you are right.')),
+           h3('Defending the model', '강의 강조') + p('Say why you think the regression works, and why it might be a problem. Admit a real flaw, and do not give way when you are right.')),
       trap('Endogeneity is about MLR.4. Robust standard errors and a larger sample repair nothing here.'))
 
     f = Fig(700, 300)
@@ -40,7 +40,7 @@ def add(d):
     f.line([(75, 170), (75, 45), (412, 45)], 'lh')
     f.text(212, 190, 'relevant', 'ta', 'middle').text(488, 190, 'β_1', 't3', 'middle').text(240, 34, 'no link: exogenous', 'ta', 'middle').text(386, 130, 'the problem', 'ts', 'end')
     f.text(350, 284, 'z may reach y only through x: exclusion', 'ts', 'middle')
-    d.add('Instrument', 'What an instrument must do', '도구변수의 두 조건',
+    d.add('Instrument', 'Instrument conditions', '도구변수의 두 조건',
       cols(str(f), defs([
         ('Estimator', '[[β_1 = Cov(z, y) ÷ Cov(z, x)]]. Take the covariance with z instead of x. If z is unrelated to u, the error drops out.'),
         ('Relevance', '[[Cov(z, x) ≠ 0]]. Usually fine, and it can be tested: the first stage.'),
@@ -84,7 +84,7 @@ def add(d):
         ['IV function, ivreg in R', 'Correct', 'Correct', 'Use this one for t and p']], w=['30%', '16%', '18%', '36%']),
       trap('Use the IV function. Two stages by hand give the right estimates but the wrong standard errors.'))
 
-    d.add('Tests', 'Testing endogeneity and the instruments', 'Hausman과 Sargan 검정',
+    d.add('Tests', 'Hausman and Sargan tests', '내생성과 도구변수 검정',
       tbl(['', 'Durbin–Wu–Hausman', 'Sargan'], [
         ['Question', 'Is the regressor endogenous?', 'Are the instruments exogenous?'],
         ['Null hypothesis', 'x is exogenous: OLS is fine', 'All instruments are exogenous'],

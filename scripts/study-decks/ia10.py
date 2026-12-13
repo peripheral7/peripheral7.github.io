@@ -8,7 +8,7 @@ def price(c, y, T, F=1000):          # 반기 이자
 
 def add(d):
     d.ch('c10', 'Ch 10', 'Bond Prices and Yields')
-    d.add('Map', 'What is a bond worth, and what will it earn?', '채권의 가격과 수익률',
+    d.add('Map', 'Bond prices and yields', '채권의 가격과 수익률',
       tree(('Bond', '정해진 현금흐름'), [
         ('Contract', '계약', [
             ('Coupon and face', 'Coupon rate is set on face value, fixed for life'),
@@ -36,7 +36,7 @@ def add(d):
     for T, k in ((30, 'la'), (10, 'ln'), (1, 'ld')): c.fn(lambda y: price(.08, y, T), .04, .14, k)
     c.line([(.04, 1000), (.08, 1000), (.08, 500)], 'lh').dot(.08, 1000)
     c.text(.14, price(.08, .14, 30), '30 years', 10, 4, 'ta').text(.14, price(.08, .14, 10), '10 years', 10, 0, '').text(.14, price(.08, .14, 1), '1 year', 10, 0, 'ts')
-    d.add('Price', 'Price and yield move in opposite directions', '가격과 수익률',
+    d.add('Price', 'Bond price and yield', '가격과 수익률',
       cols(str(c), h3('Three rules', '8% coupon, semiannual') + defs([
             ('Coupon vs yield', 'Yield above the coupon rate: discount. Below: premium. Equal: par.'),
             ('It is a curve', '10-year bond: yield 8% to 4% adds $327. 8% to 12% takes only $229.'),
@@ -46,7 +46,7 @@ def add(d):
         ['#sum', 'Flat price', '', '$875.38'], ['Accrued, 40 of 182 days', '$40 × 40 ÷ 182. Invoice price $884.17', '$8.79']], num=True),
       trap('Semiannual: halve the coupon and the rate, double the periods. Accrued interest uses the half-year coupon, $40, not $80.'))
 
-    d.add('Yields', 'Five numbers called a yield', '이름이 비슷한 수익률 구별하기',
+    d.add('Yields', 'Yield measures', '수익률의 종류',
       tbl(['', 'How it is computed', 'What it leaves out', '8% bond at $1,050'], [
         ['Coupon rate', 'Annual coupon ÷ face', 'The price you pay', '8.00%'],
         ['Current yield', 'Annual coupon ÷ price', 'The gain or loss at maturity', '80 ÷ 1,050 = 7.62%'],
@@ -54,7 +54,7 @@ def add(d):
         ['Yield to call', 'Same, but N to the call date and FV = call price', 'Coupons after the call', 'At $1,150: 6.20%, YTM 6.82%'],
         ['Realized yield', '(Value at horizon ÷ price)^{1/n} – 1', 'Nothing: known only afterwards', 'Depends on reinvestment']],
         w=['16%', '35%', '27%', '22%']),
-      cols(h3('Order tells you the price', '순서로 판별') + defs([
+      cols(h3('Yield order and price', '수익률의 크기 순서') + defs([
             ('Discount bond', 'Coupon rate < current yield < YTM'), ('Par bond', 'All three are equal'), ('Premium bond', 'Coupon rate > current yield > YTM')], 180),
            h3('Reinvestment risk', '재투자 위험') + tbl(['10% bond at par, coupons at', '2-year', '30-year', '30-year zero'], [
             ['8%', '9.91%', '8.73%', '10.00%'], ['12%', '10.09%', '11.35%', '10.00%']], num=True)),
@@ -65,7 +65,7 @@ def add(d):
     g.axes([(0, '0'), (5, '5'), (10, '10')], [(1000, '$1,000')], 'Years from today', '')
     g.line([(0, 1000), (10, 1000)], 'lh').fn(lambda x: price(.12, .10, 10 - x) if x < 9.99 else 1000, 0, 10, 'la').fn(lambda x: price(.08, .10, 10 - x) if x < 9.99 else 1000, 0, 10, 'ln')
     g.text(.2, 1124.62, '12% coupon: $1,124.62, falls', 10, -24, 'ta').text(.2, 875.38, '8% coupon: $875.38, rises', 10, 26, '').text(10, 1000, 'Face value', 10, 0, 'ts')
-    d.add('Time', 'What happens as time passes', '시간이 지나면: 액면가로 수렴',
+    d.add('Time', 'Bond prices over time', '액면가로 수렴',
       cols(str(g), h3('Yield held at 10%', '1년 보유 수익률') + tbl(['', '8% coupon', '12% coupon'], [
             ['Coupons', '$80.00', '$120.00'], ['Price change', '+$7.72', '–$7.72'], ['Price today', '$875.38', '$1,124.62'],
             ['#sum', 'Return', '10.02%', '9.98%']], num=True) + '<div style="height:12px"></div>'
@@ -75,7 +75,7 @@ def add(d):
       trap('A falling price on a premium bond is not a loss: the larger coupon already pays for it.'))
 
     d.add('Default', 'Default risk and the promised yield', '부도 위험과 약속된 수익률',
-      tree(('Why a risky bond yields more', ''), [
+      tree(('Yield on risky bonds', ''), [
         ('Rating', '신용등급', [
             ('Investment grade', 'AAA, AA, A, BBB (Moody’s Aaa, Aa, A, Baa)'),
             ('Speculative grade', 'BB (Ba) and below: high-yield, junk'),
@@ -95,7 +95,7 @@ def add(d):
     for x, y in ((1, 5), (2, 6), (3, 7)): s.dot(x, y)
     for x, y in ((2, 7.01), (3, 9.03)): s.dot(x, y, 'fa')
     s.text(3, 9.03, 'Forward', 14, 0, 'ta').text(3, 7, 'Spot', 14, 0, 't3').text(2, 7.01, '7.01%', -10, -16, 'ta', 'end')
-    d.add('Yield curve', 'What the yield curve says', '수익률 곡선의 두 해석',
+    d.add('Yield curve', 'The yield curve', '수익률 곡선',
       cols(str(s), h3('From spot to forward', '현물이자율에서 선도이자율로') + defs([
             ('Year 2', '1.06^{2} ÷ 1.05 – 1 = 1.1236 ÷ 1.05 – 1 = ==7.01%=='), ('Year 3', '1.07^{3} ÷ 1.06^{2} – 1 = 9.03%'),
             ('Why', 'Two years at 6% must equal one at 5%, then one at f_2.'),

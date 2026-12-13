@@ -46,7 +46,7 @@ def add(d):
     s = Mkt(600, 340, 'Y, real GDP', 'P, price level', l=44, r=70, top=40, b=58, lo=1.2, hi=8.6)
     s.V(5, 'ln', 'LRAS').S(0, 'la', 'SRAS').mark(5, 5, 'Y_N', 'P^E', 'fi')
     s.text(7.2, 5.4, 'Y > Y_N', 0, 0, 'ts', 'middle').text(3, 1.5, 'Y < Y_N', 0, 0, 'ts', 'middle')
-    d.add('AS', 'Aggregate supply in the long run and the short run', '장기와 단기 총공급',
+    d.add('AS', 'Long-run and short-run aggregate supply', '장기와 단기 총공급',
       cols(str(s).replace('P^E', 'P<tspan dy="-8" font-size="15">E</tspan><tspan dy="8">​</tspan>'), defs([
         ('LRAS', 'Vertical at the natural rate of output Y_N: what the economy produces at the natural rate of unemployment. Set by L, K, N and technology, not by P.'),
         ('SRAS', 'Slopes up for a year or two. Output leaves Y_N when the price level differs from what people expected.'),
@@ -81,9 +81,9 @@ def add(d):
     c.V(5, 'ln', 'LRAS').S(2, 'ln', 'SRAS_2').D(0, 'ld', 'AD_1').D(2, 'la', 'AD_2', hi=7.6)
     c.c.line([(0, 7), (5, 7)], 'lh'); ytick(c.c, 7, 'P_3', 'ta'); xtick(c.c, 5, 'Y_N')
     c.pt(4, 6, 'B', 'l', 'fm').pt(5, 7, 'C', 'r', 'fa')
-    d.add('Supply shock', 'An adverse shift in short-run supply', '불리한 공급 충격과 스태그플레이션',
+    d.add('Supply shock', 'An adverse supply shock', '불리한 공급 충격과 스태그플레이션',
       cols(h3('Oil prices rise', '스태그플레이션') + str(b), h3('Policy accommodates', '총수요로 대응') + str(c),
-           h3('Two ways back to Y_N', '두 가지 경로') + defs([
+           h3('Return to Y_N', '두 가지 경로') + defs([
             ('Do nothing', 'Unemployment pulls wages down. SRAS shifts back right, to A. Slow, but P returns.'),
             ('Accommodate', 'Fiscal or monetary policy raises AD. Y recovers quickly, to C, but ==P stays higher for good==.')], 175), c='1fr 1fr 1.2fr'),
       tbl(['Oil shock', 'Real oil prices', 'CPI', 'Real GDP', 'Unemployed persons'], [
@@ -105,4 +105,4 @@ def add(d):
         ['Price level falls', 'Money demand shifts left', 'Falls', 'Movement along AD: I rises'],
         ['Central bank sells bonds', 'Money supply shifts left', 'Rises', '==AD shifts left==: I falls at each P'],
         ['Central bank buys bonds', 'Money supply shifts right', 'Falls', 'AD shifts right']], w=['24%', '26%', '15%', '35%']),
-      trap('The same money market explains the slope of AD (P moves money demand) and its shifts (policy moves money supply).'))
+      trap('The same money market explains the slope of AD (P moves money demand) and its shifts (policy moves money supply).', 'Key'))

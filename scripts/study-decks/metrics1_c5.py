@@ -14,10 +14,10 @@ def dist(title, curves, mark, w=453, h=250):
 
 def add(d):
     d.ch('c5', 'Ch 5', 'Large Samples')
-    d.add('Map', 'OLS asymptotics', '대표본 성질',
-      tree(('What a large sample fixes', '고치는 것과 못 고치는 것'), [
+    d.add('Map', 'Large-sample properties', '대표본 성질',
+      tree(('Large-sample properties', '대표본에서의 추정과 검정'), [
         ('Consistency', '일치성', [
-            ('Definition', '[[plim β̂_1 = β_1]]: the distribution collapses onto the truth'),
+            ('Definition', '[[plim β̂_1 = β_1]]: the estimate converges to the true value'),
             ('Needs', 'MLR.1–3 and [[Cov(x_j, u) = 0]]'),
             ('Fails when', '[[plim β̂_1 = β_1 + Cov(x_1, u) ÷ Var(x_1)]]: ==more data does not help==')]),
         ('Asymptotic normality', '점근 정규성', [
@@ -33,12 +33,12 @@ def add(d):
     A = dist(('Consistent', '일치추정량'), [(0, 1.0, 'ld', 'small n'), (0, .5, 'ln', ''), (0, .2, 'la', 'large n')], 0)
     B = dist(('Unbiased, not consistent', '불편, 불일치'), [(0, 1.0, 'la', 'every n')], 0)
     C = dist(('Inconsistent', '내생적 x의 OLS'), [(1.2, 1.0, 'ld', ''), (1.2, .5, 'ln', ''), (1.2, .2, 'la', 'large n')], 0)
-    d.add('Consistency', 'Three sampling distributions as n grows', '표본분포로 보는 일치성',
+    d.add('Consistency', 'Consistency', '일치성',
       cols(A, B, C, c='1fr 1fr 1fr'),
       tbl(['Estimator', 'Centre', 'Spread as n grows', 'Verdict'], [
         ['OLS under MLR.1–4', 'β_1', 'Shrinks to zero', 'Unbiased and consistent'],
         ['Y_1, the first observation, for μ', 'μ', 'Stays σ^{2}', 'Unbiased, ==not consistent==: more data does not help'],
-        ['OLS with an omitted variable', '[[β_1 + β_2δ_1]]', 'Shrinks to zero', 'A narrow spike at the wrong value'],
+        ['OLS with an omitted variable', '[[β_1 + β_2δ_1]]', 'Shrinks to zero', 'Inconsistent: converges to the wrong value'],
         ['IV with a valid but weak instrument', 'β_1 in large samples', 'Wide, then shrinks', 'Consistent, not unbiased: the useful one when n is large']], w=['30%', '18%', '18%', '34%']),
       trap('“In large samples we need not worry about omitted variable bias” is false. The spread shrinks, the centre stays at [[β_1 + β_2δ_1]].'))
 
@@ -47,9 +47,9 @@ def add(d):
     c.fn(lambda x: x ** -.5, .76, 10, 'la')
     for x in (1, 4, 9): c.line([(0, x ** -.5), (x, x ** -.5), (x, 0)], 'lh').dot(x, x ** -.5, 'fa')
     c.text(5.4, 5.4 ** -.5, '[se ≈ c ÷ √n]'.strip('[]'), 10, -18, 'ta')
-    d.add('Normality, precision', 'Tests without normal errors', '점근 정규성과 정밀도',
+    d.add('Normality, precision', 'Asymptotic normality', '점근 정규성과 정밀도',
       cols(str(c), defs([
-        ('Result', 'Under MLR.1–5, [[(β̂_j – β_j) ÷ se(β̂_j)]] is approximately standard normal. MLR.6 only buys exactness.'),
+        ('Result', 'Under MLR.1–5, [[(β̂_j – β_j) ÷ se(β̂_j)]] is approximately standard normal. MLR.6 is needed only for exact tests.'),
         ('Example', 'y counts doctor visits, mostly zeros, so u cannot be normal. With a large n the t tests are still approximately valid.'),
         ('Precision', 'Only SST_j keeps growing with n, and it sits under a square root: one third of the SE needs nine times the data.')], 130), c='1fr 1.15fr', mid=True),
       flow([('1 Restricted model', 'Estimate without the q variables, save ũ'), ('2 Regress ũ on all x', 'Keep its R^{2}: R_u^{2}'), ('3 LM = n × R_u^{2}', 'Chi-square with q df under H_0'), ('Returns as', 'Breusch–Pagan, Ch 8. Overidentification, Ch 15')]),

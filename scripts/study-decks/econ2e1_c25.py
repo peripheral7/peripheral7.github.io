@@ -3,7 +3,7 @@ from econ_kit import *
 
 def add(d):
     d.ch('c25', 'Ch 25', 'Production and Growth')
-    d.add('Map', 'Why living standards differ', '생산과 성장',
+    d.add('Map', 'Production and growth', '생산과 성장',
       tree(('Living standards', '장기에는 생산성이 결정한다'), [
         ('Facts', '사실', [
             ('Levels', 'Vast differences in income across countries'),
@@ -24,14 +24,14 @@ def add(d):
             ('Population', 'Stretches resources, dilutes capital, adds inventors')]),
       ], w0=170, w1=300, w2=290, lp=5))
 
-    d.add('Productivity', 'Productivity and its four determinants', '생산성의 결정요인',
+    d.add('Productivity', 'Determinants of productivity', '생산성의 결정요인',
       p('Productivity is output per worker, [[Y/L]]. An economy’s income is its output, so productive workers mean high incomes.', 'fx'),
       tbl(['Determinant', 'What it is', 'Per worker', 'Do not confuse with'], [
         ['Physical capital K', 'The stock of equipment and structures used in production', 'K/L up, Y/L up', 'Financial capital: stocks and bonds'],
         ['Human capital H', 'Knowledge and skills from education, training and experience', 'H/L up, Y/L up', 'Labor L: that is the number of workers'],
         ['Natural resources N', 'Inputs nature provides', 'N/L up, Y/L up', 'A requirement: countries prosper without them'],
         ['Technological knowledge A', 'Society’s understanding of how to produce', 'Multiplies everything', 'Human capital: see below']], w=['24%', '36%', '17%', '23%']),
-      cols(h3('Technology or human capital?', '지식 자체와 익힌 사람') + defs([
+      cols(h3('Technology and human capital', '지식과 숙련') + defs([
             ('Technology', 'A better way to produce, once found, can be shared by every producer.'),
             ('Human capital', 'The effort one person spent to learn it. Only that person’s productivity rises.')], 160),
            h3('Three families', '1인당 GDP') + tbl(['', 'GDP per capita', 'Child mortality'], [
@@ -77,7 +77,7 @@ def add(d):
             ('Returns diminish', 'Each new unit of K adds less'), ('Growth slows again', '==A higher level==, not a permanently higher rate')]),
       trap('Catch-up is about **growth rates**, not levels. The poor country grows faster and can still be poorer.'))
 
-    d.add('Policy', 'Nine ways policy can raise growth', '성장 정책',
+    d.add('Policy', 'Growth policies', '성장 정책',
       tbl(['Policy', 'Works through', 'How', 'Limit or cost'], [
         ['Saving and investment', 'K/L', 'Resources move from consumption goods to capital goods', 'Less consumption now. Diminishing returns'],
         ['Investment from abroad', 'K/L, A', 'Foreign direct investment or portfolio investment brings capital and technology', 'Part of the return goes back to foreign owners'],
@@ -96,7 +96,7 @@ def add(d):
         ['Stretching resources', 'Malthus: population outruns the food supply', 'Population rose sixfold, incomes rose too: technology'],
         ['Diluting capital', 'More workers share the same capital: lower K/L', 'Many developing countries try to slow population growth'],
         ['Promoting technology', 'More people, more scientists and inventors', 'Kremer: growth rose as world population rose']], w=['24%', '37%', '39%']),
-      cols(h3('Are natural resources a limit?', '자원은 성장의 한계인가') + defs([
+      cols(h3('Natural resources', '자원과 성장') + defs([
             ('Technology', 'Finds ways around scarcity: cars that use less fuel, better insulation.'),
             ('Prices', 'If resources were running out, their real prices would keep rising. Most are stable or falling.')], 130),
            h3('Korea', '저출산과 고령화') + tbl(['', '1960', '2023'], [

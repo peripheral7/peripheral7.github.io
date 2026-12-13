@@ -2,8 +2,8 @@ from kit import *
 
 def add(d):
     d.ch('c9', 'Ch 9', 'Behavioral Finance')
-    d.add('Map', 'Why a wrong price can last', '가격 오류가 생기고 남는 이유',
-      tree(('Mispricing lasts', '둘 다 있어야 한다: 투자자의 실수 + 차익거래의 한계'), [
+    d.add('Map', 'Behavioral finance', '행동재무',
+      tree(('Persistent mispricing', '투자자의 오류 + 차익거래의 한계'), [
         ('Information-processing errors', '정보처리 오류: 믿음이 틀림', [
             ('Forecasting errors', 'Too much weight on recent experience'),
             ('Overconfidence', 'Own precision and skill overrated'),
@@ -30,16 +30,16 @@ def add(d):
 
     under = reaction(700, 300, 2, 6, 9, 3.2, 10, 2.5, (), 'Time', ('Overreaction: falls back', 'Fair value', 'Underreaction: drifts up'), l=8)
     d.add('Errors', 'Information-processing errors', '정보처리 오류',
-      tree(('The belief itself is wrong', '가치 추정이 틀림'), [
-        ('Price moves too far', '과잉반응', [
+      tree(('Wrong beliefs', '가치 추정이 틀림'), [
+        ('Overreaction', '과잉반응', [
             ('Forecasting errors', 'Extreme forecasts from recent news: a high P/E after a good report'),
             ('Representativeness', 'A few good quarters read as a new era, then a reversal')]),
-        ('Price moves too little', '과소반응', [
+        ('Underreaction', '과소반응', [
             ('Conservatism', 'Part of the way, then a drift after earnings news')]),
-        ('Investor trades badly', '거래 습관', [
+        ('Poor trading', '거래 습관', [
             ('Overconfidence', 'Too much trading, too little diversification')]),
       ], w0=230, w1=300, w2=235, lp=7),
-      cols(str(under), h3('One framework, both Chapter 8 patterns') + defs([
+      cols(str(under), h3('Link to Chapter 8') + defs([
         ('Momentum', 'Over a few months. **Conservatism**: belief is still catching up.'),
         ('Reversal', 'Over 3 to 5 years. **Representativeness**: the overshoot is corrected.')], 160), c='1.05fr 1fr', mid=True),
       trap('Conservatism moves prices too little, representativeness too much. The four errors do not point the same way.'))
@@ -73,24 +73,24 @@ def add(d):
         ['Implementation costs', 'The trade is costly or cannot be put on', 'You must borrow the share: none to borrow, a high fee, or a recall at the worst moment', 'Palm: about 40% a year to borrow'],
         ['Model risk', 'You may be the one who is wrong', 'Perhaps $80 is right and $50 is wrong. The price alone cannot tell you', 'Any valuation that needs a forecast']],
         w=['20%', '25%', '36%', '19%']),
-      h3('Why overpricing outlasts underpricing', '고평가가 더 오래 남는 이유') + '<div style="height:12px"></div>' +
+      h3('Persistence of overpricing', '고평가가 더 오래 남는 이유') + '<div style="height:12px"></div>' +
       tree(('Wrong price', '가격 오류'), [
         ('Too low', '저평가', [('Buy', 'Anyone with cash can do it: corrected quickly')]),
         ('Too high', '고평가', [('Short', 'Must borrow, pay and risk a recall: ==corrected slowly==')])],
         w0=190, w1=180, w2=120, lp=9),
-      trap('All three bite hardest when the price is furthest from value, so arbitrage is weakest exactly where it is most needed.', 'Key'))
+      trap('All three limits become stronger as the price moves further from value.', 'Key'))
 
-    d.add('Evidence', 'Evidence: the law of one price fails', '증거: 일물일가 법칙 위반',
+    d.add('Evidence', 'Violations of the law of one price', '일물일가 법칙 위반',
       tbl(['Case', 'What must hold', 'What the market did', 'Why nobody fixed it'], [
         ['Twin shares', 'Royal Dutch : Shell = 60 : 40, so [[V_{60} = 1.5 × V_{40}]] by charter', '35% below to 15% above parity. At parity only in 2001', '**Fundamental risk**: the gap could widen for years'],
         ['Carve-out', '3Com holds 1.5 Palm per share, so [[P_{3Com} ≥ 1.5 × P_{Palm}]]', '$81.81 against 1.5 × $95.06 = $142.59. Stub ==–$60.78==, for 47 trading days', '**Implementation costs**: short interest 2.6% to 47%, borrowing about 40% a year'],
-        ['Closed-end funds', 'Share price = net asset value of listed holdings', 'Routinely 10–20% below NAV', 'The same limits, quietly']],
+        ['Closed-end funds', 'Share price = net asset value of listed holdings', 'Routinely 10–20% below NAV', 'The same limits']],
         w=['15%', '30%', '28%', '27%']),
-      h3('Bubbles', '거품: 지나간 뒤에야 분명하다') + '<div style="height:14px"></div>' + flow([
+      h3('Bubbles', '거품') + '<div style="height:14px"></div>' + flow([
         ('Recent gains', 'Real and easy to project forward'), ('A new era', 'Representativeness'),
         ('Doubt driven out', 'Overconfidence, limits to arbitrage'), ('Collapse', 'The implied growth was impossible')]),
-      cols(h3('For the critique', '찬성') + p('Biases are documented in experiments outside finance. Limits to arbitrage are a real mechanism. It explains why Chapter 8 patterns may be stable.'),
-           h3('Against it', '반대') + p('A bias fits almost any pattern, chosen afterwards. Over- and underreaction appear equally often, as chance would give. No model of the right price.')),
+      cols(h3('Arguments for', '찬성') + p('Biases are documented in experiments outside finance. Limits to arbitrage are a real mechanism. It explains why Chapter 8 patterns may be stable.'),
+           h3('Arguments against', '반대') + p('A bias fits almost any pattern, chosen afterwards. Over- and underreaction appear equally often, as chance would give. No model of the right price.')),
       )
 
     d.add('Technical', 'Technical analysis', '기술적 분석',

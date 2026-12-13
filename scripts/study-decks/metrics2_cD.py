@@ -13,8 +13,8 @@ def mat(f, x, y, w, h, name, size, cls='bx'):
 
 def add(d):
     d.ch('cD', 'App D', 'Matrix Algebra')
-    d.add('Map', 'Summary of matrix algebra', '행렬대수',
-      tree(('Matrices', '회귀식 n개를 한 줄로 쓴다'), [
+    d.add('Map', 'Matrix algebra', '행렬대수',
+      tree(('Matrices', '회귀모형의 행렬 표기'), [
         ('Operations', '연산: D.1–D.2', [
             ('Multiplication', '(m × n)(n × p) = m × p. Rows times columns'),
             ('Transpose', '[[(AB)′ = B′A′]]'),
@@ -37,7 +37,7 @@ def add(d):
     mat(f, 160, 70, 200, 90, 'B', 'n × p'); f.text(392, 124, '=', 't3', 'middle')
     mat(f, 424, 40, 200, 150, 'AB', 'm × p', 'b0')
     f.text(0, 22, 'Inner sizes must match: n and n', 'ta')
-    d.add('Operations', 'Multiplying, transposing, inverting', '곱, 전치, 역행렬',
+    d.add('Operations', 'Matrix operations', '곱, 전치, 역행렬',
       cols(str(f), defs([
         ('Product', '[[[AB]_{ij} = Σ a_{il}b_{lj}]]: row i of A times column j of B. In general AB ≠ BA.'),
         ('Write sizes first', 'Whether a product exists, and its size, can be read before computing anything.'),
@@ -61,5 +61,5 @@ def add(d):
         ['x and x^{2}, or x and log(x)', 'Full', 'Fine: not an exact linear relation'],
         ['Two highly correlated regressors', 'Full', 'Computed, with large standard errors']], w=['36%', '34%', '30%']),
       cols(h3('Variance of a random vector', '분산행렬') + p('[[Var(Ay + b) = AΣA′]] and [[Var(a′y) = a′Σa]]. Variances on the diagonal, covariances off it.'),
-           h3('Why it matters', '쓰임') + p('It gives the variance of β̂, and of a difference such as β̂_2 – β̂_3. Σ is symmetric, because [[σ_{12} = σ_{21}]].')),
+           h3('Use in regression', '쓰임') + p('It gives the variance of β̂, and of a difference such as β̂_2 – β̂_3. Σ is symmetric, because [[σ_{12} = σ_{21}]].')),
       trap('Rank fails only with an exact linear relation. High correlation is multicollinearity: imprecise, but computable.'))

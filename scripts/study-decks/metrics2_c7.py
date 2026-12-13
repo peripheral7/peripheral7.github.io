@@ -13,7 +13,7 @@ def lines(shift_slope, w=640, h=330):
 
 def add(d):
     d.ch('c7', 'Ch 7', 'Dummy Variables')
-    d.add('Map', 'Qualitative information in a regression', '더미변수',
+    d.add('Map', 'Dummy variables', '더미변수',
       tree(('Dummies', '0과 1로 집단을 넣는다'), [
         ('Dummy on the right', '설명변수가 더미', [
             ('Intercept shift', '[[y = β_0 + δ_0D + β_1x + u]]: a gap at the same x'),
@@ -35,7 +35,7 @@ def add(d):
     c.line([(.5, 1.5), (9, 5.75)], 'ln').line([(.5, 3.5), (9, 7.75)], 'la').line([(6, 4.25), (6, 6.25)], 'lh')
     arrow(c, 6, 4.4, 6, 6.1); c.text(6, 5.25, 'δ_0', 12, 0, 'ta').text(9, 5.75, 'D = 0', 8, 0, 't3').text(9, 7.75, 'D = 1', 8, 0, 'ta')
     c.text(2.2, 6.6, 'Same slope β_1', 0, 0, 'ts')
-    d.add('Intercept shift', 'One dummy moves the intercept', '절편 이동',
+    d.add('Intercept shift', 'Intercept shift', '절편 이동',
       cols(str(c), defs([
         ('Model', '[[y = β_0 + δ_0D + β_1x + u]]'),
         ('δ_0', '[[E(y|D = 1, x) – E(y|D = 0, x)]]: the gap from the base group at the same x, in units of y.'),
@@ -51,7 +51,7 @@ def add(d):
     s = lines(1)
     s.line([(.5, 2.2), (9, 4.75)], 'ln').line([(.5, 2.9), (9, 8.85)], 'la')
     s.text(9, 4.75, 'D = 0', 8, 0, 't3').text(9, 8.85, 'D = 1', 8, 0, 'ta').text(5.2, 2.6, 'slope β_1', 0, 0, 'ts').text(3.4, 6.5, 'slope β_1 + δ_1', 0, 0, 'ta', 'end')
-    d.add('Slope shift', 'Interactions: the effect differs by group', '기울기 이동',
+    d.add('Slope shift', 'Interactions and slope shift', '기울기 이동',
       cols(str(s), defs([
         ('Model', '[[y = β_0 + δ_0D + β_1x + δ_1D × x + u]]'),
         ('δ_1', 'The difference in slopes between the groups.'),
@@ -62,15 +62,14 @@ def add(d):
         ['Is there an effect in this group?', '[[H_0: β_1 + δ_1 = 0]]', f'{B1:.2f} – {-D1:.2f} = =={B1 + D1:.2f}==: the sum needs its own standard error']], w=['30%', '22%', '48%']),
       trap('A group’s effect is main effect + interaction. An insignificant interaction says the effects do not differ, not that the group has no effect.'))
 
-    d.add('Groups, Chow', 'Several groups and the Chow test', '여러 집단과 Chow 검정',
+    d.add('Groups, Chow', 'Multiple groups and the Chow test', '여러 집단과 Chow 검정',
       tbl(['Model', 'Problem', 'Fix'], [
         ['Intercept + a dummy for every group', 'The dummies add up to the intercept column: ==perfect collinearity==', 'Drop one group as the base, or drop the intercept'],
         ['A rating 1–5 entered as one number', 'Forces every step up the scale to have the same effect', 'One dummy per rating, less the base']], w=['40%', '38%', '22%']),
       p('[[F = ([SSR_P – (SSR_1 + SSR_2)] ÷ (k + 1)) ÷ ((SSR_1 + SSR_2) ÷ [n – 2(k + 1)])]]', 'fx'),
       flow([('Pooled regression', 'One equation for everyone: SSR_P'), ('Two regressions', 'One per group: SSR_1 + SSR_2'), ('k + 1 restrictions', 'The intercept and every slope'), ('Large F', 'The groups do not share the equation')]),
-      cols(h3('What it assumes', '가정') + p('Equal error variances in the two groups.'),
-           h3('Reading a rejection', '해석') + p('A large F may come from the intercept alone. To test only the slopes, test the k interactions.')),
-      trap('The Chow test is an F test: restricted = pooled, unrestricted = a separate equation for each group.'))
+      cols(h3('Assumption', '가정') + p('Equal error variances in the two groups.'),
+           h3('Interpretation', '해석') + p('A large F may come from the intercept alone. To test only the slopes, test the k interactions.')))
 
     l = Chart(640, 296, (0, 10), (-.25, 1.35), l=58, r=40, top=20, b=44)
     l.axes(yt=[(0, '0'), (1, '1')], zero=True)
@@ -85,16 +84,16 @@ def add(d):
       tbl(['Example: P(job offer) = 0.15 + 0.08 × years of experience', 'Fitted value', 'Reading'], [
         ['5 years', f'0.15 + 0.08 × 5 = {P0 + P1 * 5:.2f}', '55%. One more year adds 8 points'],
         ['12 years', f'0.15 + 0.08 × 12 = =={P0 + P1 * 12:.2f}==', 'Above 1: not a probability']], w=['40%', '28%', '32%']),
-      cols(h3('Why use it', '장점') + p('Easy to estimate and to read. Near the average x it is often close to logit and probit.'),
-           h3('Why not', '단점') + p('Impossible probabilities, a constant effect, and errors that are heteroskedastic by construction.')),
-      trap('An LPM predicting exactly 1 for a group claims that nobody in it could choose otherwise.'))
+      cols(h3('Advantages', '장점') + p('Easy to estimate and to read. Near the average x it is often close to logit and probit.'),
+           h3('Disadvantages', '단점') + p('Impossible probabilities, a constant effect, and errors that are heteroskedastic by construction.')),
+      trap('A coefficient of 0.08 is 8 percentage points, not 8 percent.'))
 
-    d.add('Programs', 'Dummies for policies and programs', '정책 효과와 무작위 배정',
+    d.add('Programs', 'Policy and program evaluation', '정책 효과와 무작위 배정',
       tbl(['', 'Random sampling', 'Random assignment'], [
         ['Meaning', 'Everyone has the same chance to enter the sample', 'Everyone has the same chance to enter each group'],
         ['Gives', 'A sample that represents the population', 'Groups that differ only in the treatment'],
         ['Needed for', 'OLS to describe the population', 'A causal reading of the dummy']], w=['16%', '42%', '42%']),
       flow([('Program dummy', 'δ_0 = treated – control, at the same x'), ('Causal if', 'Assignment is random'), ('Or', 'As good as random once the x are held fixed'), ('Watch for', '==Self-selection==: who chooses to join')]),
-      cols(h3('In the lecture', '강의 강조') + p('OLS needs random sampling, and may also need random assignment. If able people take more education, ability sits in u and the estimate is biased even in a random sample. Adding ability as a control is the repair.'),
-           h3('The effect may vary', '효과가 사람마다 다를 때') + p('Interact the program dummy with the demeaned x. The coefficient on the dummy is then the average effect of the program.')),
+      cols(h3('Random assignment', '강의 강조') + p('OLS needs random sampling, and may also need random assignment. If able people take more education, ability sits in u and the estimate is biased even in a random sample. Adding ability as a control is the repair.'),
+           h3('Heterogeneous effects', '효과의 이질성') + p('Interact the program dummy with the demeaned x. The coefficient on the dummy is then the average effect of the program.')),
       trap('A causal reading may need both: random sampling to speak about the population, random assignment to call the gap an effect.'))

@@ -13,7 +13,7 @@ q = lambda x: f'{10 + 10 * x:.0f}'             # 가로 좌표 → 대부자금(
 def add(d):
     d.ch('c26', 'Ch 26', 'Saving and Investment')
     d.add('Map', 'Saving, investment and the financial system', '저축, 투자, 금융시스템',
-      tree(('Saving becomes investment', '금융시스템이 저축자와 차입자를 잇는다'), [
+      tree(('Saving and investment', '금융시스템이 저축자와 차입자를 잇는다'), [
         ('Financial institutions', '금융기관', [
             ('Financial markets', 'Savers lend ==directly==: the bond market, the stock market'),
             ('Financial intermediaries', 'Savers lend ==indirectly==: banks, mutual funds')]),
@@ -36,7 +36,7 @@ def add(d):
         ['What it is', 'A certificate of indebtedness: the firm borrows', 'A claim to partial ownership of the firm'],
         ['The holder is', 'A creditor, paid interest and the principal at maturity', 'An owner, paid out of profits'],
         ['Market', 'Bond market: direct finance', 'Stock market: direct finance']], w=['18%', '43%', '39%']),
-      cols(h3('What sets a bond’s interest rate', '채권 금리를 가르는 것') + defs([
+      cols(h3('Determinants of bond yields', '채권 금리 결정 요인') + defs([
             ('Term', 'Long-term bonds are riskier than short-term ones, so they usually pay more.'),
             ('Credit risk', 'The chance the issuer fails to repay. Riskier issuers pay higher rates.'),
             ('Tax treatment', 'Interest on a tax-free bond is lower: buyers accept it for the tax saving.')
@@ -56,7 +56,7 @@ def add(d):
     f.text(68, 60, 'Uses', 'ts', 'end').text(68, 156, 'Income', 'ts', 'end').text(700, 200, 'Private saving', 'ts', 'end')
     f.text(700, 18, 'National saving = I', 'ta', 'end')
     f.text(80, 250, f'{PRIV:.1f} private + (–{-PUB:.1f}) public = {NS} national', '')
-    d.add('Identities', 'National saving and its two parts', '저축의 세 가지 정의',
+    d.add('Identities', 'National saving', '국민저축',
       cols(str(f), tbl(['Given, $ trillions', 'Formula', 'Value'], [
         ['Y 10, C 6.5, G 2, deficit 0.3', '', ''],
         ['Net taxes', '[[T = G – deficit]]', f'{T}'],
@@ -87,7 +87,7 @@ def add(d):
     a = lf().S(0, 'ld', 'S_1').S(-2, 'la', 'S_2').D(0, 'ln', 'D').mark(5, 5, q(5), '5%').mark(6, 4, q(6), '4%', 'fa').arrow(6.8, 6.4, 8.1, 6.4)
     b = lf().D(0, 'ld', 'D_1').D(2, 'la', 'D_2').S(0, 'ln', 'S').mark(5, 5, q(5), '5%').mark(6, 6, q(6), '6%', 'fa').arrow(2.2, 8.2, 3.5, 8.2)
     c = lf().S(0, 'ld', 'S_1', lo=3).S(2, 'la', 'S_2').D(0, 'ln', 'D').mark(5, 5, q(5), '5%').mark(4, 6, q(4), '6%', 'fa').arrow(7.1, 7.5, 5.8, 7.5)
-    d.add('Policies', 'Three policies, one diagram', '저축 장려, 투자 장려, 재정적자',
+    d.add('Policies', 'Policies in the loanable-funds market', '저축 장려, 투자 장려, 재정적자',
       cols(h3('1 Saving incentives', '저축 장려') + str(a), h3('2 Investment tax credit', '투자세액공제') + str(b), h3('3 Budget deficit', '재정적자') + str(c), c='1fr 1fr 1fr'),
       tbl(['Policy', 'Curve that shifts', 'Interest rate', 'Saving and investment'], [
         ['Tax incentives for saving', 'Supply, right', '5% to 4%', '$60 to $70 billion'],

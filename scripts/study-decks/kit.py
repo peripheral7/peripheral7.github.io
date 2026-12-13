@@ -130,6 +130,13 @@ def deck_at(course, key):
         n += len(sl)
     raise KeyError((course, key))
 
+OPEN = r'(?:What|Why|How|When|Which|Where|Who|Do|Does|Is|Are|Can|Could|Should)\b'
+def plain(en, where, title=False):
+    """말투.md: 제목과 소제목은 주제의 이름이다(질문 · 이야기 · 덧붙인 반전이 아니다)"""
+    en = re.sub(r'<[^>]+>', '', en)
+    bad = '물음표' if '?' in en else '의문사로 시작' if re.match(OPEN, en) else '", and" 로 덧붙임' if title and ', and ' in en else '일곱 단어 초과' if title and len(en.split()) > 7 and '=' not in en else ''
+    assert not bad, (where, en, bad, 'scripts/study-decks/말투.md')
+
 class Deck:
     """ch(key, 번호, 이름) 로 장을 열고 add(짧은 이름, 제목, 한국어, 내용…) 로 슬라이드를 더한다."""
     def __init__(s, title, course, home='', gate=True): s.title, s.course, s.home, s.gate, s.groups = title, course, home, gate, []   # home='주소|이름': 도구줄의 대문 단추 · gate=False: 학습자료 비밀번호 없이 열린다
@@ -154,6 +161,8 @@ class Deck:
                 k = f'<span class="ko">{ko}</span>' if ko else ''
                 b = re.sub(r'href="@(\w+)"', lambda m: f'href="#{start[m.group(1)]}"', '\n'.join(f'<div class="bk">{x}</div>' for x in body))
                 b = re.sub(r'href="@(\w+):(\w+)"', lambda m: f'href="{deck_at(*m.groups())}"', b)
+                plain(title, (s.course, key, i), True)
+                for x in re.findall(r'<h3>(.*?)(?:<span class="ko"|</h3>)', b) + re.findall(r'<div class="L2">(.*?)(?:<span class="ko"|</div>)', b): plain(x, (s.course, key, i))
                 b = lec_marks(b, lec[i], (s.course, key, i))
                 hl = f' data-lec="{lec_text(lec[i][""])}"' if lec[i].get('') else ''
                 ch = '' if i else f' data-ch="{"Map" if key == "front" else html.escape(name)}" data-chno="{tag.replace("Ch ", "")}"'
@@ -169,7 +178,7 @@ class Deck:
 <meta name="robots" content="noindex">
 {gate}<title>{s.title}</title>
 <link rel="stylesheet" href="/slides/deck.css?v=20261213r">
-<link rel="stylesheet" href="/study/map.css?v=20261213u">
+<link rel="stylesheet" href="/study/map.css?v=20261213v">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>
@@ -178,7 +187,7 @@ class Deck:
 <main id="stage">
 ''' + '\n\n'.join(out) + '''
 </main>
-<script src="/slides/deck.js?v=20261213r"></script>
+<script src="/slides/deck.js?v=20261213v"></script>
 </body>
 </html>
 '''

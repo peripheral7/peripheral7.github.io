@@ -37,8 +37,8 @@ def panel(t, k, m): return h3(t, k) + str(m)
 
 def add(d):
     d.ch('c32', 'Ch 32', 'Open Economy: Theory')
-    d.add('Map', 'A macroeconomic theory of the open economy', '개방경제의 거시이론',
-      tree(('Two markets, one link', '대부자금시장과 외환시장을 NCO가 잇는다'), [
+    d.add('Map', 'Open economy: theory', '개방경제의 거시이론',
+      tree(('Open-economy model', '대부자금시장과 외환시장을 NCO가 잇는다'), [
         ('Loanable funds', '대부자금시장: 실질이자율 r', [
             ('Supply', 'National saving, S'),
             ('Demand', 'Domestic investment + net capital outflow, I + NCO')]),
@@ -55,7 +55,7 @@ def add(d):
       ], w0=180, w1=330, w2=230, lp=8))
 
     a, b, c = three()
-    d.add('Model', 'Three diagrams read from left to right', '세 그래프를 읽는 순서',
+    d.add('Model', 'The three-diagram model', '세 그래프 모형',
       cols(panel('1 Loanable funds', 'r이 정해진다', a), panel('2 Net capital outflow', 'r이 NCO를 정한다', b), panel('3 Currency exchange', '달러 공급 = NCO', c), c='1fr 1fr 1fr'),
       flow([('S = I + NCO', 'Saving supplies funds. Investment and NCO demand them'), ('r is set', 'In the loanable-funds market only'), ('NCO follows', 'Read it off the NCO curve at that r'),
             ('Supply of dollars', 'That NCO, whatever E is'), ('E is set', 'Where NX = NCO')]),
@@ -68,7 +68,7 @@ def add(d):
       cols(panel('1 Saving falls', '대부자금 공급 감소', a), panel('2 NCO falls', '이자율 상승', b), panel('3 The dollar appreciates', '달러 공급 감소', c), c='1fr 1fr 1fr'),
       flow([('Budget deficit', 'Public saving falls'), ('Supply of funds falls', 'r rises'), ('I and NCO fall', 'Both are crowded out'), ('Supply of dollars falls', 'E appreciates'), ('NX falls', '==A trade deficit==')]),
       cols(h3('Twin deficits', '쌍둥이 적자') + p('The budget deficit and the trade deficit tend to move together: less national saving must show up as less investment or less net capital outflow.'),
-           h3('One more effect', '대외 부채') + p('Foreigners acquire more domestic assets, so the country’s debt to the rest of the world grows.')),
+           h3('External debt', '대외 부채 증가') + p('Foreigners acquire more domestic assets, so the country’s debt to the rest of the world grows.')),
       trap('Start in the loanable-funds market, never in the currency market. A deficit is a change in **saving**.'))
 
     a, b, c = three(fx=2)
@@ -82,24 +82,24 @@ def add(d):
 
     a, b, c = three(dd=2, n=2, cur='Pesos')
     d.add('Capital flight', 'Political instability and capital flight', '자본도피',
-      cols(panel('1 Demand for funds rises', '수요 증가', a), panel('2 NCO shifts right', '자산을 팔고 떠난다', b), panel('3 The peso depreciates', '페소 공급 증가', c), c='1fr 1fr 1fr'),
+      cols(panel('1 Demand for funds rises', '수요 증가', a), panel('2 NCO shifts right', '자산 매각', b), panel('3 The peso depreciates', '페소 공급 증가', c), c='1fr 1fr 1fr'),
       flow([('Confidence is lost', 'Mexico, 1994'), ('NCO rises at each r', 'Assets sold, capital pulled out'), ('Demand for funds up', 'r rises'), ('Supply of pesos rises', 'E depreciates'), ('NX rises', 'Cheaper exports')]),
       p('**Episodes.** Mexico 1994, East Asia 1997 (won, baht, rupiah), Russia 1998, Argentina 2002: in each the currency fell sharply within months.'),
       trap('Here the interest rate rises **and** the currency falls. The higher r means less domestic investment: capital flight hurts growth.'))
 
     a, b, c = three(dd=2)
-    d.add('Summary', 'Four cases side by side', '네 가지 사례 비교',
+    d.add('Summary', 'Comparison of four cases', '네 가지 사례 비교',
       tbl(['Event', 'First shift', 'r', 'I', 'NCO', 'E', 'NX'], [
         ['Budget deficit', 'Supply of loanable funds, left', 'Up', 'Down', 'Down', 'Up', '==Down=='],
         ['Investment tax incentive', 'Demand for loanable funds, right', 'Up', '==Up==', 'Down', 'Up', 'Down'],
         ['Import quota or tariff', 'Demand for dollars, right', 'Same', 'Same', 'Same', 'Up', '==Same=='],
         ['Capital flight', 'NCO right, so demand for funds right', 'Up', 'Down', 'Up', '==Down==', 'Up']], w=['24%', '34%', '8%', '8%', '9%', '8%', '9%']),
       cols(panel('Investment incentive', '대부자금 수요 증가', a),
-           h3('Deficit or incentive?', '차이는 투자') + defs([
+           h3('Deficit and incentive', '차이는 투자') + defs([
             ('Same', 'r rises, NCO falls, the currency appreciates, NX falls.'),
             ('Different', 'The incentive ==raises== investment and long-run growth. The deficit lowers them.')], 110)
            + gap() + h3('China', '위안화') + p('Foreign assets rose from $160 billion in 2000 to $4 trillion in 2012. Buying U.S. assets holds its currency down: a stronger dollar and a larger U.S. trade deficit.'),
-           h3('What to take away', '결론') + defs([
+           h3('Conclusion', '결론') + defs([
             ('Trade deficit', 'Caused by low national saving, not by other countries’ trade practices.'),
             ('Living standards', 'Held back by low productivity growth, not by imports.'),
             ('Method', 'Find the first curve that shifts, then follow r, NCO, E in that order.')], 150), c='1fr 1.15fr 1fr'),

@@ -6,10 +6,10 @@ def add(d):
     d.add('Course map', 'Introduction to Economics II', '전체 구조',
       econ2_map(3))
 
-    d.add('How it connects', 'How the chapters connect', '장 사이의 연결',
-      flow([('35 Can policy buy lower unemployment?', 'For a while, by surprising people with inflation'), ('31 How does a country deal with the world?', 'It trades goods and it trades assets: NX = NCO'),
-            ('32 What sets the exchange rate?', 'Saving, investment and capital flows, through two markets')]),
-      tbl(['The same idea appears twice', 'Earlier', 'Now'], [
+    d.add('How it connects', 'Chapter connections', '장 사이의 연결',
+      flow([('35 Phillips curve', 'Short-run trade-off between inflation and unemployment'), ('31 Open-economy concepts', 'Trade in goods and assets: NX = NCO'),
+            ('32 Open-economy theory', 'Saving, investment and capital flows, through two markets')]),
+      tbl(['Recurring idea', 'Earlier', 'Now'], [
         ['The natural rate', 'Ch 28: frictional + structural. Ch 33: LRAS is vertical', 'Ch 35: the long-run Phillips curve is vertical too'],
         ['Expected prices', 'Ch 33: P above expected raises output', 'Ch 35: inflation above expected lowers unemployment'],
         ['Supply shock', 'Ch 33: stagflation, SRAS shifts left', 'Ch 35: the short-run Phillips curve shifts right'],
@@ -18,7 +18,7 @@ def add(d):
         ['Budget deficit', 'Ch 26: crowds out investment', 'Ch 32: also crowds out net exports'],
         ['NX = NCO', 'Ch 31: an accounting identity', 'Ch 32: demand for and supply of dollars']], w=['22%', '38%', '40%']))
 
-    d.add('Easily confused', 'Pairs that are easy to confuse', '헷갈리기 쉬운 짝',
+    d.add('Easily confused', 'Easily confused pairs', '헷갈리는 개념',
       tbl(['Ch', 'This', 'Not this', 'Tell them apart by'], [
         ['35', '**Along the short-run curve**: AD moved', '**Shift of the curve**: expectations, supply', 'Demand shock, or anything else'],
         ['35', '**Short-run curve shifts**: expected inflation', '**Long-run curve shifts**: the natural rate', 'Only labor-market changes move the vertical line'],

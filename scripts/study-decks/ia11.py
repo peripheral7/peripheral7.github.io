@@ -15,7 +15,7 @@ assert (round(D30 / 1.08, 2), round(C30, 1)) == (11.26, 212.4)
 
 def add(d):
     d.ch('c11', 'Ch 11', 'Managing Bond Portfolios')
-    d.add('Map', 'Measure rate risk, then remove it or use it', '금리위험: 재고, 없애고, 이용한다',
+    d.add('Map', 'Managing bond portfolios', '채권 운용',
       tree(('Interest rate risk', '금리위험'), [
         ('Measure: duration', '듀레이션', [
             ('Macaulay D', '[[D = Σt × w_t]]: the average date the money arrives'),
@@ -45,8 +45,8 @@ def add(d):
     m.axes([(0, '0'), (20, '20'), (40, '40'), (60, '60')], [(13.5, '13.5')], 'Maturity', 'Duration')
     m.line([(0, 0), (20, 20)], 'ld').line([(T, dm(.03, T)) for T in range(1, 61)], 'la').line([(T, dm(.15, T)) for T in range(1, 61)], 'ln').line([(0, 13.5), (60, 13.5)], 'lh')
     m.text(20, 20, 'Zero: D = maturity', 8, 4, 'ts').text(60, dm(.03, 60), '3% coupon', 8, -8, 'ta').text(60, dm(.15, 60), '15% coupon', 8, 16, '').text(60, 13.5, '', 0, 0)
-    d.add('Duration', 'Duration: when the money arrives', '듀레이션: 돈이 평균적으로 들어오는 시점',
-      cols(h3('3 years, 8% coupon, yield 10%') + str(b), h3('What makes it longer', '돈이 늦게 들어올수록 길다') + str(m), c='1fr 1.15fr'),
+    d.add('Duration', 'Duration', '듀레이션',
+      cols(h3('3 years, 8% coupon, yield 10%') + str(b), h3('Determinants of duration', '듀레이션 결정 요인') + str(m), c='1fr 1.15fr'),
       tbl(['Duration rises with', 'Because', 'Years'], [
         ['Lower coupon', 'Less money arrives early', '12%, 8%, 4%: 2.70, 2.78, 2.88'],
         ['Longer maturity', 'Face value arrives later', '3, 10, 30 years: 2.78, 7.04, 10.65'],
@@ -59,7 +59,7 @@ def add(d):
     c.axes([(.04, '4%'), (.06, '6%'), (.08, '8%'), (.1, '10%'), (.12, '12%')], [(0, '0%'), (50, '+50%')], 'Yield', 'Price change')
     c.fn(lambda y: -11.26 * (y - .08) * 100, .04, .12, 'ld').fn(pr, .04, .12, 'la').dot(.08, 0)
     c.text(.045, pr(.045), 'Actual price', 16, 0, 'ta').text(.105, -28, 'Duration line', -20, 30, 'ts', 'end').line([(.04, 0), (.08, 0), (.08, -50)], 'lh')
-    d.add('Convexity', 'Convexity corrects the duration line', '볼록성: 직선과 곡선의 차이',
+    d.add('Convexity', 'Convexity', '볼록성',
       cols(str(c), h3('30-year 8% bond', 'D* 11.26, C 212.4') + tbl(['Yield', 'Duration', '+ Convexity', 'Actual'], [
             ['8% to 6%', '+22.52%', '+26.76%', '+27.53%'], ['8% to 7%', '+11.26%', '+12.32%', '+12.41%'],
             ['8% to 9%', '–11.26%', '–10.20%', '–10.27%'], ['8% to 10%', '–22.52%', '–18.27%', '–18.85%']], num=True)
@@ -68,7 +68,7 @@ def add(d):
            h3('Negative convexity', '음의 볼록성') + p('A callable bond’s price is capped near the call price. Small gains when rates fall, full losses when they rise, so it must offer a higher yield.')),
       trap('The convexity term is added whether yields rise or fall, because (Δy)^{2} is always positive.'))
 
-    d.add('Immunization', 'Immunization: two risks that cancel', '면역화: 가격위험과 재투자위험의 상쇄',
+    d.add('Immunization', 'Immunization', '면역화',
       tbl(['6-year 8% bond, D = 4.99, owed in 5 years', 'Coupons + interest', 'Bond sold', 'Total'], [
         ['Rates fall to 7%', '$4,600.59', '$10,093.46', '$14,694.05'],
         ['Rates stay at 8%', '$4,693.28', '$10,000.00', '$14,693.28'],
@@ -81,20 +81,20 @@ def add(d):
         ['What to buy', 'Dollars, then face value or coupon', '352,796.21 × 1.10^{3}', 'Face $469,571.75']], w=['17%', '36%', '25%', '22%']),
       trap('Match **duration**, not maturity, to the horizon. Rebalance: as time passes, D falls more slowly than the horizon, and yields change D too.'))
 
-    d.add('Matching', 'Three passive strategies compared', '소극적 전략 비교',
+    d.add('Matching', 'Passive bond strategies', '소극적 전략 비교',
       tbl(['', 'Immunization', 'Cash-flow matching', 'Indexing'], [
         ['What is matched', 'One number: duration', 'Every payment, date by date', 'The risk of a bond index'],
         ['Rate risk left', 'Small, if rebalanced', 'None', 'The same as the index'],
         ['Rebalancing', 'Needed', 'Not needed', 'As bonds leave the index'],
         ['Difficulty', 'Approximate. D drifts', 'Exact bonds are costly or missing', 'Thinly traded bonds, so use cells']], w=['17%', '26%', '28%', '29%']),
-      h3('Dedication: start from the last payment', '$100,000 a year for 3 years') + tbl(['Year', 'Still needed', 'Face to buy', 'Its coupon also pays'], [
+      h3('Dedication', '$100,000 a year for 3 years') + tbl(['Year', 'Still needed', 'Face to buy', 'Its coupon also pays'], [
         ['3 (8% bond)', '100,000', '100,000 ÷ 1.08 = $92,592.59', '$7,407.41 in years 1 and 2'],
         ['2 (6% bond)', '100,000 – 7,407.41', '92,592.59 ÷ 1.06 = $87,351.50', '$5,241.09 in year 1'],
         ['1 (zero)', '100,000 – 7,407.41 – 5,241.09', '$87,351.50', '']], num=True),
       p('**Test of immunization.** Yield jumps from 10% to 9% or 11%: the immunized portfolio stays $1,526 or $1,140 above the obligation. All in the 3-year zero: $16,114 short, or $14,714 over, which is a bet on rates.'),
       trap('[[Face_T = Need_T ÷ (1 + c_T)]], because the last bond pays its own final coupon too.'))
 
-    d.add('Active', 'Active management: five swaps and a floor', '적극적 운용',
+    d.add('Active', 'Active bond management', '적극적 운용',
       tbl(['Swap', 'Trade', 'Bet', 'Main risk'], [
         ['Substitution', 'Sell a bond, buy a near-identical one yielding more', 'A temporary mispricing', 'It is cheap for a reason'],
         ['Intermarket spread', 'Move between sectors: Treasuries to corporates', 'The spread returns to normal', 'It widens further'],
@@ -105,4 +105,4 @@ def add(d):
             ['Price today, in 2 years', '$1,091.29, $1,187.44'], ['Coupons with 7% interest', '$207.00'], ['#sum', '2-year return', '27.8%, or 13.0% a year']], num=True),
            h3('Contingent immunization', '$10m, floor $11m in 2 years') + p('[[Trigger = Floor ÷ (1 + r)^{T}]]. Manage actively while the portfolio is above it, immunize the moment it is touched.') + '<div style="height:12px"></div>'
            + tbl(['Rate', '8%', '10%', '12%'], [['Trigger today', '$9.43m', '$9.09m', '$8.77m']], num=True)),
-      trap('Two swaps bet on mispricing, one on rates, one reaches for income, one saves tax.', 'Key'))
+      trap('Two swaps rely on mispricing, one on a rate forecast, one on higher yield, one on tax.', 'Key'))

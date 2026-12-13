@@ -3,13 +3,13 @@ from kit import *
 
 def add(d):
     d.ch('c7', 'Ch 7', 'CAPM and APT')
-    d.add('Map', 'What return does a risk deserve?', '위험에 맞는 기대수익률',
+    d.add('Map', 'CAPM and APT', '자산가격결정',
       tree(('Expected return', '균형에서 정해진다'), [
         ('CAPM', '모두가 시장 포트폴리오를 든다', [
             ('Market premium', '[[E(r_M) – r_f = Āσ_M^{2}]]'),
             ('Beta', '[[β = Cov(r_i, r_M) ÷ σ_M^{2}]]: the only risk that is paid'),
             ('SML', '[[E(r) = r_f + β(E(r_M) – r_f)]]')]),
-        ('Using it', '적용', [
+        ('Applications', '적용', [
             ('Portfolio beta', 'A plain weighted average of betas'),
             ('Alpha', 'Forecast – required. Above zero: buy'),
             ('SCL regression', 'Slope = beta, intercept = alpha')]),
@@ -30,7 +30,7 @@ def add(d):
     for x, n in ((.4, 'Duke 6.4%'), (.6, 'Coca-Cola 7.6%'), (1.2, 'Apple 11.2%'), (2, 'Tesla 16.0%')):
         c.dot(x, 4 + 6 * x).text(x, 4 + 6 * x, n, 4 if x == 2 else 14, 34 if x == 2 else 18, 'ts', 'middle' if x == 2 else 'start')
     c.dot(1, 10, 'fa').text(1, 10, 'Market', -10, -18, 'ta', 'end').text(0, 4, 'r_f', 12, -22, 'ta').text(1.6, 13.6, 'SML', -8, -20, 't3', 'end')
-    d.add('Beta and SML', 'Beta prices risk along the SML', '베타와 증권시장선',
+    d.add('Beta and SML', 'Beta and the SML', '베타와 증권시장선',
       cols(h3('From equilibrium to beta', '논리 순서') + defs([
             ('One portfolio', 'Same inputs, one r_f: everyone holds M, at market-value weights.'),
             ('What a stock adds', 'Inside M it matters only through [[Cov(r_i, r_M)]]. Firm-specific risk is already gone.'),
@@ -49,7 +49,7 @@ def add(d):
     m = Chart(660, 280, (0, 1.64), (0, 13), l=56, r=16, top=8)
     m.axes([(.72, '0.72'), (1, '1')], [(3, '3%'), (9, '9%')], 'β', 'E(r)').line([(0, 3), (1.6, 12.6)], 'la').dot(1, 9).text(1, 9, 'M', -8, -18, 't3', 'end')
     m.dot(.72, 7.32, 'fa').text(.72, 7.32, 'S 7.32%', 14, 18, 'ta').text(1.4, 11.4, 'SML', -12, -16, 't3', 'end')
-    d.add('Three lines', 'CML, SML and SCL', '세 직선 구별하기',
+    d.add('Three lines', 'CML, SML and SCL', '세 직선 비교',
       cols(str(k), str(m)),
       tbl(['', 'CML', 'SML', 'SCL'], [
         ['Horizontal axis', 'Total risk σ', 'Systematic risk β', 'Market excess return R_M'],
@@ -64,7 +64,7 @@ def add(d):
     a.line([(0, 4), (2, 16)], 'ln').line([(1.3, 2), (1.3, 11.8)], 'lh').line([(0, 11.8), (1.3, 11.8)], 'lh').line([(0, 14), (1.3, 14)], 'lh')
     a.line([(1.3, 11.8), (1.3, 14)], 'la').dot(1.3, 14, 'fa').dot(1.3, 11.8).text(1.3, 14, 'α = +2.2%: buy', -10, -22, 'ta', 'end').text(1.8, 14.8, 'SML', 10, 22, 't3')
     a.text(1.05, 5.2, 'Below: overpriced', 0, 0, 'ts').text(.06, 16.6, 'Above: underpriced', 0, 0, 'ts')
-    d.add('Alpha', 'Alpha: is the stock mispriced?', '알파와 베타 추정',
+    d.add('Alpha', 'Alpha and beta estimation', '알파와 베타 추정',
       cols(str(a), h3('XYZ at $50, β 1.30') + tbl(['Step', 'Working', 'Result'], [
             ['Forecast', '(54 – 50 + 3) ÷ 50', '14.0%'], ['Required', '4% + 1.30 × 6%', '11.8%'],
             ['Alpha', '14.0% – 11.8%', '==+2.2%=='], ['Fair price', '(54 + 3) ÷ 1.118', '$50.98']], num=True)
@@ -75,13 +75,13 @@ def add(d):
         ('Adjusted β', '(2/3)(1.20) + 1/3 = 1.13: estimates drift toward 1.')], 210),
       trap('Include the dividend in both the forecast and the fair price. Above the SML means **under**priced.'))
 
-    d.add('Evidence', 'Where the CAPM fails, and more factors', 'CAPM의 한계와 다요인모형',
-      tree(('CAPM meets the data', ''), [
+    d.add('Evidence', 'CAPM evidence and factor models', 'CAPM의 한계와 다요인모형',
+      tree(('CAPM evidence', ''), [
         ('Hard to test', 'Roll (1977)', [
             ('Market portfolio', 'Must hold every risky asset. The S&P 500 tests only the proxy')]),
         ('SML too flat', '기울기가 낮다', [
             ('Low beta', 'Earned more than predicted: the basis of low-volatility funds')]),
-        ('Anomalies', '베타가 놓친 수익', [
+        ('Anomalies', '베타로 설명되지 않는 수익', [
             ('Size', 'Small caps earned more than their betas justify'), ('Value', 'High book-to-market beat low book-to-market'),
             ('Momentum', '3 to 12-month winners keep winning for months')]),
       ], w0=200, w1=270, w2=200, lp=4),

@@ -115,7 +115,7 @@ def econ2_map(exam):
     for i, (en, ko, leaves) in enumerate(E, 1):
         on = i == exam
         kids.append((en, ko, [(a, b, 0, k) if on else (a, b, 1, f'econ2e{i}:{k}') for a, b, k in leaves], {} if on else dict(dim=1, href=f'/study/econ2e{i}/')))
-    return tree(('How does a whole economy work?', '거시경제: 재고, 설명하고, 고친다'), kids, w0=200, w1=330, w2=290, lp=4)
+    return tree(('Macroeconomics', '거시경제학'), kids, w0=200, w1=330, w2=290, lp=4)
 
 
 def tacc(name, A, L, w=440, note=''):
@@ -154,18 +154,18 @@ def tcrit(p, df):
 
 def metrics_map(exam):
     """Econometrics 전체 지도. exam 1 = 중간, 2 = 기말."""
-    E = [(1, 'Midterm: OLS and inference', '추정하고, 검정하고, 모형을 고른다', [
+    E = [(1, 'Midterm: OLS and inference', '추정, 검정, 모형 선택', [
             ('2 Simple regression', 'The OLS line, R^{2}, logs, when a slope is causal', 'c2'),
             ('3 Multiple regression', 'Partial slopes, omitted variable bias, variance', 'c3'),
             ('4 Inference', 't test, p-value, confidence interval, F test', 'c4'),
             ('5 Large samples', 'Consistency, tests without normal errors', 'c5'),
             ('6 Functional form', 'Logs, quadratics, interactions, prediction', 'c6')]),
-         (2, 'Final: when the basic model is not enough', '더미, 이분산, 내생성, 이항 종속변수', [
+         (2, 'Final: extensions of the basic model', '더미, 이분산, 내생성, 이항 종속변수', [
             ('7 Dummy variables', 'Intercept and slope shifts, linear probability model', 'c7'),
             ('8 Heteroskedasticity', 'Robust standard errors, tests, WLS', 'c8'),
             ('15 Instrumental variables', 'Two conditions, 2SLS, weak instruments', 'c15'),
             ('17 Logit and probit', 'Probabilities inside 0 and 1, partial effects', 'c17')]),
-         (2, 'Final: the mathematics underneath', '확률, 통계, 행렬', [
+         (2, 'Final: mathematical background', '확률, 통계, 행렬', [
             ('B Probability', 'Expectation, variance, conditional expectation', 'cB'),
             ('C Statistics', 'Sampling distributions, CLT, intervals, tests', 'cC'),
             ('D Matrix algebra', 'Products, transpose, inverse, rank', 'cD'),
@@ -174,7 +174,7 @@ def metrics_map(exam):
     for ex, en, ko, leaves in E:
         on = ex == exam
         kids.append((en, ko, [(a, b, 0, k) if on else (a, b, 1, f'metrics{ex}:{k}') for a, b, k in leaves], {} if on else dict(dim=1, href=f'/study/metrics{ex}/')))
-    return tree(('What is the effect of x on y?', '자료에서 인과 효과를 추정한다'), kids, w0=190, w1=330, w2=290, lp=6)
+    return tree(('Causal effect of x on y', '자료에서 인과 효과를 추정한다'), kids, w0=190, w1=330, w2=290, lp=6)
 
 def Phi(x): return .5 * (1 + math.erf(x / math.sqrt(2)))
 def Lam(x): return 1 / (1 + math.exp(-x))

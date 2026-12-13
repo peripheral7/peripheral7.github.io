@@ -6,11 +6,11 @@ def add(d):
     d.add('Course map', 'Econometrics', '전체 구조',
       metrics_map(2))
 
-    d.add('How it connects', 'How the chapters connect', '장 사이의 연결',
-      flow([('7 A regressor is a category', 'Dummies. And when y itself is a dummy'), ('8 MLR.5 fails', 'Uneven variance: fix the SE, or reweight'), ('15 MLR.4 fails', 'x moves with u: find an instrument'),
-            ('17 y is 0 or 1', 'Model the probability with a curve')]),
-      flow([('B Probability', 'E, Var, Cov, conditional mean'), ('C Statistics', 'Estimators, CLT, intervals, tests'), ('D Matrices', 'Products, inverse, rank'), ('E OLS in matrices', 'The same OLS, written once for any k')]),
-      tbl(['The same idea appears again', 'Where', 'And again'], [
+    d.add('How it connects', 'Chapter connections', '장 사이의 연결',
+      flow([('7 Dummy variables', 'Categories as regressors, and the LPM'), ('8 Heteroskedasticity', 'MLR.5 fails: robust SE or WLS'), ('15 Instrumental variables', 'MLR.4 fails: use an instrument'),
+            ('17 Logit and probit', 'y is 0 or 1')]),
+      flow([('B Probability', 'E, Var, Cov, conditional mean'), ('C Statistics', 'Estimators, CLT, intervals, tests'), ('D Matrices', 'Products, inverse, rank'), ('E OLS in matrices', 'OLS for any number of regressors')]),
+      tbl(['Recurring idea', 'Where', 'And again'], [
         ['Linear probability model', 'Ch 7: OLS on a 0–1 y', 'Ch 8: heteroskedastic by construction. Ch 17: replaced by G(xβ). B: Var = p(1 – p)'],
         ['LM = n × R^{2}', 'Ch 5: joint test', 'Ch 8: Breusch–Pagan. Ch 15: Sargan'],
         ['Consistent, not unbiased', 'Ch 15: IV and 2SLS', 'Ch 17: maximum likelihood. C: the definitions'],
@@ -18,7 +18,7 @@ def add(d):
         ['Holding fixed', 'Ch 3: partialling out', 'E: Frisch–Waugh, M_1'],
         ['BLUE', 'Ch 3: Gauss–Markov', 'Ch 8: lost under heteroskedasticity. E: the matrix statement']], w=['24%', '26%', '50%']))
 
-    d.add('Easily confused', 'Pairs that are easy to confuse', '헷갈리기 쉬운 짝',
+    d.add('Easily confused', 'Easily confused pairs', '헷갈리는 개념',
       tbl(['Ch', 'This', 'Not this', 'Tell them apart by'], [
         ['7', '**H_0: δ_1 = 0**: does the effect differ?', '**H_0: β_1 + δ_1 = 0**: is there an effect in this group?', 'The interaction alone, or the sum'],
         ['7', '**Random sampling**: who enters the sample', '**Random assignment**: who enters each group', 'A causal reading may need both'],

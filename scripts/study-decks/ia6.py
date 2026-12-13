@@ -3,7 +3,7 @@ from kit import *
 
 def add(d):
     d.ch('c6', 'Ch 6', 'Efficient Diversification')
-    d.add('Map', 'Which risk is paid, and how to hold it', '어떤 위험에 보상이 있나',
+    d.add('Map', 'Efficient diversification', '분산투자',
       tree(('Total risk of one stock', '6.5부터 기말 범위'), [
         ('6.1–6.4 Two assets to many', '분산투자의 기본', [
             ('Covariance', '[[Cov = ρσ_Xσ_Y]]: correlation below 1 cuts risk'),
@@ -32,7 +32,7 @@ def add(d):
     n.line([(0, 18), (100, 18)], 'la').line([(k, (324 + 900 / k) ** .5) for k in list(range(1, 12)) + list(range(12, 101, 4))], 'ln')
     n.text(100, 19, 'Systematic floor: β × σ_M', 0, -24, 'ta', 'end').text(10, 20.35, '10 stocks: 20.35%', 12, -26, 'ts').dot(10, 414 ** .5)
     n.text(100, 33, 'Portfolio SD', 0, 0, 'ts', 'end')
-    d.add('Index model', 'The index model splits risk in two', '체계적 위험과 기업고유 위험',
+    d.add('Index model', 'Single-index model', '체계적 위험과 기업고유 위험',
       cols(str(b), str(n)),
       tbl(['', 'Systematic', 'Firm-specific'], [
         ['Source', 'Economy-wide: an unexpected rise in interest rates', 'One company or industry: a failed drug trial'],
@@ -43,14 +43,14 @@ def add(d):
            p('**Why use it.** 500 stocks need 1,502 inputs, not 125,750. The cost: shocks shared inside an industry are missed.')),
       trap('Square the weights on residual variance, and add no cross term: 381.25, not 762.5.'))
 
-    d.add('P* and time', 'From two funds to a complete portfolio', '최적 포트폴리오와 투자 기간',
+    d.add('P* and time', 'Optimal portfolio and time horizon', '최적 포트폴리오와 투자 기간',
       tbl(['X 15%, 25%. Y 8%, 12%', 'Formula', 'ρ = 0.10, r_f = 4%, A = 5', 'Result'], [
         ['Covariance', '[[Cov = ρσ_Xσ_Y]]', '0.10 × 25 × 12', '30'],
         ['Minimum variance', '[[w_X = (σ_Y^{2} – Cov) ÷ (σ_X^{2} + σ_Y^{2} – 2Cov)]]', '114 ÷ 709', 'w_X 0.1608, σ 11.21%'],
         ['Optimal risky P*', '[[w_X = (R_Xσ_Y^{2} – R_YCov) ÷ (R_Xσ_Y^{2} + R_Yσ_X^{2} – (R_X + R_Y)Cov)]]', '1,464 ÷ 3,634', 'w_X 0.4029, 10.82%, σ 12.93%'],
         ['Share in P*', '[[y* = (E(r_P) – r_f) ÷ (Aσ_P^{2})]], in decimals', '0.0682 ÷ (5 × 0.016722)', '==0.8157==, T-bills 18.43%'],
         ['Complete portfolio', '[[E(r_C) = r_f + y*(E(r_P) – r_f)]],  [[σ_C = y*σ_P]]', '4 + 0.8157 × 6.82', '9.56%, σ 10.55%']], w=['19%', '42%', '18%', '21%']),
-      cols(h3('Same for every investor') + p('P* itself, its Sharpe ratio (0.527) and the CAL. Risk aversion A changes only y*: with A four times as large, a quarter as much goes into P*.')
-           + GAP + h3('It may fail in practice') + p('Investors disagree on inputs, borrow at a higher rate than they lend, and face taxes and constraints.'),
-           h3('Does time diversify risk?', '아니다') + tbl(['Years', 'Mean 8T', 'SD 20√T', 'Sharpe 0.40√T'], [['1', '8%', '20%', '0.40'], ['5', '40%', '44.7%', '0.89'], ['25', '200%', '100%', '2.00']], num=True)),
+      cols(h3('Separation property') + p('P* itself, its Sharpe ratio (0.527) and the CAL. Risk aversion A changes only y*: with A four times as large, a quarter as much goes into P*.')
+           + GAP + h3('Practical limits') + p('Investors disagree on inputs, borrow at a higher rate than they lend, and face taxes and constraints.'),
+           h3('Time diversification', '장기투자와 위험') + tbl(['Years', 'Mean 8T', 'SD 20√T', 'Sharpe 0.40√T'], [['1', '8%', '20%', '0.40'], ['5', '40%', '44.7%', '0.89'], ['25', '200%', '100%', '2.00']], num=True)),
       trap('A rising Sharpe ratio is not less risk. The chance of trailing T-bills falls, but the size of a bad outcome grows.'))
