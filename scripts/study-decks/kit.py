@@ -88,6 +88,19 @@ class Chart:
     def raw(s, x): s.o.append(x); return s
     def __str__(s): return f'<svg viewBox="0 0 {s.w} {s.h}" role="img">' + ''.join(s.o) + '</svg>'
 
+def reaction(w, h, lo, hi, over, under, days, before, yt, xl, words, l=64, b=62, yl=''):
+    """뉴스에 대한 세 반응(효율적 · 과잉 · 과소). 세 곡선은 발표일의 점에서 시작해 days 일에 같은 값으로 모인다."""
+    pad = (over - lo) * .16
+    c = Chart(w, h, (-before, days), (lo - pad, over + pad), l=l, r=118, top=8, b=b)
+    c.axes([(0, 'News')], yt, xl, yl)
+    c.line([(0, lo - pad), (0, over + pad)], 'lh').line([(-before, lo), (0, lo)], 'ln')
+    ease = lambda x: (1 - x / days) ** 2.4
+    c.fn(lambda x: hi + (under - hi) * ease(x), 0, days, 'ld').fn(lambda x: hi + (over - hi) * ease(x), 0, days, 'la').line([(0, hi), (days, hi)], 'ln')
+    c.dot(0, under, 'fm').dot(0, over, 'fa').dot(0, hi)
+    x = days * .2
+    c.text(x, hi + (over - hi) * ease(x), words[0], 14, -16, 'ta').text(days, hi, words[1], 12, 0, 't3').text(x, hi + (under - hi) * ease(x), words[2], 18, 20, 'ts')
+    return str(c)
+
 def t_svg(a):
     a = a.replace('&', '&amp;').replace('<', '&lt;')
     def sub(m): return f'<tspan dy="5" font-size="15">{m.group(1)}</tspan><tspan dy="-5">​</tspan>'
@@ -124,7 +137,7 @@ class Deck:
 <script src="/study/gate.js"></script>
 <title>{s.title}</title>
 <link rel="stylesheet" href="/slides/deck.css?v=20261213b">
-<link rel="stylesheet" href="/study/map.css?v=20261213b">
+<link rel="stylesheet" href="/study/map.css?v=20261213c">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>

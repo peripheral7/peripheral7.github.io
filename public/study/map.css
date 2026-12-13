@@ -109,7 +109,7 @@ html.dark .map{--acc:#ff8f85}
 .map svg .la{stroke:var(--acc); stroke-width:3.5; fill:none; stroke-linejoin:round}
 .map svg .ld{stroke:var(--line); stroke-width:2.5; fill:none; stroke-dasharray:7 6}
 .map svg .lh{stroke:var(--line); stroke-width:1.5; fill:none; stroke-dasharray:3 5}
-.map svg .fa{fill:var(--acc)} .map svg .fi{fill:currentColor}
+.map svg .fm{fill:color-mix(in srgb, currentColor 46%, #888)} .map svg .fa{fill:var(--acc)} .map svg .fi{fill:currentColor}
 .map svg .b1{fill:color-mix(in srgb, currentColor 78%, transparent)} .map svg .b2{fill:color-mix(in srgb, currentColor 20%, transparent)} .map svg .b0{fill:color-mix(in srgb, currentColor 7%, transparent)}
 .map svg .bx{fill:none; stroke:var(--line); stroke-width:1.5}
 @media print{.map .slide{padding:40px 64px 36px}}

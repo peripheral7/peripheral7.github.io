@@ -81,10 +81,7 @@ def add(d):
             ('Near 12%?', 'Not one of Fund B’s years falls between 10% and 15%.')], 130), c='1.1fr 1fr', mid=True),
       trap('Geometric ≤ arithmetic, equal only if every year is the same. A fund that advertises its average quotes the larger one.'))
 
-    r = Chart(760, 285, (-8, 8), (90, 235), l=76, r=120, top=8)
-    r.axes([(-8, '–8'), (0, '0'), (8, '8')], [(140, '$140'), (180, '$180')], 'Days from the announcement', '')
-    r.line([(0, 90), (0, 235)], 'lh').line([(-8, 140), (0, 140), (0, 180), (8, 180)], 'ln').line([(0, 140), (8, 180)], 'ld').line([(0, 140), (0, 220), (1, 222), (5, 182), (8, 180)], 'la')
-    r.text(8, 180, 'Efficient', 12, 0, 't3').text(2, 216, 'Overreaction', 10, -10, 'ta').text(4, 156, 'Delayed reaction', 10, 12, 'ts')
+    r = reaction(760, 300, 140, 180, 220, 140, 8, 3, [(140, '$140'), (180, '$180')], 'Days after the announcement', ('Overreaction: falls back', 'Efficient', 'Delayed reaction'), l=76)
     d.add('Efficiency', 'Market efficiency: news and three forms', '시장 효율성',
       cols(str(r), h3('Good news worth $40 a share') + defs([
             ('Efficient', '$140 to $180 on day 0. Nobody profits afterwards.'), ('Delayed', 'Eight days to adjust: **buying** on day 0 pays.'),

@@ -41,11 +41,7 @@ def add(d):
            h3('A forecast destroys itself', '예측은 스스로 사라진다') + p('A model says +20% in three days. Everyone buys today, the price jumps at once, and only the normal return is left.')),
       trap('Semistrong implies weak, never the reverse. A random walk is not a zero expected return.'))
 
-    c = Chart(760, 330, (-10, 20), (-2, 18), l=62, r=110, top=8)
-    c.axes([(-10, '–10'), (0, '0'), (10, '10'), (20, '20')], [(0, '0%'), (10, '10%')], 'Days from the announcement', 'CAR')
-    c.line([(0, -2), (0, 18)], 'lh').line([(-10, 0), (0, 0), (0, 10), (20, 10)], 'ln')
-    c.line([(0, 3)] + [(i, 10 - 7 * .84 ** i) for i in range(1, 21)], 'ld').line([(0, 0), (0, 16)] + [(i, 10 + 6 * .84 ** i) for i in range(1, 21)], 'la')
-    c.text(20, 10, 'Efficient', 12, 0, 't3').text(3, 14.2, 'Overreaction: gives back', 10, -14, 'ta').text(4, 5.6, 'Underreaction: drifts', 16, 10, 'ts')
+    c = reaction(760, 340, 0, 10, 16, 3, 20, 7, [(0, '0%'), (10, '10%')], 'Days after the announcement', ('Overreaction: falls back', 'Efficient', 'Underreaction: drifts up'), yl='CAR')
     d.add('News', 'How a price should react to news', '뉴스와 초과수익률',
       cols(str(c), h3('Reading the CAR path', '누적초과수익률') + defs([
             ('Before day 0', 'Rising: the news leaked. Flat: no leak.'), ('On day 0', 'A jump: the market reacts.'),

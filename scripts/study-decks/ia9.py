@@ -28,12 +28,7 @@ def add(d):
             ('Sentiment indicators', 'Trin, confidence index, put/call ratio')]),
       ], w0=215, w1=330, w2=255, lp=2))
 
-    under = Chart(660, 290, (0, 10), (0, 10), l=8, r=150, top=10, b=40)
-    under.axes(xl='Time after good news', yl='')
-    under.line([(0, 2), (1.5, 2), (1.5, 6), (10, 6)], 'ln')
-    under.line([(1.5, 2), (1.6, 3.8)] + [(1.6 + i * .28, 6 - 2.2 * (0.82 ** i)) for i in range(1, 30)], 'ld')
-    under.line([(1.5, 2), (1.6, 8.6), (2.4, 9.1), (3.2, 9)] + [(3.2 + i * .34, 6 + 3 * (0.8 ** i)) for i in range(1, 21)], 'la')
-    under.text(10, 6, 'Fair value', 10).text(2.5, 4.3, 'Underreaction: drifts up', 14, 12, 'ts').text(3.7, 9, 'Overreaction: falls back', 10, 0, 'ta')
+    under = reaction(700, 300, 2, 6, 9, 3.2, 10, 2.5, (), 'Time', ('Overreaction: falls back', 'Fair value', 'Underreaction: drifts up'), l=8)
     d.add('Errors', 'Information-processing errors', '정보처리 오류',
       tree(('The belief itself is wrong', '가치 추정이 틀림'), [
         ('Price moves too far', '과잉반응', [
