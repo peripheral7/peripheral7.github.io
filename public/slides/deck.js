@@ -51,7 +51,7 @@
     dark: params.has('theme') ? /^(dark|black)$/.test(params.get('theme')) : LS.get('theme') === 'dark',
     serif: (params.has('font') ? params.get('font') : LS.get('font')) === 'serif',    // 'serif' 가 아니면 모두 기본 고딕체(Pretendard)
     lang: '',
-    scroll: LS.get('scroll') !== 'off'                              // 스크롤로 넘기기: 기본 켜짐
+    scroll: { off: 'off', one: 'one' }[LS.get('scroll')] || 'page'    // 스크롤로 넘기기: page = 보이는 만큼(쌓아 보기 3장이면 3장씩, 기본) · one = 한 장씩 · off = 끔
   };
 
   /* ───────── 슬라이드 준비 ───────── */
@@ -79,7 +79,7 @@
   const bPrev = btn('bPrev', 'Prev', 'Previous (←)', prev);
   const bNext = btn('bNext', 'Next', 'Next (→)', next);
   const bOpen = btn('bOpen', 'Open', 'Open the embedded page in a new tab', openEmbed);
-  const bScroll = btn('bScroll', 'Scroll', 'Turn slides by scrolling (S)', toggleScroll);
+  const bScroll = btn('bScroll', 'Scroll', 'Slides per scroll (S)', toggleScroll);
   // … 단추: 목록 · 전체 화면 · 언어 · 흑/백 · 글꼴은 아래로 펼치는 메뉴 안에. 마우스를 올리면 열리고 벗어나면 닫힌다(터치·키보드는 눌러서). 고르거나 바깥을 누르거나 Esc 로도 닫힌다
   const more = el('div', { id: 'more' });
   const bMore = btn('bMore', '…', 'More', (e) => (menuOpen() && e.pointerType !== 'mouse' ? closeMenu() : openMenu()));
@@ -144,6 +144,7 @@
     if (n !== rows) {
       rows = n;
       body.classList.toggle('stacked', rows > 1);
+      applyScroll();
       if (cur >= 0) { cur = Math.min(cur, lastTop()); place(true); settle(); }
     }
     if (overviewOpen()) fitThumbs();
@@ -362,8 +363,13 @@
     body.appendChild(box);
     yes.focus();
   }
-  function applyScroll() { bScroll.textContent = 'Scroll: ' + (state.scroll ? 'On' : 'Off'); bScroll.setAttribute('aria-pressed', String(state.scroll)); }
-  function toggleScroll() { state.scroll = !state.scroll; applyScroll(); if (state.scroll) LS.del('scroll'); else LS.set('scroll', 'off'); }
+  function applyScroll() { bScroll.textContent = 'Scroll: ' + (state.scroll === 'off' ? 'Off' : rows === 1 ? 'On' : state.scroll === 'one' ? 1 : rows); bScroll.setAttribute('aria-pressed', String(state.scroll !== 'off')); }
+  function toggleScroll() {                                              // 쌓아 보기: 3장씩 → 1장씩 → 끔, 한 장 보기: 켬 ↔ 끔
+    state.scroll = state.scroll === 'off' ? 'page' : state.scroll === 'page' && rows > 1 ? 'one' : 'off';
+    applyScroll();
+    if (state.scroll === 'page') LS.del('scroll'); else LS.set('scroll', state.scroll);
+  }
+  const scrollBy = (d) => { const g = state.scroll === 'page'; if (d > 0) (g ? pageNext : next)(); else (g ? pagePrev : prev)(); };
   function toggleFull() {
     const d = document, e = root, f = d.fullscreenElement || d.webkitFullscreenElement;
     try {
@@ -410,11 +416,11 @@
     if (overviewOpen() || !e.changedTouches.length) return;
     const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
     if (Date.now() - tt < 800 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
-    else if (state.scroll && !menuOpen() && Date.now() - tt < 800 && Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.5 && !canScroll(e.target, -dy)) { if (dy < 0) next(); else prev(); }
+    else if (state.scroll !== 'off' && !menuOpen() && Date.now() - tt < 800 && Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.5 && !canScroll(e.target, -dy)) scrollBy(-dy);
   }, { passive: true });
 
   /* ───────── 스크롤로 넘기기 ─────────
-     한 번 굴리면 한 장. 터치패드는 손을 뗀 뒤에도 값이 줄어들며 계속 오므로(관성), 줄어드는 동안은 세지 않는다.
+     한 번 굴리면 한 장, 쌓아 보기에서는 보이는 만큼(3장). 터치패드는 손을 뗀 뒤에도 값이 줄어들며 계속 오므로(관성), 줄어드는 동안은 세지 않는다.
      안쪽에 따로 스크롤되는 칸(목록·표 등)이 더 움직일 수 있으면 그 칸에 맡긴다. Ctrl+휠(확대)과 좌우 스크롤은 건드리지 않는다. */
   function canScroll(n, dy) {
     for (; n && n.nodeType === 1 && n !== body; n = n.parentElement) {
@@ -425,7 +431,7 @@
   }
   let wSum = 0, wLast = 0, wAbs = 0, wLock = 0;
   document.addEventListener('wheel', (e) => {
-    if (!state.scroll || e.ctrlKey || e.metaKey || overviewOpen() || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+    if (state.scroll === 'off' || e.ctrlKey || e.metaKey || overviewOpen() || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
     const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 800 : 1), now = e.timeStamp, abs = Math.abs(dy);
     if (canScroll(e.target, dy)) return;
     e.preventDefault();
@@ -435,8 +441,8 @@
     if (now < wLock || (fading && !wSum)) return;
     wSum += dy;
     if (Math.abs(wSum) < 40) return;
-    wSum = 0; wLock = now + 280;
-    if (dy > 0) next(); else prev();
+    wSum = 0; wLock = now + (rows > 1 && state.scroll === 'page' ? 450 : 280);
+    scrollBy(dy);
   }, { passive: false });
   stage.addEventListener('click', (e) => {                              // <a href="#12"> → 12번 장. 주소창은 그대로 둔다
     const a = e.target.closest && e.target.closest('a[href^="#"]'), m = a && /^#(\d+)$/.exec(a.getAttribute('href'));
