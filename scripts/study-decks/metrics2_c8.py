@@ -37,7 +37,7 @@ def add(d):
       cols(h3('Homoskedastic', 'MLR.5 성립') + cloud(0), h3('Heteroskedastic', '분산이 x에 따라 달라진다') + cloud(1),
            h3('The line is still right', '흩어짐만 고르지 않다') + defs([
             ('MLR.5', '[[Var(u|x) = σ^{2}]]'), ('Fails', '[[Var(u_i|x_i) = σ_i^{2}]]: the scatter around the line is uneven.'),
-            ('Example', 'Young firms’ profits vary widely, old firms are stable. Rich households can choose how much to save.')], 100), c='1fr 1fr 1.15fr'),
+            ('Example', 'Wages vary more among the highly educated. Rich households can choose how much to save.')], 100), c='1fr 1fr 1.15fr'),
       tbl(['Only homoskedasticity fails', 'Answer', 'Reason'], [
         ['Is OLS still unbiased?', 'Yes', 'The proof uses only the mean of u, not its variance'],
         ['Is OLS still BLUE?', '==No==', 'Gauss–Markov needs constant variance. WLS can have a smaller variance'],
@@ -82,9 +82,9 @@ def add(d):
         ['OLS, robust SE', 'Same as OLS', 'Changed, valid in large samples', 'Large sample, form of variance unknown'],
         ['WLS', '==Changed==', 'Changed', 'The form of h is known: more efficient'],
         ['WLS, robust SE', 'Same as WLS', 'Changed again', 'The weights may be imperfect']], w=['20%', '18%', '32%', '30%']),
-      tbl(['In the lecture: at what debt ratio does growth slow? Estimates from many studies, by WLS', 'Estimate', 'Reading'], [
-        ['Intercept', 'About 59, SE about 9', 'It is the threshold itself. The large SE means we are not sure of it'],
-        ['SEProxy: how imprecise a study is', 'About –159', 'From 0 to 0.1: about –15.9 points']], w=['40%', '22%', '38%']),
+      tbl(['Combining many studies: estimated threshold on the precision of each study, by WLS', 'What it is', 'Reading'], [
+        ['Intercept', 'The threshold itself', 'Its standard error says how sure we are of any single number'],
+        ['Slope on imprecision', 'A warning light', 'Do less precise studies report different answers?']], w=['40%', '22%', '38%']),
       cols(h3('Significance is not size', '강의 강조') + p('If you think you saw a large car, you still dodge. A large but insignificant estimate can matter: absence of evidence is not evidence of absence.'),
            h3('Here the intercept matters', '강의 강조') + p('Usually it is ignored. Here it is the threshold itself. No single threshold holds everywhere, and the studies are not a random sample: say so openly.')),
       trap('With weights everything changes: estimate, SE, t and p. Robust standard errors alone change only the last three.'))

@@ -164,6 +164,16 @@ LEC = {
           {'': '32–38', '1 Demand': '33', '2 NCO': '33', '3 The peso': '34'},
           {'': '18, 21–24, 31, 40–41', 'Investment incentive': '21–23', 'Deficit or': '24', 'China': '31', 'What to take': '40–41'}]},
  # Econometrics: 장은 교재 강의 슬라이드(CHNN), 부록은 슬라이드가 없어 교재 절
+ 'metrics1': {
+  'c2': [{'': '5–43', 'Model': '5–10', 'OLS': '11–19', 'Fit': '20–22', 'Units and logs': '23–26', 'Sampling properties': '27–38'},
+         {'': '5–10'}, {'': '11–19'}, {'': '20–22, 33–38'}, {'': '23–26'}, {'': '27–38'}],
+  'c3': [{'': '5–41', 'Partial slope': '8–14', 'Omitted variable bias': '24–26', 'Assumptions': '18–22', 'Variance': '27–36', 'Reading a table': '39–41'},
+         {'': '10–15'}, {'': '24–26'}, {'': '18–22'}, {'': '27–36'}, {'': '39–41'}],
+  'c4': [{'': '5–43', 't test': '10–25', 'p-value': '26–27', 'Confidence interval': '29–31', 'Several coefficients': '32–43', 'Wording': '23, 28'},
+         {'': '10–25'}, {'': '26–27'}, {'': '29–31'}, {'': '32–43'}, {'': '23, 28'}],
+  'c5': [{'': '4–12', 'Consistency': '6–8', 'Asymptotic normality': '9–10', 'Precision': '11–12'}, {'': '6–8'}, {'': '9–12'}],
+  'c6': [{'': '6–25', 'Logs': '6–7', 'Quadratic': '8–11', 'Interaction': '13–15', 'Choosing a model': '16–24', 'Prediction': '25'},
+         {'': '6–7'}, {'': '8–11'}, {'': '13–15'}, {'': '16–24'}, {'': '~Textbook Ch 6.4'}]},
  'metrics2': {
   'c7': [{'': '5–37', 'Dummy on the right': '5–16', 'Interactions': '17–24', 'Dummy on the left': '25–29', 'Policy and programs': '12, 30–37'},
          {'': '5–16'}, {'': '17–19'}, {'': '8–9, 14–16, 20–24'}, {'': '25–29'}, {'': '12, 30–37'}],

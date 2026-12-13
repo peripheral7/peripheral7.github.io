@@ -173,7 +173,7 @@ def metrics_map(exam):
     kids = []
     for ex, en, ko, leaves in E:
         on = ex == exam
-        kids.append((en, ko, [(a, b, 0, k) if on else (a, b, 1) for a, b, k in leaves], {} if on else dict(dim=1)))
+        kids.append((en, ko, [(a, b, 0, k) if on else (a, b, 1, f'metrics{ex}:{k}') for a, b, k in leaves], {} if on else dict(dim=1, href=f'/study/metrics{ex}/')))
     return tree(('What is the effect of x on y?', '자료에서 인과 효과를 추정한다'), kids, w0=190, w1=330, w2=290, lp=6)
 
 def Phi(x): return .5 * (1 + math.erf(x / math.sqrt(2)))

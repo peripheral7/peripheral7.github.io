@@ -30,7 +30,7 @@ def add(d):
         ['Simultaneity', 'y also causes x', 'Health spending improves health, but healthy people spend less'],
         ['Measurement error', 'x is observed with noise', 'Hours worked, as people remember them']], w=['22%', '40%', '38%']),
       flow([('More data?', 'No: the spread shrinks around the wrong value'), ('More controls?', 'Only for what can be measured'), ('Instrument', 'Use only the part of x that is unrelated to u')]),
-      cols(h3('Direction of the bias', '편의의 방향') + p('It follows the sign of Cov(x, u). Lecture data on bargaining: confidence brings assertiveness with it, which pulls OLS toward 0: [[–0.2]], against [[–0.4]] by 2SLS.'),
+      cols(h3('Direction of the bias', '편의의 방향') + p('It follows the sign of Cov(x, u). Example: confidence lowers what you get in a bargain, but confident people are also assertive. OLS is pulled toward 0.'),
            h3('Be ready to defend it', '강의 강조') + p('Say why you think the regression works, and why it might be a problem. Admit a real flaw, and do not give way when you are right.')),
       trap('Endogeneity is about MLR.4. Robust standard errors and a larger sample repair nothing here.'))
 
@@ -94,5 +94,5 @@ def add(d):
       tbl(['Reading the result', 'Means', 'Does not mean'], [
         ['Hausman rejects', 'OLS and IV differ: use 2SLS', ''],
         ['Sargan rejects', 'At least one instrument is invalid', 'It does not say which one'],
-        ['Sargan does not reject, p = 0.48 in the lecture', 'The instruments agree', '==Not proof==: two instruments invalid in the same way look fine']], w=['30%', '32%', '38%']),
+        ['Sargan does not reject', 'The instruments agree', '==Not proof==: two instruments invalid in the same way look fine']], w=['30%', '32%', '38%']),
       trap('Both nulls say “exogenous”. A large p-value never proves exogeneity: it only fails to find a problem.'))

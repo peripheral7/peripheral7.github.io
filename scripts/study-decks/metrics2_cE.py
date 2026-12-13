@@ -43,6 +43,6 @@ def add(d):
         ['E.4 Homoskedastic, uncorrelated', '[[Var(u|X) = σ^{2}I_n]]', '[[Var(β̂|X) = σ^{2}(X′X)^{–1}]], and OLS is BLUE'],
         ['E.5 Normal errors', 'u is normal', 'Exact t and F']], w=['30%', '28%', '42%']),
       flow([('[[M_1 = I_n – X_1(X_1′X_1)^{–1}X_1′]]', 'The residual maker for X_1'), ('[[M_1X_1 = 0]]', 'Regressing X_1 on itself leaves nothing'), ('Regress y on [[M_1X_2]]', 'The same β̂_2 as the full regression')]),
-      cols(h3('Frisch–Waugh: know what it means', '강의 강조') + p('First remove the effects of X_1 from X_2, then regress y on what is left: the same β̂_2. ==No proof needed.== This is what “holding X_1 fixed” does.'),
+      cols(h3('Frisch–Waugh: know what it means', '강의 강조') + p('First remove the effects of X_1 from X_2, then regress y on what is left: the same β̂_2. This is what “holding X_1 fixed” does.'),
            h3('Gauss–Markov', '최량선형불편추정량') + p('For any other linear unbiased estimator, its variance matrix minus that of OLS is positive semi-definite. Biased or nonlinear estimators are outside the claim.')),
       trap('Only homoskedasticity fails: still unbiased, no longer BLUE, usual standard errors wrong. Uncorrelated errors come with random sampling.'))
