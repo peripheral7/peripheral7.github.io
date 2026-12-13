@@ -12,7 +12,7 @@
   // 모델: claude(기본) / gpt — 공용 키로 물을 때만(내 키는 Claude)
   const prov = () => localStorage.getItem(K_PROV) === 'gpt' ? 'gpt' : 'claude';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261209a';
+  const V = '20261209d';
   const EX = window.ASK_EX || {};
   // 어느 페이지의 문항인지(서버가 그 페이지의 문항·노트를 읽는다). 기본은 이 폴더의 Exam 3 해설, /study/final/ 은 data-page="final"
   const PAGE = document.currentScript?.dataset.page || 'exam3';
@@ -87,6 +87,15 @@
 
   function context(art) {
     const c = art.cloneNode(true);
+    /* a question that uses an exhibit shown above another question: copy that exhibit in, so Ask sees the table */
+    const use = art.dataset.use;
+    if (use && !c.querySelector('figure.exhibit')) {
+      const figs = [...(art.closest('.panel') || document).querySelectorAll('figure.exhibit')].filter(f => f.dataset.ex === use);
+      const prev = figs.filter(f => f.compareDocumentPosition(art) & Node.DOCUMENT_POSITION_FOLLOWING).pop() || figs[0];
+      if (prev) c.querySelector('.qh')?.after(prev.cloneNode(true));
+    }
+    c.querySelectorAll('figcaption, tr').forEach(e => e.append('\n'));
+    c.querySelectorAll('th, td').forEach(e => e.append(' | '));
     c.querySelectorAll('.askb, .qm, script, style').forEach(e => e.remove());
     c.querySelectorAll('svg').forEach(svg => {
       const lab = svg.getAttribute('aria-label');
@@ -357,7 +366,7 @@
   const render = () => { log.innerHTML = ''; msgs.forEach(m => { if (m.role === 'user') bubble('user', esc(m.content).replace(/\n/g, '<br>')); else paint(bubble('assistant', ''), m.content); }); };
   // 예시 질문은 대화 시작 전 문항별 예시 하나만. 대화가 시작되면 예시 없이 일반 안내 문구만 둔다.
   const example = () => (art && !msgs.length && EX[art.id]) || '';
-  const syncHint = () => { const ex = example(); ta.placeholder = ex || (msgs.length ? L('Ask a follow-up if anything is still unclear', '더 궁금한 점이 있으면 이어서 물어보세요') : L('Type your question about this item', '이 문항에 대해 궁금한 점을 입력하세요')); hint.textContent = ex && !ta.value ? L('Tab or → to use the example', 'Tab 또는 → 로 예시 쓰기') : L('Enter twice to send', 'Enter 두 번으로 보내기'); exB.hidden = !ex || !!ta.value; };
+  const syncHint = () => { const ex = example(); ta.placeholder = ex || (msgs.length ? L('Ask a follow-up if anything is still unclear', '더 궁금한 점이 있으면 이어서 물어보세요') : L('Type your question about this item', '이 문항에 대해 궁금한 점을 입력하세요')); hint.textContent = ex && !ta.value ? L('Tab or → to use the example', 'Tab 또는 → 로 예시 쓰기') : L('Enter to send · Shift+Enter for a new line', 'Enter 로 보내기 · Shift+Enter 줄바꿈'); exB.hidden = !ex || !!ta.value; };
 exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
 
   // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 화면 세로 가운데에 고정한다. 모바일·터치는 아래에서 올라오는 전체 높이 시트(키보드 위까지, 배경 스크롤 잠금).
@@ -536,14 +545,9 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     if (!ta.value && (e.key === 'Tab' && !e.shiftKey || e.key === 'ArrowRight') && example()) {
       e.preventDefault(); e.stopPropagation(); ta.value = example(); syncHint(); return;
     }
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); askF.requestSubmit(); return; }
-    // Enter 한 번은 줄바꿈, 아무것도 안 치고 바로 한 번 더 누르면 보낸다(남은 줄바꿈은 지움)
+    // Enter 한 번으로 보내기, Shift+Enter 는 줄바꿈 (사용자 2026-12-09)
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
-      const end = ta.selectionStart === ta.value.length && ta.selectionEnd === ta.value.length;
-      if (enterOnce && end && ta.value.endsWith('\n') && ta.value.trim()) {
-        e.preventDefault(); ta.value = ta.value.replace(/\n+$/, ''); enterOnce = false; askF.requestSubmit(); return;
-      }
-      enterOnce = true; return;
+      e.preventDefault(); if (ta.value.trim()) askF.requestSubmit(); return;
     }
     if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) enterOnce = false;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
