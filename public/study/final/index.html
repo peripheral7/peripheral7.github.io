@@ -1949,7 +1949,8 @@ html{font-size:16px}
   d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('.x')) d.close(); });
 })();</script>
 <!-- ask key guide -->
-<!-- 검색(Ctrl+F, 사용자 2026-12-13): make_final_review_solutions.py 가 해설지 </body> 앞에 넣는다.
+<!-- search -->
+<!-- 검색(Ctrl+F, 사용자 2026-12-13): BF·IA 해설지는 make_final_review_solutions.py, Econ2 Exam 3 해설(영·한)은 make_final_review_site.py search_econ2() 가 </body> 앞에 넣는다.
      숫자만 넣으면 문항 번호만 찾고, 본문 속 숫자는 찾지 않는다. 낱말이 여럿이면 모두 들어 있는 문항. -->
 <style>
 .sb{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--ink);background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer}
@@ -1981,12 +1982,14 @@ html{font-size:16px}
 </style>
 <script>
 (() => {
+  const KO = (document.documentElement.lang || '').startsWith('ko'), L = (en, ko) => KO ? ko : en;
   const E = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
   const ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>';
-  const btn = E('button', 'sb'); btn.type = 'button'; btn.title = '검색 (Ctrl+F)'; btn.setAttribute('aria-label', '검색'); btn.innerHTML = ICON + '<span>검색</span>';
-  document.querySelector('.bar-in').append(btn);
-  const box = E('div', 'sr'); box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '문항 검색');
-  box.innerHTML = '<div class="sr-in"><input type="search" placeholder="키워드 또는 문항 번호" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="sr-l" aria-label="키워드 또는 문항 번호"><span class="sr-n" role="status"></span><button type="button" class="sr-x">닫기</button></div><ul class="sr-l" id="sr-l" role="listbox" aria-label="검색 결과"></ul><p class="sr-e" hidden></p>';
+  const btn = E('button', 'sb'); btn.type = 'button'; btn.title = L('Search', '검색') + ' (Ctrl+F)'; btn.setAttribute('aria-label', L('Search', '검색')); btn.innerHTML = ICON + '<span>' + L('Search', '검색') + '</span>';
+  document.querySelector('.bar-in').insertBefore(btn, document.querySelector('.bar-in .lang'));
+  const box = E('div', 'sr'); box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L('Search the questions', '문항 검색'));
+  const HINT = L('Keyword or question number', '키워드 또는 문항 번호');
+  box.innerHTML = '<div class="sr-in"><input type="search" placeholder="' + HINT + '" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="sr-l" aria-label="' + HINT + '"><span class="sr-n" role="status"></span><button type="button" class="sr-x">' + L('Close', '닫기') + '</button></div><ul class="sr-l" id="sr-l" role="listbox" aria-label="' + L('Results', '검색 결과') + '"></ul><p class="sr-e" hidden></p>';
   document.body.append(box);
   const input = box.querySelector('input'), list = box.querySelector('.sr-l'), count = box.querySelector('.sr-n'), none = box.querySelector('.sr-e');
 
@@ -1994,19 +1997,21 @@ html{font-size:16px}
   let items = null;
   const textOf = el => {
     const c = el.cloneNode(true);
-    c.querySelectorAll('button, template, script, style, .sol-h, .om').forEach(x => x.remove());
+    c.querySelectorAll('button, template, script, style, svg, .sol-h, .om').forEach(x => x.remove());
     c.querySelectorAll('p, li, td, th, h4, div, figcaption, tr, .ol, .lb').forEach(x => x.append(' '));
     c.querySelectorAll('table').forEach(x => x.prepend(' '));
     return c.textContent.replace(/\s+/g, ' ').trim();
   };
   const build = () => [...document.querySelectorAll('main article.q')].map(a => {
-    const [, key, n, sub] = a.id.match(/^([a-z]+)-q(\d+)(?:-(\d+))?$/), title = textOf(a.querySelector('.qt'));
+    const [, key, n, sub] = a.id.match(/^([a-z]+\d*)-q(\d+)(?:-(\d+))?$/), title = textOf(a.querySelector('.qt'));
     const body = [...a.children].filter(x => !x.matches('.qh, .sol, template')).map(textOf).join(' '), sol = [...a.querySelectorAll('.sol')].map(textOf).join(' ');
     const ex = (window.ASK_EX || {})[a.id] || '';   /* 본문이 영어라, 한국어 낱말은 질문창의 예시 질문에서도 찾는다 */
     return { a, ex, e: ex.toLowerCase(), key, n: +n, sub: sub || '', label: n + (sub ? '-' + sub : ''), title, body, sol, t: title.toLowerCase(), q: body.toLowerCase(), s: sol.toLowerCase() };
   });
   const tabOf = key => document.querySelector('.tab[data-key="' + key + '"]');
-  const nameOf = key => (tabOf(key).title || tabOf(key).textContent).trim();
+  const nameOf = key => (tabOf(key).title || tabOf(key).firstChild.textContent).trim();
+  const KEYS = {};                                                  /* 'bf' · 'ia', 'ch35': 탭을 가리키는 낱말 */
+  document.querySelectorAll('.tab').forEach(t => { KEYS[t.dataset.key] = KEYS[nameOf(t.dataset.key).toLowerCase()] = t.dataset.key; });
   const openKey = () => document.querySelector('.tab[aria-selected="true"]').dataset.key;
 
   /* 입력 해석: 숫자(12, 12번, Q12, 20-1)는 문항 번호, 8.4 같은 소수는 단원 번호, 나머지는 키워드 */
@@ -2015,8 +2020,8 @@ html{font-size:16px}
     v.toLowerCase().trim().split(/\s+/).filter(Boolean).forEach(w => {
       let m;
       if ((m = w.match(/^(?:q|#|문제|문항)?(\d{1,3})(?:-(\d*))?번?$/))) r.num.push([m[1], m[2]]);
-      else if (/^\d+\.\d*$/.test(w)) r.sec.push(w);
-      else if (w === 'bf' || w === 'ia') r.key = w;
+      else if (/^\d+\.\d*$/.test(w) && items.some(x => /^\d+\.\d/.test(x.t))) r.sec.push(w);
+      else if (KEYS[w]) r.key = KEYS[w];
       else if (/\d/.test(w) && !/\p{L}/u.test(w)) r.bad = true;          /* 그 밖의 숫자(금액 · 비율)는 찾지 않는다 */
       else if (!/^(q|#|문제|문항|번)$/.test(w)) r.word.push(w);
     });
@@ -2064,9 +2069,9 @@ html{font-size:16px}
       li.append(a, b, c, d); list.append(li);
     });
     list.scrollTop = 0;
-    count.textContent = any ? hits.length + '개' : '';
+    count.textContent = any ? hits.length + L('', '개') : '';
     none.hidden = !(input.value.trim() && !hits.length);
-    none.textContent = none.hidden ? '' : any ? '찾은 문항이 없습니다.' : '숫자는 문항 번호로만 찾습니다.';
+    none.textContent = none.hidden ? '' : any ? L('No question found.', '찾은 문항이 없습니다.') : L('Numbers look up question numbers only.', '숫자는 문항 번호로만 찾습니다.');
     pick(0);
   }
   function pick(i) {
@@ -2083,7 +2088,7 @@ html{font-size:16px}
     CSS.highlights.delete('find');
     if (!x || !words.length) return;
     const tw = document.createTreeWalker(x.a, NodeFilter.SHOW_TEXT), nodes = []; let all = '';
-    while (tw.nextNode()) { const n = tw.currentNode; if (n.parentElement.closest('button, .qm, .sol-h')) continue; nodes.push([all.length, n]); all += n.data; }
+    while (tw.nextNode()) { const n = tw.currentNode; if (n.parentElement.closest('button, svg, .qm, .sol-h')) continue; nodes.push([all.length, n]); all += n.data; }
     const low = all.toLowerCase(), at = p => { let k = nodes.length - 1; while (k && nodes[k][0] > p) k--; return [nodes[k][1], p - nodes[k][0]]; }, rs = [];
     if (low.length !== all.length) return;
     words.forEach(w => { for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + w.length)) { const r = new Range(), e = at(i + w.length - 1); r.setStart(...at(i)); r.setEnd(e[0], e[1] + 1); rs.push(r); } });
@@ -2126,5 +2131,6 @@ html{font-size:16px}
   }, true);
 })();
 </script>
+<!-- /search -->
 </body>
 </html>

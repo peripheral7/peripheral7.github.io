@@ -18,4 +18,4 @@ def tag(course, ch, short):
     v = PQ.get((course, ch, short))
     if not v: return ''
     name, pages = v.split('|') if '|' in v else ('Practice problem', v)
-    return f'<span class="pq">{name} · slide{"s" if "," in pages else ""} {pages}</span>'
+    return f'<span class="pq">{name}</span><span class="pq sl">Slide{"s" if "," in pages else ""} {pages}</span>'   # 사각형 두 개: 연습문제 | 강의 쪽수
