@@ -28,6 +28,7 @@ html.dark .map #chaps{--chap:#ff8f85; --chap-ink:#000}
 
 /* 장 안의 위치: 이 장이 어떻게 나뉘는지와 지금 어디인지 */
 .map .rail{display:flex; align-items:baseline; gap:26px; height:30px; color:var(--faint); font-weight:500; white-space:nowrap}
+.map .rail .pq{margin-left:auto; padding:1px 11px; border:1.5px solid var(--acc); color:var(--acc); font-weight:600; line-height:1.3}   /* 강의의 계산형 연습문제 표시: scripts/study-decks/pq.py */
 .map .rail .ch{color:inherit; margin-right:6px}
 .map .rail .on{color:var(--acc); font-weight:650}
 .map .rail a:hover{color:currentColor; text-decoration:underline}

@@ -1,6 +1,7 @@
 """BF·IA 구조화 덱을 쓰는 도구. 글자 크기·색은 public/study/map.css 에만 있다.
 글 표기: **굵게**  ==강조==  [[수식]]  R_f · R_{E} 아래첨자  ^{2} 위첨자."""
 import re, html
+from pq import PQ, tag
 
 def t(s):
     s = re.sub(r'\[\[(.+?)\]\]', r'<span class="m">\1</span>', s)
@@ -151,13 +152,15 @@ class Deck:
         out = []
         try: from lec import LEC
         except ImportError: LEC = {}
-        for key, tag, name, sl in s.groups:
+        used = [(s.course, k, x[0]) for k, _, _, sl in s.groups for x in sl]
+        assert all(q in used for q in PQ if q[0] == s.course), 'pq.py 의 이름이 슬라이드에 없다'
+        for key, tagno, name, sl in s.groups:
             lec = LEC.get(s.course, {}).get(key) or [{}] * len(sl)
             assert len(lec) == len(sl), (s.course, key, 'lec.py 의 슬라이드 수가 다르다')
             for i, (short, title, ko, body) in enumerate(sl):
-                rail = f'<span class="ch">{tag} {name}</span>' + ''.join(
-                    f'<a href="#{pos[(key, j)]}"{" class=on" if j == i else ""}>{t(x[0])}</a>' for j, x in enumerate(sl))
-                dt = html.escape(f'{tag} · {re.sub(r"<[^>]+>", "", t(title))}'.strip(' ·'))
+                rail = f'<span class="ch">{tagno} {name}</span>' + ''.join(
+                    f'<a href="#{pos[(key, j)]}"{" class=on" if j == i else ""}>{t(x[0])}</a>' for j, x in enumerate(sl)) + tag(s.course, key, short)
+                dt = html.escape(f'{tagno} · {re.sub(r"<[^>]+>", "", t(title))}'.strip(' ·'))
                 k = f'<span class="ko">{ko}</span>' if ko else ''
                 b = re.sub(r'href="@(\w+)"', lambda m: f'href="#{start[m.group(1)]}"', '\n'.join(f'<div class="bk">{x}</div>' for x in body))
                 b = re.sub(r'href="@(\w+):(\w+)"', lambda m: f'href="{deck_at(*m.groups())}"', b)
@@ -165,7 +168,7 @@ class Deck:
                 for x in re.findall(r'<h3>(.*?)(?:<span class="ko"|</h3>)', b) + re.findall(r'<div class="L2">(.*?)(?:<span class="ko"|</div>)', b): plain(x, (s.course, key, i))
                 b = lec_marks(b, lec[i], (s.course, key, i))
                 hl = f' data-lec="{lec_text(lec[i][""])}"' if lec[i].get('') else ''
-                ch = '' if i else f' data-ch="{"Map" if key == "front" else html.escape(name)}" data-chno="{tag.replace("Ch ", "")}"'
+                ch = '' if i else f' data-ch="{"Map" if key == "front" else html.escape(name)}" data-chno="{tagno.replace("Ch ", "")}"'
                 out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2{hl}>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
         gate = '<script src="/study/gate.js"></script>\n' if s.gate else ''
         home = ' data-home="%s" data-home-name="%s"' % tuple(s.home.split('|')) if s.home else ''
@@ -178,7 +181,7 @@ class Deck:
 <meta name="robots" content="noindex">
 {gate}<title>{s.title}</title>
 <link rel="stylesheet" href="/slides/deck.css?v=20261213r">
-<link rel="stylesheet" href="/study/map.css?v=20261213v">
+<link rel="stylesheet" href="/study/map.css?v=20261213w">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>
