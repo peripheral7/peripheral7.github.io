@@ -21,6 +21,13 @@
   @media (max-width:900px){.bankfig.e1 .term span{font-size:13.5px}.bankfig.e1 .term i{font-size:10px}.bankfig.e1 .term b{font-size:12px;white-space:normal}.eqrow.e5{gap:2px 2px}.eqrow.e5 .kop{font-size:16px}}
 </style>
 <script>document.addEventListener('gesturestart',function(e){e.preventDefault()});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
+<style>/* 화면이 다 만들어질 때까지 하얗게 두었다가 부드럽게 보인다. 스크립트가 멈춰도 3초 뒤에는 보인다 */
+  html.boot body{opacity:0;animation:bootsafe .2s 3s forwards}
+  html.bootin body{animation:bootsafe .3s ease-out}
+  @keyframes bootsafe{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){html.bootin body{animation:none}}
+</style>
+<script>document.documentElement.classList.add('boot');</script>
 <meta name="robots" content="noindex">
 <title>ECON II Interactive</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4v24h24' fill='none' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M8 8l18 18M8 24L26 8' stroke='%231f6fd1' stroke-width='2.5'/%3E%3C/svg%3E">
@@ -491,7 +498,7 @@
 <link rel="stylesheet" href="/econ2/graphs/quiz.css?v=20261213f">
 <link rel="stylesheet" href="/econ2/graphs/search.css?v=20261213f">
 <link rel="stylesheet" href="/econ2/graphs/keys.css?v=20261215a">
-<link rel="stylesheet" href="/econ2/graphs/lay.css?v=20261216zd">
+<link rel="stylesheet" href="/econ2/graphs/lay.css?v=20261217a">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -862,8 +869,11 @@
 <script src="/econ2/graphs/search.js?v=20261216zc"></script>
 <script src="/econ2/graphs/keys-qa.js?v=20261215a"></script>
 <script src="/econ2/graphs/keys.js?v=20261215o"></script>
-<script src="/econ2/graphs/side.js?v=20261216zf"></script>
+<script src="/econ2/graphs/side.js?v=20261217a"></script>
 <script src="/econ2/graphs/arrows.js?v=20261215h"></script>
 <script src="/econ2/graphs/lay.js?v=20261213f"></script>
+<script>(function(){var r=document.documentElement,d=0;function show(){if(d)return;d=1;r.classList.add('bootin');r.classList.remove('boot');setTimeout(function(){r.classList.remove('bootin')},400)}
+  var f=document.fonts&&document.fonts.ready;function go(){requestAnimationFrame(function(){requestAnimationFrame(show)})}
+  if(f)f.then(go);else go();setTimeout(show,450)})();</script>
 </body>
 </html>

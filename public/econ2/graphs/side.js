@@ -203,7 +203,7 @@
   }
   document.querySelectorAll('.player').forEach((pl) => {
     const host = pl.closest('.panel') || pl.closest('.ch'), fig = host && host.querySelector('.fig');
-    if (!fig || fig.contains(pl)) return;
+    if (!fig || fig.contains(pl) || pl.id === 'pl28s') return;   // 실업률(pl28s)은 단계 해설이 없다: 빈 카드가 뜨지 않게 단추 · 카드를 두지 않는다
     const b = document.createElement('button'); b.type = 'button'; b.className = 'stgl';
     b.innerHTML = '<span class="t"></span><span class="car" aria-hidden="true">▾</span>';
     const x = { pl, fig, b }; items.push(x);
@@ -291,7 +291,7 @@
     row.innerHTML = '<span>' + (KO ? '언어' : 'Language') + '</span><span class="lgs" role="group"><a href="/econ2/graphs/" data-l="ko">KO</a><a href="/econ2/graphs/en/" data-l="en">EN</a></span>';
     row.querySelectorAll('.lgs a').forEach((a) => {
       const cur = (a.dataset.l === 'ko') === KO; a.setAttribute('aria-current', cur ? 'true' : 'false');
-      a.addEventListener('click', (e) => { e.preventDefault(); if (cur) return; try { localStorage.setItem('slides.lang', a.dataset.l); } catch (er) { } location.href = a.getAttribute('href') + location.search + location.hash; });
+      a.addEventListener('click', (e) => { e.preventDefault(); if (cur) return; try { localStorage.setItem('slides.lang', a.dataset.l); } catch (er) { } const go = () => { location.href = a.getAttribute('href') + location.search + location.hash; }; if (window.matchMedia('(prefers-reduced-motion:reduce)').matches) { go(); return; } document.documentElement.classList.add('leaving'); setTimeout(go, 170); });
     });
     if (lang) lang.remove();
     pn.appendChild(row);
@@ -405,4 +405,18 @@
   let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; al(); }); };
   ['resize', 'hashchange', 'load'].forEach((t) => window.addEventListener(t, later));
   later(); setTimeout(later, 400);
+})();
+
+/* 챕터 · 하위 탭 · Exam 전환: 본문이 하얗게 비었다가 자리가 잡힌 뒤 부드럽게 나타난다(배치가 바뀌는 순간은 보이지 않게).
+   언어 전환으로 떠난 화면에 뒤로 가기로 돌아오면(bfcache) 다시 보이게 한다 */
+(function () {
+  const main = document.querySelector('main'); if (!main || !main.animate) return;
+  let an = null;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.tabs button, .sub button, .exs button');
+    if (!b || b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true' || window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    if (an) an.cancel();
+    an = main.animate([{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+  }, true);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) document.documentElement.classList.remove('leaving'); });
 })();

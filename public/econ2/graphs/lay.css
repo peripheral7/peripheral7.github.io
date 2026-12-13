@@ -493,3 +493,10 @@ html .rwtog.one button,html .rwtog.one button[aria-pressed="true"]{height:32px;b
 @media (hover:hover){html .rwtog.one button:not([aria-pressed="true"]):hover{border-color:var(--ink);color:var(--ink);background:#fff}}
 /* 단계 보기 단추: 그래프 칸 아래 가운데 */
 html .ch .fig .stgl{margin-left:auto;margin-right:auto}
+/* 실업률(Ch28 지표)은 단계 해설이 없어 단계 카드를 띄우지 않는다 */
+html .ch #pl28s{display:none!important}
+/* 상단 오른쪽 단추 셋(검색 · 현실 연결 · 설정): 높이 32px, 같은 굵기 · 같은 모서리의 온전한 테두리 */
+html .top .rwtog.one{overflow:visible}
+html .top .sxbtn,html .top .setg,html .top .rwtog.one button,html .top .rwtog.one button[aria-pressed="true"]{height:32px;box-sizing:border-box;border-width:1px;border-radius:8px}
+/* 언어 전환: 떠날 때 하얗게 비우고, 새 화면은 다 만들어진 뒤 나타난다(html.boot 은 index.html 머리에서) */
+html.leaving body{opacity:0;transition:opacity .16s ease-in}
