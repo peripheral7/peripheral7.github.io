@@ -15,9 +15,9 @@ def add(d):
             ('Variance', '[[Var(β̂|X) = σ^{2}(X′X)^{–1}]]'),
             ('Gauss–Markov', 'OLS has the smallest variance among linear unbiased estimators')]),
         ('Inference', '추론: E.3', [
-            ('t and F in matrices', 'No class record', 1)], dict(dim=1)),
+            ('t and F in matrices', 'With normal errors, the same t and F. Each se comes from the diagonal of σ̂^{2}(X′X)^{–1}', 1)], dict(dim=1)),
         ('Large samples', '대표본: E.4', [
-            ('Asymptotics in matrices', 'No class record', 1)], dict(dim=1)),
+            ('Asymptotics in matrices', 'β̂ is consistent and approximately normal without normal errors', 1)], dict(dim=1)),
       ], w0=170, w1=300, w2=220, lp=9))
 
     f = Fig(700, 250)
@@ -30,10 +30,10 @@ def add(d):
     d.add('Estimator', 'The model and the OLS estimator', '모형, 추정량, 크기 맞춤',
       cols(h3('The model', '모형') + str(f), h3('The normal equations', '정규방정식') + str(g)),
       flow([('Minimise SSR', 'Over all coefficient vectors'), ('[[X′Xβ̂ = X′y]]', 'k + 1 equations, k + 1 unknowns'), ('[[β̂ = (X′X)^{–1}X′y]]', 'If X has full column rank'), ('[[X′û = 0]]', 'The first row of X′ is ones: [[Σû_i = 0]]')]),
-      tbl(['Practice Final A Q2: intercept, x_1 and x_2', 'Answer'], [
-        ['Model', '[[y = Xβ + u]], X is n × 3'],
-        ['Estimator', '[[β̂ = (X′X)^{–1}X′y]]: the β̂ that minimises the sum of squared residuals'],
-        ['Exists when', 'No regressor is an exact linear combination of the others']], w=['40%', '60%']),
+      tbl(['In the lecture: what matters most here', 'Why'], [
+        ['The notation [[y = Xβ + u]]', 'Multiply out one row and the ordinary equation for one person comes back'],
+        ['OLS minimises the SSR', 'In any one b_k the SSR is a quadratic, so it has a lowest point. No calculus needed'],
+        ['==[[β̂ = (X′X)^{–1}X′y]]==, [[ŷ = Xβ̂]], [[û = y – Xβ̂]]', 'The key equations. They need X′X to be invertible: no exact linear relation in X']], w=['42%', '58%']),
       trap('The model has β and u and no hats. The estimator has a hat and no u. Check the sizes: X′X is square, X is not.'))
 
     d.add('Properties', 'Unbiasedness, variance and Gauss–Markov', '성질과 Frisch–Waugh',
@@ -43,6 +43,6 @@ def add(d):
         ['E.4 Homoskedastic, uncorrelated', '[[Var(u|X) = σ^{2}I_n]]', '[[Var(β̂|X) = σ^{2}(X′X)^{–1}]], and OLS is BLUE'],
         ['E.5 Normal errors', 'u is normal', 'Exact t and F']], w=['30%', '28%', '42%']),
       flow([('[[M_1 = I_n – X_1(X_1′X_1)^{–1}X_1′]]', 'The residual maker for X_1'), ('[[M_1X_1 = 0]]', 'Regressing X_1 on itself leaves nothing'), ('Regress y on [[M_1X_2]]', 'The same β̂_2 as the full regression')]),
-      cols(h3('Frisch–Waugh, in words', '의미') + p('First remove the effects of X_1 from X_2, then regress y on what is left. So β̂_2 is the effect of the part of X_2 that X_1 does not explain.'),
+      cols(h3('Frisch–Waugh: know what it means', '강의 강조') + p('First remove the effects of X_1 from X_2, then regress y on what is left: the same β̂_2. ==No proof needed.== This is what “holding X_1 fixed” does.'),
            h3('Gauss–Markov', '최량선형불편추정량') + p('For any other linear unbiased estimator, its variance matrix minus that of OLS is positive semi-definite. Biased or nonlinear estimators are outside the claim.')),
       trap('Only homoskedasticity fails: still unbiased, no longer BLUE, usual standard errors wrong. Uncorrelated errors come with random sampling.'))

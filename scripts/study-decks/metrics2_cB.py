@@ -10,7 +10,7 @@ def add(d):
         ('Distributions', '분포: B.1', [
             ('PDF and CDF', '[[P(a < X ≤ b) = F(b) – F(a)]]. For continuous X, P(X = c) = 0')]),
         ('Joint distributions', '결합분포와 독립: B.2', [
-            ('Independence', 'Not covered in the lectures', 1)], dict(dim=1)),
+            ('Independence', '[[f(x, y) = f(x)f(y)]]: knowing X tells nothing about Y', 1)], dict(dim=1)),
         ('Moments', '기댓값과 분산: B.3', [
             ('Expectation', 'Passes through linear functions only'),
             ('Variance', '[[Var(aX + b) = a^{2}Var(X)]]'),
@@ -34,7 +34,7 @@ def add(d):
         ['Iterated expectations', '[[E[E(Y|X)] = E(Y)]]', 'From conditional to overall means']], w=['20%', '48%', '32%']),
       flow([('u and x independent', 'With E(u) = 0'), ('[[E(u|x) = 0]]', 'Zero conditional mean'), ('[[Cov(x, u) = 0]]', 'No linear association')]),
       cols(h3('The arrows do not reverse', '역은 성립하지 않는다') + p('Zero covariance does not mean independent, except for jointly normal variables. Covariance sees only linear association.'),
-           h3('E and nonlinear functions', '비선형 함수') + p('[[E[g(X)] ≠ g(E[X])]] in general. Expectation passes through linear functions only.')),
+           h3('Standardise', '강의 강조') + p('[[Z = (X – μ) ÷ σ]] has mean 0 and variance 1. Every t statistic is this idea: subtract the centre, divide by the spread.')),
       trap('For a continuous variable the density height is not a probability. Probability is area, and any exact value has probability 0.'))
 
     c = Chart(640, 320, (-4.4, 4.4), (0, .44), l=20, r=20, top=20, b=44); c.axes([(0, '0'), (-1.96, '–1.96'), (1.96, '1.96')])

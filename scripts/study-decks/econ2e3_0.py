@@ -3,10 +3,10 @@ from econ_kit import *
 
 def add(d):
     d.ch('front', '', 'Econ II')
-    d.add('Course map', 'Introduction to Economics II on one page', '전체 구조. 흐린 부분은 Exam 1, 2 범위',
+    d.add('Course map', 'Introduction to Economics II', '전체 구조',
       econ2_map(3))
 
-    d.add('How it connects', 'One trade-off, then the open economy', '세 장이 이어지는 방식',
+    d.add('How it connects', 'How the chapters connect', '장 사이의 연결',
       flow([('35 Can policy buy lower unemployment?', 'For a while, by surprising people with inflation'), ('31 How does a country deal with the world?', 'It trades goods and it trades assets: NX = NCO'),
             ('32 What sets the exchange rate?', 'Saving, investment and capital flows, through two markets')]),
       tbl(['The same idea appears twice', 'Earlier', 'Now'], [

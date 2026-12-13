@@ -162,4 +162,18 @@ LEC = {
           {'': '8–9, 15–19', '1 Saving falls': '8–9', '2 NCO falls': '8–9, 16', '3 The dollar': '15–16', 'Twin deficits': '17', 'One more effect': '19'},
           {'': '25–30', '1 Nothing': '27', '2 NCO': '27', '3 Demand': '28'},
           {'': '32–38', '1 Demand': '33', '2 NCO': '33', '3 The peso': '34'},
-          {'': '18, 21–24, 31, 40–41', 'Investment incentive': '21–23', 'Deficit or': '24', 'China': '31', 'What to take': '40–41'}]}}
+          {'': '18, 21–24, 31, 40–41', 'Investment incentive': '21–23', 'Deficit or': '24', 'China': '31', 'What to take': '40–41'}]},
+ # Econometrics: 장은 교재 강의 슬라이드(CHNN), 부록은 슬라이드가 없어 교재 절
+ 'metrics2': {
+  'c7': [{'': '5–37', 'Dummy on the right': '5–16', 'Interactions': '17–24', 'Dummy on the left': '25–29', 'Policy and programs': '12, 30–37'},
+         {'': '5–16'}, {'': '17–19'}, {'': '8–9, 14–16, 20–24'}, {'': '25–29'}, {'': '12, 30–37'}],
+  'c8': [{'': '4–24', 'The problem': '4', 'Repair 1': '5–7', 'Detecting it': '8–13', 'Repair 2': '14–24'},
+         {'': '4'}, {'': '5–7'}, {'': '8–13'}, {'': '14–23'}, {'': '4–24'}],
+  'c15': [{'': '4–20', 'Why OLS fails': '4–7', 'The instrument': '8–10, 12–13', 'Weak instruments': '11, 19', '2SLS': '14–17', 'Tests': '20'},
+          {'': '4–7'}, {'': '8–10'}, {'': '11, 19'}, {'': '14–19'}, {'': '20'}],
+  'c17': [{'': '5–14', 'Why not the LPM': '7', 'Where G comes from': '8', 'Partial effects': '9, 13', 'Estimation': '10', 'Tests and fit': '11–12'},
+          {'': '7'}, {'': '8'}, {'': '9, 13–14'}, {'': '10–12'}, {'': '9–13'}],
+  'cB': [{'': '~Textbook App B.1–B.5'}, {'': '~Textbook App B.3–B.4'}, {'': '~Textbook App B.5'}],
+  'cC': [{'': '~Textbook App C.1–C.6'}, {'': '~Textbook App C.1–C.3'}, {'': '~Textbook App C.5–C.6'}],
+  'cD': [{'': '~Textbook App D.1–D.7'}, {'': '~Textbook App D.1–D.2, D.5'}, {'': '~Textbook App D.2–D.3, D.7'}],
+  'cE': [{'': '~Textbook App E.1–E.4'}, {'': '~Textbook App E.1'}, {'': '~Textbook App E.1–E.2'}]}}

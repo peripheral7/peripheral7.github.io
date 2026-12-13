@@ -3,10 +3,10 @@ from econ_kit import *
 
 def add(d):
     d.ch('front', '', 'Econ II')
-    d.add('Course map', 'Introduction to Economics II on one page', '전체 구조. 흐린 부분은 Exam 2, 3 범위',
+    d.add('Course map', 'Introduction to Economics II', '전체 구조',
       econ2_map(1))
 
-    d.add('How it connects', 'Each chapter answers the question the last one left', '네 장이 이어지는 방식',
+    d.add('How it connects', 'How the chapters connect', '장 사이의 연결',
       flow([('23 How big is the economy?', 'GDP: total income = total spending'), ('24 How much of it is prices?', 'CPI and the deflator take inflation out'),
             ('25 Why are some countries rich?', 'Productivity, which needs capital'), ('26 Where does capital come from?', 'Saving, through the financial system')]),
       tbl(['The same idea appears twice', 'First', 'Again'], [
@@ -23,7 +23,7 @@ def add(d):
         ['23', '**Investment**: new capital, housing, inventory', '**Buying stocks or bonds**', 'Was anything new produced?'],
         ['23', '**Government purchases**: goods and services', '**Transfer payments**: Social Security', 'Did the government get something back?'],
         ['23', '**Nominal GDP**: current prices', '**Real GDP**: base-year prices', 'Only real GDP isolates quantities'],
-        ['24', '**CPI**: fixed basket, imports included', '**GDP deflator**: current domestic output', 'Imported jeans against a domestic tractor'],
+        ['24', '**CPI**: fixed ==basket== of what consumers buy', '**GDP deflator**: current ==basket== of what is produced here', 'Imported jeans against a domestic tractor'],
         ['24', '**Nominal rate**: growth of dollars', '**Real rate**: growth of purchasing power', 'Real = nominal – inflation'],
         ['25', '**Technological knowledge**: shared by all', '**Human capital**: tied to one person', 'Does everyone’s productivity rise?'],
         ['25', '**Diminishing returns**: more K alone', '**Constant returns to scale**: all inputs', 'One input or every input'],

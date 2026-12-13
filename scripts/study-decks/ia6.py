@@ -4,7 +4,7 @@ from kit import *
 def add(d):
     d.ch('c6', 'Ch 6', 'Efficient Diversification')
     d.add('Map', 'Which risk is paid, and how to hold it', '어떤 위험에 보상이 있나',
-      tree(('Total risk of one stock', '6.5부터 기말 범위, 흐린 부분은 중간 범위'), [
+      tree(('Total risk of one stock', '6.5부터 기말 범위'), [
         ('6.1–6.4 Two assets to many', '분산투자의 기본', [
             ('Covariance', '[[Cov = ρσ_Xσ_Y]]: correlation below 1 cuts risk'),
             ('Minimum-variance mix', 'Looks only at risk'),

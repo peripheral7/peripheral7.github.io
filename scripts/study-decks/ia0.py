@@ -3,7 +3,7 @@ from kit import *
 
 def add(d):
     d.ch('front', '', 'Investment Analysis')
-    d.add('Course map', 'Investment Analysis on one page', '전체 구조. 흐린 부분은 중간고사 범위',
+    d.add('Course map', 'Investment Analysis', '전체 구조',
       tree(('Where should money go?', '위험, 가격, 운용'), [
         ('Markets', '시장과 상품', [
             ('1 Environment', 'Real and financial assets, players, the investment process', 1),
@@ -24,7 +24,7 @@ def add(d):
             ('15 Options', 'Payoffs, five strategies, hidden options, exotics', 0, 'c15')]),
       ], w0=200, w1=280, w2=270, lp=6))
 
-    d.add('How it connects', 'One question leads to the next', '장과 장이 이어지는 방식',
+    d.add('How it connects', 'How the chapters connect', '장 사이의 연결',
       flow([('6 Which risk is paid?', 'Only systematic risk: β^{2}σ_M^{2}'), ('7 At what price?', 'r_f + β × premium, the SML'),
             ('8 Is the price right?', 'Mostly, as far as tests can tell'), ('9 If not, why not?', 'Errors, plus limits to arbitrage')]),
       flow([('10 What is a bond worth?', 'PV of promised payments'), ('11 How far does it move?', '–D* × Δy + ½C(Δy)^{2}'), ('15 Can the payoff be reshaped?', 'Floors, caps and leverage')]),

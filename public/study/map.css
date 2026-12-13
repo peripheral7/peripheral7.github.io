@@ -54,7 +54,7 @@ html.dark .map #chaps{--chap:#ff8f85; --chap-ink:#000}
   #overview [data-lec]::after{display:none}
 }
 
-.map .slide:not(:has(.body>.bk:last-child>.trap)) .body{padding-bottom:32px}   /* Trap 줄이 없는 장은 내용이 번호 줄 위에서 끝난다 */
+.map .slide:not(:has(.trap)) .pageno{display:none}   /* 번호는 Trap 줄에 붙는다. 지도처럼 Trap 줄이 없는 장에는 번호도 없다(화면·인쇄, 사용자 2026-12-13) */
 
 /* 단계별 글자 */
 .map .L2,.map .slide h3{font-size:var(--t2); line-height:1.2; font-weight:650; letter-spacing:-.014em}
@@ -101,6 +101,10 @@ html.dark .map #chaps{--chap:#ff8f85; --chap-ink:#000}
 
 /* 표: 가로선만 */
 .map .slide table{width:100%; border:0; border-top:1.5px solid currentColor; border-bottom:1.5px solid currentColor}
+/* 구분선은 한 줄만: 아래에 선으로 시작하는 것(Trap · 표 · 흐름)이 오면 표의 아랫선을, 제목 바로 밑에서는 나란히 놓인 표의 윗선도 뺀다 */
+.map .slide .bk:has(+ .bk > :is(.trap,table,.flow):first-child, + .bk > .cols > div > :is(table,.flow):first-child) > table:last-child{border-bottom:0}
+.map .slide .bk:has(+ .bk > :is(.trap,table,.flow):first-child, + .bk > .cols > div > :is(table,.flow):first-child) > .cols > div > table:last-child{border-bottom:0}
+.map .slide .body > .bk:first-child > .cols:not(.mid) > div > table:first-child{border-top:0; margin-top:-14px}
 .map .slide :is(th,td){border:0; border-bottom:1px solid var(--hair); padding:7px 18px 7px 0; vertical-align:baseline; text-align:left}
 .map .slide :is(th,td):last-child{padding-right:0}
 .map .slide th{font-weight:500; color:var(--soft); border-bottom:1.5px solid var(--line)}

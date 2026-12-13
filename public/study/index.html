@@ -8,7 +8,7 @@
 <script src="/study/gate.js"></script>
 <title>학습자료</title>
 <!--
-  BF·IA·Econ II·Econometrics 학습자료 목차. 시험범위 구조화 덱(/study/bf/, /study/ia/, Econ II 는 시험마다 /study/econ2e1~3/, Econometrics 는 /study/metrics1·2/)과 두 과목 통합 문제·해설(/study/final/).
+  BF·IA·Econ II·Econometrics 학습자료 목차. 시험범위 구조화 덱(/study/bf/, /study/ia/, Econ II 는 시험마다 /study/econ2e1~3/, Econometrics 는 /study/metrics2/, 기말만)과 두 과목 통합 문제·해설(/study/final/).
   덱 내용은 scripts/study-decks/ 에서 고치고 python scripts/study-decks/build.py 로 다시 만든다. 장 링크의 #번호(data-ch)도 그때 맞춰진다.
 -->
 <style>
@@ -23,13 +23,20 @@
   a:focus-visible{ outline:2px solid var(--acc); outline-offset:3px; }
   h2{ margin:0; font-size:22px; line-height:1.25; font-weight:700; letter-spacing:-.015em; }
   p{ margin:2px 0 0; color:var(--soft); }
-  .deck{ display:block; padding-bottom:14px; border-bottom:2px solid var(--ink); }
+  /* 제목 행: 오른쪽 끝 화살표가 누르면 열린다는 표시 */
+  .deck{ position:relative; display:block; padding:0 40px 14px 0; border-bottom:2px solid var(--ink); }
+  .deck::after{ content:""; position:absolute; right:2px; top:calc(50% - 7px); translate:0 -50%; width:24px; height:24px; background:currentColor;
+    -webkit-mask:var(--go) center/contain no-repeat; mask:var(--go) center/contain no-repeat; transition:translate .15s ease-out;
+    --go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E"); }
+  @media (hover:hover){ .deck:hover::after{ background:var(--acc); translate:3px -50%; } }
+  @media (prefers-reduced-motion:reduce){ .deck::after{ transition:none; } }
   .deck:hover :is(h2,h3),li a:hover .t{ color:var(--acc); }
   ol,ul{ list-style:none; margin:0; padding:0; }
   li a{ display:grid; grid-template-columns:2rem minmax(0,1fr) auto; gap:8px; align-items:baseline; min-height:46px; padding:11px 0; border-bottom:1px solid var(--hair); }
   .n,.k{ color:var(--soft); } .t{ font-weight:600; }
   h3{ margin:0; font-size:18px; line-height:1.3; font-weight:700; letter-spacing:-.01em; }
   .big{ margin-bottom:18px; }
+  @media (min-width:48rem){ .two{ columns:2; column-gap:56px; } .two li{ break-inside:avoid; } }
   .three{ grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:32px 40px; }
   .three .k{ display:none; }
   @media (max-width:640px){ .three .k{ display:inline; } }
@@ -42,7 +49,7 @@
   <h1>학습자료</h1>
   <div class="cols">
   <section aria-labelledby="bf-h">
-    <a class="deck" href="bf/"><h2 id="bf-h">Business Finance</h2><p>전체 지도부터 보기 · Ch 8–14</p></a>
+    <a class="deck" href="bf/"><h2 id="bf-h">Business Finance</h2><p>Ch 8–14</p></a>
     <ol>
       <li><a href="bf/#4" data-ch="c8"><span class="n">8</span><span class="t">Investment Criteria</span><span class="k">투자 결정 기준</span></a></li>
       <li><a href="bf/#10" data-ch="c9"><span class="n">9</span><span class="t">Project Cash Flows</span><span class="k">증분현금흐름</span></a></li>
@@ -55,7 +62,7 @@
   </section>
 
   <section aria-labelledby="ia-h">
-    <a class="deck" href="ia/"><h2 id="ia-h">Investment Analysis</h2><p>전체 지도부터 보기 · Ch 6.5–11, 15</p></a>
+    <a class="deck" href="ia/"><h2 id="ia-h">Investment Analysis</h2><p>Ch 6.5–11, 15</p></a>
     <ol>
       <li><a href="ia/#4" data-ch="c6"><span class="n">6</span><span class="t">Efficient Diversification</span><span class="k">분산투자</span></a></li>
       <li><a href="ia/#7" data-ch="c7"><span class="n">7</span><span class="t">CAPM and APT</span><span class="k">자산가격결정</span></a></li>
@@ -71,7 +78,7 @@
     <h2 class="big" id="e2-h">Economics II</h2>
     <div class="cols three">
     <div>
-      <a class="deck" href="econ2e1/"><h3>Exam 1</h3><p>전체 지도부터 보기 · Ch 23, 24, 25, 26</p></a>
+      <a class="deck" href="econ2e1/"><h3>Exam 1</h3><p>Ch 23, 24, 25, 26</p></a>
       <ol>
         <li><a href="econ2e1/#4" data-ch="c23"><span class="n">23</span><span class="t">GDP</span><span class="k">국내총생산</span></a></li>
         <li><a href="econ2e1/#10" data-ch="c24"><span class="n">24</span><span class="t">Cost of Living</span><span class="k">생계비와 물가</span></a></li>
@@ -80,7 +87,7 @@
       </ol>
     </div>
     <div>
-      <a class="deck" href="econ2e2/"><h3>Exam 2</h3><p>전체 지도부터 보기 · Ch 29, 30, 33, 28</p></a>
+      <a class="deck" href="econ2e2/"><h3>Exam 2</h3><p>Ch 29, 30, 33, 28</p></a>
       <ol>
         <li><a href="econ2e2/#4" data-ch="c29"><span class="n">29</span><span class="t">The Monetary System</span><span class="k">화폐제도</span></a></li>
         <li><a href="econ2e2/#10" data-ch="c30"><span class="n">30</span><span class="t">Money Growth and Inflation</span><span class="k">통화량과 인플레이션</span></a></li>
@@ -89,7 +96,7 @@
       </ol>
     </div>
     <div>
-      <a class="deck" href="econ2e3/"><h3>Exam 3</h3><p>전체 지도부터 보기 · Ch 35, 31, 32</p></a>
+      <a class="deck" href="econ2e3/"><h3>Exam 3</h3><p>Ch 35, 31, 32</p></a>
       <ol>
         <li><a href="econ2e3/#4" data-ch="c35"><span class="n">35</span><span class="t">Phillips Curve</span><span class="k">필립스곡선</span></a></li>
         <li><a href="econ2e3/#10" data-ch="c31"><span class="n">31</span><span class="t">Open Economy: Concepts</span><span class="k">개방경제 기본</span></a></li>
@@ -100,32 +107,17 @@
   </section>
 
   <section class="more" aria-labelledby="em-h">
-    <h2 class="big" id="em-h">Econometrics</h2>
-    <div class="cols">
-    <div>
-      <a class="deck" href="metrics1/"><h3>Midterm</h3><p>전체 지도부터 보기 · Ch 2–6</p></a>
-      <ol>
-        <li><a href="metrics1/#4" data-ch="c2"><span class="n">2</span><span class="t">Simple Regression</span><span class="k">단순회귀</span></a></li>
-        <li><a href="metrics1/#10" data-ch="c3"><span class="n">3</span><span class="t">Multiple Regression</span><span class="k">다중회귀</span></a></li>
-        <li><a href="metrics1/#16" data-ch="c4"><span class="n">4</span><span class="t">Inference</span><span class="k">추론과 검정</span></a></li>
-        <li><a href="metrics1/#22" data-ch="c5"><span class="n">5</span><span class="t">Large Samples</span><span class="k">대표본 성질</span></a></li>
-        <li><a href="metrics1/#25" data-ch="c6"><span class="n">6</span><span class="t">Functional Form</span><span class="k">함수형</span></a></li>
-      </ol>
-    </div>
-    <div>
-      <a class="deck" href="metrics2/"><h3>Final</h3><p>전체 지도부터 보기 · Ch 7, 8, 15, 17, App B–E</p></a>
-      <ol>
-        <li><a href="metrics2/#4" data-ch="c7"><span class="n">7</span><span class="t">Dummy Variables</span><span class="k">더미변수</span></a></li>
-        <li><a href="metrics2/#10" data-ch="c8"><span class="n">8</span><span class="t">Heteroskedasticity</span><span class="k">이분산</span></a></li>
-        <li><a href="metrics2/#16" data-ch="c15"><span class="n">15</span><span class="t">Instrumental Variables</span><span class="k">도구변수</span></a></li>
-        <li><a href="metrics2/#22" data-ch="c17"><span class="n">17</span><span class="t">Logit and Probit</span><span class="k">로짓과 프로빗</span></a></li>
-        <li><a href="metrics2/#28" data-ch="cB"><span class="n">B</span><span class="t">Probability</span><span class="k">확률</span></a></li>
-        <li><a href="metrics2/#31" data-ch="cC"><span class="n">C</span><span class="t">Statistics</span><span class="k">통계적 추론</span></a></li>
-        <li><a href="metrics2/#34" data-ch="cD"><span class="n">D</span><span class="t">Matrix Algebra</span><span class="k">행렬대수</span></a></li>
-        <li><a href="metrics2/#37" data-ch="cE"><span class="n">E</span><span class="t">OLS in Matrices</span><span class="k">행렬 OLS</span></a></li>
-      </ol>
-    </div>
-    </div>
+    <a class="deck" href="metrics2/"><h2 id="em-h">Econometrics</h2><p>Final · Ch 7, 8, 15, 17, App B–E</p></a>
+    <ol class="two">
+      <li><a href="metrics2/#4" data-ch="c7"><span class="n">7</span><span class="t">Dummy Variables</span><span class="k">더미변수</span></a></li>
+      <li><a href="metrics2/#10" data-ch="c8"><span class="n">8</span><span class="t">Heteroskedasticity</span><span class="k">이분산</span></a></li>
+      <li><a href="metrics2/#16" data-ch="c15"><span class="n">15</span><span class="t">Instrumental Variables</span><span class="k">도구변수</span></a></li>
+      <li><a href="metrics2/#22" data-ch="c17"><span class="n">17</span><span class="t">Logit and Probit</span><span class="k">로짓과 프로빗</span></a></li>
+      <li><a href="metrics2/#28" data-ch="cB"><span class="n">B</span><span class="t">Probability</span><span class="k">확률</span></a></li>
+      <li><a href="metrics2/#31" data-ch="cC"><span class="n">C</span><span class="t">Statistics</span><span class="k">통계적 추론</span></a></li>
+      <li><a href="metrics2/#34" data-ch="cD"><span class="n">D</span><span class="t">Matrix Algebra</span><span class="k">행렬대수</span></a></li>
+      <li><a href="metrics2/#37" data-ch="cE"><span class="n">E</span><span class="t">OLS in Matrices</span><span class="k">행렬 OLS</span></a></li>
+    </ol>
   </section>
 
   <section class="more" aria-labelledby="fin-h">

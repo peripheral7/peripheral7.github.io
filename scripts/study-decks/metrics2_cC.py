@@ -1,7 +1,6 @@
 from econ_kit import *
 
 TH = .3; SD = (TH * (1 - TH)) ** .5
-T = (0.12 - 0.05) / 0.04; C21 = tcrit(.05, 21)
 power = lambda zc: Phi(0.5 / (1 / 25 ** .5) - zc)
 
 
@@ -17,7 +16,7 @@ def add(d):
             ('Law of large numbers', '[[plim Ȳ = μ]]: consistency'),
             ('Central limit theorem', '[[(Ȳ – μ) ÷ (σ ÷ √n)]] is approximately Normal(0, 1)')]),
         ('Estimation methods', '추정 방법: C.4', [
-            ('Moments, likelihood, least squares', 'Not taught as a section', 1)], dict(dim=1)),
+            ('Moments, likelihood, least squares', 'Match the moments, make the data most likely, or make the squares smallest', 1)], dict(dim=1)),
         ('Intervals', '구간추정: C.5', [
             ('t interval', '[[ȳ ± c × s ÷ √n]]'),
             ('95%', 'Describes the procedure, not one computed interval')]),
@@ -44,13 +43,14 @@ def add(d):
 
     d.add('Intervals, tests', 'Confidence intervals and tests', '신뢰구간과 검정',
       tbl(['', 'Formula', 'Reading'], [
-        ['Interval, σ known', '[[ȳ ± 1.96 × σ ÷ √n]]', '95% of intervals built this way contain μ'],
-        ['Interval, σ estimated', '[[ȳ ± c × s ÷ √n]], c from t_{n–1}', 'Longer tails: estimating σ adds randomness. c approaches 1.96 as n grows'],
+        ['95% interval', '[[ȳ ± c × s ÷ √n]], c from t_{n–1}', 'Estimating σ fattens the tails. c falls to 1.96 as n grows'],
         ['Test', '[[t = (ȳ – μ_0) ÷ (s ÷ √n)]]', 'Reject if p < α, or if μ_0 is outside the two-sided interval']], w=['22%', '34%', '44%']),
       tbl(['', 'H_0 is true', 'H_0 is false'], [
         ['Reject H_0', '==Type I error==, probability α', 'Correct: power'],
         ['Do not reject', 'Correct', 'Type II error']], w=['24%', '38%', '38%']),
       tbl(['μ = 0 against μ > 0, n = 25, σ = 1, true μ = 0.5', 'Critical value', 'Power'], [
-        ['α = 0.05', '1.645', f'{power(1.645):.3f}'], ['α = 0.01', '2.326', f'{power(2.326):.3f}'],
-        ['α = 0', 'Infinite', '==0==: never reject, Type II error 1. A useless test']], w=['50%', '20%', '30%']),
-      trap(f'H_0: β = 0.05, estimate 0.12, se 0.04, df 21: t = 0.07 ÷ 0.04 = {T:.2f} against {C21:.3f}. Reject for ≠ at 10% and > at 5%, not for <: wrong side.'))
+        ['α = 0.05', '1.645', f'{power(1.645):.3f}'],
+        ['α = 0.10', '1.282', f'=={power(1.2816):.3f}==: raise α and power rises, but so does the Type I error']], w=['50%', '20%', '30%']),
+      cols(h3('What is random?', '강의 강조') + p('μ never is. The interval is. A bus may be on time on 95% of trips, but today it either was or was not.'),
+           h3('Two different questions', '강의 강조') + p('Statistical: is there evidence? Practical: is it large enough to matter?')),
+      trap('α is P(reject | H_0 true). A small α is paid for with more Type II errors.'))

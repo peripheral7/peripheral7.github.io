@@ -66,17 +66,17 @@ def add(d):
     v.text(140, 138, 'Imported', '', 'middle').text(140, 166, 'consumer goods', '', 'middle').text(140, 204, 'Italian jeans', 'ts', 'middle')
     v.text(350, 138, 'Domestic', '', 'middle').text(350, 166, 'consumer goods', '', 'middle').text(350, 204, 'Frappuccino', 'ts', 'middle')
     v.text(560, 138, 'Domestic', '', 'middle').text(560, 166, 'capital goods', '', 'middle').text(560, 204, 'Tractor', 'ts', 'middle')
-    d.add('CPI and deflator', 'Two price indexes, two baskets', 'CPI와 GDP 디플레이터',
+    d.add('CPI and deflator', 'Why the CPI and the GDP deflator differ', '이유는 바구니(basket)',
       cols(str(v), tbl(['A price rises for', 'CPI', 'Deflator'], [
         ['Starbucks Frappuccinos', 'Rises', 'Rises'], ['Caterpillar tractors, built in Illinois', 'No', '==Rises=='], ['Armani jeans, imported from Italy', '==Rises==', 'No']], w=['56%', '20%', '24%']),
         c='1.1fr 1fr', mid=True),
-      tbl(['', 'CPI', 'GDP deflator'], [
+      tbl(['Why they differ: ==the BASKET==', 'CPI', 'GDP deflator'], [
         ['Goods covered', 'What a typical consumer buys', 'Everything produced domestically'],
-        ['Imported consumer goods', 'Included', 'Excluded'],
-        ['Capital goods', 'Excluded', 'Included, if produced domestically'],
-        ['Basket', 'Fixed, revised only occasionally', 'Changes each year with current output'],
-        ['Formula', '[[100 × cost of basket ÷ cost in base year]]', '[[100 × nominal GDP ÷ real GDP]]']], w=['26%', '37%', '37%']),
-      trap('The two usually move together. They part when import prices (oil) or capital-goods prices move differently from the rest.'))
+        ['Imported consumer goods', 'In the basket', 'Not in it'],
+        ['Capital goods', 'Not in it', 'In the basket, if produced domestically'],
+        ['Does the basket change?', '==Fixed==, revised only occasionally', '==Every year==: the goods produced now'],
+        ['Formula', '[[100 × cost of basket ÷ cost in base year]]', '[[100 × nominal GDP ÷ real GDP]]']], w=['30%', '35%', '35%']),
+      trap('It matters when ==prices change by different amounts==. If every price rises 5%, both rise 5%.', 'BASKET'))
 
     c = Chart(620, 270, (1982, 2017), (0, 36000), l=20, r=110, top=10, b=40)
     old, new, conv = 9340, 32405, real(9340, 130.7, 237.7)

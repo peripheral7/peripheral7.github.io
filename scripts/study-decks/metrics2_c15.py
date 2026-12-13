@@ -1,8 +1,5 @@
 from econ_kit import *
 
-B2S, SE_OK, SE_BAD = -0.4014, 0.1773, 0.1741                # Practice Final A R2
-TV = B2S / SE_OK
-
 
 def add(d):
     d.ch('c15', 'Ch 15', 'Instrumental Variables')
@@ -29,12 +26,12 @@ def add(d):
     d.add('Endogeneity', 'Why OLS fails', '내생성',
       p('[[plim β̂_1 = β_1 + Cov(x, u) ÷ Var(x)]]. A piece of the error sits inside x, so the estimate settles on the wrong number.', 'fx'),
       tbl(['Source', 'What happens', 'Example'], [
-        ['Omitted variable', 'A cause of y that moves with x is left in u', 'Ability in a wage equation. Assertiveness in the W10 data'],
-        ['Simultaneity', 'y also causes x', 'Minimum wage and inflation: governments raise it because prices rise'],
-        ['Measurement error', 'x is observed with noise', '']], w=['22%', '40%', '38%']),
+        ['Omitted variable', 'A cause of y that moves with x is left in u', 'Ability in a wage equation'],
+        ['Simultaneity', 'y also causes x', 'Health spending improves health, but healthy people spend less'],
+        ['Measurement error', 'x is observed with noise', 'Hours worked, as people remember them']], w=['22%', '40%', '38%']),
       flow([('More data?', 'No: the spread shrinks around the wrong value'), ('More controls?', 'Only for what can be measured'), ('Instrument', 'Use only the part of x that is unrelated to u')]),
-      cols(h3('Direction of the bias', '편의의 방향') + p('The sign of Cov(x, u). In W10 traits in u pull the OLS estimate toward 0: [[–0.20]] by OLS, [[–0.40]] by 2SLS.'),
-           h3('Be ready to defend it', '교수 강조') + p('Say why you think the regression works, and why it might be a problem.')),
+      cols(h3('Direction of the bias', '편의의 방향') + p('It follows the sign of Cov(x, u). Lecture data on bargaining: confidence brings assertiveness with it, which pulls OLS toward 0: [[–0.2]], against [[–0.4]] by 2SLS.'),
+           h3('Be ready to defend it', '강의 강조') + p('Say why you think the regression works, and why it might be a problem. Admit a real flaw, and do not give way when you are right.')),
       trap('Endogeneity is about MLR.4. Robust standard errors and a larger sample repair nothing here.'))
 
     f = Fig(700, 300)
@@ -49,13 +46,14 @@ def add(d):
         ('Relevance', '[[Cov(z, x) ≠ 0]]. Usually fine, and it can be tested: the first stage.'),
         ('Exogeneity', '[[Cov(z, u) = 0]]. Hard to defend, and u is never observed.'),
         ('Excluded', 'z is not itself a regressor: it affects y only through x.')], 130), c='1fr 1.05fr', mid=True),
-      tbl(['Part-time work on GPA, instrument: home-town minimum wage', 'How it can fail'], [
-        ['Relevance', 'The minimum wage is national in Korea, so it barely varies and hardly predicts work'],
-        ['Exogeneity', 'High-wage towns are rich cities with better schools: family background in u moves with it'],
-        ['Exclusion', 'It raises parents’ income, which helps GPA directly']], w=['40%', '60%']),
-      trap('The instrument should have an effect on x, but not on u. Only the first half can be checked with data.'))
+      tbl(['In the lecture: an instrument for education', 'Relevant?', 'Exogenous?'], [
+        ['Parents’ education', 'Yes: educated parents educate their children', 'They may also help in other ways'],
+        ['Number of siblings', 'Yes: money is spread thinner', 'Rich families may choose to have more children'],
+        ['Living near a college', 'Yes: going is easier', 'A parent may work there, and better jobs may be near'],
+        ['Month of birth', 'Yes: it moves the school starting age', 'Starting early or late can hurt in other ways']], w=['28%', '34%', '38%']),
+      trap('An instrument must move x, but not u. Only the first can be checked. A doctor’s sickness works only if it is ==unexpected==.'))
 
-    def dn(title, ols_s, iv_s, w=453, h=250):
+    def dn(title, ols_s, iv_s, w=453, h=200):
         c = Chart(w, h, (-3.4, 3.4), (0, 2.45), l=10, r=10, top=24, b=44); c.axes()
         c.line([(0, 0), (0, 2.3)], 'lh'); xtick(c, 0, 'β_1')
         c.fn(lambda x: npdf(x, 1.3, ols_s), -3.4, 3.4, 'ln', n=160).fn(lambda x: npdf(x, 0, iv_s), -3.4, 3.4, 'la', n=160)
@@ -68,7 +66,8 @@ def add(d):
         ['Centre', 'The wrong value, at every n', 'β_1 as n grows'],
         ['Spread', 'Small', 'Very wide in small samples'],
         ['Useful when', 'n is small: IV can have the larger mean squared error', '==n is large=='],
-        ['If z is slightly invalid', '', 'A small Corr(z, u) is divided by a small Corr(z, x): IV can be worse than OLS']], w=['22%', '36%', '42%']),
+        ['If z is slightly invalid', '', 'Small ÷ small can be large: IV can be worse than OLS']], w=['22%', '36%', '42%']),
+      p('==Lecture: do not memorise it, read it.== The top should be near 0 and the bottom large. An imperfect z can still beat OLS.'),
       trap('IV is consistent, not unbiased, and its standard error is larger than that of OLS. Judge the first stage: F above 10.'))
 
     g = Fig(700, 250)
@@ -80,9 +79,9 @@ def add(d):
         ('Stage 1', '[[ŷ_2 = π̂_0 + π̂_1z_1 + π̂_2z_2]]. Keep only the part of y_2 that exogenous variables explain.'),
         ('Stage 2', '[[y_1 = β_0 + β_1ŷ_2 + β_2z_1 + error]]. Use that clean part.'),
         ('Rule', 'Every exogenous variable goes into stage 1, the controls included.')], 100), c='1fr 1fr', mid=True),
-      tbl(['Practice Final A R2: overconfidence and the prize left', 'Standard error', 't', 'Verdict'], [
-        ['Second stage run by hand', f'{SE_BAD}', '', 'Wrong: its residuals use the fitted values'],
-        ['IV function', f'{SE_OK}', f'–{-B2S} ÷ {SE_OK} = ==–{-TV:.2f}==', 'p = 0.025: reject at 5%']], w=['42%', '14%', '22%', '22%']),
+      tbl(['In the lecture: both ways, same data', 'Estimates', 'Standard errors', 'Why'], [
+        ['Second stage run by hand', 'Correct', '==Wrong==', 'Its residuals use ŷ_2 in place of y_2'],
+        ['IV function, ivreg in R', 'Correct', 'Correct', 'Use this one for t and p']], w=['30%', '16%', '18%', '36%']),
       trap('Use the IV function. Two stages by hand give the right estimates but the wrong standard errors.'))
 
     d.add('Tests', 'Testing endogeneity and the instruments', 'Hausman과 Sargan 검정',
@@ -95,5 +94,5 @@ def add(d):
       tbl(['Reading the result', 'Means', 'Does not mean'], [
         ['Hausman rejects', 'OLS and IV differ: use 2SLS', ''],
         ['Sargan rejects', 'At least one instrument is invalid', 'It does not say which one'],
-        ['Sargan does not reject, p = 0.4854', 'The instruments agree', '==Not proof==: two instruments invalid in the same way look fine']], w=['30%', '32%', '38%']),
+        ['Sargan does not reject, p = 0.48 in the lecture', 'The instruments agree', '==Not proof==: two instruments invalid in the same way look fine']], w=['30%', '32%', '38%']),
       trap('Both nulls say “exogenous”. A large p-value never proves exogeneity: it only fails to find a problem.'))

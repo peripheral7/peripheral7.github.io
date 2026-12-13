@@ -1,7 +1,7 @@
-"""python scripts/study-decks/build.py  → public/study/{bf,ia,econ2e1,econ2e2,econ2e3,metrics1,metrics2}/index.html"""
+"""python scripts/study-decks/build.py  → public/study/{bf,ia,econ2e1,econ2e2,econ2e3,metrics2}/index.html"""
 import importlib, pathlib, re, sys
 here = pathlib.Path(__file__).parent; sys.path.insert(0, str(here)); sys.dont_write_bytecode = True
-for c in sys.argv[1:] or ['bf', 'ia', 'econ2e1', 'econ2e2', 'econ2e3', 'metrics1', 'metrics2']:
+for c in sys.argv[1:] or ['bf', 'ia', 'econ2e1', 'econ2e2', 'econ2e3', 'metrics2']:
     d = importlib.import_module(c).deck
     f = here.parent.parent / 'public' / 'study' / c / 'index.html'
     f.parent.mkdir(exist_ok=True); f.write_text(d.html(), encoding='utf-8', newline='\n')

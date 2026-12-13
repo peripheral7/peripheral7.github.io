@@ -3,10 +3,10 @@ from econ_kit import *
 
 def add(d):
     d.ch('front', '', 'Econometrics')
-    d.add('Course map', 'Econometrics on one page', '전체 구조. 흐린 부분은 중간 범위',
+    d.add('Course map', 'Econometrics', '전체 구조',
       metrics_map(2))
 
-    d.add('How it connects', 'Each chapter drops one assumption of OLS', '가정을 하나씩 내려놓는다',
+    d.add('How it connects', 'How the chapters connect', '장 사이의 연결',
       flow([('7 A regressor is a category', 'Dummies. And when y itself is a dummy'), ('8 MLR.5 fails', 'Uneven variance: fix the SE, or reweight'), ('15 MLR.4 fails', 'x moves with u: find an instrument'),
             ('17 y is 0 or 1', 'Model the probability with a curve')]),
       flow([('B Probability', 'E, Var, Cov, conditional mean'), ('C Statistics', 'Estimators, CLT, intervals, tests'), ('D Matrices', 'Products, inverse, rank'), ('E OLS in matrices', 'The same OLS, written once for any k')]),

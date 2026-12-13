@@ -26,10 +26,10 @@ def add(d):
             ('Symmetric, idempotent', '[[A′ = A]], [[AA = A]]'),
             ('Positive semi-definite', 'X′X and every variance matrix')]),
         ('Calculus', '미분: D.6', [
-            ('Derivatives of a′x and x′Ax', 'Avoided in the lectures', 1)], dict(dim=1)),
+            ('Derivatives of a′x and x′Ax', 'a, and 2Ax for a symmetric A: the textbook’s route to OLS', 1)], dict(dim=1)),
         ('Random vectors', '확률벡터: D.7', [
             ('Variance matrix', '[[Var(Ay + b) = AΣA′]]'),
-            ('Multivariate normal', 'No class record', 1)]),
+            ('Multivariate normal', 'Linear combinations stay normal. Uncorrelated parts are independent', 1)]),
       ], w0=150, w1=280, w2=280, lp=4))
 
     f = Fig(700, 230)
@@ -61,5 +61,5 @@ def add(d):
         ['x and x^{2}, or x and log(x)', 'Full', 'Fine: not an exact linear relation'],
         ['Two highly correlated regressors', 'Full', 'Computed, with large standard errors']], w=['36%', '34%', '30%']),
       cols(h3('Variance of a random vector', '분산행렬') + p('[[Var(Ay + b) = AΣA′]] and [[Var(a′y) = a′Σa]]. Variances on the diagonal, covariances off it.'),
-           h3('Why it matters', '쓰임') + p('It gives the variance of β̂, and of a difference such as β̂_2 – β̂_3.')),
+           h3('Why it matters', '쓰임') + p('It gives the variance of β̂, and of a difference such as β̂_2 – β̂_3. Σ is symmetric, because [[σ_{12} = σ_{21}]].')),
       trap('Rank fails only with an exact linear relation. High correlation is multicollinearity: imprecise, but computable.'))

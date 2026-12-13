@@ -3,10 +3,10 @@ from econ_kit import *
 
 def add(d):
     d.ch('front', '', 'Econ II')
-    d.add('Course map', 'Introduction to Economics II on one page', '전체 구조. 흐린 부분은 Exam 1, 3 범위',
+    d.add('Course map', 'Introduction to Economics II', '전체 구조',
       econ2_map(2))
 
-    d.add('How it connects', 'Money in the long run, then the short run', '네 장이 이어지는 방식',
+    d.add('How it connects', 'How the chapters connect', '장 사이의 연결',
       flow([('29 What is money, and who makes it?', 'The central bank and banks together'), ('30 What does more money do in the long run?', 'Only prices rise: money is neutral'),
             ('33 And in the short run?', 'Output and jobs move too, until prices adjust'), ('28 Why are some always jobless?', 'Search takes time, some wages stay too high')]),
       tbl(['The same idea appears twice', 'First', 'Again'], [

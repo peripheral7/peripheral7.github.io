@@ -1,6 +1,6 @@
 from econ_kit import *
 
-LM = 260 * 0.1436                                           # W9: n × R²
+LM, LW = 200 * .06, 200 * .02                               # 지어낸 숫자: n × R²
 
 
 def cloud(het, w=453, h=280):
@@ -58,9 +58,9 @@ def add(d):
 
     d.add('Tests', 'Detecting heteroskedasticity', 'Breusch–Pagan과 White 검정',
       flow([('1 Run OLS', 'Save the residuals û'), ('2 Square them', 'û^{2} stands in for the variance'), ('3 Regress û^{2}', 'BP: on all x. White: on ŷ and ŷ^{2}'), ('4 LM = n × R^{2}', 'Chi-square, q = regressors in step 3'), ('5 Decide', 'Large LM: reject homoskedasticity')]),
-      tbl(['Data', 'Statistic', 'Critical value or p', 'Conclusion'], [
-        ['W9, n = 260', f'LM = 260 × 0.1436 = {LM:.1f}', '14.07', '==Reject== homoskedasticity'],
-        ['VOTE1, n = 173, four regressors', 'BP = 9.13', 'p = 0.058', 'Fail to reject at 5%: no significant evidence against it']], w=['28%', '26%', '18%', '28%']),
+      tbl(['Example, n = 200, three regressors', 'Statistic', '5% critical value', 'Conclusion'], [
+        ['Breusch–Pagan, R^{2} = 0.06', f'LM = 200 × 0.06 = {LM:.1f}', '7.81, 3 df', '==Reject== homoskedasticity'],
+        ['White short form, R^{2} = 0.02', f'LM = 200 × 0.02 = {LW:.1f}', '5.99, 2 df', 'Fail to reject: no significant evidence against it']], w=['32%', '26%', '16%', '26%']),
       cols(h3('The logic', '원리') + p('If the x can predict û^{2}, the variance is not constant. It is the LM recipe of Ch 5, with û^{2} as the dependent variable.'),
            h3('Why test at all', '검정의 쓸모') + p('Robust standard errors work either way. The test tells you whether WLS could give more precise estimates.')),
       trap('H_0 is homoskedasticity, and failing to reject is not proof of it. Even if a test does not detect heteroskedasticity, it may still exist.'))
@@ -72,7 +72,7 @@ def add(d):
         ['Each observation is an average over m_i people', '[[σ^{2} ÷ m_i]]', '==m_i==, not 1 ÷ m_i'],
         ['Form unknown', 'Estimate it: FGLS', '1 ÷ ĥ_i']], w=['46%', '28%', '26%']),
       flow([('1 OLS', 'Save û'), ('2 log(û^{2}) on the x', 'Fitted values ĝ_i'), ('3 ĥ_i = exp(ĝ_i)', 'Always positive'), ('4 WLS', 'Weights 1 ÷ ĥ_i')]),
-      cols(h3('If h is wrong', '가중치가 틀리면') + p('WLS is still unbiased and consistent. Add robust standard errors: the weights may not remove all the heteroskedasticity.'),
+      cols(h3('If h is wrong', '가중치가 틀리면') + p('WLS is still unbiased and consistent. ==Lecture: combine WLS with robust standard errors==, since the weights may not remove all of it.'),
            h3('If OLS and WLS differ a lot', '크게 다르면') + p('Suspect the zero conditional mean assumption or the functional form, not the variance.')),
       trap('Doubling every weight changes nothing: only relative weights matter. An average of n students has variance σ^{2} ÷ n, so its weight is n.'))
 
@@ -82,9 +82,9 @@ def add(d):
         ['OLS, robust SE', 'Same as OLS', 'Changed, valid in large samples', 'Large sample, form of variance unknown'],
         ['WLS', '==Changed==', 'Changed', 'The form of h is known: more efficient'],
         ['WLS, robust SE', 'Same as WLS', 'Changed again', 'The weights may be imperfect']], w=['20%', '18%', '32%', '30%']),
-      tbl(['W9: debt-threshold meta-regression, WLS', 'Estimate', 'Reading'], [
+      tbl(['In the lecture: at what debt ratio does growth slow? Estimates from many studies, by WLS', 'Estimate', 'Reading'], [
         ['Intercept', 'About 59, SE about 9', 'It is the threshold itself. The large SE means we are not sure of it'],
-        ['SEProxy', 'About –159', 'From 0 to 0.1: about –15.9 points']], w=['40%', '22%', '38%']),
-      cols(h3('Significance is not size', '유의성과 크기') + p('An insignificant coefficient is not a small one. Read the estimate and its interval.'),
-           h3('Here the intercept matters', '교수 강조') + p('In this regression the intercept is the threshold itself, so it answers the research question.')),
+        ['SEProxy: how imprecise a study is', 'About –159', 'From 0 to 0.1: about –15.9 points']], w=['40%', '22%', '38%']),
+      cols(h3('Significance is not size', '강의 강조') + p('If you think you saw a large car, you still dodge. A large but insignificant estimate can matter: absence of evidence is not evidence of absence.'),
+           h3('Here the intercept matters', '강의 강조') + p('Usually it is ignored. Here it is the threshold itself. No single threshold holds everywhere, and the studies are not a random sample: say so openly.')),
       trap('With weights everything changes: estimate, SE, t and p. Robust standard errors alone change only the last three.'))

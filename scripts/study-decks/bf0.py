@@ -3,7 +3,7 @@ from kit import *
 
 def add(d):
     d.ch('front', '', 'Business Finance')
-    d.add('Course map', 'Business Finance on one page', '전체 구조. 흐린 부분은 중간고사 범위',
+    d.add('Course map', 'Business Finance', '전체 구조',
       tree(('Value of the firm', '현금흐름 ÷ 요구수익률'), [
         ('Read the firm', '재무제표', [
             ('2 Statements', 'Book and market value, tax rates, cash flow from assets', 1),
@@ -26,7 +26,7 @@ def add(d):
             ('14 Dividends', 'Dates, irrelevance, buybacks, splits', 0, 'c14')]),
       ], w0=200, w1=280, w2=270, lp=4))
 
-    d.add('How it connects', 'Everything feeds one NPV', '장과 장이 이어지는 방식',
+    d.add('How it connects', 'How the chapters connect', '장 사이의 연결',
       flow([('10 What did risk pay?', 'Large stocks earned 8.7 points over T-bills'), ('11 Which risk is paid?', 'Only beta: R_f + β × premium'),
             ('12 What must the firm earn?', 'WACC, or the project’s own rate')]),
       flow([('9 What cash does it bring?', 'OCF – CapEx – ΔNWC'), ('8 Is it worth doing?', 'NPV > 0 at that rate'),
