@@ -33,10 +33,10 @@ const SPOTIFY_SRC =
 const SHAPE = { gap: 8, radius: 0 }
 
 // 칸 이름 = grid-area 이름. size 는 그 칸에 들어간 글을 얼마나 자세히 그릴지 정한다.
-const SLOTS = ["brand", "p1", "p2", "magpie", "hero", "big", "sepa", "p3", "feat"] as const
+const SLOTS = ["brand", "p1", "p2", "magpie", "hero", "big", "sepa", "jarvis", "p3", "feat"] as const
 type Slot = (typeof SLOTS)[number]
 const SLOT_SIZE: Record<Slot, "s" | "m" | "l"> = {
-  brand: "m", p1: "s", p2: "s", magpie: "m", hero: "l", big: "l", sepa: "m", p3: "s", feat: "m",
+  brand: "m", p1: "s", p2: "s", magpie: "m", hero: "l", big: "l", sepa: "m", jarvis: "m", p3: "s", feat: "m",
 }
 
 type Layout = Record<Slot, string>
@@ -47,7 +47,7 @@ function defaultLayout(posts: Post[]): Layout {
   const rest = posts.filter((p) => p !== research)
   const id = (p?: Post) => (p ? `post:${p.id}` : "empty")
   return {
-    brand: "brand", magpie: "magpie", hero: "hero", sepa: "sepa", feat: "feat",
+    brand: "brand", magpie: "magpie", hero: "hero", sepa: "sepa", jarvis: "jarvis", feat: "feat",
     big: id(research), p1: id(rest[0]), p2: id(rest[1]), p3: id(rest[2]),
   }
 }
@@ -256,6 +256,7 @@ function Tile({
     case "hero": return <HeroTile />
     case "magpie": return <MagpieTile />
     case "sepa": return <SepaTile />
+    case "jarvis": return <JarvisTile />
     case "feat": return <FeaturesTile />
     default: return <div className="h-full w-full bg-[var(--b-soft)]" />
   }
@@ -381,6 +382,32 @@ function MagpieTile() {
         <span>
           <span className="block text-lg font-bold leading-tight tracking-[-0.01em] sm:text-xl">Magpie Labs</span>
           <span className="hidden text-xs opacity-80 sm:block">회사 소개 페이지로 이동</span>
+        </span>
+      </span>
+    </a>
+  )
+}
+
+function JarvisTile() {
+  // 그림이 아니라 그 페이지(/jarvis/)를 작게 그대로 띄운다. 누르는 것은 바깥 링크가 받는다(안쪽은 pointer-events 없음).
+  return (
+    <a href="/jarvis/" className={`${tileLink} overflow-hidden bg-black`}>
+      <iframe
+        src="/jarvis/?embed=1"
+        title="Jarvis 그물 구 미리보기"
+        loading="lazy"
+        tabIndex={-1}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full border-0 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+      />
+      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-4 pt-10 text-white">
+        <span>
+          <span className="block text-base font-bold">Jarvis 그물 구</span>
+          <span className="block text-xs text-white/75">책상 비서의 말하는 구</span>
+        </span>
+        <span className="grid text-xs text-white/75 [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:text-right [&>*]:transition-opacity [&>*]:duration-200">
+          <span className="group-hover:opacity-0">색 5가지</span>
+          <span className="opacity-0 group-hover:opacity-100">열기 ↗</span>
         </span>
       </span>
     </a>

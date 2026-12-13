@@ -348,7 +348,7 @@ button.bento-press:active,
     "p1     p2"
     "p3     magpie"
     "sepa   sepa"
-    "sepa   sepa"
+    "jarvis jarvis"
     "feat   feat";
 }
 /* 넓은 화면: 화면 한 장(가로 6칸 × 세로 4칸)을 꽉 채운다 */
@@ -362,7 +362,7 @@ button.bento-press:active,
     grid-template-areas:
       "brand brand p1   p2   magpie magpie"
       "hero  hero  big  big  sepa   sepa"
-      "hero  hero  big  big  sepa   sepa"
+      "hero  hero  big  big  jarvis jarvis"
       "hero  hero  p3   p3   feat   feat";
   }
 }
