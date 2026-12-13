@@ -136,8 +136,8 @@ class Deck:
 <meta name="robots" content="noindex">
 <script src="/study/gate.js"></script>
 <title>{s.title}</title>
-<link rel="stylesheet" href="/slides/deck.css?v=20261213e">
-<link rel="stylesheet" href="/study/map.css?v=20261213e">
+<link rel="stylesheet" href="/slides/deck.css?v=20261213f">
+<link rel="stylesheet" href="/study/map.css?v=20261213f">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>
@@ -146,7 +146,7 @@ class Deck:
 <main id="stage">
 ''' + '\n\n'.join(out) + '''
 </main>
-<script src="/slides/deck.js?v=20261213e"></script>
+<script src="/slides/deck.js?v=20261213f"></script>
 </body>
 </html>
 '''

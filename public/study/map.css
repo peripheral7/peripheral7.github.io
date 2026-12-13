@@ -40,6 +40,9 @@ html.dark .map #chaps{--chap:#ff8f85; --chap-ink:#000}
 .map .bk>.tree:only-child{flex:1 1 0; min-width:0}
 .map .slide .body>.bk:first-child>table:first-child{border-top:0; margin-top:-14px}
 
+/* 슬라이드 번호: 설명 글자 크기, 오른쪽 여백 선에 맞춤 */
+.map .slide>.pageno{right:64px; bottom:9px; font-size:var(--t4); line-height:1; color:var(--soft); opacity:1}
+
 /* 단계별 글자 */
 .map .L2,.map .slide h3{font-size:var(--t2); line-height:1.2; font-weight:650; letter-spacing:-.014em}
 .map .L2 .ko,.map .slide h3 .ko{display:block; margin-top:3px; font-size:var(--t4); font-weight:450; letter-spacing:-.005em; color:var(--soft)}

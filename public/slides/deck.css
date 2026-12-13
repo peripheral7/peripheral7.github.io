@@ -65,6 +65,10 @@ body.stacked .slide.near::after{content:"";position:absolute;left:0;right:0;bott
 .slide img{max-width:100%;max-height:100%}
 .slide hr{width:120px;margin:40px 0;border:0;border-top:3px solid currentColor}
 
+/* 슬라이드 번호(deck.js 가 붙인다): 오른쪽 아래, 화면과 인쇄 모두 */
+.slide>.pageno{position:absolute;right:40px;bottom:24px;font-size:26px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums;opacity:.6;pointer-events:none}
+#overview .pageno{display:none}
+
 /* ───────── 배치 ───────── */
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
 .cols.wide-left{grid-template-columns:1.25fr 1fr}
