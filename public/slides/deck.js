@@ -600,6 +600,7 @@
       each(c.querySelectorAll('iframe'), (f) => f.remove());
       each(c.querySelectorAll('[id]'), (n) => n.removeAttribute('id'));
       c.removeAttribute('id'); c.style.transform = '';
+      if (i % 3) sheet.appendChild(el('div', { class: 'cut' }));   // 슬라이드 사이에만 구분선: 한 쪽에 2개
       inner.appendChild(c); cell.appendChild(inner); sheet.appendChild(cell);
     });
     body.appendChild(box);
