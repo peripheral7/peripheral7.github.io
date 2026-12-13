@@ -80,6 +80,8 @@ html.dark .map #chaps{--chap:#ff8f85; --chap-ink:#000}
 .tree .leaf{flex:1; display:grid; grid-template-columns:var(--w2,270px) minmax(0,1fr); gap:20px; align-items:center; padding:var(--lp,5px) 0}
 .tree .leaf a:hover{text-decoration:underline; text-underline-offset:.16em}
 .tree a:hover .L2,.tree a:hover.L2{text-decoration:underline; text-underline-offset:.16em}
+.map .tree .dim a:is(:hover,:focus-visible){color:#000}   /* 흐린 항목의 링크(다른 시험 덱): 평소에는 그대로, 올릴 때만 진해진다 */
+html.dark .map .tree .dim a:is(:hover,:focus-visible){color:#fff}
 
 /* 흐름도: 왼쪽에서 오른쪽으로 */
 .flow{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:56px}

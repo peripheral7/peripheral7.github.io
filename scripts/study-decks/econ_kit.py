@@ -96,7 +96,7 @@ def hbar(f, x, y, w, h, parts, total, tc=None):
 
 
 def econ2_map(exam):
-    """Econ II 전체 지도. exam(1–3) 이 아닌 시험은 흐리게 넣는다."""
+    """Econ II 전체 지도. exam(1–3) 이 아닌 시험은 흐리게 넣고, 그 시험 덱의 해당 장으로 잇는다(마우스를 올릴 때만 진해진다)."""
     E = [('Exam 1: measurement and the long run', '측정과 장기의 실물경제', [
             ('23 GDP', 'Y = C + I + G + NX, nominal and real, the deflator', 'c23'),
             ('24 Cost of living', 'CPI basket, three biases, real interest rate', 'c24'),
@@ -114,7 +114,7 @@ def econ2_map(exam):
     kids = []
     for i, (en, ko, leaves) in enumerate(E, 1):
         on = i == exam
-        kids.append((en, ko, [(a, b, 0, k) if on else (a, b, 1) for a, b, k in leaves], {} if on else dict(dim=1)))
+        kids.append((en, ko, [(a, b, 0, k) if on else (a, b, 1, f'econ2e{i}:{k}') for a, b, k in leaves], {} if on else dict(dim=1, href=f'/study/econ2e{i}/')))
     return tree(('How does a whole economy work?', '거시경제: 재고, 설명하고, 고친다'), kids, w0=200, w1=330, w2=290, lp=4)
 
 
