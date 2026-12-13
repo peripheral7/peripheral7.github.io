@@ -82,7 +82,7 @@ def add(d):
         ['OLS, robust SE', 'Same as OLS', 'Changed, valid in large samples', 'Large sample, form of variance unknown'],
         ['WLS', '==Changed==', 'Changed', 'The form of h is known: more efficient'],
         ['WLS, robust SE', 'Same as WLS', 'Changed again', 'The weights may be imperfect']], w=['20%', '18%', '32%', '30%']),
-      tbl(['Combining many studies: estimated threshold on the precision of each study, by WLS', 'What it is', 'Reading'], [
+      tbl(['Combining many debt-threshold studies by WLS: threshold on how imprecise each study is', 'What it is', 'Reading'], [
         ['Intercept', 'The threshold itself', 'Its standard error says how sure we are of any single number'],
         ['Slope on imprecision', 'A warning light', 'Do less precise studies report different answers?']], w=['40%', '22%', '38%']),
       cols(h3('Significance is not size', '강의 강조') + p('If you think you saw a large car, you still dodge. A large but insignificant estimate can matter: absence of evidence is not evidence of absence.'),
