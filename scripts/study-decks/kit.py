@@ -106,6 +106,21 @@ def t_svg(a):
     def sub(m): return f'<tspan dy="5" font-size="15">{m.group(1)}</tspan><tspan dy="-5">​</tspan>'
     a = re.sub(r'_\{([^}]*)\}', sub, a); return re.sub(r'_([A-Za-z0-9])', sub, a)
 
+def lec_marks(b, rng, where):
+    """큰 항목(.L2 · h3)에 강의 슬라이드 범위를 붙인다: data-lec, 마우스를 올리면 map.css 가 보여 준다. 범위표는 lec.py"""
+    left = {k for k in rng if k}
+    def one(m):
+        plain = html.unescape(re.sub(r'<[^>]+>', '', m.group(0))).strip()
+        k = max((k for k in rng if k and plain.startswith(k)), key=len, default=None)
+        if not k: return m.group(0)
+        left.discard(k)
+        return re.sub(r'^<(\w+)', rf'<\1 data-lec="{lec_text(rng[k])}"', m.group(0))
+    b = re.sub(r'<div class="L2">.*?</div>|<h3>.*?</h3>', one, b, flags=re.S)
+    assert not left, (where, 'lec.py 의 항목이 슬라이드에 없다', left)
+    return b
+
+def lec_text(v): return v[1:] if v.startswith('~') else '강의 슬라이드 ' + v
+
 class Deck:
     """ch(key, 번호, 이름) 로 장을 열고 add(짧은 이름, 제목, 한국어, 내용…) 로 슬라이드를 더한다."""
     def __init__(s, title, course): s.title, s.course, s.groups = title, course, []
@@ -118,15 +133,21 @@ class Deck:
             start[key] = n + 1
             for i, x in enumerate(sl): n += 1; pos[(key, i)] = n
         out = []
+        try: from lec import LEC
+        except ImportError: LEC = {}
         for key, tag, name, sl in s.groups:
+            lec = LEC.get(s.course, {}).get(key) or [{}] * len(sl)
+            assert len(lec) == len(sl), (s.course, key, 'lec.py 의 슬라이드 수가 다르다')
             for i, (short, title, ko, body) in enumerate(sl):
                 rail = f'<span class="ch">{tag} {name}</span>' + ''.join(
                     f'<a href="#{pos[(key, j)]}"{" class=on" if j == i else ""}>{t(x[0])}</a>' for j, x in enumerate(sl))
                 dt = html.escape(f'{tag} · {re.sub(r"<[^>]+>", "", t(title))}'.strip(' ·'))
                 k = f'<span class="ko">{ko}</span>' if ko else ''
                 b = re.sub(r'href="@(\w+)"', lambda m: f'href="#{start[m.group(1)]}"', '\n'.join(f'<div class="bk">{x}</div>' for x in body))
+                b = lec_marks(b, lec[i], (s.course, key, i))
+                hl = f' data-lec="{lec_text(lec[i][""])}"' if lec[i].get('') else ''
                 ch = '' if i else f' data-ch="{"All" if key == "front" else html.escape(name)}" data-chno="{tag.replace("Ch ", "")}"'
-                out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
+                out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2{hl}>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
         return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -137,7 +158,7 @@ class Deck:
 <script src="/study/gate.js"></script>
 <title>{s.title}</title>
 <link rel="stylesheet" href="/slides/deck.css?v=20261213h">
-<link rel="stylesheet" href="/study/map.css?v=20261213h">
+<link rel="stylesheet" href="/study/map.css?v=20261213lec">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>
