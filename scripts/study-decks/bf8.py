@@ -17,11 +17,11 @@ def add(d):
             ('AAR', 'Average net income ÷ average book value')]),
         ('Rate of return', '수익률로 판단', [
             ('IRR', 'The rate where NPV = 0. Accept if IRR > r'),
-            (mirr.BTN, 'One rate even when signs change twice'),
+            ('MIRR', 'One rate even when signs change twice'),
             ('Crossover rate', 'IRR of the difference between two projects')]),
         ('Value per dollar', '투자 1달러당 가치', [
             ('PI', '[[PV ÷ C_0]] > 1. Ranks projects under a fixed budget')]),
-      ], w0=210, w1=300, w2=250, lp=8), mirr.POP())
+      ], w0=210, w1=300, w2=250, lp=8))
 
     d.add('NPV', 'Net present value', '순현재가치',
       cols(h3('Properties of NPV') + defs([
@@ -80,8 +80,9 @@ def add(d):
         ['E', '60,000', '76,800', '16,800', '1.28', '4', ''], ['C', '40,000', '50,000', '10,000', '1.25', '5', '']], num=True),
       cols(h3('Rank by PI', 'D + B + A') + p('Spends all $100,000. Total NPV ==$37,000==.'), h3('Rank by NPV', 'E + B') + p('Leaves $10,000 idle. Total NPV $28,800.')),
       h3('Solution steps', '문제 푸는 순서') + '<div style="height:14px"></div>' + flow([
-        ('Lay out cash flows', 'CF_0 negative, count sign changes'), ('NPV at r', 'This is the answer to trust'), ('IRR or MIRR', 'IRR only with one sign change'), ('Two projects?', 'Crossover, larger NPV'), ('Budget?', 'Rank by PI, fill it')]),
-      trap('PI > 1 exactly when NPV > 0. With a budget, maximise the NPV of the **bundle**, not the single largest NPV. Exclusive projects: PI can mislead.'))
+        ('Lay out cash flows', 'CF_0 negative, count sign changes'), ('NPV at r', 'This is the answer to trust'), ('IRR or ' + mirr.BTN, 'IRR only with one sign change'), ('Two projects?', 'Crossover, larger NPV'), ('Budget?', 'Rank by PI, fill it')]),
+      trap('PI > 1 exactly when NPV > 0. With a budget, maximise the NPV of the **bundle**, not the single largest NPV. Exclusive projects: PI can mislead.'),
+      mirr.POP())
 
 
 def EXCL():
