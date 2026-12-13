@@ -146,7 +146,7 @@ class Deck:
                 b = re.sub(r'href="@(\w+)"', lambda m: f'href="#{start[m.group(1)]}"', '\n'.join(f'<div class="bk">{x}</div>' for x in body))
                 b = lec_marks(b, lec[i], (s.course, key, i))
                 hl = f' data-lec="{lec_text(lec[i][""])}"' if lec[i].get('') else ''
-                ch = '' if i else f' data-ch="{"All" if key == "front" else html.escape(name)}" data-chno="{tag.replace("Ch ", "")}"'
+                ch = '' if i else f' data-ch="{"Map" if key == "front" else html.escape(name)}" data-chno="{tag.replace("Ch ", "")}"'
                 out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2{hl}>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
         return f'''<!DOCTYPE html>
 <html lang="en">
@@ -157,7 +157,7 @@ class Deck:
 <meta name="robots" content="noindex">
 <script src="/study/gate.js"></script>
 <title>{s.title}</title>
-<link rel="stylesheet" href="/slides/deck.css?v=20261213h">
+<link rel="stylesheet" href="/slides/deck.css?v=20261213j">
 <link rel="stylesheet" href="/study/map.css?v=20261213lec">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
@@ -167,7 +167,7 @@ class Deck:
 <main id="stage">
 ''' + '\n\n'.join(out) + '''
 </main>
-<script src="/slides/deck.js?v=20261213i"></script>
+<script src="/slides/deck.js?v=20261213j"></script>
 </body>
 </html>
 '''

@@ -182,8 +182,8 @@
     topBar = () => {
       const small = body.classList.contains('compact'), vw = VW(), l = ui.offsetLeft + counter.offsetLeft + counter.offsetWidth + 10, r = vw - ui.offsetLeft - bPrev.offsetLeft + 10;
       const own = vw - l - r < (small ? 150 : 320);                                    // 사이가 너무 좁으면 아랫줄로
-      nav.style.left = (own ? 8 : l) + 'px'; nav.style.right = (own ? 8 : r) + 'px'; nav.style.top = (own ? 54 : 10) + 'px';
-      return small ? 0 : own ? 98 : 56;                                // 높이가 낮은 화면(휴대폰 가로)에서는 자리를 비우지 않고, 톡 누르면 슬라이드 위에 잠깐 뜬다
+      nav.style.left = (own ? 8 : l) + 'px'; nav.style.right = (own ? 8 : r) + 'px'; nav.style.top = (own ? 60 : 12) + 'px'; nav.classList.toggle('own', own);
+      return small ? 0 : own ? 104 : 56;                                // 높이가 낮은 화면(휴대폰 가로)에서는 자리를 비우지 않고, 톡 누르면 슬라이드 위에 잠깐 뜬다
     };
 
     const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion:reduce)') : { matches: false };
