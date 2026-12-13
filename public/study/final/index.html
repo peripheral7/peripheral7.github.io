@@ -416,7 +416,44 @@ html{font-size:16px}
 .sf p{margin:0 0 .4em}
 .sf a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 </style>
-<style>.prt{float:right;margin-top:.35em;padding:.4em 1em;border:1px solid var(--ink);color:var(--ink);font-size:.8125rem;font-weight:600;line-height:1.5;text-decoration:none}.prt:hover{background:var(--ink);color:#fff}.prt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media print{.prt{display:none}}@media (min-width:861px) and (hover:hover){body .askp{right:12px}}</style><style>.home{display:inline-block;margin:0 0 .5em;padding:.2em 0;color:var(--muted);font-size:.875rem;font-weight:600;text-decoration:none}.home:hover{color:var(--ink)}.home:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media print{.home{display:none}}.course-h .home + .prt{clear:right}.course-h h1{margin-top:0}</style></head>
+<style>.prt{float:right;margin-top:.35em;padding:.4em 1em;border:1px solid var(--ink);color:var(--ink);font-size:.8125rem;font-weight:600;line-height:1.5;text-decoration:none}.prt:hover{background:var(--ink);color:#fff}.prt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media print{.prt{display:none}}@media (min-width:861px) and (hover:hover){body .askp{right:12px}}</style><style>.xv-btn{display:block;margin:2px 0 10px;padding:.35em .9em;font:inherit;font-size:.8125rem;font-weight:600;color:var(--accent);background:none;border:1.5px solid var(--accent);cursor:pointer}
+.xv-btn::after{content:"NPV 그래프 열기 ▸"}
+.xv-btn:hover{background:var(--accent);color:#fff}
+#xv{width:min(800px,96vw);max-height:92vh;overflow:auto;margin:auto;padding:20px 24px 24px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:.9rem;line-height:1.5;overscroll-behavior:contain;text-align:left}
+#xv::backdrop{background:rgba(0,0,0,.5)}
+#xv p{margin:4px 0}
+#xv h5{margin:18px 0 6px;padding-top:10px;border-top:1px solid var(--faint);font-size:.95rem}
+#xv .xv-top{display:flex;justify-content:space-between;align-items:start}
+#xv .xv-ttl{margin:0;font-size:1.35rem;font-weight:700}
+#xv .xv-ttl span{margin-left:.6em;font-size:.85rem;font-weight:400;color:var(--muted)}
+#xv .xv-top button{font:inherit;font-size:1.1rem;color:inherit;background:none;border:0;cursor:pointer}
+#xv svg{display:block;width:100%;height:auto;overflow:visible;font-size:14px}
+#xv svg text{fill:var(--ink)}
+#xv svg .m{fill:var(--muted)}
+#xv svg .b{font-weight:700}
+#xv svg .sc{fill:var(--accent)}
+#xv .sc{color:var(--accent)}
+#xv svg .ax{stroke:var(--faint);stroke-width:1.5;fill:none}
+#xv svg .north{stroke:var(--ink);stroke-width:3;fill:none}
+#xv svg .south{stroke:var(--accent);stroke-width:3;fill:none}
+#xv svg .guide{stroke:var(--faint);stroke-width:1.5;stroke-dasharray:4 5;fill:none}
+#xv svg .now{stroke:var(--muted);stroke-width:2;fill:none}
+#xv svg .dot{fill:var(--ink)}
+#xv svg .cross{fill:#fff;stroke:var(--accent);stroke-width:3.5}
+#xv svg .bn{fill:var(--ink)}
+#xv svg .bs{fill:var(--accent)}
+#xv .xv-r{display:flex;align-items:center;gap:14px}
+#xv .xv-r label{min-width:6.5em;font-variant-numeric:tabular-nums}
+#xv .xv-r input{flex:1;accent-color:var(--accent)}
+#xv .xv-now{font-variant-numeric:tabular-nums}
+#xv table{width:100%;border-collapse:collapse}
+#xv th,#xv td{padding:5px 8px 5px 0;text-align:left;border-bottom:1px solid var(--faint)}
+#xv .kr{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:3px 0}
+#xv .kr em{font-style:normal;font-weight:700}
+#xv .kr span{display:flex;flex-wrap:wrap;gap:4px}
+#xv .kr b{white-space:nowrap}
+#xv kbd{font:inherit;font-size:.82em;min-width:1.9em;padding:0 6px;text-align:center;border:1px solid var(--faint);border-bottom-width:2.5px;border-radius:4px}
+@media print{.xv-btn,#xv{display:none!important}}</style><style>.home{display:inline-block;margin:0 0 .5em;padding:.2em 0;color:var(--muted);font-size:.875rem;font-weight:600;text-decoration:none}.home:hover{color:var(--ink)}.home:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media print{.home{display:none}}.course-h .home + .prt{clear:right}.course-h h1{margin-top:0}</style></head>
 <body data-store="final-review-solutions:v1">
 <script>(function () { try {
   var K = 'final-review-solutions:v1', DONE = K + ':ids178';
@@ -474,7 +511,7 @@ html{font-size:16px}
 <table class="t"><caption>Cash flows ($), required return 7%</caption><thead><tr><th>Year</th> <th class="r">0</th> <th class="r">1</th> <th class="r">2</th> <th class="r">3</th></tr>
 </thead><tbody><tr><td>North</td> <td class="r">−20,000</td> <td class="r">10,000</td> <td class="r">11,000</td> <td class="r">5,000</td></tr>
 <tr><td>South</td> <td class="r">−20,000</td> <td class="r">2,000</td> <td class="r">6,000</td> <td class="r">20,000</td></tr>
-</tbody></table></div></figure><div class="qx"><p>Tidewater.</p><p class="part"><b>(a)</b><span>Compute the NPV at 7% and the IRR of each project.</span></p><p class="part"><b>(b)</b><span>Which project does each rule pick, and which one should the firm take? Why do the rules disagree?</span></p><p class="part"><b>(c)</b><span>Find the difference cash flows (North − South), write the equation for the crossover rate, and solve it with the financial calculator.</span></p><p class="part"><b>(d)</b><span>Which project has the higher NPV below the crossover rate, and which above it?</span></p></div><div class="sol"><p class="sol-h">해설</p><h4>(a) NPV at 7% and IRR</h4><div class="tw">
+</tbody></table></div></figure><div class="qx"><p>Tidewater.</p><p class="part"><b>(a)</b><span>Compute the NPV at 7% and the IRR of each project.</span></p><p class="part"><b>(b)</b><span>Which project does each rule pick, and which one should the firm take? Why do the rules disagree?</span></p><p class="part"><b>(c)</b><span>Find the difference cash flows (North − South), write the equation for the crossover rate, and solve it with the financial calculator.</span></p><p class="part"><b>(d)</b><span>Which project has the higher NPV below the crossover rate, and which above it?</span></p></div><div class="sol"><p class="sol-h">해설</p><button type="button" class="xv-btn" popovertarget="xv" aria-label="NPV 그래프 열기"></button><h4>(a) NPV at 7% and IRR</h4><div class="tw">
 <table class="ct"><tbody><tr data-f="NPV = −C&lt;sub&gt;0&lt;/sub&gt; + Σ CF&lt;sub&gt;t&lt;/sub&gt; / (1 + r)&lt;sup&gt;t&lt;/sup&gt;"><td class="c1"><span class="cl">NPV(North)</span></td> <td class="c2"><span class="cw">−20,000 + 9,345.79 + 9,607.83 + 4,081.49</span> <span class="ce">=</span> <b class="cv">$3,035.11</b></td></tr>
 <tr data-f="NPV = −C&lt;sub&gt;0&lt;/sub&gt; + Σ CF&lt;sub&gt;t&lt;/sub&gt; / (1 + r)&lt;sup&gt;t&lt;/sup&gt;"><td class="c1"><span class="cl">NPV(South)</span></td> <td class="c2"><span class="cw">−20,000 + 1,869.16 + 5,240.63 + 16,325.96</span> <span class="ce">=</span> <b class="cv">$3,435.75</b></td></tr>
 <tr data-f="0 = −C&lt;sub&gt;0&lt;/sub&gt; + Σ CF&lt;sub&gt;t&lt;/sub&gt; / (1 + IRR)&lt;sup&gt;t&lt;/sup&gt;"><td class="c1" rowspan="2"><span class="cl">IRR</span></td> <td class="c2"><span class="cs">North</span> <b class="cv">16.00%</b></td></tr>
@@ -2132,5 +2169,34 @@ html{font-size:16px}
 })();
 </script>
 <!-- /search -->
+<div id="xv" popover aria-label="Crossover rate">
+<div class="xv-top"><p class="xv-ttl">Crossover rate<span>교차율 · Exhibit 8D, r = 7%</span></p><button type="button" popovertarget="xv" popovertargetaction="hide" aria-label="닫기">✕</button></div>
+<h5>NPV profile</h5>
+<svg viewBox="0 0 720 360" role="img" aria-label="NPV profiles of North and South"><path class="ax" d="M62 14V312M62 267.3H706"/><text class="m" x="54" y="272.3" text-anchor="end">$0</text><text class="m" x="54" y="153.1" text-anchor="end">$4,000</text><text class="m" x="54" y="33.9" text-anchor="end">$8,000</text><text class="m" x="62.0" y="332" text-anchor="middle">0%</text><text class="m" x="205.1" y="332" text-anchor="middle">4%</text><text class="m" x="312.4" y="332" text-anchor="middle">7%</text><text class="m" x="391.2" y="332" text-anchor="middle">9.20%</text><text class="m" x="552.5" y="332" text-anchor="middle">13.71%</text><text class="m" x="634.4" y="332" text-anchor="middle">16%</text><text class="m" x="706" y="352" text-anchor="end">Discount rate</text><path class="guide" d="M391.2 14V312"/><path class="north" d="M62.0 88.5L69.2 91.3L76.3 94.1L83.5 96.8L90.6 99.6L97.8 102.3L104.9 105.0L112.1 107.7L119.2 110.4L126.4 113.0L133.6 115.7L140.7 118.3L147.9 120.9L155.0 123.5L162.2 126.1L169.3 128.6L176.5 131.2L183.6 133.7L190.8 136.2L198.0 138.7L205.1 141.2L212.3 143.7L219.4 146.2L226.6 148.6L233.7 151.0L240.9 153.5L248.0 155.9L255.2 158.2L262.4 160.6L269.5 163.0L276.7 165.3L283.8 167.7L291.0 170.0L298.1 172.3L305.3 174.6L312.4 176.9L319.6 179.1L326.8 181.4L333.9 183.6L341.1 185.8L348.2 188.1L355.4 190.3L362.5 192.5L369.7 194.6L376.8 196.8L384.0 198.9L391.2 201.1L398.3 203.2L405.5 205.3L412.6 207.4L419.8 209.5L426.9 211.6L434.1 213.7L441.2 215.7L448.4 217.8L455.6 219.8L462.7 221.9L469.9 223.9L477.0 225.9L484.2 227.9L491.3 229.9L498.5 231.8L505.6 233.8L512.8 235.7L520.0 237.7L527.1 239.6L534.3 241.5L541.4 243.4L548.6 245.3L555.7 247.2L562.9 249.1L570.0 251.0L577.2 252.8L584.4 254.7L591.5 256.5L598.7 258.3L605.8 260.2L613.0 262.0L620.1 263.8L627.3 265.6L634.4 267.3L641.6 269.1L648.8 270.9L655.9 272.6L663.1 274.4L670.2 276.1L677.4 277.8L684.5 279.6L691.7 281.3L698.8 283.0L706.0 284.7"/><path class="south" d="M62.0 28.9L69.2 33.3L76.3 37.7L83.5 42.0L90.6 46.3L97.8 50.5L104.9 54.8L112.1 59.0L119.2 63.1L126.4 67.3L133.6 71.4L140.7 75.5L147.9 79.5L155.0 83.5L162.2 87.5L169.3 91.5L176.5 95.4L183.6 99.3L190.8 103.2L198.0 107.0L205.1 110.8L212.3 114.6L219.4 118.4L226.6 122.1L233.7 125.8L240.9 129.5L248.0 133.2L255.2 136.8L262.4 140.4L269.5 144.0L276.7 147.5L283.8 151.1L291.0 154.6L298.1 158.0L305.3 161.5L312.4 164.9L319.6 168.3L326.8 171.7L333.9 175.1L341.1 178.4L348.2 181.7L355.4 185.0L362.5 188.2L369.7 191.5L376.8 194.7L384.0 197.9L391.2 201.1L398.3 204.2L405.5 207.4L412.6 210.5L419.8 213.6L426.9 216.6L434.1 219.7L441.2 222.7L448.4 225.7L455.6 228.7L462.7 231.7L469.9 234.6L477.0 237.5L484.2 240.4L491.3 243.3L498.5 246.2L505.6 249.0L512.8 251.9L520.0 254.7L527.1 257.5L534.3 260.2L541.4 263.0L548.6 265.7L555.7 268.5L562.9 271.2L570.0 273.8L577.2 276.5L584.4 279.2L591.5 281.8L598.7 284.4L605.8 287.0L613.0 289.6L620.1 292.1L627.3 294.7L634.4 297.2L641.6 299.7L648.8 302.2L655.9 304.7L663.1 307.2L670.2 309.6L677.4 312.1L684.5 314.5L691.7 316.9L698.8 319.3L706.0 321.6"/><path id="xv-line" class="now" d="M312.4 14V312"/><circle class="dot" cx="552.5" cy="267.3" r="4.5"/><circle class="dot" cx="634.4" cy="267.3" r="4.5"/><circle class="cross" cx="391.2" cy="201.1" r="7"/><text class="b" x="403.2" y="189.1" text-anchor="start">Crossover 9.20%, NPV $2,221</text><text class="b sc" x="72.7" y="30.9" text-anchor="start">South</text><text class="b" x="112.1" y="140.3" text-anchor="start">North</text><text class="sc" x="226.6" y="291.1" text-anchor="middle">← South larger</text><text class="" x="534.3" y="291.1" text-anchor="middle">North larger →</text></svg>
+<div class="xv-r"><label for="xv-in">r = <b id="xv-rv">7.0%</b></label><input id="xv-in" type="range" min="0" max="18" step="0.1" value="7"></div>
+<p class="xv-now">NPV North <b id="xv-n">$3,035</b> · NPV South <b id="xv-s">$3,436</b> → <strong id="xv-pick">take South</strong></p>
+<h5>Timing of the cash flows</h5>
+<svg viewBox="0 0 720 205" role="img" aria-label="Cash flows of North and South by year"><path class="ax" d="M20 160H700"/><rect class="bn" x="58" y="97.5" width="56" height="62.5"/><text class="b" x="86" y="90.5" text-anchor="middle">10,000</text><rect class="bs" x="126" y="147.5" width="56" height="12.5"/><text class="b sc" x="154" y="140.5" text-anchor="middle">2,000</text><text class="m" x="120" y="179" text-anchor="middle">Year 1</text><text class="b" x="120" y="200" text-anchor="middle">N − S  +8,000</text><rect class="bn" x="298" y="91.25" width="56" height="68.75"/><text class="b" x="326" y="84.25" text-anchor="middle">11,000</text><rect class="bs" x="366" y="122.5" width="56" height="37.5"/><text class="b sc" x="394" y="115.5" text-anchor="middle">6,000</text><text class="m" x="360" y="179" text-anchor="middle">Year 2</text><text class="b" x="360" y="200" text-anchor="middle">N − S  +5,000</text><rect class="bn" x="538" y="128.75" width="56" height="31.25"/><text class="b" x="566" y="121.75" text-anchor="middle">5,000</text><rect class="bs" x="606" y="35.0" width="56" height="125.0"/><text class="b sc" x="634" y="28.0" text-anchor="middle">20,000</text><text class="m" x="600" y="179" text-anchor="middle">Year 3</text><text class="b" x="600" y="200" text-anchor="middle">N − S  −15,000</text></svg>
+<p>Same cost, $20,000. North is paid early, South late. A higher r cuts late cash more, so South's NPV falls faster.</p>
+<h5>Crossover rate = IRR of the differences</h5>
+<p class="xv-eq">0 = 8,000 / (1 + R) + 5,000 / (1 + R)<sup>2</sup> − 15,000 / (1 + R)<sup>3</sup> → <b>R = 9.20%</b></p>
+
+<table><thead><tr><th>Discount rate</th> <th>Larger NPV</th> <th>IRR picks</th></tr>
+</thead><tbody>
+<tr><td>r &lt; 9.20% (here 7%)</td> <td><b class="sc">South</b></td> <td>North (conflict)</td></tr>
+
+<tr><td>9.20% &lt; r &lt; 16%</td> <td><b>North</b></td> <td>North</td></tr>
+</tbody></table>
+<h5>BA II Plus</h5>
+<div class="kr"><em>North</em><span><kbd>CF</kbd><kbd>2nd</kbd><kbd>CLR WORK</kbd><kbd>20000</kbd><kbd>+/−</kbd><kbd>ENTER</kbd><kbd>↓</kbd><kbd>10000</kbd><kbd>ENTER</kbd><kbd>↓</kbd><kbd>↓</kbd><kbd>11000</kbd><kbd>ENTER</kbd><kbd>↓</kbd><kbd>↓</kbd><kbd>5000</kbd><kbd>ENTER</kbd></span><b></b></div><div class="kr"><em></em><span><kbd>NPV</kbd><kbd>7</kbd><kbd>ENTER</kbd><kbd>↓</kbd><kbd>CPT</kbd></span><b>3,035.11</b></div><div class="kr"><em></em><span><kbd>IRR</kbd><kbd>CPT</kbd></span><b>16.00</b></div><div class="kr"><em>South</em><span><kbd>CF</kbd><kbd>↓</kbd><kbd>2000</kbd><kbd>ENTER</kbd><kbd>↓</kbd><kbd>↓</kbd><kbd>6000</kbd><kbd>ENTER</kbd><kbd>↓</kbd><kbd>↓</kbd><kbd>20000</kbd><kbd>ENTER</kbd></span><b>CF0 stays</b></div><div class="kr"><em></em><span><kbd>NPV</kbd><kbd>↓</kbd><kbd>CPT</kbd></span><b>3,435.75</b></div><div class="kr"><em></em><span><kbd>IRR</kbd><kbd>CPT</kbd></span><b>13.71</b></div><div class="kr"><em>N − S</em><span><kbd>CF</kbd><kbd>0</kbd><kbd>ENTER</kbd><kbd>↓</kbd><kbd>8000</kbd><kbd>ENTER</kbd><kbd>↓</kbd><kbd>↓</kbd><kbd>5000</kbd><kbd>ENTER</kbd><kbd>↓</kbd><kbd>↓</kbd><kbd>15000</kbd><kbd>+/−</kbd><kbd>ENTER</kbd></span><b></b></div><div class="kr"><em></em><span><kbd>IRR</kbd><kbd>CPT</kbd></span><b>9.20</b></div>
+</div>
+<script>(function(){var i=document.getElementById('xv-in'),line=document.getElementById('xv-line');
+function npv(c,r){return c.reduce(function(s,x,t){return s+x/Math.pow(1+r,t)},0)}
+function money(v){return (v<0?'−$':'$')+Math.abs(Math.round(v)).toLocaleString('en-US')}
+i.addEventListener('input',function(){var r=i.value/100,n=npv([-20000, 10000, 11000, 5000],r),s=npv([-20000, 2000, 6000, 20000],r),x=(62+r/0.18*644).toFixed(1);
+line.setAttribute('d','M'+x+' 14V312');
+document.getElementById('xv-rv').textContent=(+i.value).toFixed(1)+'%';
+document.getElementById('xv-n').textContent=money(n);document.getElementById('xv-s').textContent=money(s);
+document.getElementById('xv-pick').textContent=n<0&&s<0?'take neither':n>s?'take North':'take South';});})();</script>
 </body>
 </html>
