@@ -7,7 +7,6 @@ export type Feature = { label: string; href: string }
 
 export const FEATURES: Feature[] = [
   { label: "슬라이드", href: "/slides/" },
-  { label: "Econ2 Exam2 TA Session", href: "/econ2/" },
   { label: "Econ 2 Interactive", href: "/econ2/graphs/" },
   // Exam 3 해설은 한국어판 하나만 둔다(영문판은 그 페이지 위쪽 전환 단추로 간다, 2026-12-06)
   { label: "Econ 2 Exam 3 Problem Set Answers", href: "/econ2/exam3/answers-ko.html" },
