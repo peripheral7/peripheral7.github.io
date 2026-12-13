@@ -8,7 +8,7 @@
 <script src="/study/gate.js"></script>
 <title>학습자료</title>
 <!--
-  BF·IA 학습자료 목차. 과목마다 시험범위 구조화 덱 하나(/study/bf/, /study/ia/)와 두 과목 통합 문제·해설(/study/final/).
+  BF·IA·Econ II 학습자료 목차. 시험범위 구조화 덱(/study/bf/, /study/ia/, Econ II 는 시험마다 /study/econ2e1~3/)과 두 과목 통합 문제·해설(/study/final/).
   덱 내용은 scripts/study-decks/ 에서 고치고 python scripts/study-decks/build.py 로 다시 만든다. 장 링크의 #번호(data-ch)도 그때 맞춰진다.
 -->
 <style>
@@ -24,10 +24,15 @@
   h2{ margin:0; font-size:22px; line-height:1.25; font-weight:700; letter-spacing:-.015em; }
   p{ margin:2px 0 0; color:var(--soft); }
   .deck{ display:block; padding-bottom:14px; border-bottom:2px solid var(--ink); }
-  .deck:hover h2,li a:hover .t{ color:var(--acc); }
+  .deck:hover :is(h2,h3),li a:hover .t{ color:var(--acc); }
   ol,ul{ list-style:none; margin:0; padding:0; }
   li a{ display:grid; grid-template-columns:2rem minmax(0,1fr) auto; gap:8px; align-items:baseline; min-height:46px; padding:11px 0; border-bottom:1px solid var(--hair); }
   .n,.k{ color:var(--soft); } .t{ font-weight:600; }
+  h3{ margin:0; font-size:18px; line-height:1.3; font-weight:700; letter-spacing:-.01em; }
+  .big{ margin-bottom:18px; }
+  .three{ grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:32px 40px; }
+  .three .k{ display:none; }
+  @media (max-width:640px){ .three .k{ display:inline; } }
   .more{ margin-top:48px; }
   .more .deck{ border-bottom-width:1px; }
 </style>
@@ -62,6 +67,38 @@
     </ol>
   </section>
   </div>
+  <section class="more" aria-labelledby="e2-h">
+    <h2 class="big" id="e2-h">Economics II</h2>
+    <div class="cols three">
+    <div>
+      <a class="deck" href="econ2e1/"><h3>Exam 1</h3><p>전체 지도부터 보기 · Ch 23, 24, 25, 26</p></a>
+      <ol>
+        <li><a href="econ2e1/#4" data-ch="c23"><span class="n">23</span><span class="t">GDP</span><span class="k">국내총생산</span></a></li>
+        <li><a href="econ2e1/#10" data-ch="c24"><span class="n">24</span><span class="t">Cost of Living</span><span class="k">생계비와 물가</span></a></li>
+        <li><a href="econ2e1/#16" data-ch="c25"><span class="n">25</span><span class="t">Production and Growth</span><span class="k">생산과 성장</span></a></li>
+        <li><a href="econ2e1/#22" data-ch="c26"><span class="n">26</span><span class="t">Saving and Investment</span><span class="k">저축과 투자</span></a></li>
+      </ol>
+    </div>
+    <div>
+      <a class="deck" href="econ2e2/"><h3>Exam 2</h3><p>전체 지도부터 보기 · Ch 29, 30, 33, 28</p></a>
+      <ol>
+        <li><a href="econ2e2/#4" data-ch="c29"><span class="n">29</span><span class="t">The Monetary System</span><span class="k">화폐제도</span></a></li>
+        <li><a href="econ2e2/#10" data-ch="c30"><span class="n">30</span><span class="t">Money Growth and Inflation</span><span class="k">통화량과 인플레이션</span></a></li>
+        <li><a href="econ2e2/#16" data-ch="c33"><span class="n">33</span><span class="t">AD and AS</span><span class="k">총수요와 총공급</span></a></li>
+        <li><a href="econ2e2/#22" data-ch="c28"><span class="n">28</span><span class="t">Unemployment</span><span class="k">실업</span></a></li>
+      </ol>
+    </div>
+    <div>
+      <a class="deck" href="econ2e3/"><h3>Exam 3</h3><p>전체 지도부터 보기 · Ch 35, 31, 32</p></a>
+      <ol>
+        <li><a href="econ2e3/#4" data-ch="c35"><span class="n">35</span><span class="t">Phillips Curve</span><span class="k">필립스곡선</span></a></li>
+        <li><a href="econ2e3/#10" data-ch="c31"><span class="n">31</span><span class="t">Open Economy: Concepts</span><span class="k">개방경제 기본</span></a></li>
+        <li><a href="econ2e3/#16" data-ch="c32"><span class="n">32</span><span class="t">Open Economy: Theory</span><span class="k">개방경제 이론</span></a></li>
+      </ol>
+    </div>
+    </div>
+  </section>
+
   <section class="more" aria-labelledby="fin-h">
     <a class="deck" href="final/"><h2 id="fin-h">문제와 해설</h2><p>BF, IA 기말 문제 통합본</p></a>
   </section>
