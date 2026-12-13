@@ -87,9 +87,10 @@
   const menu = el('div', { id: 'menu', hidden: '' });
   const bOver = btn('bOver', 'Overview', 'Slide overview (O)', openOverview);
   const bFull = btn('bFull', 'Full screen', 'Full screen (F)', () => { toggleFull(); closeMenu(); });
+  const bPrint = btn('bPrint', 'Print, 3 per A4', 'Print or save as PDF, three slides on each A4 page (P)', () => { closeMenu(); printSheets(); });
   const bTheme = btn('bTheme', 'Black / white', 'Black / white (D)', () => { toggleTheme(); closeMenu(); });
   const bFont = btn('bFont', 'Font: Sans', 'Font: Sans = Pretendard, Serif = Baskerville (T)', () => { toggleFont(); closeMenu(); });
-  more.appendChild(bMore); menu.appendChild(bOver); menu.appendChild(bFull); menu.appendChild(bTheme); menu.appendChild(bFont); more.appendChild(menu); ui.appendChild(more);
+  more.appendChild(bMore); menu.appendChild(bOver); menu.appendChild(bFull); menu.appendChild(bPrint); menu.appendChild(bTheme); menu.appendChild(bFont); more.appendChild(menu); ui.appendChild(more);
   // 언어: <html data-langs="ko,en"> 처럼 여러 언어를 가진 덱만. 첫 값이 기본 언어
   const langs = (root.getAttribute('data-langs') || '').split(',').map((x) => x.trim()).filter(Boolean);
   const LANG_NAME = { ko: '한국어', en: 'English' };
@@ -370,6 +371,30 @@
     if (state.scroll === 'page') LS.del('scroll'); else LS.set('scroll', state.scroll);
   }
   const scrollBy = (d) => { const g = state.scroll === 'page'; if (d > 0) (g ? pageNext : next)(); else (g ? pagePrev : prev)(); };
+  /* A4 세로 한 쪽에 3장씩 인쇄(PDF 저장). 사본으로 인쇄용 쪽을 만들어 그것만 찍고, 끝나면 지운다. 바탕은 늘 흰색.
+     Ctrl+P 는 지금까지처럼 한 쪽에 한 장(deck.css 의 @page 1600×900). */
+  function endPrint() {
+    each(document.querySelectorAll('#sheets, #sheetPage'), (n) => n.remove());
+    body.classList.remove('print3'); applyTheme();
+  }
+  function printSheets() {
+    endPrint(); if (overviewOpen()) closeOverview();
+    const box = el('div', { id: 'sheets', 'aria-hidden': 'true' });
+    let sheet = null;
+    slides.forEach((s, i) => {
+      if (i % 3 === 0) { sheet = el('div', { class: 'sheet' }); box.appendChild(sheet); }
+      const c = s.cloneNode(true), cell = el('div', { class: 'cell' }), inner = el('div', { class: 'in' });
+      each(c.querySelectorAll('iframe'), (f) => f.remove());
+      each(c.querySelectorAll('[id]'), (n) => n.removeAttribute('id'));
+      c.removeAttribute('id'); c.style.transform = '';
+      inner.appendChild(c); cell.appendChild(inner); sheet.appendChild(cell);
+    });
+    body.appendChild(box);
+    document.head.appendChild(el('style', { id: 'sheetPage', media: 'print' }, '@page{size:A4 portrait;margin:0}'));
+    body.classList.add('print3'); root.classList.remove('dark');
+    window.print();
+  }
+  window.addEventListener('afterprint', endPrint);
   function toggleFull() {
     const d = document, e = root, f = d.fullscreenElement || d.webkitFullscreenElement;
     try {
@@ -406,6 +431,7 @@
     else if (k === 't' || k === 'T') toggleFont();
     else if (k === 'f' || k === 'F') toggleFull();
     else if (k === 's' || k === 'S') toggleScroll();
+    else if (k === 'p' || k === 'P') printSheets();
     else if ((k === 'l' || k === 'L') && bLang) cycleLang();
     else used = false;
     if (used) e.preventDefault();
