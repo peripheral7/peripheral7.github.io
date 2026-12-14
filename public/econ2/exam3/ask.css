@@ -70,7 +70,7 @@
   .askp-grab{display:block;height:14px;flex:none;cursor:grab}
   .askp-grab::before{content:"";display:block;width:36px;height:4px;margin:6px auto 0;border-radius:2px;background:#d4d4d4}
   .askp-top{padding-top:4px}
-  html.askp-on,html.askp-on body{overflow:hidden;overscroll-behavior:none}
+  html.askp-lock,html.askp-lock body{overflow:hidden;overscroll-behavior:none}
   .askp-f textarea{font-size:1rem}
   .askp-hint{display:none}
   .askp-row{justify-content:flex-end}
@@ -217,4 +217,41 @@ article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-c
 /* 2026-12-12: on wide screens the panel sits in the middle of the right margin; height capped at 1200px (27-inch 2560×1440) and centred vertically */
 @media (min-width:861px) and (hover:hover){
   .askp{right:max(12px, calc((100vw - max(240px, (100vw - 760px) / 2) - 760px - var(--askw)) / 2));max-height:1200px;margin-block:auto}
+}
+
+/* 키 발급 안내: 질문 창 안에만, 키를 넣기 전에만(사용자 2026-12-14) */
+.askp-pw-g,.asks-how{margin:0}.asks-how[hidden]{display:none}
+.askp .askp-how,.askset .askp-how{appearance:none;border:0;background:none;padding:6px 0;font:inherit;font-size:0.8125rem;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.askp-guide{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;background:#fff}
+.askp-guide[hidden]{display:none}
+.askp-g-top{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--ink);font-size:0.9375rem;line-height:1.4}
+.askp-g-top b{flex:1;min-width:0}
+.askp-g-x{appearance:none;flex:none;font:inherit;font-size:0.8125rem;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--ink);padding:6px 12px;cursor:pointer}
+.askp-g-in{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 18px;font-size:0.875rem;line-height:1.6}
+.askp-g-in ol{margin:0;padding-left:1.4em}.askp-g-in li{margin:0 0 6px}
+.askp-g-in a{color:var(--ink);font-weight:600}
+.askp-g-in img{display:block;width:100%;height:auto;margin:4px 0 16px;border:1px solid var(--hair)}
+
+/* 태블릿(터치, 폭 641px 이상): 오른쪽 창. 오른쪽에서 밀려 나오고 창을 오른쪽으로 쓸어 닫는다. 뒤 페이지는 그대로 읽고 스크롤한다.
+   쓸기는 창 안에서만: 머리·입력 줄은 페이지를 움직이지 않고(touch-action), 대화는 세로 스크롤만 한다. 조건은 ask.js 의 side 와 같게 */
+@media (hover:none) and (min-width:641px) and (min-device-width:600px) and (min-device-height:600px), (pointer:coarse) and (min-width:641px) and (max-width:860px) and (min-device-width:600px) and (min-device-height:600px){
+  :root{--askw:min(400px, calc(50vw - 8px))}
+  .askp{left:auto;right:12px;top:calc(var(--bar-h) + 12px);width:var(--askw);height:calc(100dvh - var(--bar-h) - 24px);border:1px solid var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.12);touch-action:pan-y;will-change:transform}
+  .askp::after{display:none}
+  html.askp-on .askp-bg{display:none}
+  .askp-log,.askp-g-in{touch-action:pan-y}
+  .askp-top,.askp-sub,.askp-row,.askp-lim,.askp-st,.askp-g-top,.askp-pw{touch-action:none}
+  .askp-top{padding-top:10px}
+  .askp-x{width:40px;height:40px;margin:-8px -6px 0 0}
+  .askp-grab{position:absolute;left:0;top:0;bottom:0;width:10px;height:auto;z-index:1;pointer-events:none}
+  .askp-grab::before{position:absolute;left:3px;top:50%;width:4px;height:36px;margin:-18px 0 0}
+  /* 질문 단추: 아래 막대와 같은 줄, 같은 높이 */
+  .askfab{right:18px;bottom:18px;padding:8px 14px 8px 11px;border:1px solid var(--ink);font-size:0.8125rem;font-weight:600;line-height:inherit}
+  /* 창이 열리면 아래 막대는 남은 자리의 가운데로 */
+  .hlb{transition:left 300ms var(--ease-io)}
+  html.askp-on .hlb{left:calc((100vw - var(--askw) - 12px) / 2)}
+}
+/* 가로로 든 태블릿: 글 폭은 그대로 두고 왼쪽으로만 비켜 준다 */
+@media (hover:none) and (min-width:1000px) and (min-device-width:600px) and (min-device-height:600px){
+  html.askp-on body > main{margin-left:max(0px, calc((100vw - var(--askw) - 12px - 760px) / 2))}
 }

@@ -12,10 +12,11 @@
   // 모델: claude(기본) / gpt — 공용 키로 물을 때만(내 키는 Claude)
   const prov = () => localStorage.getItem(K_PROV) === 'gpt' ? 'gpt' : 'claude';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261209d';
+  const V = '20261214a';
   const EX = window.ASK_EX || {};
   // 어느 페이지의 문항인지(서버가 그 페이지의 문항·노트를 읽는다). 기본은 이 폴더의 Exam 3 해설, /study/final/ 은 data-page="final"
   const PAGE = document.currentScript?.dataset.page || 'exam3';
+  const BASE = (document.currentScript?.src || '/econ2/exam3/ask.js').replace(/[^/]*$/, '');   // 키 발급 안내 그림이 있는 곳(이 파일 옆)
   // 컴퓨터에 저장된 파일(file://)로 열면 공용 키 서버가 출처를 막으므로 내 키로만 묻는다. 계량경제 로컬 파일(econAll:key)에 넣어 둔 키가 있으면 그것을 쓴다.
   const LOCAL = location.protocol === 'file:';
   const localKey = () => { try { const v = JSON.parse(localStorage.getItem('econAll:key')); return typeof v === 'string' ? v : ''; } catch { return ''; } };
@@ -191,6 +192,7 @@
         <p class="asks-sep">${L('Your own key (optional)', '내 키 쓰기(선택)')}</p>
         <p class="asks-note">${L('Paste your BAZE API key and press Enter. A Claude Sonnet model is applied automatically (the Model choice above is for the shared key). The key stays in this browser only.', 'BAZE API 키를 붙여 넣고 Enter 를 누르세요. Claude Sonnet 모델이 자동으로 적용됩니다(위 모델 선택은 공용 키에만). 키는 이 브라우저에만 저장됩니다.')}</p>
         <label>BAZE API key<input type="password" name="k" autocomplete="off" spellcheck="false" placeholder="baze_…  then press Enter"></label>
+        <p class="asks-note asks-how"><button type="button" class="askp-how">${L('How to get a key', '키 발급 안내')}</button></p>
         <p class="asks-st"></p>
         <div class="asks-row end"><button type="button" class="asks-forget">${L('Remove key', '키 지우기')}</button><button value="cancel" formnovalidate>${L('Cancel', '취소')}</button><button value="ok" class="pri">${L('Save', '저장')}</button></div>
       </form>`);
@@ -212,6 +214,7 @@
         syncLabel(); syncLock();
         setTimeout(() => dlg.open && dlg.close('ok'), 500);
       });
+      dlg.querySelector('.askp-how').onclick = () => { dlg.close('cancel'); guide(true); };   // 안내는 질문 창 안에서만 보인다
       dlg.querySelector('.asks-forget').onclick = () => { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); shareKey(''); f.k.value = ''; dlg.close('cancel'); syncLabel(); syncLock(); };
       // 답변 언어·길이: 누르면 바로 적용(저장 단추 필요 없음)
       dlg.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { localStorage.setItem(K_LEN, b.dataset.len); syncOpts(); });
@@ -220,6 +223,7 @@
     }
     const f = dlg.querySelector('form');
     f.k.value = key();
+    dlg.querySelector('.asks-how').hidden = own();
     dlg.querySelector('.asks-st').textContent = key() ? L('Current model: ', '현재 모델: ') + model() : '';
     syncOpts();
     dlg.showModal();
@@ -242,12 +246,31 @@
     <div class="askp-log" aria-live="polite"></div>
     <div class="askp-lim" hidden></div>
     <div class="askp-st" role="status" hidden></div>
-    <form class="askp-pw" hidden><p class="askp-pw-h">${L('Enter the passcode to ask questions', '질문하려면 암호를 입력하세요')}</p><div class="askp-pw-row"><input name="p" autocomplete="off" spellcheck="false" aria-label="${L('Passcode', '암호')}"><button>${L('Unlock', '열기')}</button></div><p class="askp-pw-n">${L('Press Enter. The passcode is already filled in.', 'Enter 를 누르세요. 암호는 이미 입력되어 있습니다.')}</p></form>
-    <form class="askp-f"><textarea rows="3" maxlength="1500"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">${L('Use example', '예시 쓰기')}</button><button class="askp-go">${L('Send', '보내기')}</button></div></form>`;
+    <form class="askp-pw" hidden><p class="askp-pw-h">${L('Enter the passcode to ask questions', '질문하려면 암호를 입력하세요')}</p><div class="askp-pw-row"><input name="p" autocomplete="off" spellcheck="false" aria-label="${L('Passcode', '암호')}"><button>${L('Unlock', '열기')}</button></div><p class="askp-pw-g"><button type="button" class="askp-how">${L('How to get a key', '키 발급 안내')}</button></p><p class="askp-pw-n">${L('Press Enter. The passcode is already filled in.', 'Enter 를 누르세요. 암호는 이미 입력되어 있습니다.')}</p></form>
+    <form class="askp-f"><textarea rows="3" maxlength="1500" enterkeyhint="send"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">${L('Use example', '예시 쓰기')}</button><button class="askp-go">${L('Send', '보내기')}</button></div></form>
+    <section class="askp-guide" hidden aria-label="${L('How to get a BAZE API key', 'BAZE 경희대 API 키 발급')}"></section>`;
   const qEl = P.querySelector('.askp-q'), log = P.querySelector('.askp-log'), ta = P.querySelector('textarea'), go = P.querySelector('.askp-go'), mEl = P.querySelector('.askp-m'), hint = P.querySelector('.askp-hint'), exB = P.querySelector('.askp-ex');
   const stEl = P.querySelector('.askp-st'), limEl = P.querySelector('.askp-lim');
   const pwF = P.querySelector('.askp-pw'), askF = P.querySelector('.askp-f'), pwN = P.querySelector('.askp-pw-n');
+  // 키 발급 안내: 키를 아직 넣지 않았을 때만, 질문 창 안에서만 보인다(사용자 2026-12-14). 그림은 처음 열 때 받는다.
+  const gEl = P.querySelector('.askp-guide');
+  function guide(on) {
+    if (on && own()) return;
+    if (on && !gEl.childElementCount) {
+      gEl.innerHTML = `<div class="askp-g-top"><b>${L('Get a BAZE API key (Kyung Hee University)', 'BAZE 경희대 API 키 발급')}</b><button type="button" class="askp-g-x">${L('Back', '돌아가기')}</button></div>
+        <div class="askp-g-in"><ol><li>${L('Sign in to <a href="https://chat.khu.ac.kr/dashboard/chat" target="_blank" rel="noopener">ChatKHU</a> and click <b>API Gateway</b> at the bottom left.', '<a href="https://chat.khu.ac.kr/dashboard/chat" target="_blank" rel="noopener">ChatKHU 대시보드</a>에 로그인하고 왼쪽 아래 <b>API Gateway</b>를 누릅니다.')}</li></ol>
+        <img src="${BASE}baze1.webp" width="900" height="648" alt="${L('API Gateway in the ChatKHU side menu', 'ChatKHU 왼쪽 메뉴의 API Gateway')}">
+        <ol start="2"><li>${L('Open the <b>API 키</b> (API keys) tab.', '<b>API 키</b> 탭을 엽니다.')}</li><li>${L('Click <b>API 키 생성</b> (create an API key).', '<b>API 키 생성</b>을 누릅니다.')}</li></ol>
+        <img src="${BASE}baze2.webp" width="1131" height="660" alt="${L('The API keys tab and the create button', 'API 키 탭과 API 키 생성 버튼')}">
+        <ol start="4"><li>${L('<b>Copy the key</b> and paste it into the key box in Ask. Do not show it to anyone.', '만든 <b>키값을 복사</b>해 Ask의 키 입력란에 붙여넣습니다. 키는 다른 사람에게 보여 주지 마세요.')}</li></ol></div>`;
+      gEl.querySelector('.askp-g-x').onclick = () => { guide(false); P.querySelector('.askp-how')?.focus({ preventScroll: true }); };
+    }
+    gEl.hidden = !on;
+    if (on) { if (P.contains(document.activeElement)) document.activeElement.blur(); gEl.querySelector('.askp-g-in').scrollTop = 0; if (!touch()) gEl.querySelector('.askp-g-x').focus({ preventScroll: true }); }
+  }
+  P.querySelector('.askp-pw .askp-how').onclick = () => guide(true);
   function syncLock(msg) {
+    if (own()) guide(false);
     const locked = !own() && !downHtml && (LOCAL || !pass());   // 공용 질문을 못 받는 상태면 암호 칸 대신 안내만
     pwF.hidden = !locked; askF.hidden = locked;
     P.classList.toggle('askp-locked', locked);   // 잠겨 있으면 입력 카드를 창 가운데에
@@ -275,13 +298,16 @@
       pwN.className = 'askp-pw-n'; pwN.textContent = L('Checking the key…', '키를 확인하는 중…');
       const err = await adoptKey(p);
       if (err && err.bad) { syncLock(L('The gateway rejected this key: ' + err.msg + '. Check it (it starts with baze_) and try again.', '게이트웨이가 이 키를 거절했습니다: ' + err.msg + '. 키(baze_ 로 시작)를 확인하고 다시 넣으세요.')); pwF.p.select(); return; }
-      pwF.p.value = ''; syncLabel(); syncLock(); ta.focus();
+      pwF.p.value = ''; syncLabel(); syncLock(); toInput();
       return;
     }
     localStorage.setItem(K_PASS, p);
     syncLock();
-    ta.focus();
+    toInput();
   };
+  // 터치 기기(화면 키보드): 보내거나 암호를 넣은 뒤 키보드가 다시 올라오지 않게 입력칸에 초점을 주지 않는다
+  const touch = () => matchMedia('(hover:none), (pointer:coarse)').matches;
+  const toInput = () => { if (touch()) document.activeElement?.blur?.(); else ta.focus(); };
   let art = null, msgs = [], busy = false, ctrl = null, quota = null, until = '', downHtml = '';
 
   // 한도는 하루가 아니라 질문 기간 전체 누적(서버 passUntil 까지). END = 마지막 날(한국 시각) 문구.
@@ -367,10 +393,13 @@
   // 예시 질문은 대화 시작 전 문항별 예시 하나만. 대화가 시작되면 예시 없이 일반 안내 문구만 둔다.
   const example = () => (art && !msgs.length && EX[art.id]) || '';
   const syncHint = () => { const ex = example(); ta.placeholder = ex || (msgs.length ? L('Ask a follow-up if anything is still unclear', '더 궁금한 점이 있으면 이어서 물어보세요') : L('Type your question about this item', '이 문항에 대해 궁금한 점을 입력하세요')); hint.textContent = ex && !ta.value ? L('Tab or → to use the example', 'Tab 또는 → 로 예시 쓰기') : L('Enter to send · Shift+Enter for a new line', 'Enter 로 보내기 · Shift+Enter 줄바꿈'); exB.hidden = !ex || !!ta.value; };
-exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
+exB.onclick = () => { ta.value = example(); syncHint(); if (!touch()) ta.focus(); };
 
   // PC: 노트북·27인치(창 높이 ≤ MAX_H)는 화면 전체 높이. 그보다 높은 화면은 MAX_H(27인치 QHD 창 높이)로 두고 화면 세로 가운데에 고정한다. 모바일·터치는 아래에서 올라오는 전체 높이 시트(키보드 위까지, 배경 스크롤 잠금).
-  const sheet = matchMedia('(max-width:860px), (hover:none)');
+  // 태블릿(터치, 폭 641px 이상)은 PC 처럼 오른쪽 창: 오른쪽에서 밀려 나오고, 창을 오른쪽으로 쓸어 닫는다(사용자 2026-12-14). ask.css 의 같은 조건과 맞출 것.
+  const narrow = matchMedia('(max-width:860px), (hover:none)');
+  const side = matchMedia('(hover:none) and (min-width:641px) and (min-device-width:600px) and (min-device-height:600px), (pointer:coarse) and (min-width:641px) and (max-width:860px) and (min-device-width:600px) and (min-device-height:600px)');
+  const sheet = { get matches() { return narrow.matches && !side.matches; } };
   const MAX_H = 1300;
   let raf = 0;
   function place() {
@@ -387,6 +416,12 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       return;
     }
     const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
+    if (side.matches) {   // 태블릿: 위 막대 아래부터 화면 아래(키보드가 있으면 키보드 위)까지
+      const vv = window.visualViewport, vt = vv ? vv.offsetTop : 0, vb = vt + (vv ? vv.height : innerHeight);
+      const top = Math.round(Math.max(bar, vt) + 12), h = Math.round(vb - top - 12);
+      P.style.top = top + 'px'; P.style.height = h + 'px'; P.style.bottom = 'auto';
+      return;
+    }
     const minTop = bar + 12, avail = innerHeight - minTop - 12;
     const h = Math.min(avail, MAX_H);
     // 높은 화면: 문항을 눌러도 따라가지 않고 늘 화면 세로 가운데(위 막대와 겹치지 않는 범위에서)
@@ -399,14 +434,14 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   addEventListener('resize', schedule);
   window.visualViewport?.addEventListener('resize', schedule);
   window.visualViewport?.addEventListener('scroll', schedule);
-  sheet.addEventListener?.('change', schedule);
+  [narrow, side].forEach(m => m.addEventListener?.('change', () => { if (P.hidden) return; P.style.transform = ''; lockBody(sheet.matches); schedule(); }));
   // PC: 패널은 처음부터 열려 있고, 스크롤로 화면 속 문항이 바뀌면 패널은 그대로 두고 내용만 그 문항으로 바꾼다.
   // 답을 받는 중이거나 입력창에 쓰던 글이 있으면 바꾸지 않는다. X 로 닫으면 Ask 를 다시 누를 때까지 따라가지 않는다.
   const drafts = {};
   let userClosed = false;
   function follow() {
-    if (sheet.matches || userClosed || busy) return;
-    if (document.activeElement === ta && ta.value.trim()) return;
+    if (sheet.matches || userClosed || busy || (side.matches && P.hidden)) return;
+    if (document.activeElement === ta && ta.value.trim() || !gEl.hidden) return;
     const c = current();
     if (c && (c !== art || P.hidden)) open(c, false);
   }
@@ -428,26 +463,30 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     qEl.textContent = `${ch} · Q${n}  ${t || ''}`;
     msgs = load(a.id);
     render(); syncHint(); syncLabel(); status('');
-    const appear = P.hidden && sheet.matches;
+    const was = P.hidden, appear = was && sheet.matches;
+    if (was) guide(false);
+    closing?.cancel(); closing = null;
     P.hidden = false;
     document.documentElement.classList.add('askp-on');
     // 모바일: 아래에서 올라오는 시트
     if (sheet.matches) lockBody(true);
     if (appear) BG.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm() ? 150 : 380, easing: 'ease' });
     if (appear) calm() ? P.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease' }) : P.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 380, easing: DRAWER });
+    if (was && side.matches) P.animate(calm() ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: OUT }, { transform: 'none' }], { duration: calm() ? 150 : 340, easing: calm() ? 'ease' : DRAWER });
     place(); requestAnimationFrame(place);
     const locked = syncLock();
     // 스크롤로 문항이 바뀔 때는 제목·대화만 살짝 페이드(움직임 줄이기 설정이면 생략)
     if (swap && !calm())
       [qEl, log].forEach(el => el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' }));
     // PC 에서만 바로 입력칸으로. 모바일·태블릿은 열자마자 키보드가 올라오지 않게(입력칸을 누르면 그때)
-    if (focus && !sheet.matches) (locked ? pwF.p : ta).focus({ preventScroll: true });
+    if (focus && !narrow.matches) (locked ? pwF.p : ta).focus({ preventScroll: true });
   }
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 모바일 시트가 열려 있는 동안: 뒤 페이지를 제자리에 고정(iOS 는 overflow:hidden 만으로는 뒤가 스크롤됨)하고,
   // 화면 전체를 흰 판(BG)으로 덮어 키보드가 화면을 밀어도 뒤 내용이 보이지 않게. 닫으면 원래 스크롤 위치로.
   let lockY = null;
   function lockBody(on) {
+    document.documentElement.classList.toggle('askp-lock', on);
     const b = document.body.style;
     if (on && lockY == null) {
       lockY = scrollY;
@@ -460,7 +499,10 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     }
   }
   const DRAWER = 'cubic-bezier(.32,.72,0,1)';   // iOS 시트 곡선
+  const OUT = 'translateX(calc(100% + 16px))';   // 태블릿: 화면 오른쪽 밖
+  let closing = null;
   function close() {
+    if (P.hidden || closing) return;
     userClosed = true;
     const done = () => {
       P.hidden = true; P.style.transform = ''; BG.style.opacity = '';
@@ -479,6 +521,12 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
         : P.animate([{ transform: from }, { transform: 'translateY(100%)' }], { duration: 240, easing: DRAWER, fill: 'forwards' });
       BG.animate([{ opacity: getComputedStyle(BG).opacity }, { opacity: 0 }], { duration: 240, easing: 'ease', fill: 'forwards' }).onfinish = function () { this.cancel(); };
       an.onfinish = () => { done(); an.cancel(); };
+    } else if (side.matches) {
+      const from = P.style.transform || 'none';
+      P.style.transform = '';
+      document.documentElement.classList.remove('askp-on');   // 아래 막대는 창과 함께 제자리로
+      closing = P.animate(calm() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: from }, { transform: OUT }], { duration: calm() ? 150 : 240, easing: calm() ? 'ease' : DRAWER, fill: 'forwards' });
+      closing.onfinish = () => { const an = closing; closing = null; done(); an.cancel(); };
     } else done();
   }
   // 모바일: 입력 영역에서 손가락을 움직여도 iOS 가 화면(키보드 위 보이는 영역)을 밀지 않게. 입력칸이 스크롤될 만큼 길면 그 스크롤은 그대로.
@@ -530,6 +578,39 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
       el.addEventListener('touchcancel', onEnd);
     });
   }
+  // 질문 창에서 시작한 쓸어넘김은 질문 창에만 듣는다: 페이지의 목차 서랍(오른쪽 쓸기)으로 넘기지 않는다
+  P.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+  // 태블릿: 창 위에서 오른쪽으로 쓸면 따라 밀리다가, 창 폭 30% 넘게 끌었거나 빠르게 튕기면 닫힘. 세로 쓸기는 대화 스크롤 그대로
+  // (touch-action:pan-y 라 세로면 브라우저가 pointercancel 을 보낸다). 글자를 길게 눌러 고르는 중이거나 입력칸이면 손대지 않는다.
+  {
+    let s = null;
+    P.addEventListener('pointerdown', e => {
+      s = side.matches && e.isPrimary && e.pointerType !== 'mouse' && !e.target.closest('textarea, input') ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: false, dx: 0 } : null;
+    });
+    P.addEventListener('pointermove', e => {
+      if (!s || e.pointerId !== s.id) return;
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (!s.on) {
+        if (performance.now() - s.t > 450 || !getSelection().isCollapsed) { s = null; return; }
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (dx < 0 || Math.abs(dx) < Math.abs(dy) * 1.3) { s = null; return; }
+        s.on = true; s.t = performance.now(); P.setPointerCapture(e.pointerId);
+        if (P.contains(document.activeElement)) document.activeElement.blur();
+      }
+      s.dx = Math.max(0, dx);
+      P.style.transform = `translateX(${s.dx}px)`;
+    });
+    const end = e => {
+      if (!s || e.pointerId !== s.id) return;
+      const { on, dx, t } = s; s = null;
+      if (!on) return;
+      if (e.type === 'pointerup' && (dx > P.offsetWidth * 0.3 || (dx > 30 && dx / Math.max(1, performance.now() - t) > 0.4))) { close(); return; }
+      P.style.transform = '';
+      if (!calm()) P.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 300, easing: DRAWER });
+    };
+    P.addEventListener('touchmove', e => { if (s?.on && e.cancelable) e.preventDefault(); }, { passive: false });   // 쓸기가 관성 스크롤로 남아 다음 첫 터치를 삼키지 않게
+    P.addEventListener('pointerup', end); P.addEventListener('pointercancel', end);
+  }
   P.querySelector('.askp-x').onclick = close;
   { const ib = P.querySelector('.askp-i'), box = ib.parentNode;   // 터치 기기는 호버가 없어 눌러서 열고 닫음
     const set = on => { box.classList.toggle('on', on); ib.setAttribute('aria-expanded', on); };
@@ -538,7 +619,15 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     ib.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); }
   P.querySelector('.askp-set').onclick = settings;
   P.querySelector('.askp-clr').onclick = () => { if (busy || !art) return; msgs = []; save(art.id, msgs); render(); syncHint(); art.querySelector('.askb')?.classList.remove('has'); };   // 지우면 예시 질문이 다시 입력창에
-  let enterOnce = false;
+  let enterOnce = false, shift = false;
+  // 답을 받는 중의 Enter 는 멈춤이 아니라 아무 일도 하지 않는다(쓰던 글 유지). 멈춤은 단추로만
+  const enter = () => { if (!busy && ta.value.trim()) askF.requestSubmit(); };
+  ta.addEventListener('keydown', e => { shift = e.shiftKey; }, true);
+  // 화면 키보드(한글 조합 중·안드로이드)는 keydown 에 Enter 가 안 오기도 한다: 줄바꿈 입력을 보내기로 바꾼다
+  ta.addEventListener('beforeinput', e => {
+    if (!touch() || shift || (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph')) return;
+    e.preventDefault(); enter();
+  });
   ta.addEventListener('input', syncHint);
   ta.addEventListener('blur', () => { enterOnce = false; });
   ta.addEventListener('keydown', e => {
@@ -547,7 +636,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     }
     // Enter 한 번으로 보내기, Shift+Enter 는 줄바꿈 (사용자 2026-12-09)
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
-      e.preventDefault(); if (ta.value.trim()) askF.requestSubmit(); return;
+      e.preventDefault(); enter(); return;
     }
     if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) enterOnce = false;
     if (e.key === 'Escape') { e.preventDefault(); close(); }
@@ -574,6 +663,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
   askF.onsubmit = async e => {
     e.preventDefault();
     if (busy) { ctrl?.abort(); return; }
+    if (touch()) ta.blur();   // 보내면 화면 키보드를 닫는다(사용자 2026-12-14). 먼저 닫아야 조합 중이던 마지막 글자까지 들어온다
     const q = ta.value.trim();
     if (!q || !art || syncQuota()) return;
     const a = art;
@@ -658,7 +748,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); ta.focus(); };
     fab.title = L('Ask about the question on screen', '화면 속 문항에 대해 질문하기');
     fab.onclick = () => P.hidden ? open(current()) : close();
     document.body.append(fab);
-    if (!sheet.matches) open(current(), false);
+    if (!narrow.matches) open(current(), false);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
