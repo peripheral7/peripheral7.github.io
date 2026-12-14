@@ -12,7 +12,7 @@
   // 모델: claude(기본) / gpt — 공용 키로 물을 때만(내 키는 Claude)
   const prov = () => localStorage.getItem(K_PROV) === 'gpt' ? 'gpt' : 'claude';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261214a';
+  const V = '20261214b';
   const EX = window.ASK_EX || {};
   // 어느 페이지의 문항인지(서버가 그 페이지의 문항·노트를 읽는다). 기본은 이 폴더의 Exam 3 해설, /study/final/ 은 data-page="final"
   const PAGE = document.currentScript?.dataset.page || 'exam3';
@@ -214,7 +214,7 @@
         syncLabel(); syncLock();
         setTimeout(() => dlg.open && dlg.close('ok'), 500);
       });
-      dlg.querySelector('.askp-how').onclick = () => { dlg.close('cancel'); guide(true); };   // 안내는 질문 창 안에서만 보인다
+      dlg.querySelector('.askp-how').onclick = () => { dlg.close('cancel'); guide(true); };
       dlg.querySelector('.asks-forget').onclick = () => { localStorage.removeItem(K_KEY); localStorage.removeItem(K_MODEL); shareKey(''); f.k.value = ''; dlg.close('cancel'); syncLabel(); syncLock(); };
       // 답변 언어·길이: 누르면 바로 적용(저장 단추 필요 없음)
       dlg.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { localStorage.setItem(K_LEN, b.dataset.len); syncOpts(); });
@@ -247,26 +247,32 @@
     <div class="askp-lim" hidden></div>
     <div class="askp-st" role="status" hidden></div>
     <form class="askp-pw" hidden><p class="askp-pw-h">${L('Enter the passcode to ask questions', '질문하려면 암호를 입력하세요')}</p><div class="askp-pw-row"><input name="p" autocomplete="off" spellcheck="false" aria-label="${L('Passcode', '암호')}"><button>${L('Unlock', '열기')}</button></div><p class="askp-pw-g"><button type="button" class="askp-how">${L('How to get a key', '키 발급 안내')}</button></p><p class="askp-pw-n">${L('Press Enter. The passcode is already filled in.', 'Enter 를 누르세요. 암호는 이미 입력되어 있습니다.')}</p></form>
-    <form class="askp-f"><textarea rows="3" maxlength="1500" enterkeyhint="send"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">${L('Use example', '예시 쓰기')}</button><button class="askp-go">${L('Send', '보내기')}</button></div></form>
-    <section class="askp-guide" hidden aria-label="${L('How to get a BAZE API key', 'BAZE 경희대 API 키 발급')}"></section>`;
+    <form class="askp-f"><textarea rows="3" maxlength="1500" enterkeyhint="send"></textarea><div class="askp-row"><span class="askp-hint"></span><button type="button" class="askp-ex">${L('Use example', '예시 쓰기')}</button><button class="askp-go">${L('Send', '보내기')}</button></div></form>`;
   const qEl = P.querySelector('.askp-q'), log = P.querySelector('.askp-log'), ta = P.querySelector('textarea'), go = P.querySelector('.askp-go'), mEl = P.querySelector('.askp-m'), hint = P.querySelector('.askp-hint'), exB = P.querySelector('.askp-ex');
   const stEl = P.querySelector('.askp-st'), limEl = P.querySelector('.askp-lim');
   const pwF = P.querySelector('.askp-pw'), askF = P.querySelector('.askp-f'), pwN = P.querySelector('.askp-pw-n');
-  // 키 발급 안내: 키를 아직 넣지 않았을 때만, 질문 창 안에서만 보인다(사용자 2026-12-14). 그림은 처음 열 때 받는다.
-  const gEl = P.querySelector('.askp-guide');
+  // 키 발급 안내: 여는 단추는 질문 창 안에만, 키를 아직 넣지 않았을 때만. 안내는 화면 가운데 따로 뜬다(사용자 2026-12-14). 그림은 처음 열 때 받는다.
+  const gEl = $('dialog', 'askp-guide');
+  gEl.setAttribute('aria-label', L('How to get a BAZE API key', 'BAZE 경희대 API 키 발급'));
+  gEl.addEventListener('click', e => { if (e.target === gEl) guide(false); });   // 창 바깥을 누르면 닫힘
+  document.body.append(gEl);
   function guide(on) {
     if (on && own()) return;
     if (on && !gEl.childElementCount) {
-      gEl.innerHTML = `<div class="askp-g-top"><b>${L('Get a BAZE API key (Kyung Hee University)', 'BAZE 경희대 API 키 발급')}</b><button type="button" class="askp-g-x">${L('Back', '돌아가기')}</button></div>
+      gEl.innerHTML = `<div class="askp-g-top"><b>${L('Get a BAZE API key (Kyung Hee University)', 'BAZE 경희대 API 키 발급')}</b><button type="button" class="askp-g-x">${L('Close', '닫기')}</button></div>
         <div class="askp-g-in"><ol><li>${L('Sign in to <a href="https://chat.khu.ac.kr/dashboard/chat" target="_blank" rel="noopener">ChatKHU</a> and click <b>API Gateway</b> at the bottom left.', '<a href="https://chat.khu.ac.kr/dashboard/chat" target="_blank" rel="noopener">ChatKHU 대시보드</a>에 로그인하고 왼쪽 아래 <b>API Gateway</b>를 누릅니다.')}</li></ol>
         <img src="${BASE}baze1.webp" width="900" height="648" alt="${L('API Gateway in the ChatKHU side menu', 'ChatKHU 왼쪽 메뉴의 API Gateway')}">
         <ol start="2"><li>${L('Open the <b>API 키</b> (API keys) tab.', '<b>API 키</b> 탭을 엽니다.')}</li><li>${L('Click <b>API 키 생성</b> (create an API key).', '<b>API 키 생성</b>을 누릅니다.')}</li></ol>
         <img src="${BASE}baze2.webp" width="1131" height="660" alt="${L('The API keys tab and the create button', 'API 키 탭과 API 키 생성 버튼')}">
-        <ol start="4"><li>${L('<b>Copy the key</b> and paste it into the key box in Ask. Do not show it to anyone.', '만든 <b>키값을 복사</b>해 Ask의 키 입력란에 붙여넣습니다. 키는 다른 사람에게 보여 주지 마세요.')}</li></ol></div>`;
-      gEl.querySelector('.askp-g-x').onclick = () => { guide(false); P.querySelector('.askp-how')?.focus({ preventScroll: true }); };
+        <ol start="4"><li>${L('<b>Copy the key</b> and paste it into the key box in Ask. Do not show it to anyone.', '만든 <b>키값을 복사</b>해 Ask의 키 입력란에 붙여넣습니다. 키는 다른 사람에게 보여 주지 마세요.')}</li></ol><button type="button" class="askp-g-key">${L('Enter key', '키 입력')}</button></div>`;
+      gEl.querySelector('.askp-g-x').onclick = () => guide(false);
+      // 로컬 파일은 질문 창의 카드가 키 입력칸이고, 사이트는 설정 창에 있다
+      gEl.querySelector('.askp-g-key').onclick = () => { guide(false); if (LOCAL && !pwF.hidden) pwF.p.focus(); else { settings(); dlg.querySelector('input[name="k"]').focus(); } };
     }
-    gEl.hidden = !on;
-    if (on) { if (P.contains(document.activeElement)) document.activeElement.blur(); gEl.querySelector('.askp-g-in').scrollTop = 0; if (!touch()) gEl.querySelector('.askp-g-x').focus({ preventScroll: true }); }
+    if (!on) { if (gEl.open) gEl.close(); return; }
+    if (P.contains(document.activeElement)) document.activeElement.blur();
+    if (!gEl.open) gEl.showModal();
+    gEl.querySelector('.askp-g-in').scrollTop = 0;
   }
   P.querySelector('.askp-pw .askp-how').onclick = () => guide(true);
   function syncLock(msg) {
@@ -441,7 +447,7 @@ exB.onclick = () => { ta.value = example(); syncHint(); if (!touch()) ta.focus()
   let userClosed = false;
   function follow() {
     if (sheet.matches || userClosed || busy || (side.matches && P.hidden)) return;
-    if (document.activeElement === ta && ta.value.trim() || !gEl.hidden) return;
+    if (document.activeElement === ta && ta.value.trim() || gEl.open) return;
     const c = current();
     if (c && (c !== art || P.hidden)) open(c, false);
   }

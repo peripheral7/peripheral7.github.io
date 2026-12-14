@@ -219,11 +219,13 @@ article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-c
   .askp{right:max(12px, calc((100vw - max(240px, (100vw - 760px) / 2) - 760px - var(--askw)) / 2));max-height:1200px;margin-block:auto}
 }
 
-/* 키 발급 안내: 질문 창 안에만, 키를 넣기 전에만(사용자 2026-12-14) */
+/* 키 발급 안내: 여는 단추는 질문 창 안에, 키를 넣기 전에만. 안내는 화면 가운데 따로(사용자 2026-12-14) */
 .askp-pw-g,.asks-how{margin:0}.asks-how[hidden]{display:none}
 .askp .askp-how,.askset .askp-how{appearance:none;border:0;background:none;padding:6px 0;font:inherit;font-size:0.8125rem;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.askp-guide{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;background:#fff}
-.askp-guide[hidden]{display:none}
+.askp-guide{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(640px,calc(100vw - 32px));height:fit-content;max-width:none;max-height:min(860px,calc(100dvh - 32px));padding:0;border:1px solid var(--ink);flex-direction:column;overflow:hidden;background:#fff;color:var(--ink);font-family:inherit}
+.askp-guide[open]{display:flex}
+.askp-guide::backdrop{background:rgba(0,0,0,.25)}
+.askp-g-key{appearance:none;font:inherit;font-weight:600;min-height:40px;margin-top:8px;padding:8px 18px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
 .askp-g-top{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--ink);font-size:0.9375rem;line-height:1.4}
 .askp-g-top b{flex:1;min-width:0}
 .askp-g-x{appearance:none;flex:none;font:inherit;font-size:0.8125rem;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--ink);padding:6px 12px;cursor:pointer}
@@ -239,8 +241,8 @@ article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-c
   .askp{left:auto;right:12px;top:calc(var(--bar-h) + 12px);width:var(--askw);height:calc(100dvh - var(--bar-h) - 24px);border:1px solid var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.12);touch-action:pan-y;will-change:transform}
   .askp::after{display:none}
   html.askp-on .askp-bg{display:none}
-  .askp-log,.askp-g-in{touch-action:pan-y}
-  .askp-top,.askp-sub,.askp-row,.askp-lim,.askp-st,.askp-g-top,.askp-pw{touch-action:none}
+  .askp-log{touch-action:pan-y}
+  .askp-top,.askp-sub,.askp-row,.askp-lim,.askp-st,.askp-pw{touch-action:none}
   .askp-top{padding-top:10px}
   .askp-x{width:40px;height:40px;margin:-8px -6px 0 0}
   .askp-grab{position:absolute;left:0;top:0;bottom:0;width:10px;height:auto;z-index:1;pointer-events:none}
