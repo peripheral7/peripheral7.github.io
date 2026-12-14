@@ -389,12 +389,12 @@ function MagpieTile() {
 }
 
 function JarvisTile() {
-  // 그림이 아니라 그 페이지(/jarvis/)를 작게 그대로 띄운다. 누르는 것은 바깥 링크가 받는다(안쪽은 pointer-events 없음).
+  // 그림이 아니라 그 페이지(/moods/)를 작게 그대로 띄운다. 누르는 것은 바깥 링크가 받는다(안쪽은 pointer-events 없음).
   return (
-    <a href="/jarvis/" className={`${tileLink} overflow-hidden bg-black`}>
+    <a href="/moods/" className={`${tileLink} overflow-hidden bg-black`}>
       <iframe
-        src="/jarvis/?embed=1"
-        title="Jarvis 그물 구 미리보기"
+        src="/moods/?embed=1"
+        title="무드 미터 점 구 미리보기"
         loading="lazy"
         tabIndex={-1}
         aria-hidden="true"
@@ -402,11 +402,11 @@ function JarvisTile() {
       />
       <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-4 pt-10 text-white">
         <span>
-          <span className="block text-base font-bold">Jarvis 그물 구</span>
-          <span className="block text-xs text-white/75">책상 비서의 말하는 구</span>
+          <span className="block text-base font-bold">무드 미터 점 구</span>
+          <span className="block text-xs text-white/75">기분마다 다르게 움직이는 구</span>
         </span>
         <span className="grid text-xs text-white/75 [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:text-right [&>*]:transition-opacity [&>*]:duration-200">
-          <span className="group-hover:opacity-0">색 5가지</span>
+          <span className="group-hover:opacity-0">기분 100가지</span>
           <span className="opacity-0 group-hover:opacity-100">열기 ↗</span>
         </span>
       </span>
