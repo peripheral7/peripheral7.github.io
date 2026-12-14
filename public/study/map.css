@@ -43,6 +43,11 @@ html.dark .map .rail .pq.sl{color:#d0d0d0}   /* 강의의 계산형 연습문제
 .map .bk>.tree:only-child{flex:1 1 0; min-width:0}
 .map .slide .body>.bk:first-child>table:first-child{border-top:0; margin-top:-14px}
 
+/* 장 시작 장: 번호와 이름만 크게(글자 네 단계의 유일한 예외) */
+.map .slide[data-opener]{justify-content:center; padding:0 64px}
+.map .slide .op-no{font-size:340px; line-height:.9; font-weight:700; letter-spacing:-.045em; margin-left:-.04em}
+.map .slide .op-nm{margin-top:44px; font-size:112px; line-height:1.08; font-weight:650; letter-spacing:-.03em}
+
 /* 슬라이드 번호: 맨 아래 Trap 줄과 같은 높이, 오른쪽 여백 선에 맞춤 */
 .map .slide>.pageno{right:64px; bottom:36px; font-size:var(--t4); line-height:1.38; color:var(--soft); opacity:1}
 

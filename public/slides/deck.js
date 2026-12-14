@@ -5,6 +5,7 @@
    · 글 안의 <a href="#12"> 는 12번 장으로 간다.
    · <body data-home="/econ2/ko/" data-home-name="Econ II">: 도구줄 맨 앞에 대문으로 가는 단추.
    · 슬라이드 번호가 오른쪽 아래에 붙는다(화면·인쇄). 빼려면 그 장에 data-nonum, 화면을 꽉 채운 임베드 장에는 붙지 않는다.
+   · <section data-opener>: 장 시작 장. 쌓아 보기에서는 한 화면(2~3장 자리)을 혼자 쓰고, A4 3장 인쇄에서는 빠진다.
    · <section data-ch="이름" data-chno="9">: 화면 위에 챕터 단추 줄(챕터가 시작하는 장에 쓴다).
    · 임베드: data-src 가 있는 슬라이드/칸에 iframe 을 만든다. 현재 장과 바로 앞뒤 장의 것만 불러오고 나머지는 없애(소리·부하 방지) 다시 오면 새로 불러온다. */
 (function () {
@@ -15,7 +16,8 @@
   const body = document.body;
   const stage = document.getElementById('stage');
   if (!stage) return;
-  const slides = Array.prototype.filter.call(stage.children, (e) => e.classList.contains('slide'));
+  const all = Array.prototype.filter.call(stage.children, (e) => e.classList.contains('slide'));
+  let slides = all;                                              // 화면에 놓이는 자리. 쌓아 보기에서는 장 시작 장 뒤에 빈자리(_of = 그 장)가 끼어 all 보다 길다(setSlots)
   if (!slides.length) return;
   const params = new URLSearchParams(location.search);
 
@@ -40,6 +42,22 @@
   }
   const each = (list, fn) => Array.prototype.forEach.call(list, fn);
   const clamp = (n) => Math.max(0, Math.min(slides.length - 1, n));
+  const real = (j) => all.indexOf(slides[clamp(j)]._of || slides[clamp(j)]);              // 자리 → 슬라이드 순서(0부터)
+  const slot = (n) => slides.indexOf(all[Math.max(0, Math.min(all.length - 1, n))]);      // 슬라이드 순서 → 자리
+  function setSlots(n) {
+    const at = cur < 0 ? -1 : real(cur), off = cur < 0 || slides[cur]._of ? 0 : cur - slot(at);
+    slides = [];
+    const blank = (of) => { const g = document.createElement('section'); g._of = of; g._steps = []; g._embeds = []; g._shown = 0; slides.push(g); };
+    all.forEach((s, i) => {
+      const op = s.hasAttribute('data-opener');
+      while (op && slides.length % n) blank(all[i - 1]);                // 장은 늘 새 화면에서 시작한다
+      slides.push(s);
+      if (!op) return;
+      s._span = n; s.style.height = n > 1 ? stackH(n) + 'px' : '';
+      for (let k = 1; k < n; k++) blank(s);
+    });
+    if (at >= 0) cur = slot(at) + off;
+  }
   function isEditable(t) { return !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
   function slideTitle(s) {
     const t = (state.lang && s.getAttribute('data-title-' + state.lang)) || s.getAttribute('data-title');   // 여러 언어 덱: data-title-ko 처럼 언어별 제목이 있으면 그것
@@ -186,7 +204,7 @@
       const b = el('button', { type: 'button', class: 'chap' });
       if (c.no) b.appendChild(el('span', { class: 'no' }, c.no));
       b.appendChild(document.createTextNode(c.name));
-      b.addEventListener('click', () => { show(c.i); b.blur(); });
+      b.addEventListener('click', () => { show(slot(c.i)); b.blur(); });
       track.appendChild(b);
       return b;
     });
@@ -274,7 +292,7 @@
       if (Math.abs(to - x) > 1) glide(to);
     }
     syncChaps = () => {
-      const at = Math.min(slides.length - 1, cur + Math.floor((rows - 1) / 2));   // 쌓아 보기에서는 가운데 장이 속한 챕터
+      const at = real(cur + Math.floor((rows - 1) / 2));   // 쌓아 보기에서는 가운데 장이 속한 챕터
       let n = 0; chaps.forEach((c, k) => { if (c.i <= at) n = k; });
       if (n === on) return;
       on = n; btns.forEach((b, k) => { if (k === n) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
@@ -303,7 +321,7 @@
     stage.style.top = topBar0 + Math.round((vh - stackH(n) * s) / 2) + 'px';
     stage.style.webkitTransform = stage.style.transform = 'scale(' + s + ')';
     if (n !== rows) {
-      rows = n;
+      rows = n; setSlots(n);
       applyScroll();
       if (cur >= 0) { cur = Math.min(cur, lastTop()); place(true); settle(); }
     }
@@ -321,7 +339,7 @@
     stage.classList.add('instant');
     slides.forEach((s, j) => {
       s.style.transform = 'translateY(' + ((j - pos) * (H + GAP)).toFixed(2) + 'px)';
-      s.classList.toggle('near', j > pos - 1.5 && j < pos + rows + 0.5);
+      s.classList.toggle('near', j + (s._span || 1) > pos - 0.5 && j < pos + rows + 0.5);
     });
     const c = lim(Math.round(pos));
     if (c !== cur) { cur = c; settle(true); }
@@ -384,7 +402,7 @@
     if (ff) { ff.blur(); try { window.focus(); } catch (e) { /* 무시 */ } }
     if (sticky && !focusedFrame()) { sticky = false; showUi(); }       // 포커스가 있던 임베드가 사라졌으면 도구줄을 다시 자동 숨김으로
     updateUi();
-    SS.set(location.hash + '|' + cur);
+    SS.set(location.hash + '|' + real(cur));
   }
   function next() {
     const s = slides[cur];
@@ -399,14 +417,14 @@
   const pageNext = () => (rows > 1 ? show((Math.floor(cur / rows) + 1) * rows) : next());         // PageDown · 스페이스: 쌓아 볼 때는 다음 묶음(3장이면 1·4·7…)의 첫 장으로
   const pagePrev = () => (rows > 1 ? show(Math.max(0, (Math.ceil(cur / rows) - 1) * rows)) : prev());
   function updateUi() {
-    const s = slides[cur], t = slideTitle(s), end = Math.min(slides.length, cur + rows);
-    counter.textContent = (cur + 1) + (rows > 1 ? '–' + end : '') + ' / ' + slides.length;
-    bar.style.width = (end / slides.length * 100) + '%';
+    const s = slides[cur], t = slideTitle(s._of || s), from = real(cur) + 1, end = real(cur + rows - 1) + 1;
+    counter.textContent = from + (end > from ? '–' + end : '') + ' / ' + all.length;
+    bar.style.width = (end / all.length * 100) + '%';
     bPrev.disabled = cur === 0 && (rows > 1 || s._shown === 0);
     bNext.disabled = cur === lastTop() && (rows > 1 || s._shown === s._steps.length);
     bOpen.hidden = !s._embeds.length;
     syncChaps();
-    sr.textContent = (cur + 1) + ' / ' + slides.length + (t ? ' — ' + t : '');
+    sr.textContent = from + ' / ' + all.length + (t ? ' — ' + t : '');
   }
 
   /* 숫자를 치고 엔터: 그 번호의 슬라이드로 */
@@ -419,7 +437,7 @@
   function jumpDigits() {
     const n = parseInt(digits, 10);
     digits = ''; clearTimeout(digitTimer);
-    if (n >= 1 && n <= slides.length) show(n - 1); else updateUi();
+    if (n >= 1 && n <= all.length) show(slot(n - 1)); else updateUi();
   }
 
   /* ───────── 임베드(다른 페이지 넣기) ───────── */
@@ -488,17 +506,17 @@
   function openOverview() {
     closeMenu();
     overview.textContent = '';
-    slides.forEach((s, i) => {
-      const t = el('button', { type: 'button', class: 'thumb' + (inView(i) ? ' cur' : ''), title: (i + 1) + (slideTitle(s) ? ' · ' + slideTitle(s) : '') });
+    all.forEach((s, i) => {
+      const t = el('button', { type: 'button', class: 'thumb' + (inView(slot(i)) ? ' cur' : ''), title: (i + 1) + (slideTitle(s) ? ' · ' + slideTitle(s) : '') });
       const inner = el('div', { class: 'in' });
       const c = s.cloneNode(true);
       each(c.querySelectorAll('iframe'), (f) => f.remove());              // 축소판에는 실제 페이지 대신 이름과 주소만
       each(c.querySelectorAll('[id]'), (n) => n.removeAttribute('id'));
       each(c.querySelectorAll('[data-src]'), (n) => n.classList.add('ph'));
       if (c.hasAttribute('data-src')) c.classList.add('ph');
-      c.removeAttribute('id'); c.classList.remove('active', 'near'); c.style.transform = '';
+      c.removeAttribute('id'); c.classList.remove('active', 'near'); c.style.transform = ''; c.style.height = '';
       inner.appendChild(c); t.appendChild(inner); t.appendChild(el('span', { class: 'num' }, String(i + 1)));
-      t.addEventListener('click', () => { closeOverview(); show(i); });
+      t.addEventListener('click', () => { closeOverview(); show(slot(i)); });
       overview.appendChild(t);
     });
     overview.hidden = false;
@@ -515,7 +533,7 @@
   function moveThumb(k) {                                              // 목록에서 방향키로 축소판 사이를 옮겨 다닌다
     const list = Array.prototype.slice.call(overview.querySelectorAll('.thumb')), at = list.indexOf(document.activeElement);
     if (!list.length) return;
-    let n = at < 0 ? cur : at;
+    let n = at < 0 ? real(cur) : at;
     const cols = Math.max(1, Math.round(overview.clientWidth / (list[0].offsetWidth + 26)));
     if (k === 'ArrowRight') n += 1; else if (k === 'ArrowLeft') n -= 1; else if (k === 'ArrowDown') n += cols; else if (k === 'ArrowUp') n -= cols;
     n = Math.max(0, Math.min(list.length - 1, n));
@@ -607,7 +625,7 @@
     endPrint(); if (overviewOpen()) closeOverview();
     const box = el('div', { id: 'sheets', 'aria-hidden': 'true' });
     let sheet = null;
-    slides.forEach((s, i) => {
+    all.filter((s) => !s.hasAttribute('data-opener')).forEach((s, i) => {
       if (i % 3 === 0) { sheet = el('div', { class: 'sheet' }); box.appendChild(sheet); }
       const c = s.cloneNode(true), cell = el('div', { class: 'cell' }), inner = el('div', { class: 'in' });
       each(c.querySelectorAll('iframe'), (f) => f.remove());
@@ -718,7 +736,7 @@
   }, { passive: false });
   stage.addEventListener('click', (e) => {                              // <a href="#12"> → 12번 장. 주소창은 그대로 둔다
     const a = e.target.closest && e.target.closest('a[href^="#"]'), m = a && /^#(\d+)$/.exec(a.getAttribute('href'));
-    if (m) { e.preventDefault(); a.blur(); show(parseInt(m[1], 10) - 1); }
+    if (m) { e.preventDefault(); a.blur(); show(slot(parseInt(m[1], 10) - 1)); }
   });
 
   /* ───────── 시작 ───────── */
@@ -726,9 +744,9 @@
     // 같은 탭에서 새로 고침하면 보던 장으로(주소가 그대로일 때만), 주소에 #번호 가 있으면 그 장, 아니면 첫 장
     const saved = SS.get(), m = /^#(\d+)$/.exec(location.hash);
     const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    if (m && nav && nav.type === 'navigate') return clamp(parseInt(m[1], 10) - 1);      // 목차에서 장을 골라 들어온 경우
-    if (saved !== null) { const p = saved.split('|'); if (p[0] === location.hash && /^\d+$/.test(p[1] || '')) return clamp(parseInt(p[1], 10)); }
-    return m ? clamp(parseInt(m[1], 10) - 1) : 0;
+    if (m && nav && nav.type === 'navigate') return slot(parseInt(m[1], 10) - 1);      // 목차에서 장을 골라 들어온 경우
+    if (saved !== null) { const p = saved.split('|'); if (p[0] === location.hash && /^\d+$/.test(p[1] || '')) return slot(parseInt(p[1], 10)); }
+    return m ? slot(parseInt(m[1], 10) - 1) : 0;
   }
   applyTheme(); applyFont(); applyScroll(); fit();
   if (langs.length > 1) {
@@ -743,7 +761,7 @@
   document.addEventListener('mousedown', () => showUi());
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', fit);
-  window.addEventListener('hashchange', () => { const m = /^#(\d+)$/.exec(location.hash); if (m) show(clamp(parseInt(m[1], 10) - 1)); SS.set(location.hash + '|' + cur); });
+  window.addEventListener('hashchange', () => { const m = /^#(\d+)$/.exec(location.hash); if (m) show(slot(parseInt(m[1], 10) - 1)); SS.set(location.hash + '|' + real(cur)); });
 
-  window.Deck = { next, prev, goto(n) { show(clamp(n - 1)); }, count: slides.length, index() { return cur + 1; }, lang() { return state.lang || langs[0] || ''; } };
+  window.Deck = { next, prev, goto(n) { show(slot(n - 1)); }, count: all.length, index() { return real(cur) + 1; }, lang() { return state.lang || langs[0] || ''; } };
 })();

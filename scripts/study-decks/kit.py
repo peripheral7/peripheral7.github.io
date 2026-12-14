@@ -128,7 +128,7 @@ def deck_at(course, key):
     n = 1
     for k, _, _, sl in importlib.import_module(course).deck.groups:
         if k == key: return f'/study/{course}/#{n}'
-        n += len(sl)
+        n += len(sl) + (k != 'front')   # 장마다 맨 앞에 시작 장 하나
     raise KeyError((course, key))
 
 OPEN = r'(?:What|Why|How|When|Which|Where|Who|Do|Does|Is|Are|Can|Could|Should)\b'
@@ -140,7 +140,7 @@ def plain(en, where, title=False):
 
 class Deck:
     """ch(key, 번호, 이름) 로 장을 열고 add(짧은 이름, 제목, 한국어, 내용…) 로 슬라이드를 더한다."""
-    def __init__(s, title, course, home='', gate=True): s.title, s.course, s.home, s.gate, s.groups = title, course, home, gate, []   # home='주소|이름': 도구줄의 대문 단추 · gate=False: 학습자료 비밀번호 없이 열린다
+    def __init__(s, title, course, home='', gate=False): s.title, s.course, s.home, s.gate, s.groups = title, course, home, gate, []   # home='주소|이름': 도구줄의 대문 단추 · gate=True: 비밀번호를 묻는다(2026-12-14부터 모든 덱이 잠금 없이 열린다)
     def ch(s, key, tag, name): s.groups.append((key, tag, name, []))
     def add(s, short, title, ko, *body): s.groups[-1][3].append((short, title, ko, body))
     def html(s):
@@ -148,6 +148,7 @@ class Deck:
         for key, _, _, sl in s.groups:
             assert len(sl) % 3 == 0, (key, len(sl), '한 화면 3장에 맞게 장마다 3의 배수로')
             start[key] = n + 1
+            n += key != 'front'   # 장 시작 장(번호와 이름만, 사용자 2026-12-14). 본문은 여전히 3의 배수: 쌓아 볼 때 시작 장은 세 장 자리를 혼자 쓴다(deck.js data-opener)
             for i, x in enumerate(sl): n += 1; pos[(key, i)] = n
         out = []
         try: from lec import LEC
@@ -157,6 +158,9 @@ class Deck:
         for key, tagno, name, sl in s.groups:
             lec = LEC.get(s.course, {}).get(key) or [{}] * len(sl)
             assert len(lec) == len(sl), (s.course, key, 'lec.py 의 슬라이드 수가 다르다')
+            if key != 'front':
+                no = tagno.replace('Ch ', '')
+                out.append(f'<section class="slide" data-opener data-nonum data-ch="{html.escape(name)}" data-chno="{no}" data-title="{html.escape(tagno + " · " + name)}">\n<p class="op-no">{no}</p>\n<p class="op-nm">{html.escape(name)}</p>\n</section>')
             for i, (short, title, ko, body) in enumerate(sl):
                 rail = f'<span class="ch">{tagno} {name}</span>' + ''.join(
                     f'<a href="#{pos[(key, j)]}"{" class=on" if j == i else ""}>{t(x[0])}</a>' for j, x in enumerate(sl)) + tag(s.course, key, short)
@@ -168,7 +172,7 @@ class Deck:
                 for x in re.findall(r'<h3>(.*?)(?:<span class="ko"|</h3>)', b) + re.findall(r'<div class="L2">(.*?)(?:<span class="ko"|</div>)', b): plain(x, (s.course, key, i))
                 b = lec_marks(b, lec[i], (s.course, key, i))
                 hl = f' data-lec="{lec_text(lec[i][""])}"' if lec[i].get('') else ''
-                ch = '' if i else f' data-ch="{"Map" if key == "front" else html.escape(name)}" data-chno="{tagno.replace("Ch ", "")}"'
+                ch = ' data-ch="Map" data-chno=""' if key == 'front' and not i else ''
                 out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2{hl}>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
         gate = '<script src="/study/gate.js"></script>\n' if s.gate else ''
         home = ' data-home="%s" data-home-name="%s"' % tuple(s.home.split('|')) if s.home else ''
@@ -180,8 +184,8 @@ class Deck:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 {gate}<title>{s.title}</title>
-<link rel="stylesheet" href="/slides/deck.css?v=20261213r">
-<link rel="stylesheet" href="/study/map.css?v=20261213x">
+<link rel="stylesheet" href="/slides/deck.css?v=20261214a">
+<link rel="stylesheet" href="/study/map.css?v=20261214a">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>
@@ -190,7 +194,7 @@ class Deck:
 <main id="stage">
 ''' + '\n\n'.join(out) + '''
 </main>
-<script src="/slides/deck.js?v=20261213v"></script>
+<script src="/slides/deck.js?v=20261214a"></script>
 </body>
 </html>
 '''

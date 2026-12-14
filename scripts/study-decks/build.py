@@ -8,6 +8,6 @@ for c in sys.argv[1:] or ['bf', 'ia', 'econ2e1', 'econ2e2', 'econ2e3', 'metrics1
     idx = f.parent.parent / 'index.html'; n = 1                # 목차의 장 링크(#번호)도 맞춘다
     t = idx.read_text(encoding='utf-8')
     for key, _, _, sl in d.groups:
-        t = re.sub(rf'href="{c}/#\d+" data-ch="{key}"', f'href="{c}/#{n}" data-ch="{key}"', t); n += len(sl)
+        t = re.sub(rf'href="{c}/#\d+" data-ch="{key}"', f'href="{c}/#{n}" data-ch="{key}"', t); n += len(sl) + (key != 'front')
     idx.write_text(t, encoding='utf-8', newline='\n')
-    print(f, sum(len(g[3]) for g in d.groups), 'slides')
+    print(f, n - 1, 'slides')
