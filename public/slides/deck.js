@@ -5,7 +5,7 @@
    · 글 안의 <a href="#12"> 는 12번 장으로 간다.
    · <body data-home="/econ2/ko/" data-home-name="Econ II">: 도구줄 맨 앞에 대문으로 가는 단추.
    · 슬라이드 번호가 오른쪽 아래에 붙는다(화면·인쇄). 빼려면 그 장에 data-nonum, 화면을 꽉 채운 임베드 장에는 붙지 않는다.
-   · <section data-opener>: 장 시작 장. 쌓아 보기에서는 한 화면(2~3장 자리)을 혼자 쓰고, A4 3장 인쇄에서는 빠진다.
+   · <section data-opener>: 장 시작 장. 쌓아 보기에서는 한 화면(2~3장 자리)을, A4 3장 인쇄에서는 한 쪽을 혼자 쓴다. … 메뉴의 Chapter pages 로 화면과 인쇄에서 함께 숨긴다(번호는 그대로).
    · <section data-ch="이름" data-chno="9">: 화면 위에 챕터 단추 줄(챕터가 시작하는 장에 쓴다).
    · 임베드: data-src 가 있는 슬라이드/칸에 iframe 을 만든다. 현재 장과 바로 앞뒤 장의 것만 불러오고 나머지는 없애(소리·부하 방지) 다시 오면 새로 불러온다. */
 (function () {
@@ -43,13 +43,15 @@
   const each = (list, fn) => Array.prototype.forEach.call(list, fn);
   const clamp = (n) => Math.max(0, Math.min(slides.length - 1, n));
   const real = (j) => all.indexOf(slides[clamp(j)]._of || slides[clamp(j)]);              // 자리 → 슬라이드 순서(0부터)
-  const slot = (n) => slides.indexOf(all[Math.max(0, Math.min(all.length - 1, n))]);      // 슬라이드 순서 → 자리
+  const hid = (s) => !state.openers && s.hasAttribute('data-opener');                    // 숨긴 시작 장
+  const slot = (n) => { n = Math.max(0, Math.min(all.length - 1, n)); while (n < all.length - 1 && hid(all[n])) n++; return slides.indexOf(all[n]); };      // 슬라이드 순서 → 자리(숨긴 시작 장이면 그다음 장)
   function setSlots(n) {
     const at = cur < 0 ? -1 : real(cur), off = cur < 0 || slides[cur]._of ? 0 : cur - slot(at);
     slides = [];
     const blank = (of) => { const g = document.createElement('section'); g._of = of; g._steps = []; g._embeds = []; g._shown = 0; slides.push(g); };
     all.forEach((s, i) => {
       const op = s.hasAttribute('data-opener');
+      if (hid(s)) return;
       while (op && slides.length % n) blank(all[i - 1]);                // 장은 늘 새 화면에서 시작한다
       slides.push(s);
       if (!op) return;
@@ -75,6 +77,7 @@
     lec: LS.get('lec') !== 'off',                                    // 마우스를 올리면 강의 슬라이드 범위(data-lec 이 있는 덱만): 기본 켜짐
     turn: LS.get('turn') !== 'off',                                  // 휴대폰 눕혀 보기: 기본 켜짐
     scroll: { off: 'off', one: 'one' }[LS.get('scroll')] || 'page',   // 스크롤로 넘기기: page = 보이는 만큼(쌓아 보기 3장이면 3장씩, 기본) · one = 한 장씩 · off = 끔
+    openers: LS.get('openers') !== 'off',                            // 장 시작 장 보이기
     flow: LS.get('flow') !== 'off'                                   // 끊지 않고 쭉 이어서 넘기기(기본, data-stack 덱만)
   };
 
@@ -155,6 +158,18 @@
     const bLec = btn('bLec', '', 'Show lecture slide ranges on hover', () => { state.lec = !state.lec; if (state.lec) LS.del('lec'); else LS.set('lec', 'off'); applyLec(); });
     const applyLec = () => { body.classList.toggle('nolec', !state.lec); bLec.textContent = 'Lecture slides: ' + (state.lec ? 'On' : 'Off'); bLec.setAttribute('aria-pressed', String(state.lec)); };
     applyLec(); menu.insertBefore(bLec, bTheme);
+  }
+  // 장 시작 장(data-opener 가 있는 덱만): 보이기 · 숨기기. 화면과 인쇄에 함께 적용
+  const applyOpeners = () => body.classList.toggle('noopener', !state.openers);
+  if (all.some((s) => s.hasAttribute('data-opener'))) {
+    const label = () => { bOp.textContent = 'Chapter pages: ' + (state.openers ? 'On' : 'Off'); bOp.setAttribute('aria-pressed', String(state.openers)); };
+    const bOp = btn('bOp', '', 'Show the chapter title pages, on screen and in print', () => {
+      stopFlow();
+      const at = real(cur); state.openers = !state.openers;
+      if (state.openers) LS.del('openers'); else LS.set('openers', 'off');
+      applyOpeners(); label(); cur = -1; setSlots(rows); show(slot(at)); closeMenu();
+    });
+    label(); menu.insertBefore(bOp, bTheme);
   }
   let menuTimer = 0;
   more.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(menuTimer); openMenu(); } });
@@ -507,6 +522,7 @@
     closeMenu();
     overview.textContent = '';
     all.forEach((s, i) => {
+      if (hid(s)) return;
       const t = el('button', { type: 'button', class: 'thumb' + (inView(slot(i)) ? ' cur' : ''), title: (i + 1) + (slideTitle(s) ? ' · ' + slideTitle(s) : '') });
       const inner = el('div', { class: 'in' });
       const c = s.cloneNode(true);
@@ -624,15 +640,19 @@
   function printSheets() {
     endPrint(); if (overviewOpen()) closeOverview();
     const box = el('div', { id: 'sheets', 'aria-hidden': 'true' });
-    let sheet = null;
-    all.filter((s) => !s.hasAttribute('data-opener')).forEach((s, i) => {
-      if (i % 3 === 0) { sheet = el('div', { class: 'sheet' }); box.appendChild(sheet); }
+    let sheet = null, i = 0;
+    all.forEach((s) => {
+      if (hid(s)) return;
+      const op = s.hasAttribute('data-opener');                        // 시작 장은 한 쪽을 혼자 쓰고, 그 장은 새 쪽에서 시작한다
+      if (op) i = 0;
+      if (i % 3 === 0) { sheet = el('div', { class: 'sheet' + (op ? ' op' : '') }); box.appendChild(sheet); }
       const c = s.cloneNode(true), cell = el('div', { class: 'cell' }), inner = el('div', { class: 'in' });
       each(c.querySelectorAll('iframe'), (f) => f.remove());
       each(c.querySelectorAll('[id]'), (n) => n.removeAttribute('id'));
-      c.removeAttribute('id'); c.style.transform = '';
+      c.removeAttribute('id'); c.style.transform = ''; c.style.height = '';
       if (i % 3) sheet.appendChild(el('div', { class: 'cut' }));   // 슬라이드 사이에만 구분선: 한 쪽에 2개
       inner.appendChild(c); cell.appendChild(inner); sheet.appendChild(cell);
+      i = op ? 0 : i + 1;
     });
     body.appendChild(box);
     document.head.appendChild(el('style', { id: 'sheetPage', media: 'print' }, '@page{size:A4 portrait;margin:0}'));
@@ -748,7 +768,8 @@
     if (saved !== null) { const p = saved.split('|'); if (p[0] === location.hash && /^\d+$/.test(p[1] || '')) return slot(parseInt(p[1], 10)); }
     return m ? slot(parseInt(m[1], 10) - 1) : 0;
   }
-  applyTheme(); applyFont(); applyScroll(); fit();
+  applyTheme(); applyFont(); applyScroll(); applyOpeners(); fit();
+  if (!state.openers) setSlots(rows);
   if (langs.length > 1) {
     const want = params.get('lang') || LS.get('lang');
     setLang(want || langs[0], false);
