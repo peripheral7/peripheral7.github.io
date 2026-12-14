@@ -382,7 +382,7 @@
       if (t.mv) return '<b class="slot mv" data-b="' + t.b + '">' + esc(t.mv) + '</b>';
       if (t.back) return '<b class="slot back" data-b="' + t.b + '">' + verb(t) + '</b>';
       if (t.d == null) return '<b class="slot same" data-b="' + t.b + '">' + esc(nm(t.n)) + '</b>';
-      return '<b class="slot ' + (t.d > 0 ? 'up' : t.d < 0 ? 'dn' : 'same') + '" data-b="' + t.b + '">' + verb(t) + (t.x ? ' by ' + esc(t.x) : '') + '</b>';
+      return '<b class="slot ' + (t.d > 0 ? 'up' : t.d < 0 ? 'dn' : 'same') + '" data-b="' + t.b + '">' + verb(t) + (t.x ? (t.x[0] === '(' ? ' ' : ' by ') + esc(t.x) : '') + '</b>';
     };
     return (cond ? '<span class="rcond">' + esc(cond) + '</span> ' : '') + phases(toks, multi, (t, k) => (k && !(multi && t.g !== toks[k - 1].g) ? (toks[k - 1].mv ? ', so ' : ' and ') : '') + t.pre + (t.mv || (t.d == null && t.on) ? '' : arrows(nm(t.n)) + ' ') + slot(t), ';', '.');
   }

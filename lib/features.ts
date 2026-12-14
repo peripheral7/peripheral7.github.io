@@ -7,8 +7,9 @@ export type Feature = { label: string; href: string }
 
 export const FEATURES: Feature[] = [
   { label: "슬라이드", href: "/slides/" },
-  { label: "Econ 2 Interactive", href: "/econ2/graphs/" },
-  // Exam 3 해설은 한국어판 하나만 둔다(영문판은 그 페이지 위쪽 전환 단추로 간다, 2026-12-06)
+  { label: "Econ II Interactive", href: "/econ2/en/" },
+  { label: "Quiz Answer", href: "/econ2/exam3/answers.html" },
+  // Exam 3 해설 한국어판. 위 Quiz Answer 는 같은 해설의 영문판(2026-12-14)
   { label: "Econ 2 Exam 3 Problem Set Answers", href: "/econ2/exam3/answers-ko.html" },
   // 공원 촬영 앱(/field-cam)과 학습자료(/study/)는 메인 화면 목록에서 내렸다(2026-12-02). 페이지와 주소는 그대로라 링크로는 들어갈 수 있다.
 ]

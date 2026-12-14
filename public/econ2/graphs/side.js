@@ -358,14 +358,24 @@
 (function () {
   const wide = () => window.matchMedia('(min-width:901px)').matches;
   let raf = 0;
+  // 오른쪽 칸 내용의 윗선 = 왼쪽 칸 첫 '요약' 줄 아래 구분선(--figtop). 그래프 위에 제목 줄이 있는 Ch32 는 제목 줄을 그 선에서 시작한다
+  function base() {
+    const ch = document.querySelector('.ch.on'); if (!ch) return;
+    const see = (s) => Array.prototype.find.call(ch.querySelectorAll(s), (x) => x.offsetParent !== null);
+    const side = see('.side'), tg = see('.sumtg'), fig = see('.fig'); if (!side || !tg || !fig) return;
+    const line = tg.getBoundingClientRect().bottom + side.scrollTop, sub = ch.classList.contains('multi') ? see('.sub') : null;
+    if (sub) { const d = Math.max(0, Math.round(line - side.getBoundingClientRect().top)) + 'px'; if (sub.style.paddingTop !== d) { sub.style.paddingTop = d; later(); } fig.style.setProperty('--figtop', '0px'); return; }
+    fig.style.setProperty('--figtop', Math.max(0, Math.round(line - fig.getBoundingClientRect().top)) + 'px');
+  }
   function fit() {
     raf = 0;
     const panes = Array.prototype.slice.call(document.querySelectorAll('.ch > .side, .ch > .fig, .ch .panel > .side, .ch .panel > .fig'));
-    if (!wide()) { panes.forEach((p) => { p.style.height = p.style.maxHeight = p.style.minHeight = ''; }); return; }
+    if (!wide()) { panes.forEach((p) => { p.style.height = p.style.maxHeight = p.style.minHeight = ''; }); document.querySelectorAll('.ch.multi > .sub').forEach((x) => { x.style.paddingTop = ''; }); return; }
     panes.filter((p) => p.offsetParent !== null).forEach((p) => {
       const h = Math.max(240, Math.floor(window.innerHeight - (p.getBoundingClientRect().top + window.scrollY) - 10));
       p.style.height = p.style.maxHeight = p.style.minHeight = h + 'px';
     });
+    base();
   }
   const later = () => { if (!raf) raf = requestAnimationFrame(fit); };
   ['resize', 'hashchange', 'load'].forEach((t) => window.addEventListener(t, later));
@@ -380,7 +390,8 @@
   const fix = (t) => {
     t.classList.remove('bdown');
     const b = t.querySelector(':scope > span > b'); if (!b || !b.textContent.trim() && !b.querySelector('svg')) return;
-    const box = t.closest('.eqrow') || t.closest('.eq') || t, r = b.getBoundingClientRect(), tr = t.getBoundingClientRect(), br = box.getBoundingClientRect();
+    if (b.matches('.up,.dn') && b.textContent.replace(/[▲▼\s]/g, '')) { t.classList.add('bdown'); return; }   // 화살표에 숫자 · 글자가 붙으면 기호 자리를 밀지 않게 값 자리로
+    const box = t.closest('.eqrow') || t.closest('.eq') || t, r = (b.querySelector('.arw') || b).getBoundingClientRect(), br = box.getBoundingClientRect();
     if (r.width && r.right > br.right + 1) t.classList.add('bdown');
   };
   let q = new Set(), raf = 0;

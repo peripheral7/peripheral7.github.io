@@ -14,15 +14,15 @@
   /* 식 칸 그림 공통: 사건을 고르면 그 사건의 식 묶음(eq)만 보이고, 단계마다 칸 아래 글자가 바뀐다 */
   function eqKit(A) {
     const $ = A.$, $$ = A.$$, EN = A.lang === 'en', T = (k, e) => (EN ? e : k);
-    const term = (k, ko, en) => '<div class="term" data-k="' + k + '"><i>' + (EN ? '' : en) + '</i><span>' + (EN ? en : ko) + '<b></b></span></div>';
-    // Y = C + I + G + NX: 큰 글자는 기호, 이름은 위 작은 글씨
-    const lt = (k, ko, en) => '<div class="term sy" data-k="' + k + '" title="' + (EN ? en : ko) + '"><i>' + (EN ? en : ko) + '</i><span>' + k + '<b></b></span></div>';
-    // 기호 칸: 큰 글자는 기호, 이름은 위 작은 글씨, 마우스를 올리면 전체 이름
-    const sym = (k, s, ko, en) => '<div class="term sy" data-k="' + k + '" title="' + (EN ? en : ko) + '"><i>' + (EN ? en : ko) + '</i><span>' + s + '<b></b></span></div>';
+    // Y = C + I + G + NX: 기호와 data-k 가 같다
+    const lt = (k, ko, en) => sym(k, k, ko, en);
+    // 기호 칸: 기호만 보이고, 이름은 마우스를 올리거나 누르면 말풍선(data-tip, lay.css)으로 뜬다. 낱말 칸(tx)은 이름이 곧 글자라 말풍선이 없다
+    const sym = (k, s, ko, en) => '<div class="term sy" data-k="' + k + '" data-tip="' + (EN ? en : ko) + '" aria-label="' + (EN ? en : ko) + '" role="group" tabindex="0"><span>' + s + '<b></b></span></div>';
+    const word = (k, ko, en) => '<div class="term tx" data-k="' + k + '"><span>' + (EN ? en : ko) + '<b></b></span></div>';
     const op = (s) => '<span class="kop">' + s + '</span>';
     const frac = (top, bot) => '<div class="frac"><div class="fn">' + top + '</div><div class="fbar"></div><div class="fd">' + bot + '</div></div>';
     const blk = (id, html) => '<div class="eqblk" data-eq="' + id + '">' + html + '</div>';
-    const only = (host, eq) => $$('.eqblk', host).forEach((b) => { b.hidden = !!eq && eq.indexOf(b.getAttribute('data-eq')) < 0; });
+    const only = (host, eq) => { host.hidden = !!eq && !eq.length; $$('.eqblk', host).forEach((b) => { b.hidden = !!eq && eq.indexOf(b.getAttribute('data-eq')) < 0; }); };   // eq: [] = 식 그림 없이 문장만
     function paint(host, st, hi) {
       $$('.term', host).forEach((t) => {
         const k = t.getAttribute('data-k'), v = st[k], b = $('b', t);
@@ -58,19 +58,19 @@
       showSub(cur, false);
       return showSub;
     }
-    return { $, $$, EN, T, term, lt, sym, op, frac, blk, wire, subs };
+    return { $, $$, EN, T, word, lt, sym, op, frac, blk, wire, subs };
   }
 
   /* ============================ Ch23 국민소득 (GDP) ============================ */
   EXT.push(function ch23(A) {
     if (!A.$('#c23')) return null;
-    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, lt = K.lt, sym = K.sym, op = K.op, frac = K.frac, blk = K.blk;
+    const K = eqKit(A), $ = K.$, T = K.T, word = K.word, lt = K.lt, sym = K.sym, op = K.op, frac = K.frac, blk = K.blk;
     $('#f23').innerHTML =
       blk('y', '<div class="eqrow e5">' + lt('Y', '국내총생산', 'GDP') + op('=') + lt('C', '소비', 'Consumption') + op('+') + lt('I', '투자', 'Investment') + op('+') + lt('G', '정부구매', 'Gov. purchases') + op('+') + lt('NX', '순수출', 'Net exports') + '</div>');
     $('#x23').innerHTML =
-      blk('n', '<div class="eqrow e2x e2p">' + op('(') + sym('P', 'P<sub>t</sub>', '올해 가격', 'Current-year prices') + op('×') + sym('Q', 'Q<sub>t</sub>', '올해 생산량', 'Current-year output') + op(')') + op('=') + sym('N', 'GDP', '명목 GDP', 'Nominal GDP') + '</div>' +
-        '<div class="eqrow e2x e2p">' + op('(') + sym('P0', 'P<sub>0</sub>', '기준연도 가격', 'Base-year prices') + op('×') + sym('Q2', 'Q<sub>t</sub>', '올해 생산량', 'Current-year output') + op(')') + op('=') + sym('R', 'GDP', '실질 GDP', 'Real GDP') + '</div>') +
-      blk('d', '<div class="eqrow fr">' + frac(sym('N2', 'GDP', '명목 GDP', 'Nominal GDP'), sym('R2', 'GDP', '실질 GDP', 'Real GDP')) + op('× 100 =') + term('D', 'GDP 디플레이터', 'GDP deflator') + '</div>');
+      blk('n', '<div class="eqrow e2x e2p">' + op('(') + sym('P', 'P<sub>t</sub>', '올해 가격', 'Current-year prices') + op('×') + sym('Q', 'Q<sub>t</sub>', '올해 생산량', 'Current-year output') + op(')') + op('=') + word('N', '명목 GDP', 'Nominal GDP') + '</div>' +
+        '<div class="eqrow e2x e2p">' + op('(') + sym('P0', 'P<sub>0</sub>', '기준연도 가격', 'Base-year prices') + op('×') + sym('Q2', 'Q<sub>t</sub>', '올해 생산량', 'Current-year output') + op(')') + op('=') + word('R', '실질 GDP', 'Real GDP') + '</div>') +
+      blk('d', '<div class="eqrow fr">' + frac(word('N2', '명목 GDP', 'Nominal GDP'), word('R2', '실질 GDP', 'Real GDP')) + op('× 100 =') + word('D', 'GDP 디플레이터', 'GDP deflator') + '</div>');
     const up = (k, t, rs) => ({ set: { Y: 1 }, k: 'GDP ↑', t: t || '', rs: 'GDP ↑' });
     const COMP = [
       { t: T('가계가 국내에서 만든 새 자동차 구매', 'A household buys a new domestically made car'), dir: 'r', eq: ['y'], steps: [
@@ -127,11 +127,11 @@
   /* ============================ Ch24 생계비 측정 (CPI) ============================ */
   EXT.push(function ch24(A) {
     if (!A.$('#c24')) return null;
-    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, sym = K.sym, op = K.op, frac = K.frac, blk = K.blk;
+    const K = eqKit(A), $ = K.$, T = K.T, word = K.word, sym = K.sym, op = K.op, frac = K.frac, blk = K.blk;
     $('#f24').innerHTML =
       blk('cpi', '<div class="eqrow fr">' + frac(sym('B1', 'B<sub>t</sub>', '올해 바구니 비용', 'Basket cost in year t'), sym('B0', 'B<sub>0</sub>', '기준연도 바구니 비용', 'Basket cost in base year')) + op('× 100 =') + sym('CPI', 'CPI<sub>t</sub>', '올해 CPI', 'CPI in year t') + '</div>') +
       blk('inf', '<div class="eqrow fr">' + frac(sym('C2', 'CPI<sub>t</sub>', '올해 CPI', 'CPI in year t') + op('−') + sym('C1', 'CPI<sub>t−1</sub>', '작년 CPI', 'CPI in year t−1'), sym('C1b', 'CPI<sub>t−1</sub>', '작년 CPI', 'CPI in year t−1')) + op('× 100 =') + sym('PI', 'π<sub>t</sub>', '물가상승률', 'Inflation rate') + '</div>') +
-      blk('vs', '<div class="eqrow e2">' + term('CPIv', 'CPI', 'CPI') + op('vs') + term('DEF', 'GDP 디플레이터', 'GDP deflator') + '</div>');
+      blk('vs', '<div class="eqrow e2">' + word('CPIv', 'CPI', 'CPI') + op('vs') + word('DEF', 'GDP 디플레이터', 'GDP deflator') + '</div>');
     $('#x24').innerHTML =
       blk('r', '<div class="eqrow">' + sym('i', 'i', '명목이자율', 'Nominal interest rate') + op('−') + sym('pi', 'π', '물가상승률', 'Inflation rate') + op('=') + sym('r', 'r', '실질이자율', 'Real interest rate') + '</div>') +
       blk('conv', '<div class="eqrow fr">' + sym('old', '$<sub>T</sub>', 'T년의 금액', 'Amount in year T') + op('×') + frac(sym('pn', 'P<sub>today</sub>', '오늘의 물가', 'Price level today'), sym('po', 'P<sub>T</sub>', 'T년의 물가', 'Price level in year T')) + op('=') + sym('now', '$<sub>today</sub>', '오늘 가치', 'Amount in today\'s dollars') + '</div>');
@@ -142,9 +142,9 @@
       { t: T('CPI: 작년 125 → 올해 150', 'CPI: 125 last year → 150 this year'), eq: ['inf'], steps: [
         { set: { C1: '125', C1b: '125', C2: '150' }, k: 'CPI 125 → 150', t: '', rs: '' },
         { set: { PI: '▲ 20%' }, k: T('물가상승률 = 20%', 'Inflation = 20%'), t: '(150 − 125) ÷ 125 × 100', rs: T('물가 ↑ 20%', 'inflation 20%') }] },
-      { t: T('값이 오른 품목을 덜 사고 싼 품목으로 대체', 'Consumers switch away from goods that got more expensive'), eq: ['cpi'], steps: [
-        { set: { B1: 1 }, k: T('고정 바구니 비용 ↑', 'Fixed-basket cost ↑'), t: T('CPI 는 예전 수량 그대로 계산', 'the CPI keeps the old quantities'), rs: '' },
-        { set: { CPI: '▲ ' + T('과대평가', 'overstated') }, k: T('CPI 가 생계비 상승을 과대평가', 'CPI overstates the rise in the cost of living'), t: T('대체 편향 · 신상품 등장과 품질 향상도 같은 방향', 'substitution bias · new goods and quality change work the same way'), rs: T('CPI ↑ (실제 생계비보다 크게)', 'CPI ↑ (more than the true cost of living)') }] },
+      { t: T('값이 오른 품목을 덜 사고 싼 품목으로 대체', 'Consumers switch away from goods that got more expensive'), eq: [], steps: [
+        { set: {}, k: T('고정 바구니 비용 ↑', 'Fixed-basket cost ↑'), t: T('CPI 는 예전 수량 그대로 계산', 'the CPI keeps the old quantities'), rs: '' },
+        { set: {}, k: T('CPI 가 생계비 상승을 과대평가', 'CPI overstates the rise in the cost of living'), t: T('대체 편향 · 신상품 등장과 품질 향상도 같은 방향', 'substitution bias · new goods and quality change work the same way'), rs: T('CPI 가 생계비 상승을 과대평가합니다', 'CPI overstates the rise in the cost of living') }] },
       { t: T('수입 소비재 가격 상승', 'Imported consumer goods get more expensive'), eq: ['vs'], steps: [
         { set: { CPIv: 1 }, k: 'CPI ↑', t: T('소비자가 사는 바구니에 포함', 'in the consumer\'s basket'), rs: 'CPI ↑' },
         { set: { DEF: 0 }, k: T('디플레이터 그대로', 'Deflator unchanged'), t: T('국내에서 생산한 것이 아님', 'not produced domestically'), rs: T('GDP 디플레이터 그대로', 'GDP deflator unchanged') }] },
@@ -175,7 +175,7 @@
   /* ============================ Ch25 생산과 성장 ============================ */
   EXT.push(function ch25(A) {
     if (!A.$('#c25')) return null;
-    const K = eqKit(A), $ = K.$, T = K.T, term = K.term, sym = K.sym, op = K.op, frac = K.frac, blk = K.blk;
+    const K = eqKit(A), $ = K.$, T = K.T, word = K.word, sym = K.sym, op = K.op, frac = K.frac, blk = K.blk;
     $('#f25').innerHTML =
       blk('p', '<div class="eqrow">' + sym('YL', 'Y/L', '생산성', 'Productivity') + op('=') + sym('A', 'A', '기술', 'Technology') + op('×') + sym('k', 'F(1, K/L, H/L, N/L)', '1인당 투입', 'Inputs per worker') + '</div>') +
       blk('y', '<div class="eqrow">' + sym('YL2', 'Y/L', '생산성', 'Productivity') + op('×') + sym('L', 'L', '노동', 'Labor') + op('=') + sym('Y', 'Y', '총생산', 'Output') + '</div>');
@@ -191,13 +191,13 @@
       { t: T('노동 L 만 2배', 'Only labor L doubles'), dir: 'l', eq: ['p', 'y'], steps: [
         { set: { k: -1, A: 0 }, k: 'K/L ↓', t: T('같은 자본 · 자원을 더 많은 사람이 나눠 씀', 'the same capital and resources are spread over more workers'), rs: 'K/L ↓' },
         { set: { YL: -1, YL2: -1 }, k: T('생산성 ↓', 'Productivity ↓'), t: '', rs: 'Y/L ↓' },
-        { set: { L: '▲ ' + T('2배', '×2'), Y: '▲ ' + T('2배 미만', 'less than ×2') }, k: T('총생산 ↑ (2배 미만)', 'Output ↑ (less than double)'), t: '', rs: T('Y ↑ 2배 미만', 'Y ↑ by less than ×2') }] },
+        { set: { L: '▲ ' + T('2배', '×2'), Y: '▲ ' + T('2배 미만', 'less than ×2') }, k: T('총생산 ↑ (2배 미만)', 'Output ↑ (less than double)'), t: '', rs: T('Y ↑ 2배 미만', 'Y ↑ less than ×2') }] },
       { t: T('저축 · 투자 증가', 'Saving and investment rise'), dir: 'r', eq: ['p'], steps: [
         { set: { k: 1, A: 0 }, k: 'K/L ↑', t: T('투자 ↑ → 자본 스톡 ↑', 'investment ↑ → capital stock ↑'), rs: 'K/L ↑' },
         { set: { YL: 1 }, k: T('생산성 ↑', 'Productivity ↑'), t: T('수확 체감: K/L 이 커질수록 늘어나는 폭은 작아짐', 'diminishing returns: each extra unit of K/L adds less'), rs: 'Y/L ↑' }] },
       { t: T('같은 투자를 가난한 나라와 부유한 나라에', 'The same investment in a poor and in a rich country'), eq: ['p'], steps: [
-        { set: { k: '▲ ' + T('두 나라 같은 크기', 'same in both') }, k: 'K/L ↑', t: T('가난한 나라는 처음 K/L 이 낮음', 'the poor country starts with low K/L'), rs: '' },
-        { set: { YL: '▲ ' + T('가난한 나라가 더 크게', 'more in the poor country') }, k: T('따라잡기 효과', 'Catch-up effect'), t: T('수확 체감 → K/L 이 낮을수록 성장이 빠름', 'diminishing returns → lower K/L means faster growth'), rs: T('Y/L ↑ (가난한 나라가 더 크게)', 'Y/L ↑ (more in the poor country)') }] },
+        { set: { k: 1, A: 0 }, k: 'K/L ↑', t: T('가난한 나라는 처음 K/L 이 낮음', 'the poor country starts with low K/L'), rs: '' },
+        { set: { YL: 1 }, k: T('따라잡기 효과', 'Catch-up effect'), t: T('수확 체감 → K/L 이 낮을수록 성장이 빠름', 'diminishing returns → lower K/L means faster growth'), rs: T('Y/L ↑ (가난한 나라가 더 크게)', 'Y/L ↑ (more in the poor country)') }] },
       { t: T('인구 급증', 'Rapid population growth'), dir: 'l', eq: ['p'], steps: [
         { set: { k: -1, A: 0 }, k: 'K/L ↓', t: T('자본 희석: 근로자 1인당 자본이 얇아짐', 'capital dilution: less capital per worker'), rs: 'K/L ↓' },
         { set: { YL: -1 }, k: T('생산성 ↓', 'Productivity ↓'), t: '', rs: 'Y/L ↓' }] },

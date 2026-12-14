@@ -246,8 +246,8 @@
     if (!$('#c31')) return null;
     const EN = A.lang === 'en', T = (k, e) => (EN ? e : k);
     const term = (k, ko, en) => '<div class="term" data-k="' + k + '"><i>' + (EN ? '' : en) + '</i><span>' + (EN ? en : ko) + '<b></b></span></div>';
-    // 기호 칸: 큰 글자는 기호, 이름은 위 작은 글씨, 마우스를 올리면 전체 이름
-    const sym = (k, s, ko, en) => '<div class="term sy" data-k="' + k + '" title="' + (EN ? en : ko) + '"><i>' + (EN ? en : ko) + '</i><span>' + s + '<b></b></span></div>';
+    // 기호 칸: 기호만 보이고, 이름은 마우스를 올리거나 누르면 말풍선(data-tip, lay.css)으로 뜬다
+    const sym = (k, s, ko, en) => '<div class="term sy" data-k="' + k + '" data-tip="' + (EN ? en : ko) + '" aria-label="' + (EN ? en : ko) + '" role="group" tabindex="0"><span>' + s + '<b></b></span></div>';
     const op = (s) => '<span class="kop">' + s + '</span>';
     // 나누기는 분수(가로줄 위 · 아래)로 쓴다
     const frac = (top, bot) => '<div class="frac"><div class="fn">' + top + '</div><div class="fbar"></div><div class="fd">' + bot + '</div></div>';

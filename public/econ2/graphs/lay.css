@@ -500,3 +500,53 @@ html .top .rwtog.one{overflow:visible}
 html .top .sxbtn,html .top .setg,html .top .rwtog.one button,html .top .rwtog.one button[aria-pressed="true"]{height:32px;box-sizing:border-box;border-width:1px;border-radius:8px}
 /* 언어 전환: 떠날 때 하얗게 비우고, 새 화면은 다 만들어진 뒤 나타난다(html.boot 은 index.html 머리에서) */
 html.leaving body{opacity:0;transition:opacity .16s ease-in}
+/* ── 식 그림(.eqblk) ──
+   기호는 늘 칸 가운데: 증감 화살표는 폭을 차지하지 않고 오른쪽에 붙고, 값 · '그대로' 는 정해진 값 자리에 놓인다.
+   값 자리는 기호 아래, 분자만 기호 위(분자 · 분모가 가로줄을 사이에 두고 대칭이 되게) */
+html .bankfig[hidden]{display:none}
+html .bankfig[hidden] + .sitline{margin-top:0}
+html .eqblk .term,html .eqblk .frac .term{--vs:22px;display:block;padding:4px 14px var(--vs);border-radius:8px}
+html .eqblk .frac .fn .term,html .eqblk .frac .fn .term:only-child{padding:var(--vs) 14px 4px}
+html .eqblk .eqrow.fr > .term{padding:var(--vs) 14px}
+html[lang] .eqblk .eqrow .term > span{font-size:clamp(24px,3cqi,32px);line-height:1.25;white-space:nowrap}
+html[lang] .eqblk .eqrow .term.tx > span{font-size:clamp(20px,2.4cqi,26px)}
+html .eqblk .term > span sub{display:inline-block;min-width:.62em;text-align:left}
+html .eqblk .term > span > b.up,html .eqblk .term > span > b.dn{display:inline-flex;width:0;margin:0;overflow:visible;white-space:nowrap}
+html .eqblk .term > span > b .arw{flex:none;margin-left:3px}
+html .eqblk .term > span > b:not(.up):not(.dn):not(:empty),html .eqblk .term.bdown > span > b:not(:empty){position:absolute!important;left:0;right:0;top:auto;bottom:2px;display:flex;justify-content:center;align-items:center;width:auto;margin:0;font-size:15px;line-height:18px}
+html .eqblk .frac .fn .term > span > b:not(.up):not(.dn):not(:empty),html .eqblk .frac .fn .term.bdown > span > b:not(:empty){top:2px;bottom:auto}
+html .eqblk .frac .fn,html .eqblk .frac .fd{display:flex;justify-content:center;align-items:last baseline}
+html .eqblk .eqrow:not(.fr){align-items:end;align-items:last baseline}
+html .eqblk .eqrow:not(.fr) .term{display:block}
+html .eqblk .eqrow .kop{padding:0;font-size:26px;font-weight:700;line-height:1.25;align-self:auto}
+html .eqblk .eqrow.e2p > .kop:first-child,html .eqblk .eqrow.e2p > .kop:nth-child(5){padding:0;font-size:32px;align-self:auto}
+@media (max-width:639px){
+  html .eqblk .term,html .eqblk .frac .term{padding:4px 8px var(--vs)}
+  html .eqblk .frac .fn .term,html .eqblk .frac .fn .term:only-child{padding:var(--vs) 8px 4px}
+  html .eqblk .eqrow.fr > .term{padding:var(--vs) 8px}
+  html .eqblk .eqrow.e5 .term{padding-left:0;padding-right:0}
+  html[lang] .eqblk .eqrow .term > span{font-size:20px}
+  html[lang] .eqblk .eqrow .term.tx > span{font-size:16px}
+  html .eqblk .eqrow .kop{font-size:17px}
+  html .eqblk .eqrow.e2p > .kop:first-child,html .eqblk .eqrow.e2p > .kop:nth-child(5){font-size:22px}
+  html .eqblk .term > span > b:not(.up):not(.dn):not(:empty),html .eqblk .term.bdown > span > b:not(:empty){font-size:13px}
+}
+/* 기호 이름 말풍선: 올리거나(마우스) 누르면(휴대폰) 뜬다. 분모는 아래로, 나머지는 위로 */
+html .term.sy{cursor:default;outline:none}
+html .term.sy::after{content:attr(data-tip);position:absolute;left:50%;bottom:100%;z-index:20;padding:4px 9px;border-radius:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;line-height:1.35;letter-spacing:0;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,3px);transition:opacity .14s ease-out,transform .14s ease-out,visibility .14s}
+html .frac .fd .term.sy::after{bottom:auto;top:calc(100% + 2px);transform:translate(-50%,-3px)}
+html .term.sy:focus::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media (hover:hover){html .term.sy:hover{background:var(--tint)}html .term.sy:hover::after{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:.08s}}
+html .term.sy:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){html .term.sy::after{transition:none}}
+/* 넓은 화면: 그래프 높이에 위 한계를 둔다. 화면이 높아져도 그래프 · 아래 글 사이 여백이 늘지 않고, 남는 높이는 칸 맨 아래에 남는다 */
+@media (min-width:901px){
+  html .ch:not(.duo):not(.multi) .fig .stage,html .ch.tabbed:not(.duo):not(.multi) .fig .stage{flex:none;height:clamp(260px,44vh,440px);min-height:0;max-height:none;aspect-ratio:auto}
+  html .ch:not(.duo):not(.multi) .fig .stage[hidden]{display:none}
+}
+/* 결과 문장: 칸 좌우 여백 때문에 마침표 앞이 떠 보이지 않게 */
+html .rsent .slot:not(.q){margin:0;padding:0 1px}
+/* 통화승수 식(Ch29): 연산 기호를 항목 이름과 같은 글줄에 */
+html #bank .eqrow > .term,html #bank .eqrow > .kop{align-self:end;align-self:last baseline}
+html #bank .eqrow > .kop{padding:0;font-size:26px;font-weight:700;line-height:1.25}
+@media (max-width:639px){html #bank .eqrow > .kop{font-size:17px}}
