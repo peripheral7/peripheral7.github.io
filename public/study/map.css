@@ -150,7 +150,7 @@ html.dark .map .tree .dim a:is(:hover,:focus-visible){color:#fff}
 /* 축약어에 마우스를 올리면 전체 이름(kit.py ABBR, 사용자 2026-12-15). 강의 범위 말풍선은 위, 이것은 아래. 화면에서만 */
 .map abbr[data-full]{text-decoration:none; position:relative}
 @media (hover:hover){
-  .map abbr[data-full]{cursor:help; text-decoration:underline dotted; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent); text-underline-offset:3px}
+  .map abbr[data-full]{cursor:help}   /* 밑줄 없음(사용자 2026-12-16) */
   .map abbr[data-full]::after{content:attr(data-full); position:absolute; left:0; top:calc(100% + 5px); z-index:7; padding:5px 10px;
     background:#000; color:#fff; font-size:13px; font-weight:500; font-style:normal; line-height:1.3; letter-spacing:0; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity 120ms}
   .map abbr[data-full]:hover::after{opacity:1}

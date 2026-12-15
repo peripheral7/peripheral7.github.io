@@ -142,11 +142,41 @@ ABBR = {
 }
 _AB = re.compile(r'(?<![\w/&])(' + '|'.join('(?:&amp;|&)'.join(re.escape(x) for x in k.split('&')) for k in sorted(ABBR, key=len, reverse=True)) + r')(s?)(?![\w/&;])')
 
-def abbr(b):
-    """본문의 축약어를 <abbr data-full="…"> 로 감싼다. 태그와 svg 안은 건드리지 않는다"""
+def _ab_text(b):
+    """태그와 svg 를 뺀 본문 글자"""
+    return re.sub(r'<[^>]+>', ' ', re.sub(r'<svg\b.*?</svg>', ' ', b, flags=re.S))
+
+def abbr_home(slides):
+    """축약어마다 풀이를 띄울 슬라이드 하나(사용자 2026-12-16: "중복되는건 그 단어가 소개되는 슬라이드에만").
+    slides: [(장 key, 제목, 본문)] 덱 순서. 제목에 그 축약어나 전체 이름이 있는 첫 슬라이드, 없으면 장 슬라이드(front 제외) 가운데
+    처음 나오는 곳, 그것도 없으면 처음 나오는 곳. 돌려주는 값: {슬라이드 번호: {축약어, …}}"""
+    seen, title_hit, first, first_ch = {}, {}, {}, {}
+    for i, (key, title, body) in enumerate(slides):
+        tt = _ab_text(title)
+        here = {m.group(1).replace('&amp;', '&') for m in _AB.finditer(_ab_text(body))}   # only the body is wrapped
+        for k in here:
+            first.setdefault(k, i)
+            if key != 'front': first_ch.setdefault(k, i)
+        for k, full in ABBR.items():
+            name = re.sub(r'\s*\(.*\)$', '', full).lower()
+            if k in here and k not in title_hit and (re.search(r'(?<![\w/&])' + '(?:&amp;|&)'.join(re.escape(x) for x in k.split('&')) + r's?(?![\w/&])', tt) or name in tt.lower()):
+                title_hit[k] = i
+    home = {}
+    for k in first:
+        i = title_hit.get(k, first_ch.get(k, first[k]))
+        home.setdefault(i, set()).add(k)
+    return home
+
+def abbr(b, only=None):
+    """본문의 축약어를 <abbr data-full="…"> 로 감싼다. 태그와 svg 안은 건드리지 않는다.
+    only: 이 슬라이드에서 풀이를 띄울 축약어 집합(abbr_home). 각각 이 슬라이드에서 처음 나오는 한 곳만 감싼다"""
+    done = set()
     def txt(seg):
         def one(m):
-            k = m.group(1).replace('&amp;', '&'); full = ABBR[k] + ('s' if m.group(2) and not ABBR[k].endswith(')') else '')
+            k = m.group(1).replace('&amp;', '&')
+            if only is not None and (k not in only or k in done): return m.group(0)
+            done.add(k)
+            full = ABBR[k] + ('s' if m.group(2) and not ABBR[k].endswith(')') else '')
             return f'<abbr data-full="{html.escape(full)}">{m.group(0)}</abbr>'
         return _AB.sub(one, seg)
     out = []
@@ -191,6 +221,8 @@ class Deck:
         used = [(s.course, k, x[0]) for k, _, _, sl in s.groups for x in sl]
         assert all(q in used for q in PQ if q[0] == s.course), 'pq.py 의 이름이 슬라이드에 없다'
         assert all(q in used for q in WQ if q[0] == s.course), 'wq.py 의 이름이 슬라이드에 없다'
+        homes = abbr_home([(key, x[1], '\n'.join(x[3])) for key, _, _, sl in s.groups for x in sl]) if s.course in ('bf', 'ia') else {}
+        si = -1
         for key, tagno, name, sl in s.groups:
             lec = LEC.get(s.course, {}).get(key) or [{}] * len(sl)
             assert len(lec) == len(sl), (s.course, key, 'lec.py 의 슬라이드 수가 다르다')
@@ -198,6 +230,7 @@ class Deck:
                 no = tagno.replace('Ch ', '')
                 out.append(f'<section class="slide" data-opener data-nonum data-ch="{html.escape(name)}" data-chno="{no}" data-title="{html.escape(tagno + " · " + name)}">\n<p class="op-no">{no}</p>\n<p class="op-nm">{html.escape(name)}</p>\n</section>')
             for i, (short, title, ko, body) in enumerate(sl):
+                si += 1
                 rail = f'<span class="ch">{tagno} {name}</span>' + ''.join(
                     f'<a href="#{pos[(key, j)]}"{" class=on" if j == i else ""}>{t(x[0])}</a>' for j, x in enumerate(sl)) + tag(s.course, key, short)
                 dt = html.escape(f'{tagno} · {re.sub(r"<[^>]+>", "", t(title))}'.strip(' ·'))
@@ -207,7 +240,7 @@ class Deck:
                 plain(title, (s.course, key, i), True)
                 for x in re.findall(r'<h3>(.*?)(?:<span class="ko"|</h3>)', b) + re.findall(r'<div class="L2">(.*?)(?:<span class="ko"|</div>)', b): plain(x, (s.course, key, i))
                 b = lec_marks(b, lec[i], (s.course, key, i))
-                if s.course in ('bf', 'ia'): b = abbr(b)
+                if s.course in ('bf', 'ia'): b = abbr(b, homes.get(si, set()))
                 hl = f' data-lec="{lec_text(lec[i][""])}"' if lec[i].get('') else ''
                 ch = ' data-ch="Map" data-chno=""' if key == 'front' and not i else ''
                 out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2{hl}>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
@@ -222,7 +255,7 @@ class Deck:
 <meta name="robots" content="noindex">
 {gate}<title>{s.title}</title>
 <link rel="stylesheet" href="/slides/deck.css?v=20261214b">
-<link rel="stylesheet" href="/study/map.css?v=20261215i">
+<link rel="stylesheet" href="/study/map.css?v=20261216a">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>
