@@ -6,10 +6,9 @@
 export type Feature = { label: string; href: string }
 
 export const FEATURES: Feature[] = [
-  { label: "학습자료", href: "/study/" },
   { label: "슬라이드", href: "/slides/" },
   { label: "Econ II Interactive", href: "/econ2/en/" },
   // Exam 3 해설은 영문판 하나만 둔다(한국어판은 그 페이지의 언어 전환으로 간다, 2026-12-16)
   { label: "Quiz Answer", href: "/econ2/exam3/answers.html" },
-  // 공원 촬영 앱(/field-cam)은 메인 화면 목록에서 내렸다(2026-12-02). 페이지와 주소는 그대로라 링크로는 들어갈 수 있다. 학습자료(/study/)는 2026-12-14에 다시 올렸다.
+  // 공원 촬영 앱(/field-cam)은 메인 화면 목록에서 내렸다(2026-12-02). 페이지와 주소는 그대로라 링크로는 들어갈 수 있다. 학습자료(/study/)는 2026-12-16에 다시 내렸다: 주소를 직접 쳐야만 들어간다(사용자 지시).
 ]

@@ -6,15 +6,21 @@ call = lambda x, s: max(s - x, 0)
 put = lambda x, s: max(x - s, 0)
 
 
-def mini(f, knots, w, h, yr, be=(), ticks=(100,), note=None, ghost=None):
-    """만기 이익 그래프. 축은 같은 크기로 맞춘다."""
+def mini(f, knots, w, h, yr, be=(), ticks=(100,), note=None, ghost=None, gk=(), corners=()):
+    """만기 이익 그래프. 축은 같은 크기로 맞춘다. corners: 바닥·천장·최대손실이 시작되는 꺾인 점(빨간 점), be: 손익분기점(검은 점)"""
     c = Chart(w, h, (60, 140), yr, l=6, r=6, top=6, b=30)
     c.raw(f'<path class="ax" d="M6 {c.Y(0)}H{w - 6}"/>')
     for k in ticks: c.raw(f'<path class="lh" d="M{c.X(k)} 6V{h - 30}"/><text class="ts" x="{c.X(k)}" y="{h - 4}" text-anchor="{"middle" if len(ticks) == 1 else "end" if k == ticks[0] else "start"}">${k}</text>')
-    if ghost: c.line([(s, ghost(s)) for s in (60, 140)], 'ld')
+    if ghost: c.line([(s, ghost(s)) for s in sorted({60, 140, *gk})], 'ld')
     c.line([(s, f(s)) for s in sorted({60, 140, *knots})], 'la')
+    for x in corners: c.dot(x, f(x), 'fa', 5.5)
     for b in be: c.dot(b, 0, 'fi', 5.5)
     return str(c)
+
+
+def hv(formula, value):
+    """계산식을 보여 주고, 마우스를 올리면 금액이 옅게 뜬다(사용자 2026-12-16). 인쇄에는 금액도 함께. map.css [data-v]"""
+    return f'<span data-v="= {value}">{t(formula)}</span>'
 
 
 def add(d):
@@ -68,19 +74,33 @@ def add(d):
       trap('{{p|Payoff ignores the premium, profit subtracts it.}}'))
 
     W, H = 276, 150
-    def st(n, svg, build, view, g, l, b): return f'<div>{svg}<div class="L3" style="margin-top:8px">{n}</div>' + p(build) + '<div style="height:8px"></div>' + p(f'{view}') + '<div style="height:8px"></div>' + p(f'Best {g}<br>Worst {l}<br>Break-even {b}') + '</div>'
+    def st(n, svg, build, view, prem, rows):
+        kv = ''.join(f'<div class="s">{a}</div><div>{b}</div>' for a, b in rows)
+        return (f'<div>{svg}<div class="L3" style="margin-top:8px">{n}</div>' + p(build) + '<div style="height:8px"></div>' + p(view)
+                + f'<div class="kv">{kv}</div></div>')
     stk = lambda s: s - 100
+    c100 = lambda s: call(100, s) - 6.46
     d.add('Strategies', 'Option strategies', '옵션 전략',
       '<div class="cols" style="--c:repeat(5,1fr);gap:24px">' +
-      st('Protective put', mini(lambda s: stk(s) + put(100, s) - 5.46, [100], W, H, R, [105.46], (100,), ghost=stk), '{{p|Stock + buy $100 put}}', 'Up, but fears a crash. A **floor**.', 'unlimited', '–$5.46', '$105.46') +
-      st('Covered call', mini(lambda s: stk(s) + 2.77 - call(110, s), [110], W, H, R, [97.23], (110,), ghost=stk), '{{p|Stock + write $110 call}}', 'Flat. Income for a **cap**.', '+$12.77', '–$97.23', '$97.23') +
-      st('Collar', mini(lambda s: stk(s) + put(90, s) - 1.79 + 2.77 - call(110, s), [90, 110], W, H, R, [99.02], (90, 110), ghost=stk), '{{p|Stock + $90 put – $110 call}}', 'Must protect a value. **Both**.', '+$10.98', '–$9.02', '$99.02') +
-      st('Straddle', mini(lambda s: call(100, s) + put(100, s) - 11.92, [100], W, H, R, [88.08, 111.92]), '{{p|Buy $100 call and $100 put}}', 'A big move, either way.', 'unlimited', '–$11.92', '$88.08, $111.92') +
-      st('Bull spread', mini(lambda s: call(100, s) - 6.46 + 2.77 - call(110, s), [100, 110], W, H, R, [103.69], (100, 110)), '{{p|$100 call – $110 call}}', 'A modest rise, cheaply.', '+$6.31', '–$3.69', '$103.69') + '</div>',
-      tbl(['To find any strategy’s profit', ''], [
-        ['1. List the pieces', 'Stock S – 100. Bought option: payoff – premium. Written option: premium – payoff'],
-        ['2. Add them', 'At each exercise price and once on either side. The line only bends at an X'],
-        ['3. Read it', '{{p|Flat on the left: a floor. Flat on the right: a cap. Zero: break-even}}']], w=['24%', '76%']),
+      st('Protective put', mini(lambda s: stk(s) + put(100, s) - 5.46, [100], W, H, R, [105.46], (100,), ghost=stk, corners=(100,)),
+         '{{p|Stock + buy $100 put, P = $5.46}}', 'Up, but fears a crash. A **floor**.', 'Pays P',
+         [('Best', 'unlimited'), ('Worst', hv('X – S_0 – P', '–$5.46')), ('Break-even', hv('S_0 + P', '$105.46'))]) +
+      st('Covered call', mini(lambda s: stk(s) + 2.77 - call(110, s), [110], W, H, R, [97.23], (110,), ghost=stk, corners=(110,)),
+         '{{p|Stock + write $110 call, C = $2.77}}', 'Flat or a small rise. Income for a **cap**.', 'Earns C',
+         [('Best', hv('X – S_0 + C', '+$12.77')), ('Worst', hv('–(S_0 – C), at S_T = 0', '–$97.23')), ('Break-even', hv('S_0 – C', '$97.23'))]) +
+      st('Collar', mini(lambda s: stk(s) + put(90, s) - 1.79 + 2.77 - call(110, s), [90, 110], W, H, R, [99.02], (90, 110), ghost=stk, corners=(90, 110)),
+         '{{p|Stock + buy $90 put (P = $1.79) + write $110 call (C = $2.77)}}', 'Must protect a value. **Both**.', 'Net C – P, about zero',
+         [('Best', hv('X_{call} – S_0 + C – P', '+$10.98')), ('Worst', hv('X_{put} – S_0 + C – P', '–$9.02')), ('Break-even', hv('S_0 – C + P', '$99.02'))]) +
+      st('Straddle', mini(lambda s: call(100, s) + put(100, s) - 11.92, [100], W, H, R, [88.08, 111.92], ghost=c100, gk=(100,), corners=(100,)),
+         '{{p|Buy $100 call (C = $6.46) + $100 put (P = $5.46)}}', 'A big move, either way.', 'Pays C + P',
+         [('Best', 'unlimited'), ('Worst', hv('–(C + P), at S_T = X', '–$11.92')), ('Break-even', hv('X ± (C + P)', '$88.08, $111.92'))]) +
+      st('Bull spread', mini(lambda s: call(100, s) - 6.46 + 2.77 - call(110, s), [100, 110], W, H, R, [103.69], (100, 110), ghost=c100, gk=(100,), corners=(100, 110)),
+         '{{p|Buy $100 call (C_1 = $6.46), write $110 call (C_2 = $2.77)}}', 'A modest rise, cheaply.', 'Pays C_1 – C_2',
+         [('Best', hv('X_2 – X_1 – (C_1 – C_2)', '+$6.31')), ('Worst', hv('–(C_1 – C_2)', '–$3.69')), ('Break-even', hv('X_1 + (C_1 – C_2)', '$103.69'))]) + '</div>',
+      tbl(['To find any strategy’s profit', 'Dashed line: the stock alone (first three), the $100 call alone (last two)'], [
+        ['1. List the pieces', 'Stock S_T – S_0, with S_0 = $100. Bought option: payoff – premium. Written option: premium – payoff'],
+        ['2. Add them', 'At each exercise price and once on either side. The line only bends at an X (red dots)'],
+        ['3. Read it', '{{p|Flat on the left: a floor. Flat on the right: a cap. Zero: break-even (black dots)}}']], w=['24%', '76%']),
       trap('A collar gives up the gains above $110 to pay for the floor at $90.', 'Key'))
 
     d.add('Optionlike', 'Optionlike securities', '옵션이 숨은 증권',

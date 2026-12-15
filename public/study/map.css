@@ -60,6 +60,14 @@ html.dark .map .rail .pq.sl{color:#d0d0d0}   /* 강의의 계산형 연습문제
   .map [data-lec]:hover::after{opacity:1}
   #overview [data-lec]::after,body.nolec [data-lec]::after{display:none}   /* nolec: … 메뉴의 Lecture slides 를 끈 상태 */
 }
+/* 계산식 + 금액(data-v, ia15.py hv): 화면에서는 식에 마우스를 올리면 금액이 옅게 뜨고, 인쇄에는 늘 함께 나온다(사용자 2026-12-16) */
+.map .kv{display:grid; grid-template-columns:auto 1fr; column-gap:14px; margin-top:8px}
+.map [data-v]::after{content:" " attr(data-v); color:var(--soft); white-space:nowrap}
+@media screen{
+  .map [data-v]{cursor:default; position:relative}
+  .map [data-v]::after{position:absolute; left:100%; top:0; padding-left:.35em; pointer-events:none; opacity:0; transition:opacity .15s}
+  .map [data-v]:hover::after{opacity:1}
+}
 
 .map .slide:not(:has(.trap)) .pageno{display:none}   /* 번호는 Trap 줄에 붙는다. 지도처럼 Trap 줄이 없는 장에는 번호도 없다(화면·인쇄, 사용자 2026-12-13) */
 
