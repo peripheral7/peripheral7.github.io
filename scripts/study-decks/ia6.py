@@ -7,7 +7,7 @@ def add(d):
       tree(('Total risk of one stock', '6.5부터 기말 범위'), [
         ('6.1–6.4 Two assets to many', '분산투자의 기본', [
             ('{{p|Covariance}}', '[[Cov = ρσ_Xσ_Y]]: correlation below 1 cuts risk'),
-            ('{{p|Minimum-variance mix}}', 'Looks only at risk. {{g|The curve above it is efficient}}'),
+            ('{{p|Minimum-variance mix}}', 'Looks only at risk. {{p|The curve above it is efficient}}'),
             ('Optimal risky portfolio', 'P*: highest Sharpe ratio, the same for every investor'),
             ('Separation property', 'Choose P*, then choose how much of it to hold')], dict(dim=1)),
         ('6.5 Single-index model', '단일지수모형: 공통 요인은 시장 하나', [
@@ -50,7 +50,7 @@ def add(d):
         ['{{p|Optimal risky P*}}', '[[w_X = (R_Xσ_Y^{2} – R_YCov) ÷ (R_Xσ_Y^{2} + R_Yσ_X^{2} – (R_X + R_Y)Cov)]]', '1,464 ÷ 3,634', 'w_X 0.4029, 10.82%, σ 12.93%'],
         ['{{p|Share in P*}}', '[[y* = (E(r_P) – r_f) ÷ (Aσ_P^{2})]], in decimals', '0.0682 ÷ (5 × 0.016722)', '==0.8157==, T-bills 18.43%'],
         ['{{p|Complete portfolio}}', '[[E(r_C) = r_f + y*(E(r_P) – r_f)]],  [[σ_C = y*σ_P]]', '4 + 0.8157 × 6.82', '9.56%, σ 10.55%']], w=['19%', '42%', '18%', '21%']),
-      cols(h3('{{e|Separation property}}') + p('P* itself, its Sharpe ratio (0.527) and {{g|the CAL through P*, the steepest one}}. Risk aversion A changes only y*: with A four times as large, a quarter as much goes into P*.')
+      cols(h3('{{e|Separation property}}') + p('P* itself, its Sharpe ratio (0.527) and {{p|the CAL through P*, the steepest one}}. Risk aversion A changes only y*: with A four times as large, a quarter as much goes into P*.')
            + GAP + h3('{{e|Practical limits}}') + p('Investors disagree on inputs, borrow at a higher rate than they lend, and face taxes and constraints.'),
            h3('Time diversification', '장기투자와 위험') + tbl(['Years', 'Mean 8T', 'SD 20√T', 'Sharpe 0.40√T'], [['1', '8%', '20%', '0.40'], ['5', '40%', '44.7%', '0.89'], ['25', '200%', '100%', '2.00']], num=True)),
       trap('{{e|A rising Sharpe ratio is not less risk.}} The chance of trailing T-bills falls, but the size of a bad outcome grows.'))

@@ -51,14 +51,13 @@ html.dark .map .rail .pq.sl{color:#d0d0d0}   /* 강의의 계산형 연습문제
 /* 슬라이드 번호: 맨 아래 Trap 줄과 같은 높이, 오른쪽 여백 선에 맞춤 */
 .map .slide>.pageno{right:64px; bottom:36px; font-size:var(--t4); line-height:1.38; color:var(--soft); opacity:1}
 
-/* 큰 항목에 마우스를 올리면 강의 슬라이드 범위(data-lec, scripts/study-decks/lec.py). 화면에서만 보인다 */
+/* 큰 항목에 마우스를 올리면 강의 슬라이드 범위(data-lec, scripts/study-decks/lec.py). 화면에서만, 배경 없이 옅은 글자(사용자 2026-12-15) */
 .map [data-lec]{position:relative}
 @media screen{
-  .map [data-lec]::after{content:attr(data-lec); position:absolute; left:0; bottom:calc(100% + 5px); z-index:6; padding:7px 12px; background:#000; color:#fff;
-    font-family:inherit; font-size:var(--t4); line-height:1.2; font-weight:500; letter-spacing:0; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .12s}
+  .map [data-lec]::after{content:attr(data-lec); position:absolute; left:0; bottom:calc(100% + 2px); z-index:6; padding:0; color:var(--soft);
+    font-family:inherit; font-size:var(--t4); line-height:1.2; font-weight:400; letter-spacing:0; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .12s}
   .map h2[data-lec]::after{left:auto; right:0; bottom:auto; top:2px}
   .map [data-lec]:hover::after{opacity:1}
-  html.dark .map [data-lec]::after{background:#fff; color:#000}
   #overview [data-lec]::after,body.nolec [data-lec]::after{display:none}   /* nolec: … 메뉴의 Lecture slides 를 끈 상태 */
 }
 
@@ -163,9 +162,9 @@ html.dark .map .tree .dim a:is(:hover,:focus-visible){color:#fff}
 .map .trap:has(>.pageno){grid-template-columns:auto minmax(0,1fr) auto; padding-right:0}
 .map .trap>.pageno{position:static; justify-self:end; align-self:start; padding-left:24px; font-size:var(--t4); line-height:1.38; color:var(--soft); opacity:1; white-space:nowrap}
 
-/* Word 연습문제 표시(사용자 2026-12-15): 논술형 Essay = 노랑, 서술형 Problems = 초록, 그래프 Graphs = 파랑. 태그·호버 없이 하이라이트만. scripts/study-decks/wq.py */
-.map{--we:#ffe58a; --wp:#c6f0cf; --wg:#cfe2ff}
-html.dark .map{--we:#6b5a12; --wp:#1f5a33; --wg:#1d3f6b}
-.map mark.we, .map mark.wp, .map mark.wg{color:inherit; padding:0 3px; margin:0 -1px; border-radius:2px; -webkit-box-decoration-break:clone; box-decoration-break:clone}
-.map mark.we{background:var(--we)} .map mark.wp{background:var(--wp)} .map mark.wg{background:var(--wg)}
-@media print{ .map mark.we, .map mark.wp, .map mark.wg{-webkit-print-color-adjust:exact; print-color-adjust:exact} }
+/* Word 연습문제 표시(사용자 2026-12-15): 논술형 Essay = 노랑, 서술형 Problems·Graphs = 초록. 태그·호버 없이 하이라이트만. scripts/study-decks/wq.py */
+.map{--we:#ffe58a; --wp:#c6f0cf}
+html.dark .map{--we:#6b5a12; --wp:#1f5a33}
+.map mark.we, .map mark.wp{color:inherit; padding:0 3px; margin:0 -1px; border-radius:2px; -webkit-box-decoration-break:clone; box-decoration-break:clone}
+.map mark.we{background:var(--we)} .map mark.wp{background:var(--wp)}
+@media print{ .map mark.we, .map mark.wp{-webkit-print-color-adjust:exact; print-color-adjust:exact} }

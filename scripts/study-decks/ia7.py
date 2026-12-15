@@ -54,8 +54,8 @@ def add(d):
       tbl(['', 'CML', 'SML', 'SCL'], [
         ['Horizontal axis', 'Total risk σ', 'Systematic risk β', 'Market excess return R_M'],
         ['What plots on it', 'Only efficient mixes of M and r_f', 'Every security and portfolio', 'One stock’s monthly returns'],
-        ['Slope', '[[(E(r_M) – r_f) ÷ σ_M]]', '[[E(r_M) – r_f]]', '{{g|Beta (intercept: alpha)}}'],
-        ['A point below', '==Normal== for a single stock', '==Overpriced==', '{{g|Bad firm news that month}}'],
+        ['Slope', '[[(E(r_M) – r_f) ÷ σ_M]]', '[[E(r_M) – r_f]]', '{{p|Beta (intercept: alpha)}}'],
+        ['A point below', '==Normal== for a single stock', '==Overpriced==', '{{p|Bad firm news that month}}'],
         ['Used to', 'Choose your own portfolio', 'Price an asset, set a hurdle rate', 'Estimate β and α']], w=['19%', '28%', '28%', '25%']),
       trap('Price one stock on the SML with β, not on the CML with σ: S earns 7.32%, not 11.64%.'))
 
@@ -68,7 +68,7 @@ def add(d):
       cols(str(a), h3('XYZ at $50, β 1.30') + tbl(['Step', 'Working', 'Result'], [
             ['Forecast', '(54 – 50 + 3) ÷ 50', '14.0%'], ['Required', '4% + 1.30 × 6%', '11.8%'],
             ['{{p|Alpha}}', '14.0% – 11.8%', '==+2.2%=='], ['{{p|Fair price}}', '(54 + 3) ÷ 1.118', '$50.98']], num=True)
-          + '<div style="height:14px"></div>' + p('{{g|Above the SML: α > 0, buy. Below: sell.}} Buying pushes the price up until α = 0.'), mid=True),
+          + '<div style="height:14px"></div>' + p('{{p|Above the SML: α > 0, buy. Below: sell.}} Buying pushes the price up until α = 0.'), mid=True),
       h3('Estimating beta: the SCL', '60개월 초과수익률 회귀') + defs([
         ('{{p|Is β reliable?}}', 'β 1.20, standard error 0.185, t = 6.49. The 95% interval still runs from 0.83 to 1.57.'),
         ('{{p|Is α real?}}', '0.50 ÷ 0.63 = 0.79, below 2.00: α = 0 cannot be rejected, as the CAPM predicts.'),

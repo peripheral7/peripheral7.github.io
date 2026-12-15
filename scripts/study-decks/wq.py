@@ -1,9 +1,9 @@
 """슬라이드에는 하이라이트만 쓰고 태그(wtag)는 붙이지 않는다(사용자 2026-12-15). 아래 WQ 는 어느 슬라이드에 어떤 Word 문제가 걸리는지의 기록.
 IA Word 연습문제의 논술형(Essay Questions)과 서술형(Part C Problems; Ch 8은 Part B Problems), 그래프(Graphs)를 덱에 표시한다(사용자 2026-12-15:
 "논술형 문제와 서술형 문제를 각각 하이라이트 색을 다르게 해서 강의슬라이드에 강조하거나 추가").
-- 제목 줄 오른쪽 태그: Essay 21 (노랑) · Problem 13 (초록) · Graph 19 (파랑, 2026-12-15 "graphs 문항도 같은 방식으로"). 호버 때 Word 문제를 띄우지 않는다(사용자 2026-12-15 "호버시 워드문항 언급은 삭제"): 문제 글은 여기 기록용.
-- 본문: {{e|…}} = 논술형이 묻는 내용, {{p|…}} = 서술형 문제가 계산하는 내용, {{g|…}} = 그래프 문제가 그리거나 읽는 내용 (kit.t 가 <mark> 로 바꾼다).
-{(과목, 장 key, 슬라이드의 짧은 이름): [(종류 'e' | 'p' | 'g', Word 번호, 문제)]}. 숫자는 Word 파일의 문항 번호(장마다 따로)."""
+- 제목 줄 오른쪽 태그: Essay 21 (노랑) · Problem 13 (초록) · 그래프(Graphs) 문항은 서술형으로 보고 초록(사용자 2026-12-15 "그래프문항도 서술형으로 고려해서 하이라이트"). 호버 때 Word 문제를 띄우지 않는다(사용자 2026-12-15 "호버시 워드문항 언급은 삭제"): 문제 글은 여기 기록용.
+- 본문: {{e|…}} = 논술형이 묻는 내용, {{p|…}} = 서술형 문제가 계산하는 내용(그래프 문항 포함) (kit.t 가 <mark> 로 바꾼다).
+{(과목, 장 key, 슬라이드의 짧은 이름): [(종류 'e' | 'p', Word 번호, 문제)]}. 숫자는 Word 파일의 문항 번호(장마다 따로)."""
 import html
 
 WQ = {
@@ -12,14 +12,14 @@ WQ = {
     ('p', 13, 'Stock and bond funds in three states: expected return, SD, covariance and correlation of each fund.'),
     ('p', 14, 'Funds A and B: covariance; E(r) and σ of 70% A / 30% B; compare σ with the weighted average of the SDs.'),
     ('p', 15, 'Minimum-variance portfolio of A and B: weights, expected return and SD. Is its SD below Fund B’s?'),
-    ('g', 19, 'Plot five A/B mixes (weight in A 0, 0.25, 0.50, 0.75, 1) and sketch the opportunity set; mark the minimum-variance portfolio and the efficient part.')],
+    ('p', 19, '(Graphs) Plot five A/B mixes (weight in A 0, 0.25, 0.50, 0.75, 1) and sketch the opportunity set; mark the minimum-variance portfolio and the efficient part.')],
  ('ia', 'c6', 'Index model'): [
     ('p', 18, 'σ_M = 20%. Stock 1 β 1.3, σ(e) 28%; Stock 2 β 0.7, σ(e) 20%: systematic and firm-specific variance, SD, R², diversifiable share, Cov(r1, r2), β and SD of a 50/50 portfolio.'),
     ('e', 21, 'Explain why an investor who holds a single stock bears risk for which the market does not compensate them.')],
  ('ia', 'c6', 'P* and time'): [
     ('p', 16, 'Optimal risky portfolio P* of A and B: weights, E(r), SD and Sharpe ratio; compare with A, B and the minimum-variance portfolio.'),
     ('p', 17, 'A = 4 with P* and T-bills: y*, the share in A, B and T-bills, E(r_C) and σ_C.'),
-    ('g', 20, 'Draw the CAL through Fund B and the best CAL through P*, and mark the complete portfolio C. Which CAL would every investor choose, and why?'),
+    ('p', 20, '(Graphs) Draw the CAL through Fund B and the best CAL through P*, and mark the complete portfolio C. Which CAL would every investor choose, and why?'),
     ('e', 22, 'What is the separation property? Why does it matter for asset management, and two reasons it may fail in practice.'),
     ('e', 23, '“Stocks are safe in the long run, because the Sharpe ratio rises with the horizon.” Do you agree? Explain.')],
  # Ch 7
@@ -28,11 +28,11 @@ WQ = {
     ('p', 17, 'Fund 50% A (β 1.1), 30% B (β 0.7), 20% C (β 0.2): portfolio beta and required return; weight needed for β = 1.2 by borrowing at r_f; check the expected return.'),
     ('e', 22, 'Under the CAPM, why is beta — not the standard deviation — the right measure of a stock’s risk?')],
  ('ia', 'c7', 'Three lines'): [
-    ('g', 21, 'SCL chart of ten months: read α (intercept) and β (slope), interpret β, find the month with the largest firm-specific news, and what tighter dots do to R².')],
+    ('p', 21, '(Graphs) SCL chart of ten months: read α (intercept) and β (slope), interpret β, find the month with the largest firm-specific news, and what tighter dots do to R².')],
  ('ia', 'c7', 'Alpha'): [
     ('p', 14, 'Stock K: $40 today, $43 and a $1.20 dividend expected, β 0.8: forecast HPR, CAPM return, alpha (buy or sell), price that makes alpha zero.'),
     ('p', 16, 'SCL regression output: are α and β significant; systematic and firm-specific variance, total SD; R² and its meaning.'),
-    ('g', 20, 'r_f 3%, E(r_M) 9%: draw the SML and plot X (β 0.5, 7.0%), Y (β 1.5, 11.0%), Z (β 1.2, 10.2%); each alpha, and buy, sell or hold.')],
+    ('p', 20, '(Graphs) r_f 3%, E(r_M) 9%: draw the SML and plot X (β 0.5, 7.0%), Y (β 1.5, 11.0%), Z (β 1.2, 10.2%); each alpha, and buy, sell or hold.')],
  ('ia', 'c7', 'Evidence'): [
     ('p', 18, 'Three-factor loadings 1.2, 0.5, 0.6: required return under FF3 and the CAPM, both alphas, which alpha shows skill.')],
  ('ia', 'c7', 'APT'): [
@@ -42,7 +42,7 @@ WQ = {
  ('ia', 'c8', 'Three forms'): [
     ('p', 13, 'Five findings (a 3-day rule, low P/E, directors’ trades, post-earnings drift, an analyst of public filings): which form of the EMH does each contradict?')],
  ('ia', 'c8', 'News'): [
-    ('g', 14, 'Good news on day 0, correct value change +6%: sketch the CAR path for an efficient market, underreaction and overreaction. Which leaves nothing on the table?')],
+    ('p', 14, '(Graphs) Good news on day 0, correct value change +6%: sketch the CAR path for an efficient market, underreaction and overreaction. Which leaves nothing on the table?')],
  ('ia', 'c8', 'Managers'): [
     ('e', 15, '“So, are markets efficient?” What the evidence supports, what remains unsettled, and the advice for an ordinary investor.')],
  # Ch 9
@@ -86,8 +86,8 @@ WQ = {
     ('p', 21, 'Covered call: stock bought at $60, write the $66 call for $1.80: profit table, maximum profit, break-even, who uses it.'),
     ('p', 22, 'Straddle: buy the $60 call and $60 put: cost, two break-evens, profit table, when to use it.'),
     ('p', 23, 'Bull spread: buy the $60 call, write the $66 call: net cost, maximum loss and gain, break-even, why not just the call.'),
-    ('g', 25, 'Protective put: stock at $60, buy the $60 put for $3: table at six prices, then draw stock, put and final position; label the floor and the break-even.'),
-    ('g', 26, 'Collar: stock at $60, buy the $55 put for $1.20, write the $66 call for $1.80: table, then draw stock, put, written call and the collar; label the floor and the cap.')],
+    ('p', 25, '(Graphs) Protective put: stock at $60, buy the $60 put for $3: table at six prices, then draw stock, put and final position; label the floor and the break-even.'),
+    ('p', 26, '(Graphs) Collar: stock at $60, buy the $55 put for $1.20, write the $66 call for $1.80: table, then draw stock, put, written call and the collar; label the floor and the cap.')],
  ('ia', 'c15', 'Exotic'): [
     ('p', 24, 'Month-end prices $48, $55, $62, X = $55: standard, Asian and digital call payoffs, and an ordinary vs quanto call in won.')],
 }
