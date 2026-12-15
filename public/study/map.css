@@ -163,20 +163,9 @@ html.dark .map .tree .dim a:is(:hover,:focus-visible){color:#fff}
 .map .trap:has(>.pageno){grid-template-columns:auto minmax(0,1fr) auto; padding-right:0}
 .map .trap>.pageno{position:static; justify-self:end; align-self:start; padding-left:24px; font-size:var(--t4); line-height:1.38; color:var(--soft); opacity:1; white-space:nowrap}
 
-/* Word 연습문제 표시(사용자 2026-12-15): 논술형 Essay = 노랑, 서술형 Problems = 초록. scripts/study-decks/wq.py */
-.map{--we:#ffe58a; --wp:#c6f0cf}
-html.dark .map{--we:#6b5a12; --wp:#1f5a33}
-.map mark.we, .map mark.wp{color:inherit; padding:0 3px; margin:0 -1px; border-radius:2px; -webkit-box-decoration-break:clone; box-decoration-break:clone}
-.map mark.we{background:var(--we)} .map mark.wp{background:var(--wp)}
-.map .slide h2:has(.wqs){position:relative; padding-right:330px}
-.map h2 .wqs{position:absolute; right:0; bottom:18px; display:flex; gap:8px; font-size:19px; font-weight:600; letter-spacing:0}
-.map h2 .wq{padding:1px 11px; line-height:1.3; color:#1a1a1a; cursor:help; position:relative; white-space:nowrap}
-.map h2 .wq.we{background:var(--we)} .map h2 .wq.wp{background:var(--wp)}
-html.dark .map h2 .wq{color:#f2f2f2}
-@media (hover:hover){
-  .map h2 .wq::after{content:attr(data-q); position:absolute; right:0; top:calc(100% + 6px); z-index:8; width:max-content; max-width:620px; white-space:normal;
-    padding:8px 12px; background:#111; color:#fff; font-weight:450; font-size:17px; line-height:1.45; opacity:0; pointer-events:none; transition:opacity .12s}
-  .map h2 .wq:hover::after{opacity:1}
-  html.dark .map h2 .wq::after{background:#fff; color:#000}
-}
-@media print{ .map h2 .wq::after{display:none} .map mark.we, .map mark.wp, .map h2 .wq{-webkit-print-color-adjust:exact; print-color-adjust:exact} }
+/* Word 연습문제 표시(사용자 2026-12-15): 논술형 Essay = 노랑, 서술형 Problems = 초록, 그래프 Graphs = 파랑. 태그·호버 없이 하이라이트만. scripts/study-decks/wq.py */
+.map{--we:#ffe58a; --wp:#c6f0cf; --wg:#cfe2ff}
+html.dark .map{--we:#6b5a12; --wp:#1f5a33; --wg:#1d3f6b}
+.map mark.we, .map mark.wp, .map mark.wg{color:inherit; padding:0 3px; margin:0 -1px; border-radius:2px; -webkit-box-decoration-break:clone; box-decoration-break:clone}
+.map mark.we{background:var(--we)} .map mark.wp{background:var(--wp)} .map mark.wg{background:var(--wg)}
+@media print{ .map mark.we, .map mark.wp, .map mark.wg{-webkit-print-color-adjust:exact; print-color-adjust:exact} }

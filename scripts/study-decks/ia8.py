@@ -45,7 +45,7 @@ def add(d):
     d.add('News', 'Price reaction to news', '뉴스와 초과수익률',
       cols(str(c), h3('Reading the CAR path', '누적초과수익률') + defs([
             ('Before day 0', 'Rising: the news leaked. Flat: no leak.'), ('On day 0', 'A jump: the market reacts.'),
-            ('After day 0', 'Flat: efficient. Still rising: too slow. Falling back: overshot.')], 160), c='1.3fr 1fr', mid=True),
+            ('After day 0', '{{g|Flat: efficient. Still rising: too slow. Falling back: overshot.}}')], 160), c='1.3fr 1fr', mid=True),
       tbl(['Day', 'Stock r_t', 'Market r_{M,t}', 'Expected 0.1 + 1.2 r_{M,t}', 'Abnormal e_t', 'CAR'], [
         ['–2', '0.4%', '0.5%', '0.7%', '–0.3%', '–0.3%'],
         ['–1', '2.6%', '–0.5%', '–0.5%', '+3.1%', '2.8%'], ['0', '8.3%', '1.0%', '1.3%', '+7.0%', '==9.8%=='], ['+1', '0.1%', '0.0%', '0.1%', '0.0%', '9.8%']], num=True),

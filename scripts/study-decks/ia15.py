@@ -72,15 +72,15 @@ def add(d):
     stk = lambda s: s - 100
     d.add('Strategies', 'Option strategies', '옵션 전략',
       '<div class="cols" style="--c:repeat(5,1fr);gap:24px">' +
-      st('Protective put', mini(lambda s: stk(s) + put(100, s) - 5.46, [100], W, H, R, [105.46], (100,), ghost=stk), 'Stock + buy $100 put', 'Up, but fears a crash. A **floor**.', 'unlimited', '–$5.46', '$105.46') +
+      st('Protective put', mini(lambda s: stk(s) + put(100, s) - 5.46, [100], W, H, R, [105.46], (100,), ghost=stk), '{{g|Stock + buy $100 put}}', 'Up, but fears a crash. A **floor**.', 'unlimited', '–$5.46', '$105.46') +
       st('Covered call', mini(lambda s: stk(s) + 2.77 - call(110, s), [110], W, H, R, [97.23], (110,), ghost=stk), '{{p|Stock + write $110 call}}', 'Flat. Income for a **cap**.', '+$12.77', '–$97.23', '$97.23') +
-      st('Collar', mini(lambda s: stk(s) + put(90, s) - 1.79 + 2.77 - call(110, s), [90, 110], W, H, R, [99.02], (90, 110), ghost=stk), 'Stock + $90 put – $110 call', 'Must protect a value. **Both**.', '+$10.98', '–$9.02', '$99.02') +
+      st('Collar', mini(lambda s: stk(s) + put(90, s) - 1.79 + 2.77 - call(110, s), [90, 110], W, H, R, [99.02], (90, 110), ghost=stk), '{{g|Stock + $90 put – $110 call}}', 'Must protect a value. **Both**.', '+$10.98', '–$9.02', '$99.02') +
       st('Straddle', mini(lambda s: call(100, s) + put(100, s) - 11.92, [100], W, H, R, [88.08, 111.92]), '{{p|Buy $100 call and $100 put}}', 'A big move, either way.', 'unlimited', '–$11.92', '$88.08, $111.92') +
       st('Bull spread', mini(lambda s: call(100, s) - 6.46 + 2.77 - call(110, s), [100, 110], W, H, R, [103.69], (100, 110)), '{{p|$100 call – $110 call}}', 'A modest rise, cheaply.', '+$6.31', '–$3.69', '$103.69') + '</div>',
       tbl(['To find any strategy’s profit', ''], [
         ['1. List the pieces', 'Stock S – 100. Bought option: payoff – premium. Written option: premium – payoff'],
         ['2. Add them', 'At each exercise price and once on either side. The line only bends at an X'],
-        ['3. Read it', 'Flat on the left: a floor. Flat on the right: a cap. Zero: break-even']], w=['24%', '76%']),
+        ['3. Read it', '{{g|Flat on the left: a floor. Flat on the right: a cap. Zero: break-even}}']], w=['24%', '76%']),
       trap('A collar gives up the gains above $110 to pay for the floor at $90.', 'Key'))
 
     d.add('Optionlike', 'Optionlike securities', '옵션이 숨은 증권',
