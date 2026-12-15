@@ -8,7 +8,7 @@ PQ = {
  ('bf', 'c12', 'Equity'): '18', ('bf', 'c12', 'Debt, preferred'): '18', ('bf', 'c12', 'WACC'): '18',
  ('bf', 'c13', 'Leverage'): '15', ('bf', 'c13', 'M&M, no taxes'): '15', ('bf', 'c13', 'Taxes'): '21', ('bf', 'c13', 'Optimum'): '30',
  ('bf', 'c14', 'Cash dividend'): '9', ('bf', 'c14', 'Repurchase'): '21', ('bf', 'c14', 'Splits, evidence'): '30, 34',
- ('ia', 'c6', 'Index model'): '48', ('ia', 'c6', 'P* and time'): '44, 48',
+ ('ia', 'c6', 'Two assets'): '48', ('ia', 'c6', 'CAL'): '48', ('ia', 'c6', 'Index model'): '48', ('ia', 'c6', 'P* and time'): '44, 48',
  ('ia', 'c7', 'Beta and SML'): '43, 47', ('ia', 'c7', 'Alpha'): '45, 49', ('ia', 'c7', 'Evidence'): '51', ('ia', 'c7', 'APT'): '53',
  ('ia', 'c11', 'Duration'): '10, 12', ('ia', 'c11', 'Convexity'): '36, 38, 40', ('ia', 'c11', 'Immunization'): '21, 23, 25', ('ia', 'c11', 'Matching'): '23, 29',
 }

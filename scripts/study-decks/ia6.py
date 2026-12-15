@@ -21,6 +21,43 @@ def add(d):
             ('Size of the loss', 'SD grows with √T too: ==time does not diversify==')]),
       ], w0=215, w1=330, w2=285, lp=6))
 
+    # 6.1–6.4: the formulas and the order of work in the Ch 6 written problems of the final (user 2026-12-16)
+    d.add('Many stocks', 'Diversification and portfolio risk', '분산투자와 포트폴리오 위험',
+      tbl(['n stocks: σ 30%, ρ 0.40', 'Formula', 'Working', 'Result'], [
+        ['Average covariance', '[[Cov = ρσ^{2}]]', '0.40 × 30 × 30', '360'],
+        ['{{p|Portfolio variance}}', '[[σ_P^{2} = (1/n)σ^{2} + (1 – 1/n)Cov]]', 'n = 5: 0.20(900) + 0.80(360)', '468, σ 21.63%'],
+        ['', '', 'n = 25: 0.04(900) + 0.96(360)', '381.6, σ 19.53%'],
+        ['Many stocks', '[[σ_P^{2} → Cov]] as n grows', '√360', '==18.97%== floor'],
+        ['Diversifiable share', '[[(σ^{2} – Cov) ÷ σ^{2}]]', '(900 – 360) ÷ 900', '60%']], w=['20%', '36%', '26%', '18%']),
+      cols(h3('Two components of risk', '두 가지 위험') + p('**Market risk** comes from economy-wide news and stays in every portfolio. **Firm-specific risk** comes from one company and averages out.'),
+           h3('Insurance principle', '보험 원리') + p('Equal weights 1/n: the first term (1/n)σ^{2} goes to zero, the second term goes to the average covariance. ==Only the covariance is left.==')),
+      trap('Cov = ρσσ = 0.40 × 30 × 30 = 360, not 0.40 × 30 = 12.'))
+
+    d.add('Two assets', 'Two risky assets', '두 위험자산',
+      tbl(['p 0.25 / 0.50 / 0.25. Stock −15, 10, 35. Bond 9, 4, 3', 'Formula', 'Working', 'Result'], [
+        ['Expected return', '[[E(r) = Σp_ir_i]]', '0.25(−15) + 0.50(10) + 0.25(35)', 'Stock 10%, bond 5%'],
+        ['Variance', '[[σ^{2} = Σp_i(r_i – E(r))^{2}]]', '0.25(−25)^{2} + 0.50(0)^{2} + 0.25(25)^{2}', '312.5, σ 17.68%'],
+        ['Covariance', '[[Cov = Σp_i(r_S – E(r_S))(r_B – E(r_B))]]', '0.25(−25)(4) + 0 + 0.25(25)(−2)', '−37.5'],
+        ['Correlation', '[[ρ = Cov ÷ (σ_Sσ_B)]]', '−37.5 ÷ (17.68 × 2.35)', '−0.905']], w=['20%', '36%', '28%', '16%']),
+      tbl(['70% stock 11%, 25%; 30% bond 5%, 10%', 'Formula', 'Working', 'Result'], [
+        ['Expected return', '[[E(r_P) = w_SE(r_S) + w_BE(r_B)]]', '0.70(11) + 0.30(5)', '9.2%, any ρ'],
+        ['{{p|Portfolio variance}}', '[[σ_P^{2} = w_S^{2}σ_S^{2} + w_B^{2}σ_B^{2} + 2w_Sw_Bρσ_Sσ_B]]', '306.25 + 9 + 105ρ', 'ρ = 0.3: σ 18.62%'],
+        ['Zero risk at ρ = –1', '[[w_S = σ_B ÷ (σ_S + σ_B)]]', '10 ÷ 35', '28.57% stock, E(r) 6.71%'],
+        ['Below the safer asset', '[[ρ < σ_B ÷ σ_S]]', '10 ÷ 25', 'MVP σ < 10% if ρ < 0.40']], w=['20%', '36%', '28%', '16%']),
+      trap('Keep the 2 in the cross term: 2 × 0.70 × 0.30 × ρ × 25 × 10 = 105ρ. Without it σ is 18.19%, not 18.62%.'))
+
+    d.add('CAL', 'Capital allocation line', '자본배분선과 완전 포트폴리오',
+      tbl(['P*: 10%, σ 16%. r_f 4%', 'Formula', 'A = 2', 'A = 5'], [
+        ['Slope of the CAL', '[[S = (E(r_P) – r_f) ÷ σ_P]]', '6 ÷ 16 = 0.375', '0.375'],
+        ['{{p|Share in P*}}', '[[y* = (E(r_P) – r_f) ÷ (Aσ_P^{2})]], in decimals', '0.06 ÷ (2 × 0.0256) = 1.1719', '0.4688'],
+        ['Position at r_f', '[[1 – y*]]', 'Borrows 17.19%', 'Lends 53.12%'],
+        ['Expected return', '[[E(r_C) = r_f + y*(E(r_P) – r_f)]]', '4 + 1.1719 × 6 = 11.03%', '6.81%'],
+        ['SD', '[[σ_C = y*σ_P]]', '1.1719 × 16 = 18.75%', '7.50%'],
+        ['Utility', '[[U = E(r_C) – ½Aσ_C^{2}]]', '0.1103 – 0.0352 = 7.52%', '5.41%']], w=['20%', '36%', '26%', '18%']),
+      cols(h3('Four steps', '네 단계') + p('1. E(r), σ and Cov of the risky assets. 2. P* weights from **excess** returns. 3. y* from the investor\'s A. 4. Look-through weights: y* × w_X, y* × w_Y, and 1 – y* in T-bills.'),
+           h3('Look-through weights', '실제 보유 비중') + p('y* 0.8159, P* = 40.29% X + 59.71% Y: X 32.87%, Y 48.72%, T-bills 18.41%.')),
+      trap('Put decimals into y*: 0.06 ÷ (2 × 0.16^{2}), not 6 ÷ (2 × 16^{2}).'))
+
     b = Chart(640, 230, (0, 1400), (0, 2), l=40, r=10, top=6, b=40)
     for y, n, s_, f in ((1.12, 'A', 466.56, 900), (.12, 'B', 207.36, 625)):
         b.rect(0, s_, y, y + .5, 'fa').rect(s_, s_ + f, y, y + .5, 'b2')
