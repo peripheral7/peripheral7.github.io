@@ -34,7 +34,7 @@ def add(d):
       cols(f, h3('Information in each form', '초과이익이 없는 정보') + defs([
             ('Weak', 'Technical analysis.'), ('Semistrong', 'Technical analysis, and fundamental analysis of public data.'),
             ('Strong', 'Everything. Not seriously maintained: insider trading is banned because it works.')], 170)
-          + GAP + h3('Evidence against each form', '반대 증거') + defs([
+          + GAP + h3('{{p|Evidence against each form}}', '반대 증거') + defs([
             ('From past prices', 'Weak, semistrong and strong.'), ('From news', 'Semistrong and strong, not weak.'),
             ('From inside tips', 'Only strong.')], 190), c='1fr 1.1fr', mid=True),
       cols(h3('Random walk', '가격 변화를 예측할 수 없다') + p('[[E(P_{t+1}) = P_t × (1 + E(r))]]. $50 with a 1% expected return: $50.50, whatever happened yesterday. Prices still drift up.'),
@@ -92,7 +92,7 @@ def add(d):
             ('Persistence', 'Losers repeat because costs repeat. Winners look like luck.'),
             ('Analysts', 'Prices move when advice is published. Conflicts skew it to “buy”.')], 170), c='1fr 1.2fr', mid=True),
       h3('Conclusion', '결론') + defs([
-        ('Supported', 'Public news is priced fast, most managers trail, and published strategies stop working.'),
-        ('Unsettled', 'The earnings drift is hard to explain by risk, no test is decisive, and thinly followed stocks differ.'),
-        ('Advice', 'Keep costs low, diversify, and be sceptical of anyone selling a rule.')], 170),
+        ('{{e|Supported}}', 'Public news is priced fast, most managers trail, and published strategies stop working.'),
+        ('{{e|Unsettled}}', 'The earnings drift is hard to explain by risk, no test is decisive, and thinly followed stocks differ.'),
+        ('{{e|Advice}}', 'Keep costs low, diversify, and be sceptical of anyone selling a rule.')], 170),
       trap('Passive investing still needs a manager: risk tolerance, taxes, horizon and hedging differ even if prices are right.', 'Key'))

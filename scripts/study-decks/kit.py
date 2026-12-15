@@ -1,9 +1,11 @@
 """BF·IA 구조화 덱을 쓰는 도구. 글자 크기·색은 public/study/map.css 에만 있다.
-글 표기: **굵게**  ==강조==  [[수식]]  R_f · R_{E} 아래첨자  ^{2} 위첨자."""
+글 표기: **굵게**  ==강조==  [[수식]]  {{e|논술형}}  {{p|서술형}}  R_f · R_{E} 아래첨자  ^{2} 위첨자."""
 import re, html
 from pq import PQ, tag
+from wq import WQ, wtag
 
 def t(s):
+    s = re.sub(r'\{\{([ep])\|(.+?)\}\}', r'<mark class="w\1">\2</mark>', s)   # Word 논술형(e) · 서술형(p) 표시: wq.py
     s = re.sub(r'\[\[(.+?)\]\]', r'<span class="m">\1</span>', s)
     s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
     s = re.sub(r'==(.+?)==', r'<em class="k">\1</em>', s)
@@ -188,6 +190,7 @@ class Deck:
         except ImportError: LEC = {}
         used = [(s.course, k, x[0]) for k, _, _, sl in s.groups for x in sl]
         assert all(q in used for q in PQ if q[0] == s.course), 'pq.py 의 이름이 슬라이드에 없다'
+        assert all(q in used for q in WQ if q[0] == s.course), 'wq.py 의 이름이 슬라이드에 없다'
         for key, tagno, name, sl in s.groups:
             lec = LEC.get(s.course, {}).get(key) or [{}] * len(sl)
             assert len(lec) == len(sl), (s.course, key, 'lec.py 의 슬라이드 수가 다르다')
@@ -207,7 +210,7 @@ class Deck:
                 if s.course in ('bf', 'ia'): b = abbr(b)
                 hl = f' data-lec="{lec_text(lec[i][""])}"' if lec[i].get('') else ''
                 ch = ' data-ch="Map" data-chno=""' if key == 'front' and not i else ''
-                out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2{hl}>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
+                out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2{hl}>{t(title)}{k}{wtag(s.course, key, short)}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
         gate = '<script src="/study/gate.js"></script>\n' if s.gate else ''
         home = ' data-home="%s" data-home-name="%s"' % tuple(s.home.split('|')) if s.home else ''
         return f'''<!DOCTYPE html>
@@ -219,7 +222,7 @@ class Deck:
 <meta name="robots" content="noindex">
 {gate}<title>{s.title}</title>
 <link rel="stylesheet" href="/slides/deck.css?v=20261214b">
-<link rel="stylesheet" href="/study/map.css?v=20261215b">
+<link rel="stylesheet" href="/study/map.css?v=20261215d">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>

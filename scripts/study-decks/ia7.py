@@ -33,12 +33,12 @@ def add(d):
     d.add('Beta and SML', 'Beta and the SML', '베타와 증권시장선',
       cols(h3('From equilibrium to beta', '논리 순서') + defs([
             ('One portfolio', 'Same inputs, one r_f: everyone holds M, at market-value weights.'),
-            ('What a stock adds', 'Inside M it matters only through [[Cov(r_i, r_M)]]. Firm-specific risk is already gone.'),
+            ('What a stock adds', '{{e|Inside M it matters only through}} [[Cov(r_i, r_M)]]. {{e|Firm-specific risk is already gone.}}'),
             ('Equal reward', '[[(E(r_i) – r_f) ÷ Cov_{iM}]] is the same for every asset. That is the SML.')], 200)
           + GAP + h3('Computing beta', '베타 계산') + defs([
             ('From covariance', '[[Cov ÷ σ_M^{2}]] = 0.0384 ÷ 0.20^{2} = 0.96'),
-            ('From correlation', '[[ρσ_i ÷ σ_M]] = 0.60 × 32 ÷ 20 = 0.96'),
-            ('Portfolio', '0.40(1.30) + 0.35(0.80) + 0.25(0) = 0.80')], 200),
+            ('{{p|From correlation}}', '[[ρσ_i ÷ σ_M]] = 0.60 × 32 ÷ 20 = 0.96'),
+            ('{{p|Portfolio}}', '0.40(1.30) + 0.35(0.80) + 0.25(0) = 0.80. {{p|Target β}}: borrow at r_f, weight = target ÷ β_P')], 200),
           str(c), c='1.12fr 1fr', mid=True),
       tbl(['β > 1', 'β = 1', '0 < β < 1', 'β = 0', 'β < 0'], [['Aggressive', '**The market**', '**Defensive**: utilities', '**T-bills**: earns r_f', '**Hedge**: at times gold']], w=['20%'] * 5),
       trap('Multiply beta by the **premium** E(r_M) – r_f, not by E(r_M). A high σ does not mean a high β.'))
@@ -67,11 +67,11 @@ def add(d):
     d.add('Alpha', 'Alpha and beta estimation', '알파와 베타 추정',
       cols(str(a), h3('XYZ at $50, β 1.30') + tbl(['Step', 'Working', 'Result'], [
             ['Forecast', '(54 – 50 + 3) ÷ 50', '14.0%'], ['Required', '4% + 1.30 × 6%', '11.8%'],
-            ['Alpha', '14.0% – 11.8%', '==+2.2%=='], ['Fair price', '(54 + 3) ÷ 1.118', '$50.98']], num=True)
+            ['{{p|Alpha}}', '14.0% – 11.8%', '==+2.2%=='], ['{{p|Fair price}}', '(54 + 3) ÷ 1.118', '$50.98']], num=True)
           + '<div style="height:14px"></div>' + p('Buying pushes the price up until α = 0. Alpha exists only out of equilibrium.'), mid=True),
       h3('Estimating beta: the SCL', '60개월 초과수익률 회귀') + defs([
-        ('Is β reliable?', 'β 1.20, standard error 0.185, t = 6.49. The 95% interval still runs from 0.83 to 1.57.'),
-        ('Is α real?', '0.50 ÷ 0.63 = 0.79, below 2.00: α = 0 cannot be rejected, as the CAPM predicts.'),
+        ('{{p|Is β reliable?}}', 'β 1.20, standard error 0.185, t = 6.49. The 95% interval still runs from 0.83 to 1.57.'),
+        ('{{p|Is α real?}}', '0.50 ÷ 0.63 = 0.79, below 2.00: α = 0 cannot be rejected, as the CAPM predicts.'),
         ('Adjusted β', '(2/3)(1.20) + 1/3 = 1.13: estimates drift toward 1.')], 210),
       trap('Include the dividend in both the forecast and the fair price. Above the SML means **under**priced.'))
 
@@ -90,21 +90,21 @@ def add(d):
             ('HML', 'High minus low book-to-market: value minus growth.')], 90),
         tbl(['A firm that earned 14%', 'CAPM', 'Three-factor'], [
             ['Market 1.10 × 6.0%', '6.6%', '6.6%'], ['Size 0.60 × 2.5%', '', '1.5%'], ['Value 0.80 × 4.0%', '', '3.2%'],
-            ['#sum', 'Required, r_f 4%', '10.6%', '15.3%'], ['Alpha', '+3.4%', '==–1.3%==']], num=True), c='1.2fr 1fr'),
+            ['#sum', 'Required, r_f 4%', '10.6%', '15.3%'], ['{{p|Alpha}}', '+3.4%', '==–1.3%==']], num=True), c='1.2fr 1fr'),
       trap('The benchmark can flip alpha. An anomaly means either that markets are inefficient or that there is more than one risk factor.', 'Key'))
 
     d.add('APT', 'Arbitrage pricing theory', '차익거래 가격결정이론',
       cols(h3('Same beta, same return', '아니면 무위험 이익') + tbl(['C offers 6%, β 0.50', 'Today', 'β', 'In a year'], [
             ['Short C', '+$1,000,000', '–0.50', '–$60,000'], ['Buy half M, half bills', '–$1,000,000', '+0.50', '+$70,000'],
-            ['#sum', 'Net', '$0', '0', '==+$10,000==']], num=True) + '<div style="height:12px"></div>'
-            + p('The benchmark matches C’s beta: 0.5(10%) + 0.5(4%) = 7%. Selling C lowers its price and raises its return until the gap closes.'),
+            ['#sum', '{{p|Net}}', '$0', '0', '==+$10,000==']], num=True) + '<div style="height:12px"></div>'
+            + p('{{e|Selling C lowers its price until the gap closes: that is how arbitrage enforces the APT.}} The benchmark matches C’s beta: 0.5(10%) + 0.5(4%) = 7%. Selling C lowers its price and raises its return until the gap closes.'),
         h3('Several factors', '부호를 지킨다') + tbl(['Factor', 'β × premium', ''], [
             ['Industrial production', '1.20 × 6.0%', '+7.2%'], ['Unexpected inflation', '0.70 × (–7.0%)', '–4.9%'],
             ['#sum', 'Required, r_f 4%', '', '6.3%']], num=True) + '<div style="height:12px"></div>'
             + p('A negative premium marks a hedge: the factor pays off in feared states, so investors accept less.'), c='1.15fr 1fr'),
       tbl(['', 'CAPM', 'APT'], [
-        ['Core assumption', 'Everyone optimizes mean and variance', 'No arbitrage, returns follow a factor model'],
-        ['Who must be rational', 'Essentially every investor', 'A few well-funded arbitrageurs'],
-        ['Number of factors', 'One: the market', 'Any number'],
+        ['{{e|Core assumption}}', 'Everyone optimizes mean and variance', 'No arbitrage, returns follow a factor model'],
+        ['{{e|Who must be rational}}', 'Essentially every investor', 'A few well-funded arbitrageurs'],
+        ['{{e|Number of factors}}', 'One: the market', 'Any number'],
         ['Applies to', 'Every security', 'Well-diversified portfolios'],
-        ['Weakness', 'Strong assumptions, rejected by the data', 'Silent on which factors matter']], w=['24%', '38%', '38%']))
+        ['{{e|Weakness}}', 'Strong assumptions, rejected by the data', 'Silent on which factors matter']], w=['24%', '38%', '38%']))

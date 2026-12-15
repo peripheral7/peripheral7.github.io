@@ -62,10 +62,10 @@ def add(d):
       pos('Write a call', mini(lambda s: 6.46 - call(100, s), [100], W, H, R, [106.46]), '$6.46', '==unlimited==', '$106.46', 'Flat or down') +
       pos('Buy a put', mini(lambda s: put(100, s) - 5.46, [100], W, H, R, [94.54]), '$94.54', '$5.46', '$94.54', 'Bearish') +
       pos('Write a put', mini(lambda s: 5.46 - put(100, s), [100], W, H, R, [94.54]), '$5.46', '$94.54', '$94.54', 'Flat or up') + '</div>',
-      h3('Options against stock', '$10,000, 주가별 1년 수익률') + tbl(['Stock price in a year', '$80', '$100', '$110', '$140', 'What it is'], [
+      h3('{{p|Options against stock}}', '$10,000, 주가별 1년 수익률') + tbl(['Stock price in a year', '$80', '$100', '$110', '$140', 'What it is'], [
         ['100 shares', '–20%', '0%', '+10%', '+40%', 'The benchmark'], ['1,000 calls at $10', '–100%', '–100%', '0%', '+300%', '==Leverage=='],
         ['100 calls + T-bills at 3%', '–7.3%', '–7.3%', '+2.7%', '+32.7%', '==Insurance==']], num=True),
-      trap('Payoff ignores the premium, profit subtracts it.'))
+      trap('{{p|Payoff ignores the premium, profit subtracts it.}}'))
 
     W, H = 276, 150
     def st(n, svg, build, view, g, l, b): return f'<div>{svg}<div class="L3" style="margin-top:8px">{n}</div>' + p(build) + '<div style="height:8px"></div>' + p(f'{view}') + '<div style="height:8px"></div>' + p(f'Best {g}<br>Worst {l}<br>Break-even {b}') + '</div>'
@@ -73,10 +73,10 @@ def add(d):
     d.add('Strategies', 'Option strategies', '옵션 전략',
       '<div class="cols" style="--c:repeat(5,1fr);gap:24px">' +
       st('Protective put', mini(lambda s: stk(s) + put(100, s) - 5.46, [100], W, H, R, [105.46], (100,), ghost=stk), 'Stock + buy $100 put', 'Up, but fears a crash. A **floor**.', 'unlimited', '–$5.46', '$105.46') +
-      st('Covered call', mini(lambda s: stk(s) + 2.77 - call(110, s), [110], W, H, R, [97.23], (110,), ghost=stk), 'Stock + write $110 call', 'Flat. Income for a **cap**.', '+$12.77', '–$97.23', '$97.23') +
+      st('Covered call', mini(lambda s: stk(s) + 2.77 - call(110, s), [110], W, H, R, [97.23], (110,), ghost=stk), '{{p|Stock + write $110 call}}', 'Flat. Income for a **cap**.', '+$12.77', '–$97.23', '$97.23') +
       st('Collar', mini(lambda s: stk(s) + put(90, s) - 1.79 + 2.77 - call(110, s), [90, 110], W, H, R, [99.02], (90, 110), ghost=stk), 'Stock + $90 put – $110 call', 'Must protect a value. **Both**.', '+$10.98', '–$9.02', '$99.02') +
-      st('Straddle', mini(lambda s: call(100, s) + put(100, s) - 11.92, [100], W, H, R, [88.08, 111.92]), 'Buy $100 call and $100 put', 'A big move, either way.', 'unlimited', '–$11.92', '$88.08, $111.92') +
-      st('Bull spread', mini(lambda s: call(100, s) - 6.46 + 2.77 - call(110, s), [100, 110], W, H, R, [103.69], (100, 110)), '$100 call – $110 call', 'A modest rise, cheaply.', '+$6.31', '–$3.69', '$103.69') + '</div>',
+      st('Straddle', mini(lambda s: call(100, s) + put(100, s) - 11.92, [100], W, H, R, [88.08, 111.92]), '{{p|Buy $100 call and $100 put}}', 'A big move, either way.', 'unlimited', '–$11.92', '$88.08, $111.92') +
+      st('Bull spread', mini(lambda s: call(100, s) - 6.46 + 2.77 - call(110, s), [100, 110], W, H, R, [103.69], (100, 110)), '{{p|$100 call – $110 call}}', 'A modest rise, cheaply.', '+$6.31', '–$3.69', '$103.69') + '</div>',
       tbl(['To find any strategy’s profit', ''], [
         ['1. List the pieces', 'Stock S – 100. Bought option: payoff – premium. Written option: premium – payoff'],
         ['2. Add them', 'At each exercise price and once on either side. The line only bends at an X'],
@@ -100,9 +100,9 @@ def add(d):
     q.line([(90, 0), (100, 0), (120, 20)], 'ln').line([(90, 0), (100, 0), (100, 10), (120, 10)], 'la').text(120, 20, 'Standard', 10, 0, 't3').text(120, 10, 'Digital', 10, 0, 'ta')
     d.add('Exotic', 'Exotic options', '이색옵션',
       tbl(['Option', 'What changes', 'Example, X = $100', 'Why use it'], [
-        ['Asian', 'Payoff uses the **average** price', '$96, $104, $112: average $104 pays $4, not $12', 'Cheaper, harder to manipulate, fits monthly buyers'],
-        ['Quanto', 'Exchange rate is **fixed** today', '$10 at ₩1,400 = ₩14,000, whatever the rate becomes', 'Stock risk without currency risk'],
-        ['Digital', 'Pays a **fixed amount** or nothing', '$100.01 pays $10, and $150 also pays $10', 'A yes-or-no view. Found in step-down ELS coupons']], w=['12%', '27%', '34%', '27%']),
+        ['{{p|Asian}}', 'Payoff uses the **average** price', '$96, $104, $112: average $104 pays $4, not $12', 'Cheaper, harder to manipulate, fits monthly buyers'],
+        ['{{p|Quanto}}', 'Exchange rate is **fixed** today', '$10 at ₩1,400 = ₩14,000, whatever the rate becomes', 'Stock risk without currency risk'],
+        ['{{p|Digital}}', 'Pays a **fixed amount** or nothing', '$100.01 pays $10, and $150 also pays $10', 'A yes-or-no view. Found in step-down ELS coupons']], w=['12%', '27%', '34%', '27%']),
       cols(h3('Digital option payoff', '디지털 옵션') + str(q),
            h3('Other listed options', '기초자산이 다른 옵션') + defs([
             ('Stock index', 'Settled in cash: (5,100 – 5,000) × $100 = $10,000.'),

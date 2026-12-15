@@ -67,6 +67,7 @@ def add(d):
       trap('Ask first whether the **belief** is wrong (an error) or the belief is right and the **choice** is inconsistent (a bias).'))
 
     d.add('Limits', 'Limits to arbitrage', '차익거래의 한계',
+      p('{{e|Irrational investors alone do not make prices wrong: rational traders would buy or sell the gap away. The critique also needs limits to arbitrage.}}'),
       p('You are sure a stock at $80 is worth $50, so you short it. Three things can still go wrong.', 'fx'),
       tbl(['Limit', 'What goes wrong', 'In the $80 trade', 'Seen in'], [
         ['Fundamental risk', 'The mispricing widens before it closes', 'Price goes to $100 first: a loss of $20, or 25%. You may be forced out before being right', 'Twin shares, for years'],
@@ -89,20 +90,20 @@ def add(d):
       h3('Bubbles', '거품') + '<div style="height:14px"></div>' + flow([
         ('Recent gains', 'Real and easy to project forward'), ('A new era', 'Representativeness'),
         ('Doubt driven out', 'Overconfidence, limits to arbitrage'), ('Collapse', 'The implied growth was impossible')]),
-      cols(h3('Arguments for', '찬성') + p('Biases are documented in experiments outside finance. Limits to arbitrage are a real mechanism. It explains why Chapter 8 patterns may be stable.'),
-           h3('Arguments against', '반대') + p('A bias fits almost any pattern, chosen afterwards. Over- and underreaction appear equally often, as chance would give. No model of the right price.')),
+      cols(h3('{{e|Arguments for}}', '찬성') + p('Biases are documented in experiments outside finance. Limits to arbitrage are a real mechanism. It explains why Chapter 8 patterns may be stable.'),
+           h3('{{e|Arguments against}}', '반대') + p('A bias fits almost any pattern, chosen afterwards. Over- and underreaction appear equally often, as chance would give. No model of the right price.')),
       )
 
     d.add('Technical', 'Technical analysis', '기술적 분석',
       tbl(['Tool', 'How it is computed', 'How it is read', 'Lecture example'], [
         'Trend and correction',
-        ['Dow theory', 'Tide: years. Wave: months. Ripple: daily', 'Turn: rally fails the last high **and** the last low breaks', '148 < 150, then 135 < 140'],
-        ['Moving average', 'Mean of the last n closes', 'Price crosses above: buy. Below: sell. It lags', 'Price 57 to 54, MA 53.0 to 53.8'],
-        ['Breadth', 'Running total of advances – declines', 'Index high, A–D line falling: a narrow rally', 'Index +9.65%, breadth 1 – 9 = –8'],
+        ['{{p|Dow theory}}', 'Tide: years. Wave: months. Ripple: daily', 'Turn: rally fails the last high **and** the last low breaks', '148 < 150, then 135 < 140'],
+        ['{{p|Moving average}}', 'Mean of the last n closes', 'Price crosses above: buy. Below: sell. It lags', 'Price 57 to 54, MA 53.0 to 53.8'],
+        ['{{p|Breadth}}', 'Running total of advances – declines', 'Index high, A–D line falling: a narrow rally', 'Index +9.65%, breadth 1 – 9 = –8'],
         ['Relative strength', 'Stock price ÷ index', 'Rising: beating the index, not just rising', '+10% against index +15%: falls'],
         'Sentiment',
-        ['Trin', 'Volume per decliner ÷ volume per advancer', 'Above 1: bearish', '1.25 ÷ 0.75 = ==1.67=='],
+        ['{{p|Trin}}', 'Volume per decliner ÷ volume per advancer', 'Above 1: bearish', '1.25 ÷ 0.75 = ==1.67=='],
         ['Confidence index', 'Top-rated yield ÷ intermediate-grade yield', 'Rising: confidence, or just higher yields', '5 ÷ 7 = 0.714, 5 ÷ 6 = 0.833'],
         ['Put/call ratio', 'Puts outstanding ÷ calls outstanding', 'Follow the crowd or fade it: opposite trades', '1.8 ÷ 2.0 = 0.90']],
         w=['16%', '28%', '33%', '23%']),
-      trap('Slow adjustment gives a **reason** for trends, not evidence. Coin flips also show tops and channels, so test on new data and after costs.'))
+      trap('{{e|Slow adjustment gives a **reason** for trends, not evidence. Coin flips also show tops and channels}}, so test on new data and after costs.'))

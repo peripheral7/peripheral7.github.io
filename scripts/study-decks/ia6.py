@@ -6,8 +6,8 @@ def add(d):
     d.add('Map', 'Efficient diversification', '분산투자',
       tree(('Total risk of one stock', '6.5부터 기말 범위'), [
         ('6.1–6.4 Two assets to many', '분산투자의 기본', [
-            ('Covariance', '[[Cov = ρσ_Xσ_Y]]: correlation below 1 cuts risk'),
-            ('Minimum-variance mix', 'Looks only at risk'),
+            ('{{p|Covariance}}', '[[Cov = ρσ_Xσ_Y]]: correlation below 1 cuts risk'),
+            ('{{p|Minimum-variance mix}}', 'Looks only at risk'),
             ('Optimal risky portfolio', 'P*: highest Sharpe ratio, the same for every investor'),
             ('Separation property', 'Choose P*, then choose how much of it to hold')], dict(dim=1)),
         ('6.5 Single-index model', '단일지수모형: 공통 요인은 시장 하나', [
@@ -37,9 +37,9 @@ def add(d):
       tbl(['', 'Systematic', 'Firm-specific'], [
         ['Source', 'Economy-wide: an unexpected rise in interest rates', 'One company or industry: a failed drug trial'],
         ['Large portfolio', 'Stays', 'Good and bad surprises offset, so it vanishes'],
-        ['Reward', '==Earns a risk premium==', 'None: it can be removed for free'],
-        ['Share of variance', '[[R^{2} = β^{2}σ_M^{2} ÷ σ^{2}]], A: 0.341', '[[1 – R^{2}]], A: 65.9%']], w=['18%', '42%', '40%']),
-      cols(p('**A and B, half each.** β_P = 0.5(1.20) + 0.5(0.80) = 1.00. Residual variance = 0.5^{2}(900) + 0.5^{2}(625) = 381.25. Total SD = √(324 + 381.25) = **26.56%**.'),
+        ['Reward', '==Earns a risk premium==', '{{e|None: it can be removed for free}}'],
+        ['{{p|Share of variance}}', '[[R^{2} = β^{2}σ_M^{2} ÷ σ^{2}]], A: 0.341', '[[1 – R^{2}]], A: 65.9%']], w=['18%', '42%', '40%']),
+      cols(p('{{p|**A and B, half each.**}} β_P = 0.5(1.20) + 0.5(0.80) = 1.00. Residual variance = 0.5^{2}(900) + 0.5^{2}(625) = 381.25. Total SD = √(324 + 381.25) = **26.56%**.'),
            p('**Why use it.** 500 stocks need 1,502 inputs, not 125,750. The cost: shocks shared inside an industry are missed.')),
       trap('Square the weights on residual variance, and add no cross term: 381.25, not 762.5.'))
 
@@ -47,10 +47,10 @@ def add(d):
       tbl(['X 15%, 25%. Y 8%, 12%', 'Formula', 'ρ = 0.10, r_f = 4%, A = 5', 'Result'], [
         ['Covariance', '[[Cov = ρσ_Xσ_Y]]', '0.10 × 25 × 12', '30'],
         ['Minimum variance', '[[w_X = (σ_Y^{2} – Cov) ÷ (σ_X^{2} + σ_Y^{2} – 2Cov)]]', '114 ÷ 709', 'w_X 0.1608, σ 11.21%'],
-        ['Optimal risky P*', '[[w_X = (R_Xσ_Y^{2} – R_YCov) ÷ (R_Xσ_Y^{2} + R_Yσ_X^{2} – (R_X + R_Y)Cov)]]', '1,464 ÷ 3,634', 'w_X 0.4029, 10.82%, σ 12.93%'],
-        ['Share in P*', '[[y* = (E(r_P) – r_f) ÷ (Aσ_P^{2})]], in decimals', '0.0682 ÷ (5 × 0.016722)', '==0.8157==, T-bills 18.43%'],
-        ['Complete portfolio', '[[E(r_C) = r_f + y*(E(r_P) – r_f)]],  [[σ_C = y*σ_P]]', '4 + 0.8157 × 6.82', '9.56%, σ 10.55%']], w=['19%', '42%', '18%', '21%']),
-      cols(h3('Separation property') + p('P* itself, its Sharpe ratio (0.527) and the CAL. Risk aversion A changes only y*: with A four times as large, a quarter as much goes into P*.')
-           + GAP + h3('Practical limits') + p('Investors disagree on inputs, borrow at a higher rate than they lend, and face taxes and constraints.'),
+        ['{{p|Optimal risky P*}}', '[[w_X = (R_Xσ_Y^{2} – R_YCov) ÷ (R_Xσ_Y^{2} + R_Yσ_X^{2} – (R_X + R_Y)Cov)]]', '1,464 ÷ 3,634', 'w_X 0.4029, 10.82%, σ 12.93%'],
+        ['{{p|Share in P*}}', '[[y* = (E(r_P) – r_f) ÷ (Aσ_P^{2})]], in decimals', '0.0682 ÷ (5 × 0.016722)', '==0.8157==, T-bills 18.43%'],
+        ['{{p|Complete portfolio}}', '[[E(r_C) = r_f + y*(E(r_P) – r_f)]],  [[σ_C = y*σ_P]]', '4 + 0.8157 × 6.82', '9.56%, σ 10.55%']], w=['19%', '42%', '18%', '21%']),
+      cols(h3('{{e|Separation property}}') + p('P* itself, its Sharpe ratio (0.527) and the CAL. Risk aversion A changes only y*: with A four times as large, a quarter as much goes into P*.')
+           + GAP + h3('{{e|Practical limits}}') + p('Investors disagree on inputs, borrow at a higher rate than they lend, and face taxes and constraints.'),
            h3('Time diversification', '장기투자와 위험') + tbl(['Years', 'Mean 8T', 'SD 20√T', 'Sharpe 0.40√T'], [['1', '8%', '20%', '0.40'], ['5', '40%', '44.7%', '0.89'], ['25', '200%', '100%', '2.00']], num=True)),
-      trap('A rising Sharpe ratio is not less risk. The chance of trailing T-bills falls, but the size of a bad outcome grows.'))
+      trap('{{e|A rising Sharpe ratio is not less risk.}} The chance of trailing T-bills falls, but the size of a bad outcome grows.'))

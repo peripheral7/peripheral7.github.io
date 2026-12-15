@@ -48,9 +48,9 @@ def add(d):
 
     d.add('Yields', 'Yield measures', '수익률의 종류',
       tbl(['', 'How it is computed', 'What it leaves out', '8% bond at $1,050'], [
-        ['Coupon rate', 'Annual coupon ÷ face', 'The price you pay', '8.00%'],
-        ['Current yield', 'Annual coupon ÷ price', 'The gain or loss at maturity', '80 ÷ 1,050 = 7.62%'],
-        ['Yield to maturity', 'Rate that makes PV of all payments = price, × 2', 'Default, and reinvestment at another rate', '3.6436% × 2 = ==7.29%=='],
+        ['{{e|Coupon rate}}', 'Annual coupon ÷ face', 'The price you pay', '8.00%'],
+        ['{{e|Current yield}}', 'Annual coupon ÷ price', 'The gain or loss at maturity', '80 ÷ 1,050 = 7.62%'],
+        ['{{e|Yield to maturity}}', 'Rate that makes PV of all payments = price, × 2', '{{e|Default, and reinvestment at another rate}}', '3.6436% × 2 = ==7.29%=='],
         ['Yield to call', 'Same, but N to the call date and FV = call price', 'Coupons after the call', 'At $1,150: 6.20%, YTM 6.82%'],
         ['Realized yield', '(Value at horizon ÷ price)^{1/n} – 1', 'Nothing: known only afterwards', 'Depends on reinvestment']],
         w=['16%', '35%', '27%', '22%']),
@@ -58,7 +58,7 @@ def add(d):
             ('Discount bond', 'Coupon rate < current yield < YTM'), ('Par bond', 'All three are equal'), ('Premium bond', 'Coupon rate > current yield > YTM')], 180),
            h3('Reinvestment risk', '재투자 위험') + tbl(['10% bond at par, coupons at', '2-year', '30-year', '30-year zero'], [
             ['8%', '9.91%', '8.73%', '10.00%'], ['12%', '10.09%', '11.35%', '10.00%']], num=True)),
-      p('A longer bond has more coupons, each compounding for longer, so its realized yield moves more. A zero has nothing to reinvest.'),
+      p('{{e|A longer bond has more coupons, each compounding for longer, so its realized yield moves more. A zero has nothing to reinvest.}} YTM is the best measure of a buy-and-hold return only if coupons are reinvested at the YTM.'),
       trap('If the price is above the call price, expect the yield to call. For YTC, N stops at the call date and FV is the call price.'))
 
     g = Chart(700, 360, (0, 10), (820, 1180), l=76, r=150, top=8)
@@ -105,4 +105,4 @@ def add(d):
         ['f_2 = 7.01% means', 'Next year’s short rate: 7.01%', 'With a 1% premium: 6.01%'],
         ['Rising curve', 'Short rates will rise', 'Only if the slope exceeds the premium'],
         ['Inverted curve', 'Short rates will fall', 'They will fall by more than the premium']], w=['22%', '37%', '41%']),
-      trap('Only the forward rate is observed. Neither the expected rate nor the premium is, so both theories fit the same data.', 'Key'))
+      trap('{{e|Only the forward rate is observed. Neither the expected rate nor the premium is, so both theories fit the same data.}}', 'Key'))
