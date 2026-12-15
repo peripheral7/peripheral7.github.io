@@ -4,12 +4,12 @@ from kit import *
 def add(d):
     d.ch('c6', 'Ch 6', 'Efficient Diversification')
     d.add('Map', 'Efficient diversification', '분산투자',
-      tree(('Total risk of one stock', '6.5부터 기말 범위'), [
+      tree(('Efficient diversification', '6장 전체가 기말 범위'), [
         ('6.1–6.4 Two assets to many', '분산투자의 기본', [
             ('{{p|Covariance}}', '[[Cov = ρσ_Xσ_Y]]: correlation below 1 cuts risk'),
             ('{{p|Minimum-variance mix}}', 'Looks only at risk. {{p|The curve above it is efficient}}'),
             ('Optimal risky portfolio', 'P*: highest Sharpe ratio, the same for every investor'),
-            ('Separation property', 'Choose P*, then choose how much of it to hold')], dict(dim=1)),
+            ('Separation property', 'Choose P*, then choose how much of it to hold')]),
         ('6.5 Single-index model', '단일지수모형: 공통 요인은 시장 하나', [
             ('Return', '[[R_i = α_i + β_iR_M + e_i]], all excess returns'),
             ('Variance', '[[σ_i^{2} = β_i^{2}σ_M^{2} + σ^{2}(e_i)]]: systematic + firm-specific'),

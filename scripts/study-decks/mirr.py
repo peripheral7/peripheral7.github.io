@@ -96,7 +96,7 @@ def POP():
                [('2nd|QUIT|2nd|CLR TVM|3|N|RCL|1|PV', '–21,269.72'), ('18000|×|1.1|+|6000|=|×|1.1|=|FV', '28,380'), ('CPT|I/Y', '10.09')]),
     ]
     return (f'<style>{CSS}</style><div id="mirr" popover>'
-            '<div class="top"><p class="ttl">MIRR<span>수정내부수익률 · Practice problem, slide 23</span></p><button type="button" popovertarget="mirr" popovertargetaction="hide" aria-label="Close">✕</button></div>'
+            '<div class="top"><p class="ttl">MIRR<span>수정내부수익률 · Practice problem, lecture slide 23</span></p><button type="button" popovertarget="mirr" popovertargetaction="hide" aria-label="Close">✕</button></div>'
             '<p class="q">Cash flows –10,000 · +18,000 · +6,000 · –15,000 (cleanup), t = 0–3 (n = 3), r = 10%. Signs change twice.</p>'
             '<div class="grid">' + ''.join(cols_) + '</div>'
             '<p class="end"><b>10.22% · 10.19% · 10.09%</b> are all above 10% → <em class="k">accept</em>. NPV at 10% = +$52.59.</p>'

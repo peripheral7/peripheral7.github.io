@@ -4,8 +4,8 @@
 LEC = {
  'bf': {
   'front': [{'Financial statements': '~Ch 2–3 · midterm', 'Time value of money': '~Ch 4–5 · midterm', 'Security valuation': '~Ch 6–7 · midterm',
-             'Capital budgeting': '~Ch 8 slides 1–29 · Ch 9 slides 1–34', 'Risk and cost of capital': '~Ch 10 slides 1–23 · Ch 11 slides 1–26 · Ch 12 slides 1–28',
-             'Financing and payout': '~Ch 13 slides 1–34 · Ch 14 slides 1–34 · Ch 15 slides 1–62'}, {}, {}],
+             'Capital budgeting': '~Ch 8 lecture slides 1–29 · Ch 9 lecture slides 1–34', 'Risk and cost of capital': '~Ch 10 lecture slides 1–23 · Ch 11 lecture slides 1–26 · Ch 12 lecture slides 1–28',
+             'Financing and payout': '~Ch 13 lecture slides 1–34 · Ch 14 lecture slides 1–34 · Ch 15 lecture slides 1–62'}, {}, {}],
   'c8': [{'': '3–29', 'Investment criteria': '3–29', 'Value in dollars': '4–7', 'Speed': '8–11', 'Accounting': '12', 'Rate of return': '13–25', 'Value per dollar': '26–27'},
          {'': '3–7, 28', 'Properties of NPV': '3–4', 'Two projects': '4'},
          {'': '8–12', 'Advantages of payback': '11', 'Disadvantages': '9, 11', 'Average accounting return': '12'},
@@ -55,11 +55,11 @@ LEC = {
           {'': '39–51', '4,000,000 shares': '41', 'Full cost': '51'},
           {'': '52–62', 'Retail subscription': '60', 'First-day limit': '62'}]},
  'ia': {
-  'front': [{'Markets': '~Ch 1–4 · midterm', 'Risk and return': '~Ch 5 midterm · Ch 6 slides 33–51 · Ch 7 slides 1–54',
-             'Market efficiency': '~Ch 8 slides 1–29 · Ch 9 slides 1–24', 'Fixed income': '~Ch 10 slides 1–29 · Ch 11 slides 1–51', 'Derivatives': '~Ch 15 slides 1–35'}, {}, {}],
-  'c6': [{'': '33–51', 'Total risk': '33–51', '6.1–6.4': '~Lecture slides 1–32 · midterm', '6.5': '33–41', '6.6': '42–43'},
+  'front': [{'Markets': '~Ch 1–4 · midterm', 'Risk and return': '~Ch 5 midterm · Ch 6 lecture slides 1–51 · Ch 7 lecture slides 1–54',
+             'Market efficiency': '~Ch 8 lecture slides 1–29 · Ch 9 lecture slides 1–24', 'Fixed income': '~Ch 10 lecture slides 1–29 · Ch 11 lecture slides 1–51', 'Derivatives': '~Ch 15 lecture slides 1–35'}, {}, {}],
+  'c6': [{'': '1–51', 'Efficient diversification': '1–51', '6.1–6.4': '1–32', '6.5': '33–41', '6.6': '42–43'},
          {'': '34–41'},
-         {'': '43–47', 'Separation property': '24–27, 46', 'Practical limits': '30', 'Time diversification': '43'}],
+         {'': '9–30, 43–46', 'Separation property': '24, 30, 46', 'Practical limits': '30', 'Time diversification': '43'}],
   'c7': [{'': '4–40', 'Expected return': '4–40', 'CAPM': '4–15', 'Applications': '16–18, 22–24', 'Evidence': '26–29', 'More factors': '31–34', 'APT': '36–40'},
          {'': '7–14, 18', 'From equilibrium': '7–12', 'Computing beta': '11, 18'},
          {'': '15, 22'},
@@ -98,7 +98,7 @@ LEC = {
           {'': '11, 33–35', 'Digital option payoff': '35', 'Other listed': '11'}]},
  # Econ II: 숫자는 slides PPT(Premium Ch NN)의 쪽 번호. 보조 PPT는 적지 않는다(사용자 2026-12-13)
  'econ2e1': {
-  'front': [{'Exam 1': '~Ch 23 slides 1–43 · Ch 24 slides 1–33 · Ch 25 slides 1–48 · Ch 26 slides 1–37', 'Exam 2': '~Ch 29 slides 1–42 · Ch 30 slides 1–51 · Ch 33 slides 1–63 · Ch 28 slides 1–43', 'Exam 3': '~Ch 35 slides 1–34 · Ch 31 slides 1–52 · Ch 32 slides 1–44'}, {}, {}],
+  'front': [{'Exam 1': '~Ch 23 lecture slides 1–43 · Ch 24 lecture slides 1–33 · Ch 25 lecture slides 1–48 · Ch 26 lecture slides 1–37', 'Exam 2': '~Ch 29 lecture slides 1–42 · Ch 30 lecture slides 1–51 · Ch 33 lecture slides 1–63 · Ch 28 lecture slides 1–43', 'Exam 3': '~Ch 35 lecture slides 1–34 · Ch 31 lecture slides 1–52 · Ch 32 lecture slides 1–44'}, {}, {}],
   'c23': [{'': '3–42', 'GDP': '3–42', 'Definition': '9–15', 'Components': '16–24', 'Real and nominal': '25–35', 'Well-being': '36–42'},
           {'': '4–15', 'Income and expenditure': '4', 'Omitted sectors': '8'},
           {'': '16–21', 'Expenditure shares': '21'},
@@ -124,7 +124,7 @@ LEC = {
           {'': '27–31', '1 Saving': '27', '2 Investment': '28', '3 Budget': '29–31'},
           {'': '31–34'}]},
  'econ2e2': {
-  'front': [{'Exam 1': '~Ch 23 slides 1–43 · Ch 24 slides 1–33 · Ch 25 slides 1–48 · Ch 26 slides 1–37', 'Exam 2': '~Ch 29 slides 1–42 · Ch 30 slides 1–51 · Ch 33 slides 1–63 · Ch 28 slides 1–43', 'Exam 3': '~Ch 35 slides 1–34 · Ch 31 slides 1–52 · Ch 32 slides 1–44'}, {}, {}],
+  'front': [{'Exam 1': '~Ch 23 lecture slides 1–43 · Ch 24 lecture slides 1–33 · Ch 25 lecture slides 1–48 · Ch 26 lecture slides 1–37', 'Exam 2': '~Ch 29 lecture slides 1–42 · Ch 30 lecture slides 1–51 · Ch 33 lecture slides 1–63 · Ch 28 lecture slides 1–43', 'Exam 3': '~Ch 35 lecture slides 1–34 · Ch 31 lecture slides 1–52 · Ch 32 lecture slides 1–44'}, {}, {}],
   'c29': [{'': '3–39', 'Money supply': '6–7, 20', 'Money': '3–7', 'Central bank': '8–9', 'Banks': '10–28', 'Tools of': '30–33, 37–39', 'Limits': '34–36'},
           {'': '3–7', 'Two kinds': '5', 'Measures': '6–7'},
           {'': '10–19', 'Reserve ratio': '10', 'Money and wealth': '16'},
@@ -150,7 +150,7 @@ LEC = {
           {'': '28–33'},
           {'': '30–40', 'Unions': '30–32', 'Efficiency wages': '33–36'}]},
  'econ2e3': {
-  'front': [{'Exam 1': '~Ch 23 slides 1–43 · Ch 24 slides 1–33 · Ch 25 slides 1–48 · Ch 26 slides 1–37', 'Exam 2': '~Ch 29 slides 1–42 · Ch 30 slides 1–51 · Ch 33 slides 1–63 · Ch 28 slides 1–43', 'Exam 3': '~Ch 35 slides 1–34 · Ch 31 slides 1–52 · Ch 32 slides 1–44'}, {}, {}],
+  'front': [{'Exam 1': '~Ch 23 lecture slides 1–43 · Ch 24 lecture slides 1–33 · Ch 25 lecture slides 1–48 · Ch 26 lecture slides 1–37', 'Exam 2': '~Ch 29 lecture slides 1–42 · Ch 30 lecture slides 1–51 · Ch 33 lecture slides 1–63 · Ch 28 lecture slides 1–43', 'Exam 3': '~Ch 35 lecture slides 1–34 · Ch 31 lecture slides 1–52 · Ch 32 lecture slides 1–44'}, {}, {}],
   'c35': [{'': '4–31', 'Phillips curve': '4–31', 'Short run': '4–8', 'Long run': '9–11', 'Expectations': '12–16', 'Supply shocks': '17–20', 'Disinflation': '21–27'},
           {'': '4–8', 'AD and AS': '5–6', 'Phillips curve': '5–6', 'Two outcomes': '5'},
           {'': '9–16'},

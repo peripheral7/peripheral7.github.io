@@ -12,7 +12,7 @@ def add(d):
             ('4 Funds', 'NAV, open and closed-end, fees, ETF, performance', 1)], dict(dim=1)),
         ('Risk and return', '위험과 수익', [
             ('5 Historical record', 'HPR, Fisher equation, Sharpe ratio, VaR, CAL, y*', 1),
-            ('6 Diversification', 'Index model, two kinds of risk (6.1–6.4 was midterm)', 0, 'c6'),
+            ('6 Diversification', 'Two assets, P*, index model, two kinds of risk', 0, 'c6'),
             ('7 CAPM and APT', 'Beta, SML, alpha, Fama-French, no arbitrage', 0, 'c7')]),
         ('Market efficiency', '효율성과 행동재무', [
             ('8 Efficient markets', 'Three forms, event study, joint hypothesis, anomalies', 0, 'c8'),
