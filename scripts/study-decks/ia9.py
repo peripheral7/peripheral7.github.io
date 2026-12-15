@@ -105,4 +105,4 @@ def add(d):
         ['Confidence index', 'Top-rated yield ÷ intermediate-grade yield', 'Rising: confidence, or just higher yields', '5 ÷ 7 = 0.714, 5 ÷ 6 = 0.833'],
         ['Put/call ratio', 'Puts outstanding ÷ calls outstanding', 'Follow the crowd or fade it: opposite trades', '1.8 ÷ 2.0 = 0.90']],
         w=['16%', '28%', '33%', '23%']),
-      trap('Slow adjustment gives a **reason** for trends, not evidence. Coin flips also show tops and channels, so test on new data and after costs.', 'Warning'))
+      trap('Slow adjustment gives a **reason** for trends, not evidence. Coin flips also show tops and channels, so test on new data and after costs.'))

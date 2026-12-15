@@ -49,7 +49,7 @@ def add(d):
       tbl(['Day', 'Stock r_t', 'Market r_{M,t}', 'Expected 0.1 + 1.2 r_{M,t}', 'Abnormal e_t', 'CAR'], [
         ['–2', '0.4%', '0.5%', '0.7%', '–0.3%', '–0.3%'],
         ['–1', '2.6%', '–0.5%', '–0.5%', '+3.1%', '2.8%'], ['0', '8.3%', '1.0%', '1.3%', '+7.0%', '==9.8%=='], ['+1', '0.1%', '0.0%', '0.1%', '0.0%', '9.8%']], num=True),
-      trap('+3.1% on day –1, when the market fell, points to a leak. After day 0 the CAR stays at 9.8%: the reaction itself was efficient.', 'Reading'))
+      trap('A rise before day 0 suggests a leak. A flat CAR after day 0 means the reaction itself was efficient.', 'Key'))
 
     d.add('Tests', 'Testing market efficiency', '효율성 검증',
       tree(('Testing problems', ''), [
@@ -78,7 +78,7 @@ def add(d):
         ['Earnings drift', 'Prices drift for weeks after an earnings surprise', '==Hardest to dismiss==: public news, slow drift']],
         w=['21%', '42%', '37%']),
       flow([('Risk premium', 'Returns are real. The model misses a risk'), ('Inefficiency', 'Prices absorb information slowly'), ('Data mining', 'Many rules tried on the same decades')], par=True),
-      trap('Surviving **out of sample** speaks against data mining. Fading after publication fits either side: traded away, or never real.'))
+      trap('Surviving **out of sample** is evidence against data mining. Fading after publication fits either side: traded away, or never real.'))
 
     b = Chart(600, 250, (0, 3), (0, 100), l=10, r=10, top=34, b=36)
     for i, (n, v) in enumerate((('1 year', 78.8), ('10 years', 85.6), ('15 years', 89.9))):

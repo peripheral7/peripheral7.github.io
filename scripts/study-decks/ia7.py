@@ -57,7 +57,7 @@ def add(d):
         ['Slope', '[[(E(r_M) – r_f) ÷ σ_M]]', '[[E(r_M) – r_f]]', 'Beta (intercept: alpha)'],
         ['A point below', '==Normal== for a single stock', '==Overpriced==', 'A month below the fitted line'],
         ['Used to', 'Choose your own portfolio', 'Price an asset, set a hurdle rate', 'Estimate β and α']], w=['19%', '28%', '28%', '25%']),
-      trap('S has σ 36% but ρ 0.50, so β is 0.72. It earns 3% + 0.72 × 6% = 7.32%, not the CML’s 11.64%.'))
+      trap('Price one stock on the SML with β, not on the CML with σ: S earns 7.32%, not 11.64%.'))
 
     a = Chart(660, 340, (0, 2), (2, 18), l=72, r=20, top=8)
     a.axes([(0, '0'), (1, '1'), (1.3, '1.3'), (2, '2')], [(4, '4%'), (11.8, '11.8%'), (14, '14%')], 'Beta', '')

@@ -52,7 +52,7 @@ def add(d):
         ('American, European', 'American: exercise any time up to expiration. European: only at expiration. American ≥ European.'),
         ('Clearinghouse', 'The OCC is buyer to every writer and writer to every buyer. Writers post margin.'),
         ('Exchange or OTC', 'Standard contracts with a guarantee, or any terms with the other side’s default risk.')], 250),
-      trap('The writer keeps the premium whatever happens. One contract is 100 shares: $4.32 a share costs $432.'))
+      trap('One contract is 100 shares: a premium of $4.32 a share costs $432.'))
 
     W, H, R = 340, 190, (-42, 42)
     def pos(n, svg, g, l, b, v): return f'<div>{svg}<div class="L3" style="margin-top:8px">{n}</div>' + p(v) + '<div style="height:6px"></div>' + p(f'Max gain {g}<br>Max loss {l}<br>Break-even {b}') + '</div>'
@@ -65,7 +65,7 @@ def add(d):
       h3('Options against stock', '$10,000, 주가별 1년 수익률') + tbl(['Stock price in a year', '$80', '$100', '$110', '$140', 'What it is'], [
         ['100 shares', '–20%', '0%', '+10%', '+40%', 'The benchmark'], ['1,000 calls at $10', '–100%', '–100%', '0%', '+300%', '==Leverage=='],
         ['100 calls + T-bills at 3%', '–7.3%', '–7.3%', '+2.7%', '+32.7%', '==Insurance==']], num=True),
-      trap('Payoff ignores the premium, profit subtracts it. X = $100, call $6.46, put $5.46. A naked written call is the riskiest of the four.'))
+      trap('Payoff ignores the premium, profit subtracts it.'))
 
     W, H = 276, 150
     def st(n, svg, build, view, g, l, b): return f'<div>{svg}<div class="L3" style="margin-top:8px">{n}</div>' + p(build) + '<div style="height:8px"></div>' + p(f'{view}') + '<div style="height:8px"></div>' + p(f'Best {g}<br>Worst {l}<br>Break-even {b}') + '</div>'
@@ -81,7 +81,7 @@ def add(d):
         ['1. List the pieces', 'Stock S – 100. Bought option: payoff – premium. Written option: premium – payoff'],
         ['2. Add them', 'At each exercise price and once on either side. The line only bends at an X'],
         ['3. Read it', 'Flat on the left: a floor. Flat on the right: a cap. Zero: break-even']], w=['24%', '76%']),
-      trap('Dashed: the stock alone, bought at $100. Red: the whole strategy at expiration. A collar’s floor costs the gains above $110.', 'Reading'))
+      trap('A collar gives up the gains above $110 to pay for the floor at $90.', 'Key'))
 
     d.add('Optionlike', 'Optionlike securities', '옵션이 숨은 증권',
       tbl(['Security', 'Who holds the option', 'Written as', 'Lecture numbers'], [

@@ -72,7 +72,7 @@ def add(d):
             + p('At an unchanged yield every bond earns that yield. A high coupon is not a high return.'), c='1.15fr 1fr', mid=True),
       h3('Zero-coupon bond', '$1,000 in 30 years at 10%, annual compounding') + tbl(['Years left', '30', '25', '20', '15', '10', '5', '0'], [
         ['Price', '$57.31', '$92.30', '$148.64', '$239.39', '$385.54', '$620.92', '$1,000']], num=True),
-      trap('A falling price on a premium bond is not a loss: the larger coupon already pays for it.'))
+      trap('A falling price on a premium bond is not a loss: the higher coupon offsets it.'))
 
     d.add('Default', 'Default risk and the promised yield', '부도 위험과 약속된 수익률',
       tree(('Yield on risky bonds', ''), [
