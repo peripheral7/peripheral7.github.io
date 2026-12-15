@@ -27,6 +27,8 @@ const Q_MAX = 1500, A_MAX = 8000, TURNS_MAX = 13, TOTAL_MAX = 30000, MAX_TOKENS 
 const LIM = { me: 60, net: 1200, all: 1500, newId: 600 };
 const lim = () => LIM;
 // 답변 길이(페이지의 짧게/자세히): 노트(캐시) 뒤에 붙는 짧은 지시. 기본은 짧게.
+// 형식 규칙을 지시 맨 끝에 한 번 더(2026-12-15: GPT 답이 LaTeX·한 문단으로 와서 화면에 \\times, {,} 가 그대로 보였다)
+const FORMAT = "Format: first line = the conclusion in **bold**. Then one short sentence per line (one step of a calculation or one link of a causal chain per line), never a paragraph. Plain text only: no LaTeX, no $ signs around formulas, no \\times or \\frac; write ×, ÷, −, ^ and _ directly, and money as $1,234,000.";
 const LEN_SHORT = "Length: SHORT. Two or three sentences in total: the reason the answer is right (applied to this question), then the student's likely confusion and why it fails. Add a one-line check only if it is a calculation. Nothing else.";
 const LEN_LONG = "Length: DETAILED. Up to about eight short lines: the reasoning step by step (causal chain or calculation), the student's likely confusion and why it fails, and a check line if useful. Still no repetition and no filler.";
 // 답변 언어(페이지 설정의 질문 따라/한국어/English): auto 면 아무것도 붙이지 않음(노트대로 질문 언어를 따름)
@@ -428,7 +430,7 @@ export default {
     if (o) { await refund(env, who); return json({ error: MSG[o], code: o, quota }, 429, origin); }
 
     const msgs = messages.map((m, i) => ({ role: m.role, content: i ? m.content : `Question from the answer key:\n"""\nChapter: ${chapterOf(qid)}\n${ctx}\n"""\n\nMy question: ${m.content}` }));
-    const howTo = (body?.len === 'long' ? LEN_LONG : LEN_SHORT) + (ALANG[body?.lang] ? ' ' + ALANG[body?.lang] : '');
+    const howTo = (body?.len === 'long' ? LEN_LONG : LEN_SHORT) + (ALANG[body?.lang] ? ' ' + ALANG[body?.lang] : '') + ' ' + FORMAT;
     // 설정에서 GPT 를 고르면 같은 노트·지시로 OpenAI 형식 경로에 보낸다(한도는 Claude 와 함께 셈). 추론은 짧게(low), 추론 토큰도 한도에 들어가므로 넉넉히.
     const gpt = body?.prov === 'gpt' && env.GPT_MODEL ? env.GPT_MODEL : '';
     const up = gpt

@@ -12,7 +12,7 @@
   // 모델: claude(기본) / gpt — 공용 키로 물을 때만(내 키는 Claude)
   const prov = () => localStorage.getItem(K_PROV) === 'gpt' ? 'gpt' : 'claude';
   const PASS_DEFAULT = 'econ2';
-  const V = '20261214b';
+  const V = '20261215a';
   const EX = window.ASK_EX || {};
   // 어느 페이지의 문항인지(서버가 그 페이지의 문항·노트를 읽는다). 기본은 이 폴더의 Exam 3 해설, /study/final/ 은 data-page="final"
   const PAGE = document.currentScript?.dataset.page || 'exam3';
@@ -65,11 +65,24 @@
   const save = (id, m) => m.length ? localStorage.setItem(K_T + id, JSON.stringify(m)) : localStorage.removeItem(K_T + id);
 
   function md(s) {
+  // LaTeX 가 섞여 온 답(특히 GPT): $…$, \times, {,}, \frac 등을 화면 글자로 바꾼다. 통화 $ 뒤에 숫자가 오면 그대로 둔다(2026-12-15)
+  const tex = t => {
+    if (!/\\[A-Za-z$%,(){}\[\] ]|\{,\}|\$\$|\$(?![\d.]|[−-]\d)/.test(t)) return t;
+    const G = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', sigma: 'σ', Sigma: 'Σ', rho: 'ρ', mu: 'μ', pi: 'π', theta: 'θ', lambda: 'λ', epsilon: 'ε', varepsilon: 'ε',
+      times: '×', div: '÷', cdot: '·', pm: '±', le: '≤', leq: '≤', ge: '≥', geq: '≥', neq: '≠', ne: '≠', approx: '≈', to: '→', rightarrow: '→', Rightarrow: '⇒', leftarrow: '←', infty: '∞', sum: 'Σ', partial: '∂', ldots: '…', dots: '…', quad: ' ', qquad: ' ' };
+    let s = t.replace(/\\\$/g, '\u0001').replace(/\{,\}/g, ',').replace(/\\%/g, '%').replace(/\\[,;: !]/g, ' ').replace(/\\\\/g, ' ')
+      .replace(/\\(?:left|right|big|Big|bigg)\s*([()[\]|.])/g, (_, b) => b === '.' ? '' : b);
+    for (let k = 0; k < 3; k++) s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, (_, a, b) => `${/[+−\- ]/.test(a) ? '(' + a + ')' : a}/${/[+−\- ]/.test(b) ? '(' + b + ')' : b}`)
+      .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)').replace(/\\(?:text|mathrm|mathbf|mathit|operatorname|textbf)\s*\{([^{}]*)\}/g, '$1');
+    s = s.replace(/\\([A-Za-z]+)/g, (m, w) => G[w] ?? m).replace(/\\[()[\]]/g, '')
+      .replace(/\$\$/g, '').replace(/\$(?![\d.]|[−-]\d)/g, '');
+    return s.replace(/\u0001/g, '$');
+  };
     // 수식: ^ 는 위첨자, _ 는 아래첨자(σ^2, (1 + r)^t, r_f, E(r_P), 여러 글자는 ^{−t} _{AB}). 글자·괄호 바로 뒤에 붙은 것만 바꾼다
     const math = t => t.replace(/\^\{([^{}]{1,24})\}/g, '<sup>$1</sup>').replace(/_\{([^{}]{1,24})\}/g, '<sub>$1</sub>')
       .replace(/([A-Za-zͰ-Ͽ0-9)\]])\^([−-]?[0-9.]+|[A-Za-zͰ-Ͽ]{1,2}(?![A-Za-zͰ-Ͽ])|\*)/g, '$1<sup>$2</sup>')
       .replace(/([A-Za-zͰ-Ͽ])_([A-Za-zͰ-Ͽ]|[0-9]{1,2})/g, '$1<sub>$2</sub>');   // 중괄호 없으면 한 글자(또는 숫자 두 자리)까지
-    const inl = t => math(esc(t)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    const inl = t => math(esc(tex(t))).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
     const out = []; let list = null;
     const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
     for (const raw of s.split('\n')) {
