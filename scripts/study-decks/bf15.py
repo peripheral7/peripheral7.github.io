@@ -37,7 +37,7 @@ def add(d):
       tbl(['', 'Traditional VC', 'Corporate VC'], [
         ['Whose money', 'Outside investors (LPs)', 'One company’s own balance sheet'], ['Time limit', 'Fixed fund life, about 10 years', 'Often none'],
 ['Adds', 'Money, advice, network', 'The parent’s customers, technology, distribution'],
-        ['Risk', 'Pressure to exit on the fund’s timetable', 'The parent may be a rival, or lose interest; the parent may buy the startup']], w=['16%', '38%', '46%']),
+        ['Risk', 'Pressure to exit on the fund’s timetable', 'The parent may be a rival, or lose interest']], w=['16%', '38%', '46%']),
       trap('The VC’s share is new money ÷ **post**-money value: 15 ÷ 75, not 15 ÷ 60.'))
 
     d.add('Public issue', 'Selling securities to the public', '공모 절차와 발행 방법',

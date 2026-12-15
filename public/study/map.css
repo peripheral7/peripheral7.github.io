@@ -147,3 +147,18 @@ html.dark .map .tree .dim a:is(:hover,:focus-visible){color:#fff}
 .map svg .bx{fill:none; stroke:var(--line); stroke-width:1.5}
 @media print{.map .slide{padding:40px 64px 36px}}
 .flow.par>div+div::before,.flow.par>div+div::after{display:none}
+
+/* 축약어에 마우스를 올리면 전체 이름(kit.py ABBR, 사용자 2026-12-15). 강의 범위 말풍선은 위, 이것은 아래. 화면에서만 */
+.map abbr[data-full]{text-decoration:none; position:relative}
+@media (hover:hover){
+  .map abbr[data-full]{cursor:help; text-decoration:underline dotted; text-decoration-color:color-mix(in srgb, currentColor 35%, transparent); text-underline-offset:3px}
+  .map abbr[data-full]::after{content:attr(data-full); position:absolute; left:0; top:calc(100% + 5px); z-index:7; padding:5px 10px;
+    background:#000; color:#fff; font-size:13px; font-weight:500; font-style:normal; line-height:1.3; letter-spacing:0; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity 120ms}
+  .map abbr[data-full]:hover::after{opacity:1}
+  html.dark .map abbr[data-full]::after{background:#fff; color:#000}
+}
+@media print{ .map abbr[data-full]{text-decoration:none} .map abbr[data-full]::after{display:none} }
+
+/* 슬라이드 번호가 Trap 줄 안에 들어간다(deck.js, 사용자 2026-12-15): Trap 이 위로 올라와도 같은 줄 오른쪽 끝 */
+.map .trap:has(>.pageno){grid-template-columns:auto minmax(0,1fr) auto; padding-right:0}
+.map .trap>.pageno{position:static; justify-self:end; align-self:start; padding-left:24px; font-size:var(--t4); line-height:1.38; color:var(--soft); opacity:1; white-space:nowrap}

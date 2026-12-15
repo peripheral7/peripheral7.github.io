@@ -120,6 +120,39 @@ def lec_marks(b, rng, where):
     assert not left, (where, 'lec.py 의 항목이 슬라이드에 없다', left)
     return b
 
+# 축약어에 마우스를 올리면 전체 이름(사용자 2026-12-15: "GP, LPs 등 축약어 호버시에 전체 단어"). BF · IA 덱 본문에만, 그림(svg) 안은 빼고.
+ABBR = {
+ 'NPV': 'Net present value', 'IRR': 'Internal rate of return', 'MIRR': 'Modified internal rate of return', 'PI': 'Profitability index',
+ 'AAR': 'Average accounting return', 'PV': 'Present value', 'FV': 'Future value', 'CF': 'Cash flow', 'OCF': 'Operating cash flow',
+ 'FCF': 'Free cash flow', 'NWC': 'Net working capital', 'NOPAT': 'Net operating profit after tax', 'MACRS': 'Modified Accelerated Cost Recovery System',
+ 'BV': 'Book value', 'MV': 'Market value', 'SD': 'Standard deviation', 'SML': 'Security market line', 'CML': 'Capital market line',
+ 'CAL': 'Capital allocation line', 'SCL': 'Security characteristic line', 'CAPM': 'Capital asset pricing model', 'APT': 'Arbitrage pricing theory',
+ 'WACC': 'Weighted average cost of capital', 'DGM': 'Dividend growth model', 'MRP': 'Market risk premium', 'EPS': 'Earnings per share',
+ 'ROE': 'Return on equity', 'EBIT': 'Earnings before interest and taxes', 'P/E': 'Price-earnings ratio', 'D/E': 'Debt-equity ratio',
+ 'D/V': 'Debt ÷ firm value', 'E/V': 'Equity ÷ firm value', 'M&M': 'Modigliani and Miller', 'YTM': 'Yield to maturity', 'YTC': 'Yield to call',
+ 'EAR': 'Effective annual rate', 'APR': 'Annual percentage rate', 'HPR': 'Holding-period return', 'CAR': 'Cumulative abnormal return',
+ 'SMB': 'Small minus big', 'HML': 'High minus low', 'NAV': 'Net asset value', 'ETF': 'Exchange-traded fund', 'MBS': 'Mortgage-backed securities',
+ 'ELS': 'Equity-linked securities', 'OTC': 'Over the counter', 'OCC': 'Options Clearing Corporation', 'VaR': 'Value at risk',
+ 'GDP': 'Gross domestic product', 'AGM': 'Annual general meeting', 'CFO': 'Chief financial officer',
+ 'VC': 'Venture capital', 'CVC': 'Corporate venture capital', 'GP': 'General partner (the VC firm)', 'LP': 'Limited partner (the fund’s investors)',
+ 'IPO': 'Initial public offering', 'SEC': 'Securities and Exchange Commission', 'SPAC': 'Special purpose acquisition company',
+ 'ICO': 'Initial coin offering', 'ESOP': 'Employee stock ownership plan',
+}
+_AB = re.compile(r'(?<![\w/&])(' + '|'.join('(?:&amp;|&)'.join(re.escape(x) for x in k.split('&')) for k in sorted(ABBR, key=len, reverse=True)) + r')(s?)(?![\w/&;])')
+
+def abbr(b):
+    """본문의 축약어를 <abbr data-full="…"> 로 감싼다. 태그와 svg 안은 건드리지 않는다"""
+    def txt(seg):
+        def one(m):
+            k = m.group(1).replace('&amp;', '&'); full = ABBR[k] + ('s' if m.group(2) and not ABBR[k].endswith(')') else '')
+            return f'<abbr data-full="{html.escape(full)}">{m.group(0)}</abbr>'
+        return _AB.sub(one, seg)
+    out = []
+    for part in re.split(r'(<svg\b.*?</svg>)', b, flags=re.S):
+        if part.startswith('<svg'): out.append(part); continue
+        out.append(''.join(x if x.startswith('<') else txt(x) for x in re.split(r'(<[^>]+>)', part)))
+    return ''.join(out)
+
 def lec_text(v): return v[1:] if v.startswith('~') else ('Lecture slides ' if re.search('[–,]', v) else 'Lecture slide ') + v
 
 def deck_at(course, key):
@@ -171,6 +204,7 @@ class Deck:
                 plain(title, (s.course, key, i), True)
                 for x in re.findall(r'<h3>(.*?)(?:<span class="ko"|</h3>)', b) + re.findall(r'<div class="L2">(.*?)(?:<span class="ko"|</div>)', b): plain(x, (s.course, key, i))
                 b = lec_marks(b, lec[i], (s.course, key, i))
+                if s.course in ('bf', 'ia'): b = abbr(b)
                 hl = f' data-lec="{lec_text(lec[i][""])}"' if lec[i].get('') else ''
                 ch = ' data-ch="Map" data-chno=""' if key == 'front' and not i else ''
                 out.append(f'<section class="slide"{ch} data-title="{dt}">\n<nav class="rail">{rail}</nav>\n<h2{hl}>{t(title)}{k}</h2>\n<div class="body">\n{b}\n</div>\n</section>')
@@ -185,7 +219,7 @@ class Deck:
 <meta name="robots" content="noindex">
 {gate}<title>{s.title}</title>
 <link rel="stylesheet" href="/slides/deck.css?v=20261214b">
-<link rel="stylesheet" href="/study/map.css?v=20261214a">
+<link rel="stylesheet" href="/study/map.css?v=20261215b">
 <!-- scripts/study-decks/build.py 가 만든 파일. 내용은 scripts/study-decks/{s.course}.py 를 고치고 다시 만든다.
      data-stack="3": 세로 27인치처럼 긴 화면에서는 세 장이 함께 보인다. 장(chapter)마다 슬라이드 수가 3의 배수라 PageDown 으로 넘기면 장 단위로 맞는다. -->
 </head>
@@ -194,7 +228,7 @@ class Deck:
 <main id="stage">
 ''' + '\n\n'.join(out) + '''
 </main>
-<script src="/slides/deck.js?v=20261214b"></script>
+<script src="/slides/deck.js?v=20261215a"></script>
 </body>
 </html>
 '''

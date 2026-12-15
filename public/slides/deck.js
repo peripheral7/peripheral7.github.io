@@ -107,7 +107,12 @@
     s.setAttribute('role', 'group');
     s.setAttribute('aria-roledescription', 'slide');
     s.setAttribute('aria-label', (i + 1) + ' / ' + slides.length);
-    if (!s.hasAttribute('data-src') && !s.hasAttribute('data-nonum')) s.appendChild(el('span', { class: 'pageno', 'aria-hidden': 'true' }, i + 1));   // 슬라이드 번호: 화면과 인쇄 모두
+    if (!s.hasAttribute('data-src') && !s.hasAttribute('data-nonum')) {   // 슬라이드 번호: 화면과 인쇄 모두
+      const pn = el('span', { class: 'pageno', 'aria-hidden': 'true' }, i + 1);
+      // 학습 덱(body.map): 번호는 Trap 줄 안 오른쪽 끝에 넣어, Trap 이 어디에 오든 같은 줄에 선다(사용자 2026-12-15)
+      const trap = document.body.classList.contains('map') ? s.querySelector('.trap') : null;
+      (trap || s).appendChild(pn);
+    }
   });
 
   /* ───────── 도구줄 ───────── */
