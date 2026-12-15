@@ -23,7 +23,8 @@ def add(d):
             ('12 Cost of capital', 'R_E, R_D, R_P, WACC, project rates', 0, 'c12')]),
         ('Financing and payout', '자본구조와 배당', [
             ('13 Capital structure', 'EPS effect, M&M I and II, taxes, distress', 0, 'c13'),
-            ('14 Dividends', 'Dates, irrelevance, buybacks, splits', 0, 'c14')]),
+            ('14 Dividends', 'Dates, irrelevance, buybacks, splits', 0, 'c14'),
+            ('15 Raising capital', 'VC, IPO, underwriters, underpricing, issue costs', 0, 'c15')]),
       ], w0=200, w1=280, w2=270, lp=4))
 
     d.add('How it connects', 'Chapter connections', '장 사이의 연결',
@@ -37,7 +38,8 @@ def add(d):
         ['Tax shields', 'Ch 9: depreciation saves D × T a year', 'Ch 13: debt is worth T_C × D today'],
         ['Do it yourself', 'Ch 13: homemade leverage proves M&M I', 'Ch 14: homemade dividends prove irrelevance'],
         ['EPS can mislead', 'Ch 13: debt lifts EPS, and R_E rises too', 'Ch 14: a buyback lifts EPS, and P/E falls'],
-        ['Lowest rate, highest value', 'Ch 12: V = FCF ÷ (WACC – g)', 'Ch 13: value peaks where the WACC is lowest, at D*']], w=['26%', '35%', '39%']))
+        ['Lowest rate, highest value', 'Ch 12: V = FCF ÷ (WACC – g)', 'Ch 13: value peaks where the WACC is lowest, at D*'],
+        ['Issue costs', 'Ch 14: a reason for a low payout', 'Ch 15: spread, underpricing, the fall on the announcement']], w=['26%', '35%', '39%']))
 
     d.add('Easily confused', 'Easily confused pairs', '헷갈리는 개념',
       tbl(['Ch', 'This', 'Not this', 'Tell them apart by'], [
@@ -51,4 +53,5 @@ def add(d):
         ['12', '**Coupon rate**', '**Yield**: the cost of debt today', 'R_D is the yield'],
         ['13', '**Business risk**: R_A', '**Financial risk**: (R_A – R_D) × D/E', 'Would it exist without debt?'],
         ['14', '**Buyback**: fewer shares, same price', '**Cash dividend**: same shares, lower price', 'Wealth is the same either way'],
-        ['14', '**Stock split**: more shares, no cash', '**Cash dividend**: cash leaves the firm', 'Did assets change?']], w=['5%', '31%', '34%', '30%']))
+        ['14', '**Stock split**: more shares, no cash', '**Cash dividend**: cash leaves the firm', 'Did assets change?'],
+        ['15', '**Firm commitment**: the bank buys the issue', '**Best efforts**: the bank only tries to sell', 'Who holds unsold shares?']], w=['5%', '31%', '34%', '30%']))

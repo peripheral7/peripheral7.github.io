@@ -5,7 +5,7 @@ LEC = {
  'bf': {
   'front': [{'Financial statements': '~Ch 2–3 · midterm', 'Time value of money': '~Ch 4–5 · midterm', 'Security valuation': '~Ch 6–7 · midterm',
              'Capital budgeting': '~Ch 8 slides 1–29 · Ch 9 slides 1–34', 'Risk and cost of capital': '~Ch 10 slides 1–23 · Ch 11 slides 1–26 · Ch 12 slides 1–28',
-             'Financing and payout': '~Ch 13 slides 1–34 · Ch 14 slides 1–34'}, {}, {}],
+             'Financing and payout': '~Ch 13 slides 1–34 · Ch 14 slides 1–34 · Ch 15 slides 1–62'}, {}, {}],
   'c8': [{'': '3–29', 'Investment criteria': '3–29', 'Value in dollars': '4–7', 'Speed': '8–11', 'Accounting': '12', 'Rate of return': '13–25', 'Value per dollar': '26–27'},
          {'': '3–7, 28', 'Properties of NPV': '3–4', 'Two projects': '4'},
          {'': '8–12', 'Advantages of payback': '11', 'Disadvantages': '9, 11', 'Average accounting return': '12'},
@@ -47,7 +47,13 @@ LEC = {
           {'': '12–13', 'Homemade dividends': '13', 'The assumptions': '12', 'The conclusion': '13'},
           {'': '14–16', 'Payout factors': '14–16', 'Toward low': '14', 'Toward high': '15', 'Clienteles': '16'},
           {'': '18–22'},
-          {'': '24–26, 28–34', 'Dividend smoothing': '25'}]},
+          {'': '24–26, 28–34', 'Dividend smoothing': '25'}],
+  'c15': [{'': '3–62', 'Raising capital': '3–62', 'Early money': '3–12', 'Public issue': '13–26', 'Underwriters': '27–38', 'Costs of issuing': '39–51', 'Other issues': '52–62'},
+          {'': '3–12', 'Venture capital fund': '9–10', 'Pre-money': '5'},
+          {'': '13–26', 'Rights offer': '23', 'Dilution': '18'},
+          {'': '27–38', 'Firm commitment': '30–31', 'Dutch auction': '32'},
+          {'': '39–51', '4,000,000 shares': '41', 'Full cost': '51'},
+          {'': '52–62', 'Retail subscription': '60', 'First-day limit': '62'}]},
  'ia': {
   'front': [{'Markets': '~Ch 1–4 · midterm', 'Risk and return': '~Ch 5 midterm · Ch 6 slides 33–51 · Ch 7 slides 1–54',
              'Market efficiency': '~Ch 8 slides 1–29 · Ch 9 slides 1–24', 'Fixed income': '~Ch 10 slides 1–29 · Ch 11 slides 1–51', 'Derivatives': '~Ch 15 slides 1–35'}, {}, {}],
