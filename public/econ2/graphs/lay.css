@@ -550,3 +550,5 @@ html .rsent .slot:not(.q){margin:0;padding:0 1px}
 html #bank .eqrow > .term,html #bank .eqrow > .kop{align-self:end;align-self:last baseline}
 html #bank .eqrow > .kop{padding:0;font-size:26px;font-weight:700;line-height:1.25}
 @media (max-width:639px){html #bank .eqrow > .kop{font-size:17px}}
+/* 그래프 여러 개(Ch35 · Ch32): 낮은 화면에서 칸 높이가 모자라도 그래프 줄이 0 으로 줄어 아래 글이 그래프 위에 겹치지 않게, 줄 높이는 내용대로 */
+@media (min-width:640px){html .ch.duo .fig,html .ch.multi .fig{grid-auto-rows:max-content}}
