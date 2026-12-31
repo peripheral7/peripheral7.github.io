@@ -1,0 +1,27 @@
+name = "ai3-feedback"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+preview_urls = false
+
+# 30일 지난 메일 주소를 지우는 알람
+[[durable_objects.bindings]]
+name = "CLEAN"
+class_name = "Cleaner"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Cleaner"]
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "3109"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai3-feedback"
+database_id = "c22eb124-5e1c-4a63-a7b7-c97980c393e2"

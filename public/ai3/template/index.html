@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학습자료 템플릿</title>
+<meta name="description" content="읽을거리와 문제를 넣으면 채점, 해설, ChatKHU 질문, PDF 저장까지 되는 학습자료 템플릿">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root { --ink: #1d1d1f; --sub: #6e6e73; --line: #d2d2d7; --soft: #f5f5f7; --key: #0066cc; --ok: #1a7f37; --no: #c4161c; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.65 "Pretendard Variable", Pretendard, system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.bar { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.92); }
+@supports (backdrop-filter: blur(1px)) { .bar { background: rgba(255,255,255,.8); backdrop-filter: saturate(180%) blur(16px); } }
+.bar > div { display: flex; align-items: center; gap: 4px; max-width: 760px; margin: 0 auto; padding: 6px 16px; }
+.bar button, .txt { min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; font-size: 15px; white-space: nowrap; }
+.bar button:active, .txt:active { background: var(--soft); }
+.bar .main, .pri { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--key); color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.bar .main { margin-left: auto; }
+.pri:active, .bar .main:active { background: #0055aa; } .pri:disabled { background: #b8b8bd; }
+main { max-width: 760px; margin: 0 auto; padding: 56px 20px 120px; }
+h1 { margin: 0; font-size: clamp(32px, 6vw, 48px); font-weight: 700; line-height: 1.12; letter-spacing: -.02em; }
+h2 { margin: 64px 0 16px; font-size: 26px; line-height: 1.25; letter-spacing: -.015em; }
+.para { margin: 0 0 20px; } .para > p { margin: 0; }
+.askb { min-height: 44px; margin-left: -8px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--key); font-size: 15px; }
+.q { padding: 28px 0; border-top: 1px solid var(--line); break-inside: avoid; } .q:last-child { border-bottom: 1px solid var(--line); }
+.q-t { margin: 0 0 14px; font-size: 19px; font-weight: 600; line-height: 1.45; }
+.opts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.opt { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: center; width: 100%; min-height: 48px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: left; line-height: 1.45; }
+@media (hover: hover) { .opt:not(:disabled):hover { border-color: var(--ink); } }
+.opt:disabled { cursor: default; color: inherit; } .opt i { font-style: normal; color: var(--sub); } .opt em { font-size: 14px; font-style: normal; font-weight: 600; }
+.opt.ok { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); } .opt.ok em { color: var(--ok); }
+.opt.no { border-color: var(--no); } .opt.no em { color: var(--no); }
+.exp { margin: 14px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--soft); } .exp b { margin-right: 6px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; }
+.q { scroll-margin-top: 72px; } .qh { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin: 64px 0 8px; } .qh h2 { margin: 0; } .qh .askb { flex: none; margin: 0 -8px 0 0; }
+.sum { justify-content: space-between; margin-top: 24px; } .sum .askb { margin-right: -8px; } .score { margin: 0; font-size: 19px; font-weight: 600; }
+.chat { margin-top: 8px; padding: 16px; border-radius: 16px; background: var(--soft); }
+.msg { margin: 0 0 12px; } .msg p { margin: 0 0 8px; } .msg ul, .msg ol { margin: 0 0 8px; padding-left: 22px; } .msg.me { width: fit-content; max-width: 85%; margin-left: auto; padding: 8px 14px; border-radius: 16px; background: var(--key); color: #fff; } .msg.me p { margin: 0; white-space: pre-wrap; }
+.msg.err { color: var(--no); }
+.send { display: flex; align-items: flex-end; gap: 8px; }
+textarea, input[type=password], select { width: 100%; padding: 10px 14px; border: 1px solid #86868b; border-radius: 12px; background: #fff; font-size: 16px; line-height: 1.5; }
+.send textarea { flex: 1; min-height: 44px; max-height: 180px; resize: none; }
+dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px; border: 0; border-radius: 20px; color: inherit; box-shadow: 0 24px 80px rgba(0,0,0,.28); }
+dialog::backdrop { background: rgba(0,0,0,.36); } dialog h2 { margin: 0 0 14px; font-size: 22px; } dialog p { margin: 0 0 14px; font-size: 15px; line-height: 1.55; } dialog a { color: var(--key); }
+dialog label { display: block; margin-bottom: 14px; font-size: 15px; font-weight: 600; } dialog label > :is(input, select, textarea) { margin-top: 6px; font-weight: 400; }
+dialog label.ck { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: 400; } .ck input { width: 20px; height: 20px; margin: 0; accent-color: var(--key); }
+#editT { height: min(52dvh, 460px); font-size: 15px; resize: vertical; }
+.st { min-height: 1.5em; color: var(--sub); } .st.err { color: var(--no); }
+.end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; } .end .left { margin-right: auto; margin-left: -12px; }
+@media (max-width: 560px) { .bar > div { padding: 6px 8px; } .bar button { padding: 0 9px; } .bar .main { padding: 0 14px; } main { padding-top: 36px; } dialog { padding: 20px; } }
+@media print {
+  @page { size: A4; margin: 18mm 17mm; }
+  body { font-size: 10.5pt; line-height: 1.6; } main { max-width: none; padding: 0; }
+  .bar, .askb, .row, .send, .score, dialog, .stop { display: none !important; }
+  h1 { font-size: 24pt; } h2 { margin: 22pt 0 8pt; font-size: 15pt; break-after: avoid; } .para { margin-bottom: 8pt; } .q { padding: 10pt 0; } .q-t { margin-bottom: 6pt; font-size: 11.5pt; }
+  .opts { gap: 2pt; } .opt, .opt.ok, .opt.no { min-height: 0; padding: 1pt 0; border: 0; box-shadow: none; } .opt em { display: none; }
+  .p-exp .opt[data-a] { font-weight: 700; } .p-exp .opt[data-a] em { display: inline; font-size: 0; } .p-exp .opt[data-a] em::before { content: "정답"; font-size: 9pt; color: #000; }
+  .exp { display: none; margin-top: 6pt; padding: 0 0 0 10pt; border-left: 1.5pt solid #000; border-radius: 0; background: none; } .p-exp .exp { display: block !important; }
+  .chat { display: none; } .p-chat .chat.has { display: block !important; margin-top: 6pt; padding: 0 0 0 10pt; border-left: 1.5pt solid #999; border-radius: 0; background: none; } .msg { margin-bottom: 4pt; } .msg p { margin-bottom: 3pt; } .msg.me { max-width: none; margin-left: 0; padding: 0; background: none; color: #000; font-weight: 700; } .msg.err { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar"><div><button type="button" id="bEdit">내용 바꾸기</button><button type="button" id="bKey">ChatKHU 키</button><button type="button" id="bPdf">PDF 저장</button><button type="button" class="main" id="bGet">다운로드</button></div></header>
+<main id="doc"></main>
+
+<dialog id="dKey" aria-labelledby="hKey"><form method="dialog"><h2 id="hKey">ChatKHU 키</h2>
+<p><a href="https://chat.khu.ac.kr/dashboard/chat" target="_blank" rel="noopener">ChatKHU</a>의 API Gateway에서 만든 키를 넣습니다. 키는 탭을 닫으면 지워집니다.</p>
+<label>API 키<input type="password" id="kIn" autocomplete="off" spellcheck="false"></label>
+<label class="ck" id="kStayBox"><input type="checkbox" id="kStay">이 브라우저에 키 기억하기(내 컴퓨터에서만)</label>
+<label id="mBox" hidden>모델<select id="kModel"></select></label>
+<p class="st" id="kSt" role="status"></p>
+<div class="end"><button type="button" class="txt left" id="kDel">키 지우기</button><button type="button" class="txt" data-x>닫기</button><button type="submit" class="pri">저장</button></div></form></dialog>
+
+<dialog id="dPdf" aria-labelledby="hPdf"><form method="dialog"><h2 id="hPdf">PDF 저장</h2>
+<label class="ck"><input type="checkbox" id="pExp" checked>정답과 해설</label>
+<label class="ck"><input type="checkbox" id="pChat">내가 한 질문과 답</label>
+<p style="margin-top:10px">인쇄 창의 프린터에서 "PDF로 저장"을 고릅니다.</p>
+<div class="end"><button type="button" class="txt" data-x>닫기</button><button type="submit" class="pri">계속</button></div></form></dialog>
+
+<dialog id="dEdit" aria-labelledby="hEdit"><form method="dialog"><h2 id="hEdit">내용 바꾸기</h2>
+<p># 제목, ## 소제목, ? 문제, - 보기, * 정답, &gt; 해설. 나머지는 문단입니다.</p>
+<label>내용<textarea id="editT" spellcheck="false"></textarea></label>
+<p class="st" id="eSt" role="status"></p>
+<div class="end"><button type="button" class="txt left" id="eReset">처음 예시로</button><button type="button" class="txt" id="eFile">HTML 파일로 저장</button><button type="button" class="txt" data-x>닫기</button><button type="submit" class="pri">적용</button></div></form></dialog>
+
+<script type="application/json" id="data">"# 기회비용\n\n## 읽을거리\n\n기회비용은 무엇을 얻으려고 포기한 것의 가치입니다. 돈으로 낸 값만이 아니라, 그 시간과 돈으로 할 수 있었던 다른 일 가운데 가장 나은 것까지 셉니다.\n\n두 시간짜리 영화를 15,000원에 본다고 합시다. 그 시간에 시급 10,000원으로 일할 수 있었다면 포기한 20,000원이 더해져 영화의 기회비용은 35,000원입니다.\n\n이미 써서 되돌릴 수 없는 돈은 매몰비용입니다. 앞으로 무엇을 고르든 달라지지 않으므로 기회비용에 넣지 않습니다.\n\n## 문제\n\n? 시급 12,000원을 포기하고 3시간짜리 공연을 40,000원에 봤습니다. 공연의 기회비용은 얼마입니까?\n- 36,000원\n- 40,000원\n* 76,000원\n- 52,000원\n> 표값 40,000원에 포기한 시급 12,000원 × 3시간 = 36,000원을 더합니다.\n\n? 환불되지 않는 표를 샀는데 당일에 몸이 아픕니다. 갈지 말지 정할 때 표값은 어떻게 다룹니까?\n* 고려하지 않는다\n- 표값만큼 더 가야 할 이유로 본다\n- 표값의 절반만 고려한다\n> 표값은 가든 안 가든 돌아오지 않는 매몰비용입니다. 남은 선택의 이익과 비용만 비교합니다.\n\n? 대학 진학의 기회비용에 넣지 않는 것은 무엇입니까?\n- 등록금\n- 책값\n- 일했다면 벌었을 소득\n* 진학하지 않아도 드는 식비\n> 진학 여부와 상관없이 드는 비용은 진학 때문에 포기한 것이 아닙니다."</script>
+<script>
+(() => {
+  const PAGE = '<!doctype html>\n' + document.documentElement.outerHTML;   // 화면을 그리기 전 원본(키 · 대화 없음)
+  const GW = 'https://factchat-cloud.mindlogic.ai/v1/gateway';
+  const $ = id => document.getElementById(id), LS = (k, v) => { try { if (v === undefined) return localStorage.getItem('khu-tpl:' + k) || ''; v === null ? localStorage.removeItem('khu-tpl:' + k) : localStorage.setItem('khu-tpl:' + k, v); } catch { return ''; } };
+  // 키: 기본은 이 탭에서만, 고르면 이 브라우저에. 내려받은 파일(file:)에서는 화면을 닫을 때까지만 메모리에
+  const WEB = location.protocol === 'https:' || location.hostname === 'localhost', SK = 'khu-tpl:key'; let mem = '';
+  const KEY = () => { if (!WEB) return mem; try { return sessionStorage.getItem(SK) || LS('key') || mem; } catch { return mem; } };
+  const setKey = (k, stay) => { mem = k; LS('key', WEB && stay && k ? k : null); if (WEB) try { k ? sessionStorage.setItem(SK, k) : sessionStorage.removeItem(SK); } catch {} };
+  const FIRST = JSON.parse($('data').textContent);
+  const hash = s => { let h = 5381; for (const c of s) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+  const FILE = hash(FIRST);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  let text = LS('text:' + FILE) || FIRST, doc, ans = {}, chats = {}, busy = null;
+
+  function parse(s) {
+    const out = { title: '', items: [] }; let q = null, p = null;
+    const fail = (n, m) => { throw new Error(n + '번째 줄: ' + m); };
+    const shut = () => { if (!q) return; if (q.opts.length < 2) fail(q.line, '보기가 두 개 이상 있어야 합니다.'); if (q.opts.filter(o => o.ok).length !== 1) fail(q.line, '정답(*)이 하나 있어야 합니다.'); q = null; };
+    s.replace(/\r/g, '').split('\n').forEach((raw, i) => {
+      const l = raw.trim(), n = i + 1; let m;
+      if (!l) { p = null; return; }
+      if ((m = l.match(/^#\s+(.+)/))) { shut(); p = null; out.title = m[1]; }
+      else if ((m = l.match(/^##\s+(.+)/))) { shut(); p = null; out.items.push({ k: 'h', t: m[1] }); }
+      else if ((m = l.match(/^\?\s*(.+)/))) { shut(); p = null; q = { k: 'q', t: m[1], opts: [], exp: '', line: n }; out.items.push(q); }
+      else if ((m = l.match(/^([-*])\s+(.+)/)) && q) q.opts.push({ t: m[2], ok: m[1] === '*' });
+      else if ((m = l.match(/^>\s*(.+)/)) && q) q.exp += (q.exp ? ' ' : '') + m[1];
+      else { if (q && q.opts.length < 2) fail(n, '문제 바로 아래에는 보기(- 또는 *)를 씁니다.'); shut(); if (p) p.t += ' ' + l; else out.items.push(p = { k: 'p', t: l }); }
+    });
+    shut();
+    if (!out.title) throw new Error('첫 줄에 # 제목을 씁니다.');
+    if (!out.items.length) throw new Error('제목 아래에 내용이 없습니다.');
+    return out;
+  }
+
+  const keep = () => { LS('ans:' + hash(text), JSON.stringify(ans)); LS('chat:' + hash(text), JSON.stringify(chats)); };
+  const read = k => { try { return JSON.parse(LS(k + hash(text))) || {}; } catch { return {}; } };
+
+  function md(box, s) {
+    const inl = (e, t) => t.split(/\*\*(.+?)\*\*/).forEach((x, i) => e.append(i % 2 ? el('b', '', x) : x));
+    box.replaceChildren(); let list = null;
+    for (const raw of s.split('\n')) {
+      const l = raw.trim(); let m; if (!l) { list = null; continue; }
+      if ((m = l.match(/^(?:[-*•]|(\d+)[.)])\s+(.*)/))) { const T = m[1] ? 'OL' : 'UL'; if (!list || list.tagName !== T) { list = el(T.toLowerCase()); if (m[1]) list.start = +m[1]; box.append(list); } const li = el('li'); inl(li, m[2]); list.append(li); continue; }
+      list = null; const h = l.match(/^#{1,4}\s+(.*)/), p = el('p'); inl(p, h ? '**' + h[1].replace(/\*\*/g, '') + '**' : l); box.append(p);
+    }
+  }
+
+  function render() {
+    const M = $('doc'); M.replaceChildren(el('h1', '', doc.title)); document.title = doc.title;
+    let no = 0, back = null; const qs = doc.items.filter(x => x.k === 'q'), resets = [], first = doc.items.findIndex(x => x.k === 'q');
+    const resetB = () => { const b = el('button', 'askb', '전체 초기화'); b.type = 'button'; resets.push(b);
+      b.onclick = () => { if (back) { ans = back; back = null; } else { back = ans; ans = {}; } const undo = !!back; keep(); qs.forEach(q => q.draw()); if (undo) { const q = M.querySelector('.q'); q.querySelector('.opt').focus({ preventScroll: true }); q.scrollIntoView({ block: 'start' }); } };
+      return b; };
+    doc.items.forEach((it, i) => {
+      if (it.k === 'h') { if (i === first - 1) { const h = el('div', 'qh'); h.append(el('h2', '', it.t), resetB()); M.append(h); } else M.append(el('h2', '', it.t)); return; }
+      const box = el('section', it.k === 'q' ? 'q' : 'para');
+      if (it.k === 'p') { box.append(el('p', '', it.t)); askUI(box, i, '이 문단 질문', it, '쉽게 풀어 주세요'); M.append(box); return; }
+      box.append(el('p', 'q-t', ++no + '. ' + it.t));
+      const ul = el('ul', 'opts'), exp = el('p', 'exp'); exp.append(el('b', '', '해설'), it.exp); exp.hidden = true;
+      const row = el('div', 'row');
+      const draw = () => {
+        const done = ans[i] != null;
+        [...ul.querySelectorAll('.opt')].forEach((b, k) => { const o = it.opts[k], ok = done && o.ok, no = done && ans[i] === k && !o.ok; b.disabled = done; b.className = 'opt' + (ok ? ' ok' : no ? ' no' : ''); b.lastChild.textContent = ok ? '정답' : no ? '내 답' : ''; });
+        exp.hidden = !done || !it.exp; again.hidden = !done; ask.hidden = !done; if (!done) panel.hidden = true; score();
+      };
+      it.opts.forEach((o, k) => { const li = el('li'), b = el('button', 'opt'); b.type = 'button'; if (o.ok) b.dataset.a = ''; b.append(el('i', '', String(k + 1)), el('span', '', o.t), el('em')); b.onclick = () => { back = null; ans[i] = k; keep(); draw(); }; li.append(b); ul.append(li); });
+      box.append(ul, exp, row);
+      const again = el('button', 'askb', '다시 풀기'); again.type = 'button'; again.onclick = () => { delete ans[i]; keep(); draw(); ul.querySelector('button').focus(); };
+      const { ask, panel } = askUI(box, i, '이 문제 질문', it, '왜 틀렸는지 알려 주세요', row); row.append(again);
+      M.append(box); it.draw = draw;
+    });
+    const sc = el('p', 'score'), sum = el('div', 'row sum'); sc.setAttribute('role', 'status'); sum.append(sc, resetB()); M.append(sum);
+    function score() { const n = qs.filter(q => ans[doc.items.indexOf(q)] != null).length; if (sc && sc.isConnected) { resets.forEach(b => { b.hidden = !n && !back; b.textContent = back ? '되돌리기' : '전체 초기화'; }); sc.hidden = !n; sc.textContent = `${qs.length}문제 중 ${n}문제 풀이, ${qs.filter(q => { const a = ans[doc.items.indexOf(q)]; return a != null && q.opts[a].ok; }).length}문제 정답`; } }
+    qs.forEach(q => q.draw()); score();
+  }
+
+  function askUI(box, i, label, it, hint, row) {
+    const ask = el('button', 'askb', label), panel = el('div', 'chat'), log = el('div'), form = el('form', 'send'), ta = el('textarea'), go = el('button', 'pri', '보내기');
+    ask.type = 'button'; go.type = 'submit'; ta.rows = 1; ta.placeholder = hint; ta.setAttribute('aria-label', '질문'); log.setAttribute('aria-live', 'polite'); panel.hidden = true; form.append(ta, go); panel.append(log, form);
+    (row || box).append(ask); box.append(panel);
+    const bubble = m => { const d = el('div', 'msg' + (m.role === 'user' ? ' me' : '')); m.role === 'user' ? d.append(el('p', '', m.content)) : md(d, m.content); log.append(d); return d; };
+    (chats[i] || []).forEach(bubble); panel.classList.toggle('has', !!chats[i]?.length);
+    ask.onclick = () => { if (!panel.hidden) { panel.hidden = true; return; } if (!KEY()) { openKey(() => ask.onclick()); return; } panel.hidden = false; ta.focus(); };
+    ask.setAttribute('aria-expanded', 'false'); new MutationObserver(() => ask.setAttribute('aria-expanded', String(!panel.hidden))).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+    ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+    ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (busy) { if (busy.i === i) busy.c.abort(); return; }
+      const say = ta.value.trim() || hint; if (!KEY()) { openKey(); return; }
+      log.querySelectorAll('.err').forEach(x => x.remove()); ta.value = ''; ta.oninput();
+      const hist = chats[i] || [], me = { role: 'user', content: say }, mine = bubble(me), out = el('div', 'msg'); out.append(el('p', '', '답변을 쓰는 중')); log.append(out);
+      busy = { i, c: new AbortController() }; go.textContent = '멈춤'; let got = '', bad = '';
+      try { got = await call(it, i, [...hist, me], busy.c.signal, t => { got = t; md(out, t); }); if (!got) bad = '빈 답변이 왔습니다. 다시 보내 주세요.'; }
+      catch (x) { if (x.name !== 'AbortError') bad = x.status === 401 || x.status === 403 ? 'ChatKHU가 이 키를 받지 않았습니다. 위의 ChatKHU 키에서 확인해 주세요.' : x.status === 429 ? '사용 한도에 닿았습니다. 잠시 뒤 다시 보내거나 ChatKHU 크레딧을 확인해 주세요.' : x.status ? `답변을 받지 못했습니다(${x.status}). ${x.message}` : '연결이 끊겼습니다. 인터넷을 확인해 주세요.'; }
+      busy = null; go.textContent = '보내기';
+      if (got) { chats[i] = [...hist, me, { role: 'assistant', content: got }]; keep(); panel.classList.add('has'); } else { out.remove(); mine.remove(); ta.value = say; ta.oninput(); }
+      if (bad) { const d = el('div', 'msg err'); d.append(el('p', '', bad)); log.append(d); }
+    };
+    return { ask, panel };
+  }
+
+  async function bad(res) { let t = await res.text(); try { const j = JSON.parse(t); t = j.error?.message || j.detail?.message || j.message || j.error || t; } catch {} const e = new Error(String(typeof t === 'string' ? t : JSON.stringify(t)).slice(0, 200)); e.status = res.status; return e; }
+
+  async function call(it, i, msgs, signal, on) {
+    const ctx = it.k === 'p' ? '읽을거리 문단:\n' + it.t : `문제: ${it.t}\n${it.opts.map((o, k) => `${k + 1}. ${o.t}${o.ok ? ' [정답]' : ''}${ans[i] === k ? ' [학생이 고른 답]' : ''}`).join('\n')}\n해설: ${it.exp}`;
+    const all = doc.items.filter(x => x.k === 'p').map(x => x.t).join('\n').slice(0, 12000);
+    const res = await fetch(GW + '/claude/v1/messages', { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-api-key': KEY(), 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: LS('model'), max_tokens: 2000, stream: true, system: `대학생의 학습을 돕는다. 아래 자료를 바탕으로 결론부터 짧게 답하고, 자료에 없는 내용은 자료 밖이라고 밝힌다. 수식은 LaTeX 없이 쓴다.\n\n자료: ${doc.title}\n${all}\n\n학생이 묻는 곳\n${ctx}`, messages: msgs }) });
+    if (!res.ok) throw await bad(res);
+    if ((res.headers.get('content-type') || '').includes('json')) { const j = await res.json(), t = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(''); on(t); return t; }
+    const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', t = '';
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }).replace(/\r/g, ''); let n;
+      while ((n = buf.indexOf('\n')) >= 0) {
+        const l = buf.slice(0, n); buf = buf.slice(n + 1); if (!l.startsWith('data:')) continue;
+        let ev; try { ev = JSON.parse(l.slice(5)); } catch { continue; }
+        if (ev.type === 'content_block_delta' && ev.delta?.text) { t += ev.delta.text; on(t); }
+        if (ev.type === 'error') throw Object.assign(new Error(ev.error?.message || ''), { status: '중간에 끊김' });
+      }
+    }
+    return t;
+  }
+
+  /* 키 */
+  $('kStayBox').hidden = !WEB;
+  const st = (id, t, e) => { $(id).textContent = t; $(id).className = 'st' + (e ? ' err' : ''); };
+  let after = null;
+  const fill = ids => { $('kModel').replaceChildren(...ids.map(x => new Option(x, x))); $('kModel').value = LS('model'); $('mBox').hidden = !ids.length; };
+  function openKey(fn) { after = fn || null; $('kIn').value = KEY(); $('kStay').checked = !!LS('key'); st('kSt', ''); let ids = []; try { ids = JSON.parse(LS('models')) || []; } catch {} fill(ids); $('dKey').showModal(); }
+  $('bKey').onclick = () => openKey();
+  $('kDel').onclick = () => { setKey(''); $('kStay').checked = false; ['model', 'models'].forEach(k => LS(k, null)); $('kIn').value = ''; fill([]); st('kSt', '키를 지웠습니다.'); };
+  $('kModel').onchange = e => LS('model', e.target.value);
+  $('dKey').querySelector('form').onsubmit = async e => {
+    e.preventDefault(); const k = $('kIn').value.trim(), b = e.target.querySelector('.pri'); if (!k) { st('kSt', '키를 넣어 주세요.', 1); return; }
+    b.disabled = true; st('kSt', '키를 확인하는 중');
+    try {
+      const res = await fetch(GW + '/models/', { headers: { 'x-api-key': k } }); if (!res.ok) throw await bad(res);
+      const j = await res.json(), num = x => (x.match(/\d+/g) || []).map(Number), cmp = (a, c) => { const x = num(a), y = num(c); for (let n = 0; n < Math.max(x.length, y.length); n++) if ((y[n] || 0) !== (x[n] || 0)) return (y[n] || 0) - (x[n] || 0); return 0; };
+      const ids = (Array.isArray(j) ? j : j.data || j.models || []).map(m => typeof m === 'string' ? m : m.id || m.name).filter(m => /claude/i.test(m || '')).sort(cmp);
+      if (!ids.length) throw Object.assign(new Error('이 키로 쓸 수 있는 Claude 모델이 없습니다.'), { status: 1 });
+      setKey(k, $('kStay').checked); LS('models', JSON.stringify(ids)); if (!ids.includes(LS('model'))) LS('model', ids.find(x => /sonnet/i.test(x)) || ids[0]);
+      $('dKey').close(); const f = after; after = null; f?.();
+    } catch (x) { st('kSt', x.status === 401 || x.status === 403 ? 'ChatKHU가 이 키를 받지 않았습니다. 키를 다시 복사해 주세요.' : x.status === 1 ? x.message : x.status ? `확인하지 못했습니다(${x.status}). ${x.message}` : 'ChatKHU에 연결하지 못했습니다.', 1); }
+    b.disabled = false;
+  };
+
+  /* PDF */
+  $('bPdf').onclick = () => $('dPdf').showModal();
+  if (location.protocol === 'file:') { $('bGet').remove(); $('bPdf').className = 'main'; } else $('bGet').onclick = () => { const a = document.createElement('a'); a.href = location.pathname; a.download = '기본형 퀴즈.html'; a.click(); };
+$('dPdf').querySelector('form').onsubmit = e => { e.preventDefault(); $('dPdf').close(); document.body.classList.toggle('p-exp', $('pExp').checked); document.body.classList.toggle('p-chat', $('pChat').checked); setTimeout(() => print(), 50); };
+
+  /* 내용 */
+  $('bEdit').onclick = () => { $('editT').value = text; st('eSt', ''); $('dEdit').showModal(); };
+  function apply(t) { const d = parse(t); if (busy) busy.c.abort(); text = t; doc = d; LS('text:' + FILE, t === FIRST ? null : t); ans = read('ans:'); chats = read('chat:'); render(); }
+  $('dEdit').querySelector('form').onsubmit = e => { e.preventDefault(); try { apply($('editT').value); $('dEdit').close(); scrollTo(0, 0); } catch (x) { st('eSt', x.message, 1); } };
+  $('eReset').onclick = () => { $('editT').value = FIRST; st('eSt', '적용을 누르면 처음 예시로 바뀝니다.'); };
+  $('eFile').onclick = () => {
+    let d; try { d = parse($('editT').value); } catch (x) { st('eSt', x.message, 1); return; }
+    const js = JSON.stringify($('editT').value).replace(/</g, '\\u003c');
+    const html = PAGE.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/, (_, a, b) => a + js + b);
+    const a = el('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = d.title.replace(/[\\/:*?"<>|]/g, '').trim() + '.html'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); st('eSt', '파일을 저장했습니다. 키는 들어 있지 않습니다.');
+  };
+
+  document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('dialog').close());
+  document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d && d.id !== 'dEdit') d.close(); }));
+  try { apply(text); } catch { apply(FIRST); }
+})();
+</script>
+</body>
+</html>

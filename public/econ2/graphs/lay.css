@@ -1,0 +1,554 @@
+@media (min-width:901px){
+  @supports (height:100dvh){
+    .side,.fig{max-height:calc(100dvh - var(--toph,53px) - 16px - 12px - var(--dockv,64px))}
+    .ch.tabbed .fig{max-height:calc(100dvh - var(--toph,53px) - 16px - 12px - var(--dockv,64px) - 56px)}
+  }
+  .side::after,.fig::after{content:"";display:block;height:28px}
+}
+
+.lbox,.cbox{display:none}
+@media (max-width:900px){
+
+  main{padding-bottom:110px}
+  .ch.lt .lbox,.ch.lm .lbox,.ch.lt .cbox,.ch.lm .cbox{display:block;min-width:0}
+  .ch .lbox{grid-area:sit}
+  .ch .cbox{grid-area:con}
+  .lbox .sitline{margin-top:0}
+  .cbox .eq{margin:0}
+  .cbox .eq + .eq{margin-top:10px}
+  .ch:has(#side33ad:not(.on)) .cbox [data-of="side33ad"],.ch:has(#side33as:not(.on)) .cbox [data-of="side33as"]{display:none}
+  html .ch.lt .rwcard,html .ch.lm .rwcard{grid-area:rw;margin-top:0}
+
+
+  .ch.lt .side,.ch.lm .side{padding-left:8px}
+}
+
+@media (min-width:640px) and (max-width:900px){
+  html .ch.lt,html .ch.lt.tabbed{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;gap:12px 24px;
+    grid-template-areas:"fig fig" "sit sit" "rw rw" "side play" "con con"}
+  html .ch.lt.tabbed{grid-template-areas:"tabs tabs" "fig fig" "sit sit" "rw rw" "side play" "con con"}
+
+  /* 좌우 두 칸(목록 | 단계)은 안쪽 스크롤 없이 내용 높이대로 — 그 구간에서도 페이지가 스크롤된다 */
+  .ch.lt .player{grid-area:play;padding-top:0}
+  .ch.lt .fig .stage{aspect-ratio:auto;height:min(48vh,500px)}
+  .ch.lt .fig .stage[hidden]{display:none}
+}
+
+@media (max-width:639px){
+  html .ch.lm,html .ch.lm.tabbed{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:12px;grid-template-areas:"fig" "sit" "rw" "side" "con"}
+  html .ch.lm.tabbed{grid-template-areas:"tabs" "fig" "sit" "rw" "side" "con"}
+  .gbox{padding:8px 8px 10px;border:1.5px solid var(--line);border-radius:12px}
+  .gsw{display:flex;margin:0 0 8px;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden}
+  .gsw button{flex:1;height:36px;padding:0 6px;border:0;background:#fff;font-size:15px;font-weight:800;color:var(--ink);cursor:pointer}
+  .gsw button + button{border-left:1.5px solid var(--ink)}
+  .gsw button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .gsw button:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+  .gbox:has(.player.idle) .gsw{display:none}
+
+  .gbox[data-v="s"]:has(.player:not(.idle)) > :not(.gsw):not(.player){display:none}
+  .gbox[data-v="s"] .player .steps{min-height:var(--gh,300px)}
+  .gbox[data-v="g"] .player .steps,.gbox:not([data-v]) .player .steps{display:none}
+  .gbox .player{padding-top:0}
+}
+
+@media (min-width:901px){
+  .rwdock #pl28s{background:none;border-top:0;box-shadow:none;padding:0 0 66px;pointer-events:none}
+  .rwdock #pl28s .pbar{pointer-events:auto}
+}
+@media (max-width:900px){
+  html .ch.lt.tabbed:has(#p28u:not([hidden])){grid-template-areas:"tabs tabs" "fig fig" "sit sit" "rw rw" "side side" "con con"}
+  html .ch #pl28s{grid-area:con;height:0;padding:0;overflow:visible;align-self:start}
+}
+
+#pl28s .steps{display:none}
+@media (max-width:639px){.ch.lm .side{margin-top:0;padding-top:10px;border-top:1px solid var(--line)}}
+/* 휴대폰: '상황' 문장 아래와 파란 상자 위 여백을 같게(둘 다 16px = 칸 간격 12px + 4px) */
+@media (max-width:639px){.ch.lm .lbox{margin-bottom:4px}.ch.lm .side .opts:last-child{margin-bottom:4px}}
+
+/* 가로 폭은 넓어도 터치 기기나 낮은 화면(휴대폰 가로 · 태블릿)은 두 칸 따로 스크롤 대신 페이지 스크롤.
+   하단 고정 시간선(--dockv)만큼 칸 아래를 비워 마지막 줄이 가리지 않게 */
+@media (min-width:901px) and (pointer:coarse),(min-width:901px) and (max-height:600px){
+  html .side,html .fig,html .ch.tabbed .fig{max-height:none;overflow:visible;padding-bottom:var(--dockv,64px)}
+  .side::after,.fig::after{display:none}
+  .side.more,.fig.more{-webkit-mask-image:none;mask-image:none}
+}
+
+/* 서로 이어진 그래프(Ch32 세 시장)는 휴대폰보다 넓은 화면에서 한 줄에 함께 보인다. 하위 탭은 각 그래프의 제목 구실을 한다 */
+@media (min-width:640px){
+  html .ch.multi .fig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-content:start}
+  html .ch.multi .fig > :not(.stage){grid-column:1/-1}
+  html .ch.multi .fig .stage,html .ch.multi .fig .stage[hidden]{display:block;aspect-ratio:640/520;height:auto;max-height:none}
+  html .ch.multi > .sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-left:0!important}
+  html .ch.multi > .sub button{padding:4px 2px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--soft);font-size:15px;text-align:center}
+  html .ch.multi > .sub button[aria-selected="true"]{background:none;color:var(--ink);border-bottom-color:var(--ink)}
+}
+@media (min-width:901px){
+
+  html .ch.multi{grid-template-columns:minmax(250px,.4fr) minmax(0,2fr);gap:12px 20px}
+}
+@media (min-width:640px) and (max-width:900px){
+  html .ch.lt.multi{grid-template-areas:"side play" "tabs tabs" "fig fig" "sit sit" "rw rw" "con con"}
+}
+
+/* 상단바를 낮게: 넓은 화면은 한 줄(제목 · Exam · 챕터 · 모드), 좁은 화면은 두 줄 */
+@media (min-width:901px){
+  html .top .in{flex-wrap:nowrap;height:44px;padding:0 12px;gap:10px}
+  html .top h1{font-size:17px}
+  html .top .tabs{order:0;width:auto;flex:1 1 auto;min-width:0;height:auto}
+  html .top .tabs button{padding:0 9px}
+  html .top .rwtog{margin-left:0}
+}
+@media (min-width:901px) and (max-width:1180px){
+  html .top h1{font-size:15px}
+  html .top .exs button{padding:4px 8px;font-size:13px}
+  html .top .tabs button{padding:0 7px;font-size:13.5px}
+}
+@media (max-width:900px){
+  html .top .in{padding:5px 8px 0;gap:2px 8px}
+  html .top h1{font-size:16px}
+  html .top .tabs button{padding:8px 10px}
+}
+@media (max-width:639px){
+  html .top h1{display:none}
+  html .top .exs::before{content:"Exam";align-self:center;padding:0 5px 0 6px;font-size:12px;font-weight:800;color:var(--soft)}
+  html .top .exs .exw{display:none}
+  html .top .exs button{padding:3px 9px;font-size:13px}
+  html .top .rwtog button{padding:3px 7px;font-size:12.5px}
+  html .top .links{font-size:12.5px}
+}
+
+/* 그래프 두 개를 나란히 두는 챕터(Ch35: AD–AS | 필립스곡선). 페이지 폭은 그대로 두고 왼쪽 칸을 좁힌다 */
+@media (min-width:640px){
+  html .ch.duo .fig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;align-content:start}
+  html .ch.duo .fig > :not(.stage){grid-column:1/-1}
+  html .ch.duo .fig .stage{aspect-ratio:640/520;height:auto;max-height:none}
+}
+@media (min-width:901px){
+  html .ch.duo{grid-template-columns:minmax(270px,.62fr) minmax(0,2fr);gap:12px 22px}
+}
+
+/* 나란히 놓아 작아진 그래프는 글자를 키운다 */
+
+@media (min-width:640px){html .ch.multi .fig .stage,html .ch.multi .fig .stage[hidden],html .ch.duo .fig .stage{width:100%;min-width:0;height:auto!important;min-height:0!important;max-height:none!important}}
+
+/* 결과 문장: 조건절 뒤에서 줄을 바꾼다 */
+.rsent .rcond{display:block}
+/* 주제 탭(지출 항목 | 명목 · 실질 등)은 왼쪽 칸 위에 둔다. Ch32 의 세 그래프 제목 줄은 그래프 위 그대로 */
+@media (min-width:901px){
+  html .ch.tabbed:not(.multi){grid-template-areas:"tabs fig" "side fig" "play play";grid-template-rows:auto 1fr auto}
+  html .ch.tabbed:not(.multi) .side{grid-row:auto}
+  html .ch.tabbed:not(.multi) > .sub{margin-left:0!important}
+  @supports (height:100dvh){
+    html .ch.tabbed:not(.multi) .fig{max-height:calc(100dvh - var(--toph,53px) - 16px - 12px - var(--dockv,64px))}
+    html .ch.tabbed:not(.multi) .side{max-height:calc(100dvh - var(--toph,53px) - 16px - 12px - var(--dockv,64px) - 56px)}
+  }
+}
+
+/* 퀴즈 모드의 Ch32: 그래프 제목 줄을 빼고 문제 칸을 위까지 늘린다 */
+@media (min-width:640px){html.qz .ch.multi > .sub{display:none}}
+@media (min-width:901px){html.qz .ch.multi .fig{max-height:calc(100vh - var(--toph,53px) - 16px - 12px - var(--dockv,0px))}}
+
+/* 분수: 분자 · 분모는 요인 이름만 한 줄로 두고, ▲▼ 는 각 요인 옆에 붙인다 */
+html .frac .term{display:inline-grid;grid-template-columns:auto auto;align-items:baseline;column-gap:8px;padding:2px 8px 3px}
+html .frac .term i{grid-column:1/-1}
+html .frac .term b{display:inline;min-height:0;margin:0;font-size:14px}
+html .frac .term b:empty{display:none}
+html .frac .fn{align-items:center}
+html .frac .fn .kop{padding-bottom:0;font-size:24px}
+html .frac .fbar{height:2px;margin:3px 0}
+/* 식에서 이어지는 결과 줄(실질환율 → 순수출)은 아래에 작게 */
+html #x31 .eqrow.e2{max-width:380px}
+html #x31 .eqrow.e2 .term{padding:3px 4px}
+html #x31 .eqrow.e2 .term span{font-size:17px}
+html #x31 .eqrow.e2 .term b{min-height:0;margin-top:1px;font-size:13px}
+html #x31 .eqrow.e2 .kop{padding-bottom:0;font-size:18px}
+
+/* 상황 줄: 위 그림 · 식과 사이를 띄운다 */
+html .sitline{margin-top:22px}
+html .lbox .sitline{margin-top:0}
+html .sitline + .rsent{margin-top:12px}
+
+/* 식 줄: 요인 이름은 한 줄에 나란히, 변화(▲▼)는 이름 위에 둔다 */
+html .eqrow:not(.fr){align-items:end}
+html .eqrow:not(.fr) .term{display:flex;flex-direction:column;justify-content:flex-end}
+html .eqrow:not(.fr) .term b{order:-1;margin:0 0 3px}
+html .eqrow:not(.fr) .kop{align-self:end}
+@media (min-width:901px){html .eqrow:not(.fr) .term span{white-space:nowrap}}
+
+/* 속도는 항상 빠름: 속도 단추를 숨긴다 */
+html .pbar [data-a="spd"]{display:none!important}
+
+
+/* 같은 요인의 사건을 한 줄로(uni.js): 줄 이름 아래 작은 단추로 시나리오를 고른다 */
+.opts li.egrp{position:relative;padding:3px 8px 6px 14px;font-size:17px}
+.opts .egh{display:block;line-height:1.45;color:var(--ink)}
+.opts .egh .up,.opts .egh .dn{font-size:.8em}
+.opts .egs{display:flex;flex-wrap:wrap;gap:2px 4px;margin:1px 0 0 -6px;padding:0;list-style:none}
+.opts .egs li{border:0}
+.opts .egs li button{display:inline-block;width:auto;max-width:100%;margin:0;padding:1px 6px;border:0;border-radius:0;background:none;font-size:15.5px;line-height:1.4}
+.opts .egs li button[aria-pressed="true"]{background:#eef4fc}
+.opts .egs li button .q{margin-left:5px;font-size:12px}
+.opts .egs li button .dir{margin-left:4px}
+.opts .egs li button::before{display:none}
+.opts li.egrp.imp::before{content:"";position:absolute;left:-6px;top:calc(3px + .725em - 4px);width:8px;height:8px;border-radius:50%;background:#e8a33d;box-shadow:0 0 0 2px #fff}
+.opts .egx{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rw .opts .egs li.hasrw button::after{margin-left:6px;padding:0 4px;font-size:10px}
+.qz .opts .egs li.qzdone button::after{margin-left:6px}
+
+/* 주제 탭 대신 두 묶음의 목록을 왼쪽 칸에 잇는다(uni.js). 묶음마다 제목 · 식 · 목록, 묶음 사이는 얇은 선 */
+.ch.uni > .sub{display:none}
+.usec + .usec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+@media (min-width:901px){
+  html .ch.uni,html .ch.uni.tabbed{grid-template-areas:"side fig" "play play";grid-template-rows:1fr auto}
+  html .ch.uni .side{grid-row:auto}
+  html .ch.uni .fig,html .ch.uni .side{max-height:calc(100vh - var(--toph,53px) - 16px - 12px - var(--dockv,0px))}
+  @supports (height:100dvh){html .ch.uni .fig,html .ch.uni .side{max-height:calc(100dvh - var(--toph,53px) - 16px - 12px - var(--dockv,64px))}}
+}
+@media (min-width:901px) and (pointer:coarse),(min-width:901px) and (max-height:600px){
+  html .ch.uni .fig,html .ch.uni .side{max-height:none}
+}
+@media (min-width:640px) and (max-width:900px){
+  html .ch.lt.uni,html .ch.lt.uni.tabbed{grid-template-areas:"fig fig" "sit sit" "rw rw" "side play" "con con"}
+  html .ch.lt.uni.tabbed:has(#p28u:not([hidden])){grid-template-areas:"fig fig" "sit sit" "rw rw" "side side" "con con"}
+}
+@media (max-width:639px){
+  html .ch.lm.uni,html .ch.lm.uni.tabbed{grid-template-areas:"fig" "sit" "rw" "side" "con"}
+}
+
+/* 움직임 줄이기 설정: 칸이 살짝 뜨는 효과도 끈다 */
+@media (prefers-reduced-motion:reduce){.key,.rsent .slot{transition:none}.key.pulse{transform:none}}
+
+/* 묶음 전환 단추(Exam · 모드 · 개념/현실 · 나라): 마우스를 올리면 옅게, 누르는 동안 조금 더 진하게 */
+@media (hover:hover){.exs button:not([aria-pressed="true"]):hover,.rwtog button:not([aria-pressed="true"]):hover,.rwsw button:not([aria-pressed="true"]):hover,.rwcc button:not([aria-pressed="true"]):hover,.gsw button:not([aria-pressed="true"]):hover{background:var(--tint)}}
+.exs button:not([aria-pressed="true"]):active,.rwtog button:not([aria-pressed="true"]):active,.rwsw button:not([aria-pressed="true"]):active,.rwcc button:not([aria-pressed="true"]):active,.gsw button:not([aria-pressed="true"]):active{background:#e3e8f1}
+
+/* 상단 챕터 탭 줄이 넘치면 넘친 쪽 끝을 흐리게(app.js 가 .lft · .rgt 를 붙인다) */
+.tabs.rgt{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+.tabs.lft{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}
+.tabs.lft.rgt{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+
+/* Ch23 지출 식(5칸): 칸이 내용보다 좁아질 수 있게 해 휴대폰에서 가로로 넘치지 않게. 영문판 요인 이름은 너무 작아지지 않게 */
+.eqrow.e5{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}
+html[lang] .eqrow.e5 .term span{font-size:clamp(20px,3.2cqi,28px)}
+.eqrow.e5 .term i{white-space:nowrap}
+@media (max-width:639px){.eqrow.e5{gap:0 2px}html[lang] .eqrow.e5 .term span{font-size:19px}.eqrow.e5 .term i{white-space:normal;word-break:keep-all;font-size:9px;line-height:1.15}}
+
+/* 왼쪽 칸: 요약(파란 상자)과 사건 목록 중 하나만 보인다(side.js). 맨 위 두 칸 단추로 바꾼다 */
+.svw button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.side[data-sv="k"] .opts,.side[data-sv="s"] .eq,html[data-sv="s"] .ch .cbox{display:none}
+.side[data-sv="s"] .usec + .usec{margin-top:18px;padding-top:12px}
+.side[data-sv="k"] .usec + .usec{margin-top:18px;padding-top:12px}
+.side .eq + .opts,.side .svw + .opts{margin-top:0}
+/* 칸이 따로 스크롤될 때는 칸 맨 위에, 페이지가 스크롤될 때는 상단바 바로 아래에 붙는다 */
+
+/* 그래프 여러 개를 쓰는 챕터(Ch35 · Ch32): 좌우 배치(901px 이상)에서는 페이지가 스크롤돼도(터치 기기 · 낮은 화면) 왼쪽 칸은 제자리에 */
+@media (min-width:901px){
+  html .ch.duo .side,html .ch.multi .side{position:sticky;top:calc(var(--toph,53px) + 8px);align-self:start;max-height:calc(100vh - var(--toph,53px) - 24px - var(--dockv,64px));overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}
+  /* Ch35: 왼쪽 칸 · AD–AS · 필립스곡선을 1:1:1, 두 그래프 사이는 좁게 */
+  html .ch.duo{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 16px}
+  html .ch.duo .fig{gap:4px 0}
+  html .ch.duo .fig .stage:nth-child(1){left:24px}
+  html .ch.duo .fig .stage:nth-child(2){left:-24px}
+}
+@supports (height:100dvh){
+  @media (min-width:901px){html .ch.duo .side,html .ch.multi .side{max-height:calc(100dvh - var(--toph,53px) - 24px - var(--dockv,64px))}}
+}
+
+/* 사건 목록: 목차형. 묶음 이름(.egh)은 회색 제목, 그 아래 고를 수 있는 항목을 한 줄씩 들여 쓴다. 고른 줄은 왼쪽 파란 선 · 옅은 바탕 */
+.opts .egh{font-size:13.5px;font-weight:700;line-height:1.5;color:var(--soft)}
+.opts .egh .up,.opts .egh .dn{font-size:.85em}
+.opts li.egrp{padding:6px 8px 2px 14px;font-size:16px}
+.opts .egs{display:block;margin:2px 0 0;padding:0}
+.opts .egs li{border:0}
+.opts .egs li button{display:block;width:100%;margin:0;padding:3px 8px 3px 14px;border:0;border-left:2px solid var(--line);border-radius:0;background:none;text-align:left;font-size:16px;line-height:1.45}
+.opts .egs li button[aria-pressed="true"]{border-left-color:var(--blue);background:#eef4fc;color:var(--blue);-webkit-text-stroke:0;font-weight:700}
+@media (hover:hover){.opts .egs li button:hover{color:var(--blue)}}
+.opts li:not(.egrp) > button[aria-pressed="true"]{background:#eef4fc;-webkit-text-stroke:0;font-weight:700}
+.opts li.egrp.imp::before{top:calc(6px + .75em - 4px)}
+/* 퀴즈 모드: 목록에 채점(✓ · ✗) 표시를 하지 않는다 */
+.qz .opts li.qzdone button::after,.qz .opts .egs li.qzdone button::after{content:none!important;display:none!important}
+.qzscore{display:none!important}
+/* 기호 칸(.term.sy): 큰 글자는 기호, 위에 작은 이름. 마우스를 올리면 전체 이름(title). 분수 식도 한 줄에 */
+.eqrow.fr{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:auto;gap:4px 10px}
+html .term.sy{cursor:help;min-width:0}
+html[lang] .eqblk .eqrow .term.sy > span{white-space:nowrap;font-size:clamp(24px,3cqi,32px);line-height:1.25}
+html[lang] #c25 .eqblk .eqrow .term.sy > span{font-size:clamp(18px,2.2cqi,24px)}
+html .term.sy span sub{font-size:.55em;font-weight:700;line-height:0}
+html[lang] .eqblk .term.sy > i{display:block;font-size:11.5px;font-style:normal;font-weight:600;line-height:1.2;white-space:normal;word-break:keep-all;color:var(--soft)}
+html .frac .term.sy{column-gap:6px}
+@media (max-width:639px){html[lang] .eqblk .eqrow .term.sy > span{font-size:18px}html[lang] .eqblk .term.sy > i{font-size:10px}.eqrow.fr{gap:2px 4px}}
+/* 하단 막대: 정답 바로 보기(전환 없이 마지막 단계) */
+.pbar .endb{padding:7px 12px;border:1.5px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+@media (hover:hover){.pbar .endb:hover:not(:disabled){background:var(--blue);color:#fff}}
+.pbar .endb:disabled{border-color:var(--line);color:var(--soft);cursor:default}
+@media (max-width:900px){.pbar .endb{padding:5px 10px;font-size:13px}}
+/* 상단 Exam 선택: 하나만 보이고, 올리면(누르면) 아래로 펼쳐지는 목록 */
+.exdd{position:relative;flex:none}
+.exdd .extg{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--ink);color:#fff;font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+.exdd .extg .car{font-size:11px;opacity:.8;transition:transform .15s}
+html .top .exdd .exs{position:absolute;left:0;top:100%;z-index:40;display:none;flex-direction:column;gap:2px;min-width:100%;margin-top:4px;padding:4px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.exdd::after{content:"";position:absolute;left:0;right:0;top:100%;height:6px}
+html .top .exdd:hover .exs,html .top .exdd.open .exs,html .top .exdd:focus-within .exs{display:flex}
+.exdd:hover .car,.exdd.open .car{transform:rotate(180deg)}
+html .top .exdd .exs::before{content:none}
+html .top .exdd .exs .exw{display:inline}
+html .top .exdd .exs button{padding:6px 12px;border-radius:6px;font-size:13.5px;text-align:left}
+@media (max-width:639px){html[lang] #c25 .eqblk .eqrow .term.sy > span{font-size:15px;white-space:normal;overflow-wrap:anywhere}#c25 .eqrow{gap:2px 4px}}
+/* 요약 · 시나리오 전환: 칸 맨 아래에 고정된 이전 · 다음 줄. 두 단추는 늘 같은 자리, 지금 보는 쪽은 진하게 */
+.svw{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:14px 0 0;padding:8px 0;border-top:1px solid var(--line);background:#fff}
+.svw button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 4px;border:0;background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--soft);cursor:pointer}
+.svw button[data-v="k"]{justify-self:start}
+.svw button[data-v="s"]{justify-self:end}
+.svw button .ar{font-size:19px;line-height:1}
+.svw button[aria-selected="true"]{color:var(--ink);cursor:default}
+.svw button[aria-selected="true"] .ar{visibility:hidden}
+@media (hover:hover){.svw button:not([aria-selected="true"]):hover{color:var(--blue)}}
+.svw .svd{display:flex;gap:5px}
+.svw .svd i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.side[data-sv="k"] .svw .svd i:first-child,.side[data-sv="s"] .svw .svd i:last-child{background:var(--ink)}
+@media (max-width:900px){.svw{bottom:var(--dockv,64px)}}
+/* 핵심 질문: 요약 상자 안 맨 아래 오른쪽 */
+.eq .kxw{display:flex;justify-content:flex-end;margin-top:10px}
+.eq .kxw .kxopen{margin:0}
+/* 넓은 화면: 왼쪽 칸을 화면 높이만큼 세워 전환 줄이 늘 같은 자리(맨 아래)에 있게. 그래프는 왼쪽 첫 상자 윗선에 맞춘다(--figtop, side.js) */
+@media (min-width:901px){
+  html .ch .side:has(> .svw),html .ch .side:has(.svw){display:flex;flex-direction:column;min-height:calc(100vh - var(--toph,53px) - 28px - var(--dockv,64px))}
+  html .ch .side .svw{margin-top:auto}
+  html .ch .fig{padding-top:var(--figtop,0px)}
+}
+/* ▲ · ▼ 대신 굵은 화살표(arrows.js). 색은 둘러싼 글자를 따른다 */
+.arw{display:inline-block;width:.7em;height:.8em;margin:0 .08em;vertical-align:-.06em;line-height:1}
+.arw svg{display:block;width:100%;height:100%;fill:currentColor}
+.arw.ad svg{transform:rotate(180deg)}
+/* 단계 막대: 아래 고정 띠를 없애고 그래프 칸 맨 아래에서 단추로 펼친다(side.js). 폭은 그래프 칸 */
+html .ch,html .panel{--dockv:0px!important}
+html .ch .fig .player{display:none;position:static!important;left:auto;right:auto;bottom:auto;transform:none;max-width:none;margin:0;padding:12px 0 4px!important;border-top:1px solid var(--line);background:none;box-shadow:none!important;opacity:1!important;pointer-events:auto!important}
+html.stepon .ch .fig .player:not(.idle){display:block}
+html .ch .fig .player .pbar{position:static!important;left:auto;bottom:auto;transform:none!important;display:flex;justify-content:center;margin:12px 0 0;border:0;border-radius:0;box-shadow:none!important;background:none}
+html .ch .fig .dockh{display:none!important}
+.stgl{display:flex;align-items:center;gap:6px;margin:14px 0 0 auto;padding:4px 2px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--soft);cursor:pointer}
+.stgl .car{font-size:11px;transition:transform .15s}
+html.stepon .stgl .car{transform:rotate(180deg)}
+@media (hover:hover){.stgl:hover{color:var(--blue)}}
+html .ch .fig:not(:has(.player:not(.idle))) .stgl{display:none}
+/* 갈래 묶음: 목록에는 한 줄(egb), 갈래는 그래프 칸 오른쪽 위(.vsw) */
+.opts li.egrp.egfold{display:none}
+.vsw{display:flex;justify-content:flex-end;gap:6px;margin:0 0 8px}
+.vsw[hidden]{display:none}
+.vsw button{padding:4px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:var(--soft);cursor:pointer;white-space:nowrap}
+.vsw button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+@media (hover:hover){.vsw button:not([aria-pressed="true"]):hover{border-color:var(--ink);color:var(--ink)}}
+@media (min-width:901px){html .ch .fig{position:relative}html .ch .fig > .vsw{position:absolute;right:0;top:max(0px,calc(var(--figtop,0px) - 40px));z-index:4;margin:0}}
+/* 목록(목차)에는 방향 화살표를 두지 않는다. 방향은 그래프 · 식 쪽에서 보인다 */
+html .opts li > button .dir,html .opts .egs li button .dir{display:none}
+/* 상단 설정: 정답 바로 보기(켜고 끄는 스위치) */
+.instb{display:inline-flex;align-items:center;gap:7px;flex:none;margin-left:10px;padding:3px 4px;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap;cursor:pointer}
+.instb .sw{position:relative;width:28px;height:16px;border-radius:8px;background:var(--line);transition:background .15s}
+.instb .sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+.instb[aria-pressed="true"]{color:var(--ink)}
+.instb[aria-pressed="true"] .sw{background:var(--blue)}
+.instb[aria-pressed="true"] .sw::after{transform:translateX(12px)}
+.instb:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (max-width:900px){.instb{margin-left:6px;font-size:12px;gap:5px}}
+/* 핵심 질문 단추: 요약 상자 맨 아래 가운데 */
+.eq .kxw{justify-content:center}
+/* 요약 ↔ 시나리오: 넘기듯 들어온다 */
+@keyframes svinr{from{transform:translateX(32px);opacity:0}to{transform:none;opacity:1}}
+@keyframes svinl{from{transform:translateX(-32px);opacity:0}to{transform:none;opacity:1}}
+.side.svin-r .eq,.side.svin-r .opts,.side.svin-r .kxw{animation:svinr .26s ease-out}
+.side.svin-l .eq,.side.svin-l .opts,.side.svin-l .kxw{animation:svinl .26s ease-out}
+@media (prefers-reduced-motion:reduce){.side.svin-r .eq,.side.svin-r .opts,.side.svin-l .eq,.side.svin-l .opts{animation:none}}
+.side{overflow-x:hidden}
+/* 넓은 화면: 왼쪽 칸과 오른쪽 칸 사이에 연한 세로선 하나만 */
+@media (min-width:901px){
+  html .ch > .side,html .ch .panel > .side{padding-right:20px;border-right:1px solid #e6e9ee}
+  html .ch > .fig,html .ch .panel > .fig{padding-left:4px}
+}
+@media (min-width:901px){html .ch > .fig,html .ch .panel > .fig{padding-top:var(--figtop,0px)}}
+/* 핵심 질문(Key Questions)은 당분간 숨긴다. 내용(keys-qa.js)과 기능은 남겨 둔다 */
+html .kxw,html .kxopen{display:none!important}
+/* 설정(톱니) 펼침: 정답 바로 보기 · 언어 */
+.setdd{position:relative;display:flex;align-items:center}
+.setg{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--soft);cursor:pointer}
+.setg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.setdd.open .setg,.setdd:hover .setg{color:var(--ink);border-color:var(--ink)}
+.setdd.open .setg svg{transform:rotate(45deg)}
+.setp{position:absolute;right:0;top:100%;z-index:45;display:none;flex-direction:column;gap:4px;min-width:190px;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.setdd::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px}
+.setdd.open .setp{display:flex}
+@media (hover:hover) and (min-width:901px){.setdd:hover .setp{display:flex}}
+.setp .instb{margin:0;padding:8px 6px;border-radius:6px;font-size:13.5px;justify-content:flex-start}
+.setl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 6px;border-top:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--soft)}
+html .top .setl a{color:var(--blue);font-weight:700;text-decoration:none}
+@media (hover:hover){.setp .instb:hover{background:var(--tint)}html .top .setl a:hover{text-decoration:underline}}
+/* 세로 구분선은 모두 연하게: 모드 단추(Basic | Real world | Quiz) · 그래프/단계 · 개념/현실 사이, 단계 막대의 묶음 경계 */
+html .rwtog button + button,html .gsw button + button,html .rwsw button + button{border-left-color:var(--line)}
+html .rows .gl.sep{border-left-color:var(--line)}
+/* 전환 줄을 칸 바닥에 붙인다(칸 끝 여백 ::after 를 없앰). 오른쪽 칸도 왼쪽 칸과 같은 높이 */
+html .ch .side:has(.svw)::after{display:none}
+@media (min-width:901px){html .ch > .fig,html .ch .panel > .fig{min-height:calc(100vh - var(--toph,53px) - 28px - var(--dockv,64px))}}
+/* 본문을 마우스로 끌어 넘기는 동안 글자가 선택되지 않게 */
+.side.svdrag{user-select:none;cursor:grabbing}
+/* 상단 챕터 탭: 고른 탭은 꾸밈없는 밑줄(직선 2px, 둥근 끝 · 움직임 없음) */
+html .tabs button::after{height:2px;border-radius:0;background:var(--ink);transition:none}
+/* 넓은 화면: 본문 전체 왼쪽 · 오른쪽 끝에도 연한 세로선 하나씩 */
+@media (min-width:901px){html .ch{padding-left:20px;padding-right:20px;border-left:1px solid #e6e9ee;border-right:1px solid #e6e9ee}}
+/* 탭 줄을 마우스로 끌어 넘기는 동안 */
+.tabs.tdrag{cursor:grabbing;user-select:none}
+/* 단계 보기를 열고 닫아도 그래프 크기 · 위치가 그대로(그래프가 남는 높이를 채우며 늘던 것을 막음) */
+@media (min-width:901px){html .ch .fig .stage{flex:none}}
+/* 갈래 고르기: '상황' 제목 옆의 글자형 단추(가는 세로선으로 나눔, 고른 것은 진한 글자 + 밑줄) */
+html .sitline{flex-wrap:wrap}
+html .sitline > .vsw,html .ch .fig .sitline > .vsw{position:static;display:flex;align-items:baseline;gap:0;margin:0 0 0 6px;flex-wrap:wrap}
+html .sitline > .vsw[hidden]{display:none}
+html .sitline > .vsw button{padding:0 10px;border:0;border-left:1px solid var(--line);border-radius:0;background:none;font-size:15px;font-weight:700;color:var(--soft);line-height:1.3}
+html .sitline > .vsw button:first-child{border-left:0;padding-left:4px}
+html .sitline > .vsw button[aria-pressed="true"]{background:none;color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+@media (hover:hover){html .sitline > .vsw button:not([aria-pressed="true"]):hover{color:var(--ink)}}
+/* 국면 줄: 누르면 그 국면만 다시 재생 */
+.rsent .ph{cursor:pointer;border-radius:4px;transition:background .15s}
+@media (hover:hover){.rsent .ph:hover{background:var(--tint)}}
+.rsent .ph:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* Ch32 세 시장: 넓은 화면에서는 세 그래프가 함께 보이므로 위 이름은 고르는 탭이 아닌 제목(밑줄 · 누르기 없음) */
+@media (min-width:640px){
+  html .ch.multi > .sub{pointer-events:none}
+  html .ch.multi > .sub button,html .ch.multi > .sub button[aria-selected="true"]{border-bottom:0;color:var(--ink);cursor:default}
+}
+/* 요약(파란 상자)은 '요약' 줄로 펼치고 접는다. 처음엔 접힘 */
+html:not(.sumon) .side .eq,html:not(.sumon) .ch .cbox{display:none!important}
+.sumtg{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 10px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:14.5px;font-weight:700;color:var(--soft);text-align:left;cursor:pointer}
+.sumtg .car{font-size:11px;transition:transform .15s}
+html.sumon .sumtg{color:var(--ink)}
+html.sumon .sumtg .car{transform:rotate(180deg)}
+@media (hover:hover){.sumtg:hover{color:var(--blue)}}
+/* 공식 상자 항목: 증감 표시(b)는 기호(span) 안 끝에서 자리를 차지한다(겹치지 않게).
+   화살표는 기호 바로 오른쪽, '그대로 · same' 같은 글자는 기호 아래 줄 가운데. 기호와 이름은 가운데 정렬 */
+html .term{text-align:center}
+html .term > span{position:static;display:inline-block;text-align:center}
+html .term > span > b{position:static!important;transform:none!important;display:inline-flex;align-items:center;gap:1px;margin:0 0 0 2px;vertical-align:middle;white-space:nowrap;font-size:.62em;line-height:1}
+html .term > span > b:empty{display:none}
+html .term > span > b:not(.up):not(.dn):not(:empty){display:block;margin:3px 0 0;font-size:12px;font-weight:700;color:var(--soft)}
+/* 넓은 화면: 페이지가 몇 px 넘쳐 생기던 쓸데없는 페이지 스크롤 없앰(칸 높이는 side.js 가 화면 끝까지 맞춤) */
+@media (min-width:901px){html main{padding-bottom:0!important}html .ch{row-gap:0!important}html .ch > .side,html .ch > .fig,html .ch .panel > .side,html .ch .panel > .fig{overflow-y:auto;scrollbar-gutter:auto}}
+html .term.bdown > span > b:not(:empty){display:flex;justify-content:center;margin:2px 0 0}
+/* 현실 모드: 단추 하나(스위치). 켜면 현실 모드 */
+html .rwtog.one{border:0;background:none;padding:0}
+html .rwtog.one button,html .rwtog.one button[aria-pressed="true"]{display:inline-flex;align-items:center;gap:7px;padding:3px 4px;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--soft);white-space:nowrap;cursor:pointer}
+html .rwtog.one button[aria-pressed="true"]{color:var(--ink)}
+html .rwtog.one .sw{position:relative;width:28px;height:16px;border-radius:8px;background:var(--line);transition:background .15s}
+html .rwtog.one .sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+html .rwtog.one button[aria-pressed="true"] .sw{background:var(--blue)}
+html .rwtog.one button[aria-pressed="true"] .sw::after{transform:translateX(12px)}
+/* 단계 카드(넓은 화면): 그래프 칸 오른쪽 아래에서 떠오른다. 단계 보기 단추는 칸 아래에 붙어 있다 */
+@media (min-width:901px){
+  html.stepon .ch .fig .player.stfl:not(.idle),html.stclosing .ch .fig .player.stfl:not(.idle){display:block;position:fixed!important;z-index:30;margin:0;padding:12px 14px 8px!important;border:1px solid var(--line);border-top:1px solid var(--line);background:#fff;transform-origin:100% 100%}
+  html .ch .fig .stgl{position:sticky;bottom:0;z-index:5;margin:14px 0 0 auto;padding:6px 2px;background:#fff}
+}
+html.stclosing .ch .fig .player:not(.idle){display:block}
+.stgl .car{transition:transform .2s ease}
+/* 현실 모드: 글자가 들어간 단추(켜면 채워짐) */
+html .rwtog.one button,html .rwtog.one button[aria-pressed="true"]{gap:0;padding:4px 12px;border:1px solid var(--line);border-radius:0;font-size:13.5px;color:var(--soft)}
+html .rwtog.one button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+@media (hover:hover){html .rwtog.one button:not([aria-pressed="true"]):hover{border-color:var(--ink);color:var(--ink)}}
+html .rwtog.one .sw{display:none}
+/* (P × Q) = GDP 줄: 괄호로 묶고 가운데 모아 둔다 */
+html .eqrow.e2p{grid-template-columns:repeat(7,auto);justify-content:center;column-gap:10px}
+html .eqrow.e2p > .kop:first-child,html .eqrow.e2p > .kop:nth-child(5){font-size:1.5em;font-weight:400;align-self:end;padding-bottom:2px}
+/* 같은 공식이면 시나리오를 바꿔도 높이가 같게: 항목 아래 한 줄('그대로' · 아래로 내린 화살표 자리)을 늘 비워 둔다 */
+html .term{position:relative;padding-bottom:16px}
+html .term > span > b:not(.up):not(.dn):not(:empty),html .term.bdown > span > b:not(:empty){position:absolute!important;left:0;right:0;bottom:0;display:flex;justify-content:center;margin:0;font-size:12px}
+html .term.bdown > span > b:not(:empty){font-size:.62em}
+/* 넓은 화면: 단계 카드가 열리면 단추는 카드 바로 위 오른쪽에 고정 */
+.stgl.stfix{position:fixed!important;z-index:31;margin:0!important}
+/* 설정 메뉴 언어: KO | EN */
+.setl .lgs{display:inline-flex}
+html .top .setl .lgs a{padding:2px 9px;border:1px solid var(--line);color:var(--soft);font-weight:700;text-decoration:none}
+html .top .setl .lgs a + a{border-left:0}
+html .top .setl .lgs a[aria-current="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+/* Exam 선택: 단추 모양 없이 배경에 녹인 글자(올리면 진해짐) */
+html .exdd .extg{padding:4px 4px;border:0;border-radius:0;background:none;color:var(--ink);font-size:14px;font-weight:800}
+html .exdd .extg .car{opacity:.55}
+@media (hover:hover){html .exdd:hover .extg{color:var(--blue)}}
+/* 분수 안 항목: 화살표가 기호 옆에 붙게(줄바꿈 금지), '그대로' 자리도 늘 확보 */
+html .frac .term > span{white-space:nowrap}
+html .frac .term{padding-bottom:16px}
+html .eqrow.e2p{column-gap:4px}
+html .frac .term > span > b.up,html .frac .term > span > b.dn{display:inline-flex;vertical-align:middle;margin-left:2px}
+/* 상단 막대를 조금 높게(넓은 화면) */
+@media (min-width:901px){html .top .in{height:58px}html .tabs button{font-size:14.5px}}
+/* 검색: 상단 막대 안에서 펼치는 입력 줄(떠 있는 상자 · 그림자 없음). 결과 목록만 아래로 */
+html .sxbar{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+html .sxin{height:40px;padding:0 4px 0 12px;border:1px solid var(--ink);border-radius:0;background:#fff}
+html .sxin input{height:38px;font-size:15px}
+html .sxres{border:1px solid var(--line);border-radius:0;background:#fff}
+/* Exam 선택: 삼각형 없이 글자만. 펼친 목록도 단추 모양 없이 글자 줄(고른 것만 진하게) */
+html .exdd .extg .car{display:none}
+html .top .exdd .exs{gap:0;padding:6px 0;border:1px solid var(--line);border-radius:0;background:#fff}
+html .top .exdd .exs button,html .top .exdd .exs button[aria-pressed="true"]{padding:6px 16px;border:0;border-radius:0;background:none;color:var(--soft);font-weight:700;box-shadow:none}
+html .top .exdd .exs button[aria-pressed="true"]{color:var(--ink)}
+@media (hover:hover){html .top .exdd .exs button:hover{color:var(--blue);background:none}}
+/* 상단 오른쪽 단추(검색 · 현실 · 설정)는 높이 32px 로 통일. 현실 단추는 올리면 테두리 전체가 진해짐 */
+html .top .sxbtn,html .top .setg{width:32px;height:32px;box-sizing:border-box}
+html .rwtog.one button,html .rwtog.one button[aria-pressed="true"]{height:32px;box-sizing:border-box;padding:0 12px}
+@media (hover:hover){html .rwtog.one button:not([aria-pressed="true"]):hover{border-color:var(--ink);color:var(--ink);background:#fff}}
+/* 단계 보기 단추: 그래프 칸 아래 가운데 */
+html .ch .fig .stgl{margin-left:auto;margin-right:auto}
+/* 실업률(Ch28 지표)은 단계 해설이 없어 단계 카드를 띄우지 않는다 */
+html .ch #pl28s{display:none!important}
+/* 상단 오른쪽 단추 셋(검색 · 현실 연결 · 설정): 높이 32px, 같은 굵기 · 같은 모서리의 온전한 테두리 */
+html .top .rwtog.one{overflow:visible}
+html .top .sxbtn,html .top .setg,html .top .rwtog.one button,html .top .rwtog.one button[aria-pressed="true"]{height:32px;box-sizing:border-box;border-width:1px;border-radius:8px}
+/* 언어 전환: 떠날 때 하얗게 비우고, 새 화면은 다 만들어진 뒤 나타난다(html.boot 은 index.html 머리에서) */
+html.leaving body{opacity:0;transition:opacity .16s ease-in}
+/* ── 식 그림(.eqblk) ──
+   기호는 늘 칸 가운데: 증감 화살표는 폭을 차지하지 않고 오른쪽에 붙고, 값 · '그대로' 는 정해진 값 자리에 놓인다.
+   값 자리는 기호 아래, 분자만 기호 위(분자 · 분모가 가로줄을 사이에 두고 대칭이 되게) */
+html .bankfig[hidden]{display:none}
+html .bankfig[hidden] + .sitline{margin-top:0}
+html .eqblk .term,html .eqblk .frac .term{--vs:22px;display:block;padding:4px 14px var(--vs);border-radius:8px}
+html .eqblk .frac .fn .term,html .eqblk .frac .fn .term:only-child{padding:var(--vs) 14px 4px}
+html .eqblk .eqrow.fr > .term{padding:var(--vs) 14px}
+html[lang] .eqblk .eqrow .term > span{font-size:clamp(24px,3cqi,32px);line-height:1.25;white-space:nowrap}
+html[lang] .eqblk .eqrow .term.tx > span{font-size:clamp(20px,2.4cqi,26px)}
+html .eqblk .term > span sub{display:inline-block;min-width:.62em;text-align:left}
+html .eqblk .term > span > b.up,html .eqblk .term > span > b.dn{display:inline-flex;width:0;margin:0;overflow:visible;white-space:nowrap}
+html .eqblk .term > span > b .arw{flex:none;margin-left:3px}
+html .eqblk .term > span > b:not(.up):not(.dn):not(:empty),html .eqblk .term.bdown > span > b:not(:empty){position:absolute!important;left:0;right:0;top:auto;bottom:2px;display:flex;justify-content:center;align-items:center;width:auto;margin:0;font-size:15px;line-height:18px}
+html .eqblk .frac .fn .term > span > b:not(.up):not(.dn):not(:empty),html .eqblk .frac .fn .term.bdown > span > b:not(:empty){top:2px;bottom:auto}
+html .eqblk .frac .fn,html .eqblk .frac .fd{display:flex;justify-content:center;align-items:last baseline}
+html .eqblk .eqrow:not(.fr){align-items:end;align-items:last baseline}
+html .eqblk .eqrow:not(.fr) .term{display:block}
+html .eqblk .eqrow .kop{padding:0;font-size:26px;font-weight:700;line-height:1.25;align-self:auto}
+html .eqblk .eqrow.e2p > .kop:first-child,html .eqblk .eqrow.e2p > .kop:nth-child(5){padding:0;font-size:32px;align-self:auto}
+@media (max-width:639px){
+  html .eqblk .term,html .eqblk .frac .term{padding:4px 8px var(--vs)}
+  html .eqblk .frac .fn .term,html .eqblk .frac .fn .term:only-child{padding:var(--vs) 8px 4px}
+  html .eqblk .eqrow.fr > .term{padding:var(--vs) 8px}
+  html .eqblk .eqrow.e5 .term{padding-left:0;padding-right:0}
+  html[lang] .eqblk .eqrow .term > span{font-size:20px}
+  html[lang] .eqblk .eqrow .term.tx > span{font-size:16px}
+  html .eqblk .eqrow .kop{font-size:17px}
+  html .eqblk .eqrow.e2p > .kop:first-child,html .eqblk .eqrow.e2p > .kop:nth-child(5){font-size:22px}
+  html .eqblk .term > span > b:not(.up):not(.dn):not(:empty),html .eqblk .term.bdown > span > b:not(:empty){font-size:13px}
+}
+/* 기호 이름 말풍선: 올리거나(마우스) 누르면(휴대폰) 뜬다. 분모는 아래로, 나머지는 위로 */
+html .term.sy{cursor:default;outline:none}
+html .term.sy::after{content:attr(data-tip);position:absolute;left:50%;bottom:100%;z-index:20;padding:4px 9px;border-radius:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;line-height:1.35;letter-spacing:0;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,3px);transition:opacity .14s ease-out,transform .14s ease-out,visibility .14s}
+html .frac .fd .term.sy::after{bottom:auto;top:calc(100% + 2px);transform:translate(-50%,-3px)}
+html .term.sy:focus::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media (hover:hover){html .term.sy:hover{background:var(--tint)}html .term.sy:hover::after{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:.08s}}
+html .term.sy:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){html .term.sy::after{transition:none}}
+/* 넓은 화면: 그래프 높이에 위 한계를 둔다. 화면이 높아져도 그래프 · 아래 글 사이 여백이 늘지 않고, 남는 높이는 칸 맨 아래에 남는다 */
+@media (min-width:901px){
+  html .ch:not(.duo):not(.multi) .fig .stage,html .ch.tabbed:not(.duo):not(.multi) .fig .stage{flex:none;height:clamp(260px,44vh,440px);min-height:0;max-height:none;aspect-ratio:auto}
+  html .ch:not(.duo):not(.multi) .fig .stage[hidden]{display:none}
+}
+/* 결과 문장: 칸 좌우 여백 때문에 마침표 앞이 떠 보이지 않게 */
+html .rsent .slot:not(.q){margin:0;padding:0 1px}
+/* 통화승수 식(Ch29): 연산 기호를 항목 이름과 같은 글줄에 */
+html #bank .eqrow > .term,html #bank .eqrow > .kop{align-self:end;align-self:last baseline}
+html #bank .eqrow > .kop{padding:0;font-size:26px;font-weight:700;line-height:1.25}
+@media (max-width:639px){html #bank .eqrow > .kop{font-size:17px}}
+/* 그래프 여러 개(Ch35 · Ch32): 낮은 화면에서 칸 높이가 모자라도 그래프 줄이 0 으로 줄어 아래 글이 그래프 위에 겹치지 않게, 줄 높이는 내용대로 */
+@media (min-width:640px){html .ch.duo .fig,html .ch.multi .fig{grid-auto-rows:max-content}}

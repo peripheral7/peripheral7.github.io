@@ -1,0 +1,165 @@
+.rwtog{display:flex;flex:none;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.rwtog button{padding:4px 10px;border:0;background:#fff;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+.rwtog button + button{border-left:1.5px solid var(--ink)}
+.rwtog button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rwtog button:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+.top .rwtog{margin-left:auto}
+.top .rwtog + .links{margin-left:0}
+
+.rwcard{display:none}
+.rw .rwcard{display:block;margin:28px 0 0;padding:16px 18px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:15.5px;line-height:1.55;overflow-wrap:break-word}
+.rw .rwcard[hidden]{display:none}
+.rw .opts li.hasrw button::after{content:"REAL";margin-left:8px;padding:1px 6px;border-radius:5px;background:#e8f0fb;color:var(--blue);font-size:11px;font-weight:800;letter-spacing:.06em;vertical-align:2px}
+.rwchip{padding:1px 6px;border-radius:5px;background:#e8f0fb;color:var(--blue);font-size:11px;font-weight:800;letter-spacing:.06em}
+.rwtag{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:6px;background:var(--blue);color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;vertical-align:1px}
+.rwnote{margin:0;color:var(--soft)}
+.rwhd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}
+.rwwhen{font-size:13px;font-weight:700;color:var(--soft)}
+.rwcard h3{margin:6px 0 6px;font-size:19px;line-height:1.3}
+.rwq{margin:0 0 10px}
+.rwopts{display:flex;flex-wrap:wrap;gap:8px}
+.rwopts button{padding:7px 14px;border:2px solid var(--ink);border-radius:9px;background:#fff;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+@media (hover:hover){.rwopts button:hover:not(:disabled){background:var(--tint)}}
+.rwopts button:disabled{cursor:default;opacity:.45}
+.rwopts button.ok{opacity:1;border-color:#1d8a4a;background:#e7f6ec;color:#155f34}
+.rwopts button.no{opacity:1;border-color:#c8352e;background:#fdeceb;color:#9c2620}
+.rwopts .rwskip{border-color:transparent;color:var(--soft);font-weight:600;text-decoration:underline}
+.rwopts .rwskip:disabled{display:none}
+.rwcard > p.rwv{margin:10px 0 0}
+.rwans{margin-top:12px}
+p.rwv{margin:0 0 8px;font-weight:700}
+p.rwv .ok{color:#1d8a4a} p.rwv .no{color:#c8352e}
+.rwfig{margin:0}
+.rwfig svg{display:block;width:100%;height:auto}
+.rwfig .ax{font-size:16px;fill:#5b6170}
+.rwfig .lg{font-size:16px;font-weight:700;fill:#1f2537}
+.rwfig .mk{font-size:19px;font-weight:800;fill:#1f2537;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.rwfig .vl{font-size:15px;font-weight:700;fill:#c8352e}
+.rwfig figcaption{margin-top:2px;font-size:12.5px;color:var(--soft)}
+.rwth{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--tint)}
+.rwcard .lb{display:inline-block;margin-right:8px;padding:0 7px;border:1.5px solid var(--line);border-radius:6px;background:#fff;font-size:12px;font-weight:800;color:var(--soft);vertical-align:1px}
+.rwcard mark{padding:0 3px;border-radius:4px;background:#fff3b0;color:var(--ink);font-weight:700}
+.rwsrc{margin:12px 0 0;padding:0;list-style:none}
+.rwsrc li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 4px;padding:8px 0;border-top:1px solid var(--line)}
+.rwsrc li .lb{align-self:start;margin-top:2px;min-width:66px;text-align:center}
+.rwsrc a{font-weight:700;color:var(--blue)}
+.rwsrc small{display:block;font-size:12.5px;color:var(--soft)}
+.rwsrc p{margin:2px 0 0;font-size:14.5px}
+@media (max-width:900px){
+  .rw .rwcard{padding:14px;font-size:15px}
+  .rwtog button{padding:4px 8px;font-size:12.5px}
+  .rwsrc li{grid-template-columns:minmax(0,1fr)}
+  .rwsrc li .lb{justify-self:start;margin-bottom:2px}
+
+  .rwfig .ax{font-size:22px}
+  .rwfig .lg{font-size:22px}
+  .rwfig .mk{font-size:26px}
+  .rwfig .vl{font-size:21px}
+}
+
+@media (min-width:901px){
+  .rwdock .player{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:var(--max);margin:0 auto;padding:12px 24px 66px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(31,37,55,.07)}
+  html.dockanim .rwdock .player{transition:transform .22s ease,opacity .18s ease}
+}
+
+@media (max-width:900px){
+  .rw .ch{grid-template-areas:"side" "fig" "play" "rw"}
+  .rw .ch.tabbed{grid-template-areas:"tabs" "side" "fig" "play" "rw"}
+  .rwcard{grid-area:rw}
+  .rw .rwcard{margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){.rwdock .player{transition:none}}
+.rwdock .player.idle{padding:0;border-top:0;background:none;box-shadow:none;pointer-events:none}
+html.rw[lang="ko"] .opts li.hasrw button::after{content:"현실";letter-spacing:0}
+html[lang="ko"] .rwchip{letter-spacing:0}
+
+.rwterm{display:inline;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline dotted var(--blue) 1.5px;text-underline-offset:3px;cursor:pointer;border-radius:3px}
+@media (hover:hover){.rwterm:hover{color:var(--blue)}}
+.rwterm[aria-expanded="true"]{color:var(--blue);text-decoration-style:solid;background:#e8f0fb}
+.rwterm:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.rwdef{margin:6px 0 10px;padding:8px 12px;border-left:3px solid var(--blue);border-radius:0 8px 8px 0;background:#f2f6fc;font-size:14px;font-weight:400;line-height:1.5;color:var(--ink);animation:rwdefIn .18s ease-out}
+.rwdef b{color:var(--blue)}
+.rwsrc .rwdef{margin:6px 0 2px}
+@keyframes rwdefIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.rwdef.swap{animation:rwdefSwap .2s ease-out}
+@keyframes rwdefSwap{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rwdef,.rwdef.swap{animation:none}}
+
+.rwcc{display:inline-flex;margin-right:10px;border:1.5px solid var(--line);border-radius:7px;overflow:hidden;vertical-align:1px}
+.rwcc button{padding:1px 9px;border:0;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:var(--soft);cursor:pointer}
+.rwcc button + button{border-left:1.5px solid var(--line)}
+.rwcc button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rwcc button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+
+.rwfig .an{font-size:15px;font-weight:800;fill:#1d8a4a;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.rwfig .vl{paint-order:stroke;stroke:#fff;stroke-width:4px}
+
+.player .pbar{gap:8px;padding:6px 8px;align-items:center;flex-wrap:nowrap}
+.player .pbar button{height:36px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:14px;font-weight:700;line-height:1;color:var(--ink);white-space:nowrap;cursor:pointer}
+
+.player .pbar [data-a="spd"]{flex-direction:column}
+.player .pbar [data-a="spd"]>.spg{height:0;overflow:hidden;visibility:hidden}
+@media (hover:hover){.player .pbar button:hover:not(:disabled){border-color:var(--ink)}}
+
+@media (max-width:900px){
+  .rwfig .an{font-size:21px}
+  .pbar{max-width:calc(100vw - 16px)}
+}
+.player .pbar .cnt,.player .pbar .seg{display:none}
+.player .pbar>*{flex:none}
+.pbar .rwqb:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+@media (max-width:420px){html[lang="en"] .pbar .qw{display:none}}
+.player.idle .pbar{display:flex;pointer-events:auto}
+.player .pbar .rwqp{order:-2}
+.player .pbar [data-a="spd"]{order:-1}
+
+/* 하단 단계 탭 내리기: 답을 누른 뒤(rwlow)와 손잡이로 내려 둔 상태(nodock). 막대와 손잡이만 남는다 */
+.player .dockh{display:none}
+@media (min-width:901px){
+  .rwdock.rwlow .player,.nodock .rwdock .player{transform:translateY(var(--dockh,320px));pointer-events:none;box-shadow:none}
+  .rwdock.rwlow .player .pbar,.nodock .rwdock .player .pbar{pointer-events:auto}
+  .rwdock .player:not(.idle) .dockh{display:flex;position:absolute;right:24px;top:1px;transform:translateY(-100%);align-items:center;justify-content:center;width:52px;height:22px;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:#fff;color:var(--soft);cursor:pointer;pointer-events:auto;box-shadow:0 -5px 12px rgba(31,37,55,.07)}
+  .rwdock #pl28s .dockh{display:none}
+  .dockh svg{width:18px;height:11px;transition:transform .2s ease}
+  .dockh.low svg{transform:rotate(180deg)}
+  .dockh:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+}
+@media (min-width:901px) and (hover:hover){.dockh:hover{color:var(--ink);border-color:var(--ink)}}
+@media (min-width:901px) and (pointer:coarse){.rwdock .player:not(.idle) .dockh{width:64px;height:30px}}
+@media (prefers-reduced-motion:reduce){.dockh svg{transition:none}}
+
+/* 사건마다 그림 자리에 개념 설명과 현실 문제 가운데 하나를 고른다 */
+.rwsw{display:none}
+.rw .rwsw{display:flex;width:max-content;max-width:100%;margin:0 0 12px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.rw .rwsw[hidden]{display:none}
+.rwsw button{padding:6px 16px;border:0;background:#fff;font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+.rwsw button + button{border-left:1.5px solid var(--ink)}
+.rwsw button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rwsw button:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+.rw .rwv .fig > :not(.rwsw):not(.rwcard){display:none!important}
+.rw .rwv .fig > .rwcard{margin-top:0}
+.rw .rwv .lbox,.rw .rwv .cbox{display:none!important}
+.rw .rwcard.rwoff{display:none}
+
+.player .pbar .dockh{display:none}
+/* 하단 단계 띠: 이전 · 다음 막대가 띠의 위쪽 가장자리에 붙어 함께 오르내린다. 막대의 화살표 단추나 빈 곳을 누르면 올리고 내린다 */
+@media (min-width:901px){
+  .rwdock .player:not(.idle):not(#pl28s){padding-bottom:16px}
+  .rwdock .player:not(.idle):not(#pl28s) .pbar{position:absolute;left:50%;top:1px;bottom:auto;transform:translate(-50%,-100%);margin:0;border-bottom:0;border-radius:12px 12px 0 0;background:#fff;box-shadow:0 -5px 12px rgba(31,37,55,.07);cursor:pointer}
+  .rwdock .player:not(.idle) .pbar .dockh{display:inline-flex;position:static;transform:none;order:9;width:44px;height:36px;border:1.5px solid var(--line);border-radius:8px;box-shadow:none;color:var(--ink)}
+  .rwdock #pl28s .pbar .dockh{display:none}
+  /* 사건을 고르기 전에도 같은 모양: 화면 아래에 붙은 탭 + 손잡이 자리 */
+  .ch .player.idle:not(#pl28s) .pbar{bottom:-2px;border-bottom:0;border-radius:12px 12px 0 0;background:#fff;box-shadow:0 -5px 12px rgba(31,37,55,.07)}
+  .ch .player.idle:not(#pl28s) .pbar .dockh{display:inline-flex;position:static;transform:none;order:9;width:44px;height:36px;border:1.5px solid var(--line);border-radius:8px;box-shadow:none;color:#b3b8c2;pointer-events:none}
+}
+/* Ch32 처럼 넓게 쓰는 챕터도 현실 문제를 볼 때는 다른 챕터와 같은 폭 */
+@media (min-width:901px){
+  html.rw .ch.multi.rwv,html.rw .ch.duo.rwv{grid-template-columns:minmax(300px,1fr) minmax(0,1.3fr);gap:12px 32px}
+}
+
+@media (min-width:640px){html.rw .ch.multi.rwv > .sub{display:none}}
+
+/* 기본 · 현실 연결 · 퀴즈 전환: 흰 바탕에서 빠르게 다시 나타난다 */
+@keyframes modeIn{from{opacity:0}to{opacity:1}}
+main.modefx{animation:modeIn .24s ease-out}
+@media (prefers-reduced-motion:reduce){main.modefx{animation:none}}

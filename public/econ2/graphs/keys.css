@@ -1,0 +1,73 @@
+/* 챕터별 핵심 정리 장 — 흰 바탕, 남색 강조, 얇은 구분선, 각진 모서리 */
+.kxopen{display:inline-block;margin:2px 0 10px;padding:3px 10px;border:1.5px solid #1b2a57;border-radius:0;background:#fff;color:#1b2a57;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+@media (hover:hover){.kxopen:hover{background:#1b2a57;color:#fff}}
+.kxopen:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+html.kxon{overflow:hidden}
+.kx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,26,44,.55)}
+.kx[hidden]{display:none}
+.kxs{position:relative;box-sizing:border-box;width:min(1280px,100%);max-height:100%;overflow:auto;background:#fff;color:#1f2537;border-top:6px solid #1b2a57;padding:26px 36px 30px;outline:0}
+.kxn{position:absolute;top:10px;right:14px;display:flex;gap:4px}
+.kxn button{width:34px;height:34px;border:1px solid #c9ced8;border-radius:0;background:#fff;color:#1b2a57;font-size:22px;line-height:1;cursor:pointer}
+@media (hover:hover){.kxn button:hover{background:#1b2a57;color:#fff}}
+.kxh{padding:0 120px 12px 0;border-bottom:1px solid #1b2a57}
+.kxh small{display:block;font-size:14px;font-weight:700;color:#4a5060}
+.kxh h2{margin:2px 0 0;font-size:27px;line-height:1.25;color:#1b2a57}
+.kxb{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:0 40px;margin-top:18px}
+.kxb h3{margin:0 0 8px;padding-bottom:4px;border-bottom:1px solid #dfe3ea;font-size:15px;font-weight:800;color:#1b2a57}
+.kxl h3 + ol + h3,.kxl ul + h3{margin-top:22px}
+.kxc,.kxp{margin:0;padding:0;list-style:none}
+.kxc{counter-reset:k}
+.kxc li{counter-increment:k;position:relative;padding:6px 0 6px 30px;font-size:17.5px;line-height:1.6;color:#1f2537}
+.kxc li::before{content:counter(k);position:absolute;left:0;top:10px;width:20px;height:20px;background:#1b2a57;color:#fff;font-size:12.5px;font-weight:800;line-height:20px;text-align:center}
+.kxp li{position:relative;padding:5px 0 5px 18px;font-size:16.5px;line-height:1.6;color:#2b3142}
+.kxp li::before{content:"";position:absolute;left:2px;top:15px;width:6px;height:6px;background:#c8352e}
+.kxb b{color:#1b2a57}
+.kxt{width:100%;margin:0 0 24px;border-collapse:collapse;table-layout:fixed;font-size:16px;line-height:1.5;color:#1f2537}
+.kxt th,.kxt td{padding:7px 10px;border-bottom:1px solid #dfe3ea;text-align:left;vertical-align:top;overflow-wrap:break-word}
+.kxt tbody tr:last-child th,.kxt tbody tr:last-child td{border-bottom:0}
+.kxt thead th{border-bottom:1px solid #1b2a57;color:#1b2a57;font-size:16px}
+.kxt tbody th{font-weight:700;color:#3a4152}
+/* table-layout:fixed 는 첫 줄의 폭을 따르므로 첫 칸 폭은 머리줄 빈 칸에 준다 */
+.kxt thead th:first-child{width:24%}
+.kxt.c3 thead th:first-child{width:19%}
+
+
+@media (max-width:900px){
+  .kx{padding:0;align-items:stretch}
+  .kxs{padding:18px 16px 28px}
+  .kxh{padding-right:0;padding-top:34px}
+  .kxh h2{font-size:21px}
+  .kxb{grid-template-columns:minmax(0,1fr)}
+  .kxr{margin-top:18px}
+  .kxc li{font-size:16.5px}
+  .kxp li{font-size:15.5px}
+  .kxt{font-size:15px}
+  .kxt th,.kxt td{padding:6px 6px}
+}
+
+/* 질문 · 답 장: 폭을 줄이고, 질문마다 '답 보기'로 차례로 펼친다. 길면 창 안에서 스크롤 */
+.kx:has(.kxq) .kxs{width:min(820px,100%);max-height:min(100%,92vh)}
+.kxq{margin:16px 0 0;padding:0;list-style:none;counter-reset:q}
+.kxq > li{counter-increment:q;position:relative;padding:14px 0 14px 34px;border-bottom:1px solid #dfe3ea}
+.kxq > li:last-child{border-bottom:0}
+.kxq > li::before{content:counter(q);position:absolute;left:0;top:16px;width:22px;height:22px;background:#1b2a57;color:#fff;font-size:13px;font-weight:800;line-height:22px;text-align:center}
+.kxq .qq{margin:0;font-size:17px;font-weight:700;line-height:1.55;color:#1f2537}
+.kxq .qw{display:inline-block;margin-right:8px;padding:0 6px;border:1px solid #c8352e;color:#c8352e;font-size:12.5px;font-weight:800;line-height:20px;vertical-align:2px}
+.kxq .qb{margin:8px 0 0;padding:3px 12px;border:1px solid #1b2a57;border-radius:0;background:#fff;color:#1b2a57;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+@media (hover:hover){.kxq .qb:hover{background:#1b2a57;color:#fff}}
+.kxq li.op .qb{border-color:#c9ced8;color:#4a5060}
+.kxq .qa{margin-top:10px;padding:10px 14px;background:#f5f7fb}
+.kxq .qa ul{margin:0;padding:0;list-style:none}
+.kxq .qa li{position:relative;padding:3px 0 3px 16px;font-size:16px;line-height:1.6;color:#2b3142}
+.kxq .qa li::before{content:"";position:absolute;left:2px;top:13px;width:6px;height:2px;background:#1b2a57}
+.kxq .qa ul + .kxt{margin-top:10px}
+.kxq .kxt{margin:0;font-size:15px;background:#fff}
+.kxall{margin:14px 0 0;text-align:right}
+.kxall .qall{padding:0;border:0;background:none;color:#4a5060;font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer}
+@media (max-width:900px){
+  .kxq > li{padding-left:30px}
+  .kxq .qq{font-size:16px}
+  .kxq .qa{padding:8px 10px}
+  .kxq .qa li{font-size:15px}
+  .kxq .kxt{font-size:14px}
+}

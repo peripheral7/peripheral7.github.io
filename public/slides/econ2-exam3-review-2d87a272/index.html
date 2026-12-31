@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Econ II Exam 3 Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..900&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;}
+#vp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
+#stage{position:relative;width:1920px;height:1080px;flex:none;transform-origin:center center;overflow:hidden;}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;}
+*{box-sizing:border-box;}
+table.tb{border-collapse:collapse;}
+table.tb th{text-align:left;font-weight:700;border-bottom:1px solid #1A2233;padding:10px 14px 10px 0;}
+table.tb td{border-bottom:1px solid #D9DDE3;padding:10px 14px 10px 0;vertical-align:top;line-height:1.4;}
+#bar{position:fixed;left:0;bottom:0;height:3px;background:#123F7A;transition:width .25s;}
+#nav{position:fixed;left:14px;bottom:10px;display:flex;gap:6px;font:14px 'Noto Sans KR',sans-serif;color:#5A6475;align-items:center;opacity:.35;transition:opacity .2s;}
+#nav:hover{opacity:1;}
+#nav button{font:inherit;background:#fff;border:1px solid #D9DDE3;color:#1A2233;padding:4px 10px;cursor:pointer;}
+:root{
+  --ink:#1A2233; --soft:#5A6475; --paper:#FFFFFF; --blue:#123F7A; --red:#C62F2F;
+  --line:#D9DDE3; --rule:#1A2233; --amber:#123F7A;
+}
+body{font-family:'Noto Sans KR',Arial,sans-serif;color:var(--ink);}
+section{padding:96px 128px 120px;background:var(--paper);counter-increment:page;display:flex;flex-direction:column;box-sizing:border-box;}
+section::after{content:counter(page);position:absolute;right:128px;bottom:44px;width:80px;text-align:right;font-size:24px;color:var(--soft);}
+section.alt{background:var(--paper);}
+section.dark{background:var(--paper);color:var(--ink);justify-content:center;}
+
+p{font-size:30px;line-height:1.5;margin:0;}
+h1{font-size:112px;font-weight:800;line-height:1.1;margin:0;}
+h2{font-size:54px;font-weight:800;line-height:1.2;margin:0 0 24px;padding-bottom:18px;border-bottom:1px solid var(--line);}
+h3{font-size:32px;font-weight:700;line-height:1.3;margin:0 0 10px;}
+
+.tag{position:absolute;top:44px;right:128px;width:420px;text-align:right;font-size:24px;font-weight:500;color:var(--soft);letter-spacing:1px;}
+.eyebrow{font-size:26px;font-weight:700;color:var(--blue);letter-spacing:1px;margin:0 0 6px;}
+.formula{font-size:72px;font-weight:800;line-height:1.2;white-space:nowrap;}
+.fbig{font-size:96px;font-weight:800;line-height:1.15;white-space:nowrap;}
+.fmd{font-size:52px;font-weight:800;line-height:1.25;}
+.lead{font-size:34px;font-weight:700;line-height:1.45;}
+.note{font-size:26px;color:var(--soft);line-height:1.5;}
+.small{font-size:24px;color:var(--soft);line-height:1.45;}
+.red{color:var(--red);}
+.blue{color:var(--blue);}
+.rule{border-top:1px solid var(--rule);width:120px;}
+
+.row{display:flex;flex-direction:row;gap:48px;}
+.col{display:flex;flex-direction:column;gap:20px;}
+.grow{flex:1;}
+.center{align-items:center;}
+
+.card{border-top:1px solid var(--line);padding:18px 0 0;display:flex;flex-direction:column;gap:10px;}
+.card .t{font-size:27px;line-height:1.5;color:var(--ink);}
+.card .k{font-size:40px;font-weight:800;line-height:1.25;}
+.card.hl{border-top:2px solid var(--rule);}
+
+.trap,.key{border-top:1px solid var(--line);padding:16px 0 0;display:flex;flex-direction:column;gap:6px;}
+.trap .h,.key .h{font-size:25px;font-weight:700;color:var(--blue);}
+.trap .t,.key .t{font-size:27px;line-height:1.5;}
+
+ul.k,ol.k{font-size:29px;line-height:1.5;margin:0;padding-left:40px;}
+ul.k li,ol.k li{margin:6px 0;}
+
+.step{display:flex;flex-direction:row;gap:18px;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px;}
+.step .n{font-size:30px;font-weight:800;color:var(--blue);width:40px;line-height:1.5;flex:none;}
+.step .t{font-size:29px;line-height:1.5;}
+
+/* graphs */
+.g{position:relative;flex:none;}
+.g svg{display:block;}
+.lb{position:absolute;margin:0;font-size:28px;font-weight:600;line-height:1;white-space:nowrap;width:140px;color:var(--ink);}
+.lb.r{color:var(--red);}
+.lb.b{color:var(--blue);}
+.lb.s{font-size:24px;font-weight:400;color:var(--soft);}
+.lb.c{text-align:center;}
+.lb.rt{text-align:right;}
+.cap{font-size:26px;font-weight:700;text-align:center;line-height:1.4;}
+.cap2{font-size:24px;color:var(--soft);text-align:center;line-height:1.4;}
+
+/* tables */
+table.tb{font-size:27px;color:var(--ink);width:100%;}
+table.tb tr.hd{background:var(--paper);}
+
+/* problems */
+.pgrid{display:flex;flex-direction:row;gap:64px;flex:1;}
+.pcol{display:flex;flex-direction:column;gap:14px;flex:1;}
+.qno{font-size:24px;font-weight:700;color:var(--blue);letter-spacing:1px;}
+.q{font-size:29px;font-weight:500;line-height:1.5;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;}
+.opt{font-size:27px;line-height:1.45;padding:4px 0;}
+.ans{border-top:1px solid var(--line);padding:14px 0 0;display:flex;flex-direction:column;gap:6px;}
+.ans .a{font-size:30px;font-weight:800;color:var(--blue);}
+.ans .t{font-size:25px;line-height:1.5;}
+.ans .tr{font-size:25px;line-height:1.5;color:var(--soft);}
+
+/* motion */
+@keyframes fin{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.late{animation:fin .5s ease-out 1.2s both;}
+.in1{animation:rise .5s ease-out .1s both;}
+.in2{animation:rise .5s ease-out .3s both;}
+.in3{animation:rise .5s ease-out .5s both;}
+.fragment{opacity:0;transition:opacity .3s ease-out;}
+.fragment.visible{opacity:1;}
+
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage"></div></div>
+<div id="bar"></div>
+<div id="nav"><button id="pv" aria-label="이전">◀</button><span id="pg"></span><button id="nx" aria-label="다음">▶</button><button id="fs" aria-label="전체 화면">⛶</button></div>
+<template data-id="cover"><section id="cover" class="dark">
+<p class="eyebrow">INTRODUCTION TO ECONOMICS II · 2026 FALL</p>
+<h1 class="in1">Exam 3 Review</h1>
+<div class="rule" style="margin:40px 0 32px;"></div>
+<p class="lead in2">Ch35 인플레이션과 실업의 단기 상충관계</p>
+<p class="lead in2">Ch31 개방경제 거시경제학: 기본 개념</p>
+<p class="lead in2">Ch32 개방경제의 거시경제이론</p>
+</section></template><template data-id="map"><section id="map">
+<p class="tag">EXAM 3 · 개요</p>
+<h2>Exam 3 핵심 공식</h2>
+<div class="row" style="gap:32px;flex:1;">
+<div class="card hl grow in1" style="gap:14px;">
+<p class="eyebrow">CH35 · 필립스곡선</p>
+<p class="fmd" style="font-size:46px;">u = u* − a(π − πᵉ)</p>
+<p class="t"><b>단기</b>: SRPC 우하향 → 인플레이션과 실업의 상충</p>
+<p class="t"><b>장기</b>: πᵉ = π → u = u*, LRPC 수직</p>
+<p class="t">AD 이동 → <b>곡선 위</b> · SRAS 이동(πᵉ·공급 충격) → <b>SRPC 이동</b> · LRAS 이동(u*) → <b>LRPC 이동</b></p>
+</div>
+<div class="card hl grow in2" style="gap:14px;">
+<p class="eyebrow">CH31 · 개방경제 기본 개념</p>
+<p class="fmd" style="font-size:46px;">NX = NCO<br>S = I + NCO</p>
+<p class="t"><b>실질환율</b>: ε = e × P ÷ P*</p>
+<p class="t"><b>PPP</b>: e = P* ÷ P → 인플레이션 높은 나라 통화는 절하</p>
+<p class="t">e = 자국 통화 1단위당 외국 통화. e↑ = 절상</p>
+</div>
+<div class="card hl grow in3" style="gap:14px;">
+<p class="eyebrow">CH32 · 개방경제 거시모형</p>
+<p class="fmd" style="font-size:46px;">r → NCO → E → NX</p>
+<p class="t"><b>대부자금시장</b>: S(공급) = I + NCO(수요) → r</p>
+<p class="t"><b>NCO</b>: r↑ → NCO↓</p>
+<p class="t"><b>외환시장</b>: 공급 = NCO(수직), 수요 = NX → E</p>
+</div>
+</div>
+<div class="key" style="margin-top:28px;">
+<p class="h">풀이 순서</p>
+<p class="t">① 무엇이 먼저 움직이나 → ② <b>곡선 위 이동</b>인가 <b>곡선 이동</b>인가(축에 있는 변수냐, 축 밖 변수냐) → ③ 방향 → ④ 항등식(NX = NCO, 장기 u = u*)으로 검산</p>
+</div>
+</section></template><template data-id="d35"><section id="d35" class="dark">
+<p class="eyebrow">CHAPTER 35</p>
+<h1 class="in1" style="font-size:96px;">인플레이션과 실업의<br>단기 상충관계</h1>
+<div class="rule" style="margin:40px 0 32px;"></div>
+<p class="lead in2">단기에는 인플레이션과 실업이 반대로 움직인다.</p>
+<p class="lead in2">장기에는 실업률이 자연실업률로 돌아가고, 인플레이션만 남는다.</p>
+</section></template><template data-id="c35core"><section id="c35core">
+<p class="tag">CH35 · 핵심 개념</p>
+<h2>필립스곡선</h2>
+<div class="row" style="gap:40px;">
+<div class="col" style="width:740px;gap:22px;">
+<p class="eyebrow">핵심 공식</p>
+<p class="formula" style="font-size:66px;">u = u* − a(π − πᵉ)</p>
+<div class="card" style="gap:8px;">
+<p class="t"><b class="blue">π &gt; πᵉ</b> → u &lt; u* &nbsp;(예상보다 높은 인플레이션 → 실업↓)</p>
+<p class="t"><b class="blue">π = πᵉ</b> → u = u* &nbsp;(기대가 따라잡은 장기)</p>
+<p class="t"><b class="blue">π &lt; πᵉ</b> → u &gt; u* &nbsp;(예상보다 낮은 인플레이션 → 실업↑)</p>
+</div>
+<p class="lead">SRPC 우하향 = <span class="blue">단기 상충</span><br>LRPC 수직(u*) = <span class="red">장기엔 상충 없음</span></p>
+<p class="note">SRPC와 LRPC는 언제나 π = πᵉ인 점 A에서 만난다.</p>
+</div>
+<div class="g" style="width:880px;height:690px;">
+<svg width="880" height="690" viewBox="0 0 880 690" aria-label="필립스곡선: 우하향 SRPC와 자연실업률 u*에서 수직인 LRPC가 점 A에서 만난다">
+<path d="M100 40 V620 H850" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M100 327 H430 M430 327 V620" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M430 60 V620" stroke="#1A2233" stroke-width="3"/>
+<path d="M180 150 L760 560" stroke="#123F7A" stroke-width="3"/>
+<circle cx="430" cy="327" r="7" fill="#1A2233"/>
+</svg>
+<p class="lb" style="left:112px;top:22px;">π</p>
+<p class="lb" style="left:820px;top:634px;width:40px;">u</p>
+<p class="lb" style="left:445px;top:52px;">LRPC</p>
+<p class="lb b" style="left:680px;top:430px;">SRPC</p>
+<p class="lb" style="left:446px;top:286px;">A</p>
+<p class="lb rt" style="left:0px;top:313px;width:88px;">πᵉ</p>
+<p class="lb c" style="left:380px;top:634px;width:100px;">u*</p>
+<p class="lb s" style="left:122px;top:92px;width:300px;">π &gt; πᵉ ⇒ u &lt; u*</p>
+<p class="lb s" style="left:445px;top:550px;width:300px;">π &lt; πᵉ ⇒ u &gt; u*</p>
+</div>
+</div>
+<aside>세로축은 물가수준이 아니라 인플레이션율 π. LRPC가 수직인 이유는 LRAS가 수직인 이유와 같다.</aside>
+</section></template><template data-id="c35mirror"><section id="c35mirror">
+<p class="tag">CH35 · 개념 정리</p>
+<h2>AD–AS와 필립스곡선의 대응</h2>
+<div class="row" style="gap:64px;justify-content:center;">
+<div class="col center" style="gap:8px;">
+<p class="cap">AD–AS (세로축 P, 가로축 Y)</p>
+<div class="g" style="width:780px;height:580px;">
+<svg width="780" height="580" viewBox="0 0 780 580" aria-label="AD가 오른쪽으로 이동해 A에서 B로, 물가와 산출이 모두 오른다">
+<defs><marker id="mk5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker></defs>
+<path d="M90 30 V530 H750" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M90 336 H400 M90 290 H476 M476 290 V530" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M400 50 V530" stroke="#1A2233" stroke-width="3"/>
+<path d="M160 484 L660 176" stroke="#1A2233" stroke-width="3"/>
+<path d="M150 180 L590 455" stroke="#1A2233" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="-150 0" to="0 0" dur="1.2s" begin="0s"/>
+<path d="M300 180 L740 455" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M255 232 L345 232" stroke="#1A2233" stroke-width="2" marker-end="url(#mk5)"/>
+<circle cx="400" cy="336" r="7" fill="#1A2233"/>
+<circle cx="476" cy="290" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:102px;top:12px;">P</p>
+<p class="lb" style="left:735px;top:544px;width:40px;">Y</p>
+<p class="lb" style="left:410px;top:36px;">LRAS</p>
+<p class="lb" style="left:668px;top:146px;">SRAS</p>
+<p class="lb" style="left:540px;top:468px;">AD₁</p>
+<p class="lb r late" style="left:690px;top:468px;width:80px;">AD₂</p>
+<p class="lb" style="left:410px;top:298px;width:30px;">A</p>
+<p class="lb r" style="left:458px;top:248px;width:30px;">B</p>
+<p class="lb rt" style="left:0px;top:322px;width:82px;">P₁</p>
+<p class="lb rt r" style="left:0px;top:276px;width:82px;">P₂</p>
+<p class="lb c" style="left:360px;top:544px;width:80px;">Yₙ</p>
+<p class="lb c r" style="left:446px;top:544px;width:60px;">Y₂</p>
+</div>
+</div>
+<div class="col center" style="gap:8px;">
+<p class="cap">필립스곡선 (세로축 π, 가로축 u)</p>
+<div class="g" style="width:780px;height:580px;">
+<svg width="780" height="580" viewBox="0 0 780 580" aria-label="같은 사건이 필립스곡선에서는 SRPC 위에서 A에서 B로 위·왼쪽 이동">
+<defs><marker id="mk5b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M90 30 V530 H750" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M90 318 H420 M90 260 H330 M330 260 V530" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M420 50 V530" stroke="#1A2233" stroke-width="3"/>
+<path d="M160 150 L700 500" stroke="#123F7A" stroke-width="3"/>
+<path d="M412 290 L356 254" stroke="#C62F2F" stroke-width="2" marker-end="url(#mk5b)"/>
+<circle cx="420" cy="318" r="7" fill="#1A2233"/>
+<circle cx="330" cy="260" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:102px;top:12px;">π</p>
+<p class="lb" style="left:735px;top:544px;width:40px;">u</p>
+<p class="lb" style="left:432px;top:36px;">LRPC</p>
+<p class="lb b" style="left:650px;top:398px;">SRPC</p>
+<p class="lb" style="left:434px;top:282px;width:30px;">A</p>
+<p class="lb r" style="left:292px;top:272px;width:30px;">B</p>
+<p class="lb rt" style="left:0px;top:304px;width:82px;">π₁</p>
+<p class="lb rt r" style="left:0px;top:246px;width:82px;">π₂</p>
+<p class="lb c" style="left:380px;top:544px;width:80px;">u*</p>
+<p class="lb c r" style="left:300px;top:544px;width:60px;">u₂</p>
+</div>
+</div>
+</div>
+<div class="row" style="gap:28px;margin-top:18px;">
+<div class="key grow"><p class="h">대응 관계</p><p class="t">P↑ ⇔ π↑ (작년 P = 100이면 π = P − 100) · Y↑ ⇔ 고용↑ ⇔ u↓<br>AD–AS의 B(높은 P, 높은 Y) = 필립스곡선의 B(높은 π, 낮은 u)</p></div>
+<div class="trap" style="width:620px;"><p class="h">주의</p><p class="t">“물가가 내렸다” ≠ “인플레이션이 내렸다”. AD 감소는 대개 물가를 <b>덜 오르게</b> 한다(π↓).</p></div>
+</div>
+</section></template><template data-id="c35shift"><section id="c35shift">
+<p class="tag">CH35 · 개념 정리</p>
+<h2>SRPC·LRPC 이동 요인</h2>
+<div class="row" style="gap:52px;">
+<div class="col center" style="gap:10px;width:520px;">
+<p class="cap">(a) AD 이동 → <span class="blue">SRPC 위 이동</span></p>
+<div class="g" style="width:520px;height:430px;">
+<svg width="520" height="430" viewBox="0 0 520 430" aria-label="AD 증가는 SRPC 위에서 A에서 B로 이동">
+<defs><marker id="mk6a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V380 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M270 40 V380" stroke="#1A2233" stroke-width="3"/>
+<path d="M120 100 L470 340" stroke="#123F7A" stroke-width="3"/>
+<path d="M262 176 L212 142" stroke="#C62F2F" stroke-width="2" marker-end="url(#mk6a)"/>
+<circle cx="270" cy="203" r="6" fill="#1A2233"/><circle cx="200" cy="155" r="6" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:80px;top:2px;width:30px;">π</p>
+<p class="lb" style="left:490px;top:392px;width:30px;">u</p>
+<p class="lb" style="left:280px;top:30px;">LRPC</p>
+<p class="lb b" style="left:400px;top:252px;">SRPC</p>
+<p class="lb" style="left:282px;top:160px;width:30px;">A</p>
+<p class="lb r" style="left:168px;top:166px;width:30px;">B</p>
+<p class="lb c" style="left:240px;top:392px;width:60px;">u*</p>
+</div>
+<p class="cap2">통화·재정정책, 소비·투자 변화(축 위 변수만 바뀜)</p>
+</div>
+<div class="col center" style="gap:10px;width:520px;">
+<p class="cap">(b) SRAS 이동 → <span class="red">SRPC 이동</span></p>
+<div class="g" style="width:520px;height:430px;">
+<svg width="520" height="430" viewBox="0 0 520 430" aria-label="기대인플레이션 상승이나 불리한 공급 충격은 SRPC를 위로 이동">
+<defs><marker id="mk6b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker></defs>
+<path d="M70 20 V380 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M270 40 V380" stroke="#1A2233" stroke-width="3"/>
+<path d="M120 100 L470 340" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="0 70" to="0 0" dur="1.2s" begin="0s"/>
+<path d="M120 30 L470 270" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M400 268 V228" stroke="#1A2233" stroke-width="2" marker-end="url(#mk6b)"/>
+<circle cx="270" cy="203" r="6" fill="#1A2233"/><circle cx="270" cy="133" r="6" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:80px;top:2px;width:30px;">π</p>
+<p class="lb" style="left:490px;top:392px;width:30px;">u</p>
+<p class="lb" style="left:280px;top:30px;">LRPC</p>
+<p class="lb b" style="left:380px;top:330px;">SRPC₁</p>
+<p class="lb r late" style="left:356px;top:140px;width:100px;">SRPC₂</p>
+<p class="lb" style="left:240px;top:214px;width:30px;">A</p>
+<p class="lb r" style="left:282px;top:98px;width:30px;">B</p>
+<p class="lb c" style="left:240px;top:392px;width:60px;">u*</p>
+</div>
+<p class="cap2">πᵉ↑ · 불리한 공급 충격(유가↑) → 위·오른쪽<br>πᵉ↓ · 유리한 공급 충격(유가↓) → 아래·왼쪽</p>
+</div>
+<div class="col center" style="gap:10px;width:520px;">
+<p class="cap">(c) LRAS 이동 → <span class="red">LRPC(+SRPC) 이동</span></p>
+<div class="g" style="width:520px;height:430px;">
+<svg width="520" height="430" viewBox="0 0 520 430" aria-label="자연실업률이 오르면 LRPC와 SRPC가 함께 오른쪽으로 이동">
+<defs><marker id="mk6c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker></defs>
+<path d="M70 20 V380 H505" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M240 40 V380" stroke="#1A2233" stroke-width="3"/>
+<path d="M100 100 L420 320" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="-80 0" to="0 0" dur="1.2s" begin="0s"/>
+<path d="M320 40 V380" stroke="#C62F2F" stroke-width="3"/>
+<path d="M180 100 L500 320" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M252 70 H306" stroke="#1A2233" stroke-width="2" marker-end="url(#mk6c)"/>
+<circle cx="240" cy="196" r="6" fill="#1A2233"/><circle cx="320" cy="196" r="6" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:80px;top:2px;width:30px;">π</p>
+<p class="lb" style="left:494px;top:392px;width:30px;">u</p>
+<p class="lb" style="left:150px;top:30px;width:86px;">LRPC₁</p>
+<p class="lb r late" style="left:330px;top:30px;width:100px;">LRPC₂</p>
+<p class="lb c" style="left:200px;top:392px;width:80px;">u₁*</p>
+<p class="lb c r" style="left:282px;top:392px;width:80px;">u₂*</p>
+<p class="lb" style="left:208px;top:208px;width:30px;">A</p>
+<p class="lb r" style="left:332px;top:166px;width:30px;">B</p>
+</div>
+<p class="cap2">u*↑: 실업급여 확대, 최저임금↑, 팬데믹<br>u*↓: 구직 지원, 실업급여 기간 단축</p>
+</div>
+</div>
+<div class="key" style="margin-top:20px;"><p class="h">곡선 위 이동 vs 곡선 이동</p><p class="t">축에 있는 변수(π, u)만 바뀌면 <b>곡선 위 이동</b>, 축 밖 변수(πᵉ, 공급 충격, u*)가 바뀌면 <b>곡선 이동</b>. SRPC의 “오른쪽 이동”과 “위쪽 이동”은 같은 말이다.</p></div>
+</section></template><template data-id="c35long"><section id="c35long">
+<p class="tag">CH35 · 개념 정리</p>
+<h2>기대 조정과 장기 필립스곡선</h2>
+<div class="row" style="gap:48px;">
+<div class="g" style="width:860px;height:660px;">
+<svg width="860" height="660" viewBox="0 0 860 660" aria-label="통화 확장으로 A에서 B로 이동한 뒤 기대가 오르며 SRPC가 위로 이동해 C에서 자연실업률로 돌아온다">
+<defs><marker id="mk7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker>
+<marker id="mk7r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M100 30 V600 H830" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M100 414 H440 M100 349 H330 M330 349 V600 M100 264 H440" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M440 50 V600" stroke="#1A2233" stroke-width="3"/>
+<path d="M180 260 L720 580" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="0 150" to="0 0" dur="1.4s" begin="0s"/>
+<path d="M180 110 L720 430" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M430 386 L352 340" stroke="#1A2233" stroke-width="2" marker-end="url(#mk7)"/>
+<path d="M346 334 L420 279" stroke="#C62F2F" stroke-width="2" marker-end="url(#mk7r)"/>
+<circle cx="440" cy="414" r="7" fill="#1A2233"/>
+<circle cx="330" cy="349" r="7" fill="#1A2233"/>
+<circle cx="440" cy="264" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:112px;top:10px;width:30px;">π</p>
+<p class="lb" style="left:815px;top:614px;width:30px;">u</p>
+<p class="lb" style="left:452px;top:40px;">LRPC</p>
+<p class="lb b" style="left:690px;top:526px;width:110px;">SRPC₁</p>
+<p class="lb r late" style="left:690px;top:374px;width:110px;">SRPC₂</p>
+<p class="lb" style="left:408px;top:426px;width:30px;">A</p>
+<p class="lb" style="left:298px;top:366px;width:30px;">B</p>
+<p class="lb r" style="left:454px;top:228px;width:30px;">C</p>
+<p class="lb rt" style="left:0px;top:400px;width:92px;">π₁</p>
+<p class="lb rt" style="left:0px;top:335px;width:92px;">π₂</p>
+<p class="lb rt r" style="left:0px;top:250px;width:92px;">π₃</p>
+<p class="lb c" style="left:400px;top:614px;width:80px;">u*</p>
+<p class="lb c" style="left:290px;top:614px;width:80px;">u₂</p>
+</div>
+<div class="col grow" style="gap:18px;">
+<div class="step"><p class="n">1</p><p class="t"><b>A</b>: 장기 균형. π = πᵉ, u = u*</p></div>
+<div class="step"><p class="n">2</p><p class="t">통화 확장 → AD↑ → <b>B</b>: π &gt; πᵉ 라서 u &lt; u* <span class="small">(SRPC₁ 위 이동, 단기)</span></p></div>
+<div class="step"><p class="n">3</p><p class="t">사람들이 기대를 올림: πᵉ↑ → <span class="red"><b>SRPC₁ → SRPC₂</b></span></p></div>
+<div class="step"><p class="n">4</p><p class="t"><b>C</b>: u는 u*로 복귀, <b>π만 높아짐</b> → A와 C를 잇는 선 = 수직 LRPC</p></div>
+<div class="key"><p class="h">자연율 가설 (프리드먼·펠프스, 1968)</p><p class="t">상충관계는 일시적이다. 장기 π는 <b>통화증가율</b>이, 장기 u는 <b>노동시장 제도</b>(u*)가 정한다. 1970년대 초 π가 올라도 실업이 줄지 않아 맞았음이 드러났다.</p></div>
+</div>
+</div>
+</section></template><template data-id="c35supply"><section id="c35supply">
+<p class="tag">CH35 · 개념 정리</p>
+<h2>공급 충격과 정책 선택</h2>
+<div class="row" style="gap:48px;">
+<div class="g" style="width:860px;height:660px;">
+<svg width="860" height="660" viewBox="0 0 860 660" aria-label="불리한 공급 충격으로 SRPC가 위로 이동해 A에서 B로, 확장정책이면 C, 긴축정책이면 D">
+<defs><marker id="mk8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker>
+<marker id="mk8b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#123F7A"/></marker></defs>
+<path d="M100 30 V600 H830" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M100 419 H699 M100 269 H420 M520 323 V600 M699 419 V600" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M420 50 V600" stroke="#1A2233" stroke-width="3"/>
+<path d="M160 280 L740 591" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="0 150" to="0 0" dur="1.4s" begin="0s"/>
+<path d="M160 130 L740 441" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M430 408 L506 336" stroke="#1A2233" stroke-width="2" marker-end="url(#mk8)"/>
+<path d="M506 300 L438 263" stroke="#123F7A" stroke-width="2" marker-end="url(#mk8b)"/>
+<path d="M532 344 L684 426" stroke="#123F7A" stroke-width="2" marker-end="url(#mk8b)"/>
+<circle cx="420" cy="419" r="7" fill="#1A2233"/>
+<circle cx="520" cy="323" r="7" fill="#C62F2F"/>
+<circle cx="420" cy="269" r="7" fill="#123F7A"/>
+<circle cx="699" cy="419" r="7" fill="#123F7A"/>
+</svg>
+<p class="lb" style="left:112px;top:10px;width:30px;">π</p>
+<p class="lb" style="left:815px;top:614px;width:30px;">u</p>
+<p class="lb" style="left:432px;top:40px;">LRPC</p>
+<p class="lb b" style="left:690px;top:530px;width:110px;">SRPC₁</p>
+<p class="lb r late" style="left:752px;top:424px;width:100px;">SRPC₂</p>
+<p class="lb" style="left:388px;top:430px;width:30px;">A</p>
+<p class="lb r" style="left:532px;top:290px;width:30px;">B</p>
+<p class="lb b" style="left:430px;top:224px;width:30px;">C</p>
+<p class="lb b" style="left:708px;top:378px;width:30px;">D</p>
+<p class="lb rt" style="left:0px;top:405px;width:92px;">π₁</p>
+<p class="lb rt" style="left:0px;top:255px;width:92px;">π₃</p>
+<p class="lb c" style="left:380px;top:614px;width:80px;">u*</p>
+<p class="lb c" style="left:490px;top:614px;width:60px;">u₂</p>
+<p class="lb c" style="left:669px;top:614px;width:60px;">u₃</p>
+</div>
+<div class="col grow" style="gap:16px;">
+<div class="step"><p class="n" style="width:96px;">A→B</p><p class="t">불리한 공급 충격(유가↑): SRPC가 위로 이동 → <b>π↑, u↑</b> (스태그플레이션)</p></div>
+<div class="step"><p class="n" style="width:96px;">B→C</p><p class="t"><b>확장(수용)</b>: u는 u*로 돌아오지만 π는 더 높아진다 (1970년대 미국)</p></div>
+<div class="step"><p class="n" style="width:96px;">B→D</p><p class="t"><b>긴축</b>: π는 원래 수준으로 돌아오지만 u는 더 높아진다</p></div>
+<div class="key"><p class="h">수요 충격과의 차이</p><p class="t">기업 비관 같은 <b>수요 충격</b>은 같은 SRPC 위의 이동이라 확장정책으로 A로 되돌릴 수 있다. <b>공급 충격</b>은 SRPC 자체가 나빠져 π와 u 중 하나만 되찾을 수 있다.</p></div>
+</div>
+</div>
+</section></template><template data-id="c35disinf"><section id="c35disinf">
+<p class="tag">CH35 · 개념 정리</p>
+<h2>디스인플레이션과 희생률</h2>
+<div class="row" style="gap:56px;">
+<div class="col grow" style="gap:20px;">
+<p class="fmd" style="font-size:44px;">희생률 =<br>잃은 연간 산출(%) ÷ 낮춘 π(%p)</p>
+<div class="card">
+<p class="t">대표 추정치 <b>5</b>: 인플레이션 1%p를 낮추려면 연간 산출 5%를 잃는다.</p>
+<p class="t">6%p를 낮추면 5 × 6 = <b>30%</b> (한 해에 30% 또는 3년간 10%씩)</p>
+</div>
+<div class="card">
+<p class="t"><b>적응적 기대</b>: A → B → C. 기대가 천천히 내려가 실업이 오래 높다(비용 큼).</p>
+<p class="t"><b class="blue">합리적 기대 + 신뢰</b>(루커스·사전트·배로): A → C로 바로. 희생률이 0에 가깝다.</p>
+</div>
+<div class="card">
+<p class="t"><b>볼커 디스인플레이션</b>(1980년대 초): π 10% → 4%, 실업률은 10% 가까이 상승. 실제 비용은 컸다.</p>
+</div>
+</div>
+<div class="g" style="width:760px;height:600px;">
+<svg width="760" height="600" viewBox="0 0 760 600" aria-label="통화 긴축으로 A에서 B로 실업이 늘고 기대가 내려가며 SRPC가 아래로 이동해 C에 도달. 합리적 기대에서는 A에서 C로 바로">
+<defs><marker id="mk9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker>
+<marker id="mk9b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#123F7A"/></marker></defs>
+<path d="M90 30 V540 H730" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M90 218 H360 M90 368 H360 M500 305 V540" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M360 50 V540" stroke="#1A2233" stroke-width="3"/>
+<path d="M140 80 L620 380" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="0 -150" to="0 0" dur="1.4s" begin="0s"/>
+<path d="M140 230 L620 530" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M374 242 L486 312" stroke="#1A2233" stroke-width="2" marker-end="url(#mk9)"/>
+<path d="M488 320 L376 364" stroke="#1A2233" stroke-width="2" marker-end="url(#mk9)"/>
+<path d="M342 232 V352" stroke="#123F7A" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#mk9b)"/>
+<circle cx="360" cy="218" r="7" fill="#1A2233"/>
+<circle cx="500" cy="305" r="7" fill="#1A2233"/>
+<circle cx="360" cy="368" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:102px;top:10px;width:30px;">π</p>
+<p class="lb" style="left:715px;top:554px;width:30px;">u</p>
+<p class="lb" style="left:372px;top:40px;">LRPC</p>
+<p class="lb b" style="left:556px;top:300px;width:110px;">SRPC₁</p>
+<p class="lb r late" style="left:540px;top:436px;width:110px;">SRPC₂</p>
+<p class="lb" style="left:372px;top:182px;width:30px;">A</p>
+<p class="lb" style="left:512px;top:274px;width:30px;">B</p>
+<p class="lb r" style="left:318px;top:380px;width:30px;">C</p>
+<p class="lb rt" style="left:0px;top:204px;width:82px;">10%</p>
+<p class="lb rt" style="left:0px;top:354px;width:82px;">4%</p>
+<p class="lb c" style="left:320px;top:554px;width:80px;">u*</p>
+</div>
+</div>
+</section></template><template data-id="c35apply"><section id="c35apply">
+<p class="tag">CH35 · 문제 풀이</p>
+<h2>필립스곡선 문제 푸는 순서</h2>
+<div class="row" style="gap:64px;">
+<div class="col grow" style="gap:16px;">
+<div class="step"><p class="n">1</p><p class="t">사건이 AD–AS에서 무엇을 움직이나: <b>AD</b> / <b>SRAS</b> / <b>LRAS</b></p></div>
+<div class="step"><p class="n">2</p><p class="t">필립스곡선으로 옮긴다: AD → <b>SRPC 위 이동</b>, SRAS(πᵉ·공급 충격) → <b>SRPC 이동</b>, LRAS(u*) → <b>LRPC·SRPC 이동</b></p></div>
+<div class="step"><p class="n">3</p><p class="t">“단기”인지 “장기”인지 확인한다. 장기면 u = u*, π는 통화증가율을 따른다.</p></div>
+<div class="step"><p class="n">4</p><p class="t">그림: 처음 점 A, 새 점 B, 이동 전후 곡선(SRPC₁ → SRPC₂)과 화살표를 표시한다.</p></div>
+</div>
+<div class="col" style="width:760px;gap:14px;">
+<p class="eyebrow">계산 예제</p>
+<p class="q">u* = 6%, πᵉ = 3%, a = 0.5. u = u* − a(π − πᵉ)</p>
+<div class="ans"><p class="a">(a) π = 1%, 7%일 때 u</p><p class="t fragment">π = 1%: 6 − 0.5 × (1 − 3) = <b>7%</b> · π = 7%: 6 − 0.5 × (7 − 3) = <b>4%</b></p></div>
+<div class="ans"><p class="a">(b) πᵉ가 5%로 오르면</p><p class="t fragment">π = 1%: <b>8%</b> · π = 7%: <b>5%</b>. 같은 π에서 u가 1%p 높다 → SRPC가 위·오른쪽으로 이동</p></div>
+<div class="ans"><p class="a">(c) 대신 u*가 5%로 내려가면</p><p class="t fragment">LRPC가 5%로 왼쪽 이동. π = 1%: <b>6%</b> · π = 7%: <b>3%</b>. SRPC도 1%p 왼쪽</p></div>
+<p class="note">숫자를 넣기 전에 π − πᵉ의 부호부터 본다. 양수면 u &lt; u*, 음수면 u &gt; u*.</p>
+</div>
+</div>
+</section></template><template data-id="c35trap"><section id="c35trap">
+<p class="tag">CH35 · 자주 틀리는 부분</p>
+<h2>Ch35 자주 틀리는 부분</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px 48px;">
+<div class="card"><p class="k" style="font-size:32px;">물가↓ ≠ 인플레이션↓</p><p class="t">AD 감소는 물가를 떨어뜨린다기보다 <b>덜 오르게</b> 한다(π↓). 세로축은 P가 아니라 π.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">“장기”라는 단어</p><p class="t">장기면 LRPC부터 떠올린다: u = u*. 통화 확장은 장기에 <b>π만</b> 올린다.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">오른쪽 이동 = 위쪽 이동</p><p class="t">SRPC 오른쪽 이동이면 같은 π에서 u가 <b>더 높다</b>. 보기의 방향과 설명이 짝이 맞는지 확인한다.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">수용 정책의 비교 기준</p><p class="t">“실업률↓”는 <b>충격 직후</b>와 비교한 말이다. 충격 전과 비교하면 u는 같고 π만 높다.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">u &gt; u*일 때의 조정</p><p class="t">실제 π &lt; πᵉ → 기대가 내려감(πᵉ↓) → SRPC <b>아래·왼쪽</b>. u &lt; u*이면 반대(πᵉ↑, 오른쪽).</p></div>
+<div class="card"><p class="k" style="font-size:32px;">희생률 계산</p><p class="t">처음 π가 아니라 <b>낮춘 폭(%p)</b>에 곱한다. 9% → 3%, 희생률 4 → 4 × 6 = 24%.</p></div>
+</div>
+<div class="key" style="margin-top:32px;"><p class="h">정부지출·통화정책은 곡선을 움직이지 않는다</p><p class="t">국방비 증가, 통화 확장, 소비 위축은 모두 AD 변화 → SRPC <b>위의 이동</b>. SRPC를 움직이는 것은 πᵉ와 공급 충격, LRPC를 움직이는 것은 u*뿐이다.</p></div>
+</section></template><template data-id="p35a"><section id="p35a">
+<p class="tag">CH35 · 연습 문제</p>
+<h2>Ch35 연습 문제 1–2</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 1 · 문제집 MC 3 유형</p>
+<p class="q">올해 AD–AS 균형의 물가수준은 157.5이고, 필립스곡선에서 이에 대응하는 점의 인플레이션율은 5%다. 작년 물가수준은?</p>
+<div class="opts"><p class="opt">a. 150</p><p class="opt">b. 152.5</p><p class="opt">c. 157.5</p><p class="opt">d. 165.4</p></div>
+<div class="ans fragment"><p class="a">정답 a · 150</p><p class="t">인플레이션율 = (올해 P − 작년 P) ÷ 작년 P<br>157.5 ÷ 1.05 = 150. 검산: 7.5 ÷ 150 = 5%</p><p class="tr">152.5는 퍼센트를 물가 단위로 뺀 값, 165.4는 내년 물가다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 2 · 문제집 MC 8 유형</p>
+<p class="q">정부가 단기 상충관계를 이용해 실업률을 자연실업률 아래로 계속 유지하려고 통화를 빠르게 늘린다. 장기 결과는?</p>
+<div class="opts"><p class="opt">a. π↑, u↓</p><p class="opt">b. π↑, u = u*</p><p class="opt">c. π 그대로, u↓</p><p class="opt">d. π↑, u↑</p></div>
+<div class="ans fragment"><p class="a">정답 b</p><p class="t">단기: π &gt; πᵉ → u &lt; u* (SRPC 위 이동)<br>기대가 따라잡음: πᵉ↑ → SRPC 위로 → 장기 u = u*, π만 높아짐</p><p class="tr">a는 단기 답이다. “장기”가 보이면 수직 LRPC부터.</p></div>
+</div>
+</div>
+</section></template><template data-id="p35b"><section id="p35b">
+<p class="tag">CH35 · 연습 문제</p>
+<h2>Ch35 연습 문제 3–4</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 3 · 문제집 MC 10 유형</p>
+<p class="q">정부가 실업급여 지급 기간을 줄여 구직 유인을 높이고, 동시에 통화증가율을 낮춘다. 장기에 실업률과 인플레이션율은?</p>
+<div class="opts"><p class="opt">a. 둘 다 높아진다</p><p class="opt">b. u↑, π↓</p><p class="opt">c. 둘 다 낮아진다</p><p class="opt">d. u↓, π↑</p></div>
+<div class="ans fragment"><p class="a">정답 c</p><p class="t">실업급여 축소 → 마찰적 실업↓ → u*↓ → LRPC 왼쪽<br>통화증가율↓ → 장기 π↓</p><p class="tr">장기에는 두 변수가 서로 다른 원인으로 정해진다. 통화정책은 장기 실업률을 바꾸지 못한다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 4 · 문제집 MC 11 유형</p>
+<p class="q">실업률이 자연실업률보다 높은 상태다. 장기 균형으로 가는 과정은?</p>
+<div class="opts"><p class="opt">a. πᵉ↑ → SRPC 오른쪽</p><p class="opt">b. πᵉ↑ → SRPC 왼쪽</p><p class="opt">c. πᵉ↓ → SRPC 오른쪽</p><p class="opt">d. πᵉ↓ → SRPC 왼쪽</p></div>
+<div class="ans fragment"><p class="a">정답 d</p><p class="t">u &gt; u*이면 π &lt; πᵉ (실제 인플레이션이 기대보다 낮다)<br>기대를 낮춘다(πᵉ↓) → SRPC 아래·왼쪽 → u가 u*로 돌아온다</p><p class="tr">문제집 MC 11은 반대 상황(u &lt; u*)이다. 그때는 πᵉ↑, SRPC 오른쪽.</p></div>
+</div>
+</div>
+</section></template><template data-id="p35c"><section id="p35c">
+<p class="tag">CH35 · 연습 문제</p>
+<h2>Ch35 연습 문제 5–6</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 5 · 문제집 MC 14 유형</p>
+<p class="q">불리한 공급 충격 직후 중앙은행이 통화량을 늘려 충격을 수용한다. 충격 직후와 비교한 단기 효과는?</p>
+<div class="opts"><p class="opt">a. u↓, π↑</p><p class="opt">b. u↓, π↓</p><p class="opt">c. u↑, π↓</p><p class="opt">d. u↑, π↑</p></div>
+<div class="ans fragment"><p class="a">정답 a</p><p class="t">공급 충격: SRPC 위로 → π↑, u↑<br>수용 = 확장 → AD↑ → 새 SRPC를 따라 위·왼쪽: u↓, π↑</p><p class="tr">비교 기준이 “충격 직후”다. 충격 전과 비교하면 u는 같고 π는 더 높다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 6 · 문제집 MC 16 유형</p>
+<p class="q">수입 원자재 가격이 크게 내렸다(유리한 공급 충격). 단기 필립스곡선은?</p>
+<div class="opts" style="grid-template-columns:1fr;"><p class="opt">a. 오른쪽: 각 π에서 u가 더 높다</p><p class="opt">b. 오른쪽: 각 π에서 u가 더 낮다</p><p class="opt">c. 왼쪽: 각 π에서 u가 더 낮다</p><p class="opt">d. 왼쪽: 각 π에서 u가 더 높다</p></div>
+<div class="ans fragment"><p class="a">정답 c</p><p class="t">비용↓ → SRAS 오른쪽 → 같은 산출에서 물가↓<br>같은 u에서 π↓ = 같은 π에서 u↓ → SRPC 아래·왼쪽</p><p class="tr">b·d처럼 방향과 설명이 어긋난 보기를 먼저 지운다.</p></div>
+</div>
+</div>
+</section></template><template data-id="p35d"><section id="p35d">
+<p class="tag">CH35 · 연습 문제</p>
+<h2>Ch35 연습 문제 7–8</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 7 · 문제집 MC 17 유형</p>
+<p class="q">희생률이 4로 추정되는 나라가 인플레이션을 9%에서 3%로 낮추려 한다. 이 희생률은 교과서의 대표 추정치보다 높은가, 낮은가? 잃게 되는 산출은?</p>
+<div class="opts"><p class="opt">a. 높다 · 연간 산출의 36%</p><p class="opt">b. 낮다 · 연간 산출의 24%</p><p class="opt">c. 낮다 · 연간 산출의 36%</p><p class="opt">d. 높다 · 연간 산출의 24%</p></div>
+<div class="ans fragment"><p class="a">정답 b</p><p class="t">낮출 폭 = 9 − 3 = 6%p → 4 × 6 = 연간 산출의 24%<br>대표 추정치는 5 → 4는 그보다 낮다</p><p class="tr">36%는 처음 인플레이션(9)에 4를 곱한 값이다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 8 · 문제집 MC 18 유형</p>
+<p class="q">합리적 기대 이론의 극단적 경우, 중앙은행이 인플레이션을 낮추겠다고 믿을 만하게 약속하고 사람들이 곧바로 기대를 낮추면 희생률은?</p>
+<div class="opts"><p class="opt">a. 0</p><p class="opt">b. 1</p><p class="opt">c. 5</p><p class="opt">d. 무한대</p></div>
+<div class="ans fragment"><p class="a">정답 a</p><p class="t">πᵉ가 곧바로 내려감 → SRPC가 즉시 아래로<br>u는 u*에 머물고 π만 내려간다 → 잃는 산출 0</p><p class="tr">실제 볼커 디스인플레이션은 비용이 컸다. “극단적 경우”라는 조건이 답을 정한다.</p></div>
+</div>
+</div>
+</section></template><template data-id="p35sa"><section id="p35sa">
+<p class="tag">CH35 · 연습 문제</p>
+<h2>Ch35 서술형: 수요 충격과 공급 충격</h2>
+<p class="qno">SA · 교재 Q4 유형</p>
+<p class="q" style="margin:6px 0 18px;">경제가 장기 균형에 있다.</p>
+<div class="col" style="gap:14px;">
+<div class="ans"><p class="a">(a) 단기·장기 필립스곡선을 그려라.</p><p class="t fragment">LRPC는 u*에서 수직, SRPC는 우하향. 두 곡선은 π = πᵉ인 점 A에서 만난다.</p></div>
+<div class="ans"><p class="a">(b) 기업들이 비관에 빠져 AD가 줄었다. 확장 통화정책으로 원래의 π와 u로 돌아갈 수 있나?</p><p class="t fragment"><b>그렇다.</b> 수요 충격은 같은 SRPC 위의 이동(아래·오른쪽)이다. AD를 되돌리면 같은 곡선을 따라 원래 점 A로 돌아간다.</p></div>
+<div class="ans"><p class="a">(c) 다시 장기 균형에서 수입 유가가 올랐다. 확장 정책이면? 긴축 정책이면? (b)와 무엇이 다른가?</p><p class="t fragment">SRPC가 위로 이동한다. <b>확장</b> → u는 회복, π는 더 높다. <b>긴축</b> → π는 회복, u는 더 높다. (b)와 달리 SRPC 자체가 나쁜 쪽으로 이동해 둘을 동시에 되찾을 수 없다.</p></div>
+</div>
+<div class="key" style="margin-top:20px;"><p class="h">답안 쓰는 순서</p><p class="t">충격의 종류(수요/공급) → 곡선 위 이동인가 곡선 이동인가 → 정책 후 점의 위치 → 처음 점과 비교</p></div>
+</section></template><template data-id="d31"><section id="d31" class="dark">
+<p class="eyebrow">CHAPTER 31</p>
+<h1 class="in1" style="font-size:96px;">개방경제 거시경제학:<br>기본 개념</h1>
+<div class="rule" style="margin:40px 0 32px;"></div>
+<p class="lead in2">재화가 나가면(NX) 같은 크기의 자산이 들어온다(NCO).</p>
+<p class="lead in2">환율은 두 나라 통화와 재화의 상대 가격이다.</p>
+</section></template><template data-id="c31core"><section id="c31core">
+<p class="tag">CH31 · 핵심 개념</p>
+<h2>개방경제의 두 항등식</h2>
+<div class="row" style="gap:72px;">
+<div class="col" style="width:720px;gap:8px;">
+<p class="fbig">NX = NCO</p>
+<p class="fbig" style="margin-top:8px;">S = I + NCO</p>
+<div class="card" style="margin-top:28px;">
+<p class="t"><b>NX</b>(순수출) = 수출 − 수입</p>
+<p class="t"><b>NCO</b>(순자본유출) = 국내 거주자의 해외 자산 매입 − 외국인의 국내 자산 매입</p>
+</div>
+</div>
+<div class="col grow" style="gap:18px;">
+<p class="eyebrow">S = I + NCO 유도</p>
+<p class="t" style="font-size:32px;line-height:1.6;">Y = C + I + G + NX<br>Y − C − G = I + NX<br>S = I + NX = <b>I + NCO</b></p>
+<table class="tb" style="margin-top:10px;">
+<tr><th style="width:28%;">상황</th><th style="width:24%;">NX</th><th style="width:24%;">S와 I</th><th style="width:24%;">NCO</th></tr>
+<tr><td>무역흑자</td><td>NX &gt; 0</td><td>S &gt; I</td><td>NCO &gt; 0</td></tr>
+<tr><td>무역균형</td><td>NX = 0</td><td>S = I</td><td>NCO = 0</td></tr>
+<tr><td>무역적자</td><td>NX &lt; 0</td><td>S &lt; I</td><td>NCO &lt; 0</td></tr>
+</table>
+<p class="note">S = I는 폐쇄경제에서만 성립한다. 개방경제의 저축은 국내투자와 해외 자산 매입으로 나뉜다.</p>
+</div>
+</div>
+</section></template><template data-id="c31flow"><section id="c31flow">
+<p class="tag">CH31 · 개념 정리</p>
+<h2>NX와 NCO 구분하기</h2>
+<div class="row" style="gap:64px;">
+<div class="col" style="width:640px;gap:18px;">
+<div class="card"><p class="t"><b>재화·서비스</b>를 사고팔면 → <b>NX</b></p><p class="t"><b>자산</b>(공장·주식·채권)을 사고팔면 → <b>NCO</b></p></div>
+<div class="card"><p class="t"><b>직접투자</b>: 해외 공장·지사를 직접 소유·경영</p><p class="t"><b>포트폴리오 투자</b>: 해외 주식·채권만 매입</p></div>
+<div class="card"><p class="t"><b>왜 NX = NCO인가</b>: 반도체를 수출하면(NX↑) 대가로 달러를 받는다. 달러를 들고 있는 것 자체가 해외 자산 보유(NCO↑)다.</p></div>
+<div class="card"><p class="t"><b>NCO에 영향을 주는 것</b>: 국내·해외 실질이자율, 해외 자산의 위험, 외국인 소유 규제</p></div>
+</div>
+<div class="col grow" style="gap:0px;">
+<p class="eyebrow" style="margin-bottom:10px;">한국 입장에서 분류해 보기 (클릭하면 답)</p>
+<div class="row" style="gap:20px;border-top:1px solid #D9DDE3;padding:9px 0;"><p class="t grow" style="font-size:26px;">1. 한국 대학생이 미국 스트리밍 구독료를 낸다</p><p class="fragment blue" style="font-size:26px;font-weight:700;width:230px;">NX↓</p></div>
+<div class="row" style="gap:20px;border-top:1px solid #D9DDE3;padding:9px 0;"><p class="t grow" style="font-size:26px;">2. 중국 관광객이 명동에서 화장품을 산다</p><p class="fragment blue" style="font-size:26px;font-weight:700;width:230px;">NX↑</p></div>
+<div class="row" style="gap:20px;border-top:1px solid #D9DDE3;padding:9px 0;"><p class="t grow" style="font-size:26px;">3. 현대차가 미국 조지아에 공장을 짓는다</p><p class="fragment blue" style="font-size:26px;font-weight:700;width:230px;">NCO↑ · 직접</p></div>
+<div class="row" style="gap:20px;border-top:1px solid #D9DDE3;padding:9px 0;"><p class="t grow" style="font-size:26px;">4. 한국 개인투자자가 미국 기업 주식을 산다</p><p class="fragment blue" style="font-size:26px;font-weight:700;width:230px;">NCO↑ · 포트폴리오</p></div>
+<div class="row" style="gap:20px;border-top:1px solid #D9DDE3;padding:9px 0;"><p class="t grow" style="font-size:26px;">5. 노르웨이 국부펀드가 한국 국채를 산다</p><p class="fragment blue" style="font-size:26px;font-weight:700;width:230px;">NCO↓ · 포트폴리오</p></div>
+<div class="row" style="gap:20px;border-top:1px solid #D9DDE3;padding:9px 0;"><p class="t grow" style="font-size:26px;">6. 일본 기업이 경기도 공장을 증설한다</p><p class="fragment blue" style="font-size:26px;font-weight:700;width:230px;">NCO↓ · 직접</p></div>
+<div class="row" style="gap:20px;border-top:1px solid #D9DDE3;padding:9px 0;"><p class="t grow" style="font-size:26px;">7. 외국 팬이 서울 콘서트 티켓을 산다</p><p class="fragment blue" style="font-size:26px;font-weight:700;width:230px;">NX↑</p></div>
+<div class="row" style="gap:20px;border-top:1px solid #D9DDE3;border-bottom:1px solid #D9DDE3;padding:9px 0;"><p class="t grow" style="font-size:26px;">8. 한국 연기금이 보유한 독일 주식을 프랑스 투자자에게 판다</p><p class="fragment blue" style="font-size:26px;font-weight:700;width:230px;">NCO↓ · 포트폴리오</p></div>
+<p class="note" style="margin-top:14px;">외국인이 한국 자산을 사면 한국의 NCO는 <b>줄어든다</b>(자본 유입).</p>
+</div>
+</div>
+</section></template><template data-id="c31nom"><section id="c31nom">
+<p class="tag">CH31 · 개념 정리</p>
+<h2>명목환율과 절상·절하</h2>
+<div class="row" style="gap:64px;">
+<div class="col" style="width:640px;gap:18px;">
+<p class="fmd" style="font-size:46px;">e = 자국 통화 1단위로<br>살 수 있는 외국 통화</p>
+<p class="t" style="font-size:30px;">예: 미국 기준 e = 150엔/달러</p>
+<div class="card hl">
+<p class="t"><b>e↑ = 자국 통화 절상</b>(강세): 자국 통화 1단위로 외국 통화를 더 많이 산다</p>
+<p class="t"><b>e↓ = 자국 통화 절하</b>(약세)</p>
+</div>
+<div class="trap"><p class="h">뉴스 표기와 교과서 표기</p><p class="t">뉴스의 “원/달러 환율 1,300원 → 1,400원”은 <b>달러 1단위의 원화 가격</b>이다. 이 숫자가 오르면 <b>원화 절하</b>다. 교과서 e(달러/원)는 반대로 내려간다.</p></div>
+<p class="note">고정환율제: 통화 가치를 다른 통화(또는 통화 바스켓)에 고정 · 변동환율제: 시장에서 결정, 외환시장이 작은 나라는 변동성이 클 수 있다.</p>
+</div>
+<div class="col grow" style="gap:12px;">
+<p class="eyebrow">원화 절상·절하가 경제에 주는 영향</p>
+<table class="tb" style="font-size:26px;">
+<tr><th style="width:20%;">분야</th><th style="width:40%;">원화 절상</th><th style="width:40%;">원화 절하</th></tr>
+<tr><td>수출</td><td>외화 표시 가격↑ → 수출↓</td><td>외화 표시 가격↓ → 수출↑</td></tr>
+<tr><td>수입</td><td>원화 표시 가격↓ → 수입↑</td><td>원화 표시 가격↑ → 수입↓</td></tr>
+<tr><td>국내 물가</td><td>원자재 수입가↓ → 물가 안정</td><td>원자재 수입가↑ → 물가 상승</td></tr>
+<tr><td>외화 부채</td><td>원화 환산 상환 부담↓</td><td>원화 환산 상환 부담↑</td></tr>
+</table>
+<p class="note" style="margin-top:8px;">절상을 반기는 쪽: 한국 자산을 가진 외국인, 해외에서 사는 한국인(해외여행·해외 부동산)<br>싫어하는 쪽: 수출 기업, 한국을 찾는 외국인 관광객</p>
+</div>
+</div>
+</section></template><template data-id="c31real"><section id="c31real">
+<p class="tag">CH31 · 핵심 개념</p>
+<h2>실질환율</h2>
+<div class="row" style="gap:72px;">
+<div class="col" style="width:760px;gap:20px;">
+<p class="fbig">ε = e × P ÷ P*</p>
+<p class="lead" style="margin-top:6px;">자국 재화 1단위로 외국 재화 몇 단위를 살 수 있는가</p>
+<div class="card hl">
+<p class="t"><b>ε↑</b> → 자국 재화가 상대적으로 비싸짐 → 수출↓, 수입↑ → <b>NX↓</b></p>
+<p class="t"><b>ε↓</b> → 자국 재화가 상대적으로 싸짐 → <b>NX↑</b></p>
+</div>
+<div class="card">
+<p class="t">e·P가 오르면 ε↑, P*가 오르면 ε↓. 두 효과가 같은 방향이면 답이 바로 나오고, 다르면 크기를 비교해야 한다.</p>
+</div>
+</div>
+<div class="col grow" style="gap:14px;">
+<p class="eyebrow">빅맥 예제 (미국 기준)</p>
+<p class="t">e = 150엔/달러, 미국 빅맥 5달러, 일본 빅맥 600엔</p>
+<div class="step"><p class="n">1</p><p class="t">미국 빅맥의 엔화 가격 = e × P = 150 × 5 = <b>750엔</b></p></div>
+<div class="step"><p class="n">2</p><p class="t">ε = 750 ÷ 600 = <b>1.25</b> → 미국 빅맥 1개 = 일본 빅맥 1.25개</p></div>
+<div class="step"><p class="n">3</p><p class="t">미국이 더 비싸다 → <b>일본에서 사서 미국에서 판다</b>(차익거래)</p></div>
+<div class="trap"><p class="h">주의</p><p class="t">P* ÷ (e × P) = 0.8은 거꾸로 나눈 값이다. 분자에는 <b>자국 재화를 외국 통화로 환산한 가격</b>이 온다.</p></div>
+</div>
+</div>
+</section></template><template data-id="c31ppp"><section id="c31ppp">
+<p class="tag">CH31 · 핵심 개념</p>
+<h2>구매력평가(PPP)</h2>
+<div class="row" style="gap:72px;">
+<div class="col" style="width:780px;gap:18px;">
+<p class="fbig">e = P* ÷ P</p>
+<p class="lead">PPP가 성립하면 ε = 1</p>
+<div class="card hl">
+<p class="t"><b>일물일가 법칙</b>: 차익거래 때문에 같은 재화는 어디서나 같은 가격 → 통화의 구매력이 같아진다</p>
+</div>
+<div class="card">
+<p class="t">자국 통화량↑ → P↑ → e↓: <b>인플레이션이 높은 나라의 통화는 장기에 절하</b>된다</p>
+</div>
+<div class="card">
+<p class="t"><b>한계</b>: 교역되지 않는 재화(이발·외식·임대료), 완전 대체재가 아닌 재화 → PPP는 장기 경향만 설명한다</p>
+</div>
+</div>
+<div class="col grow" style="gap:16px;">
+<p class="eyebrow">변화율로 쓰면</p>
+<p class="fmd" style="font-size:46px;">%Δe ≈ π* − π</p>
+<p class="t" style="font-size:28px;">(e = 외국 통화 / 자국 통화일 때)</p>
+<div class="card">
+<p class="t">예: 한국 물가 연 4%, 미국 연 1% 상승</p>
+<p class="t">원/달러 = P(한국) ÷ P(미국) → 약 4 − 1 = <b>3% 상승</b> = 원화 절하</p>
+<p class="t">교과서 e(달러/원)로는 약 3% 하락</p>
+</div>
+<div class="card">
+<p class="t"><b>PPP 환율 구하기</b>: 현지 가격 ÷ 미국 가격<br>한국 빅맥 6,500원, 미국 5달러 → 1,300원/달러</p>
+<p class="t">실제 1,400원/달러면 원화는 PPP보다 <b>저평가</b></p>
+</div>
+</div>
+</div>
+</section></template><template data-id="c31apply"><section id="c31apply">
+<p class="tag">CH31 · 문제 풀이</p>
+<h2>항등식 계산 문제 푸는 순서</h2>
+<div class="row" style="gap:64px;">
+<div class="col" style="width:700px;gap:16px;">
+<div class="step"><p class="n">1</p><p class="t"><b>NX</b>부터 구한다: 수출 − 수입 (증가분이면 수출 증가는 더하고 수입 증가는 뺀다)</p></div>
+<div class="step"><p class="n">2</p><p class="t"><b>NCO = NX</b> (부호까지 같다)</p></div>
+<div class="step"><p class="n">3</p><p class="t"><b>S = I + NCO</b> 또는 S = Y − C − G</p></div>
+<div class="step"><p class="n">4</p><p class="t">남은 것은 <b>Y = C + I + G + NX</b>로 구한다</p></div>
+<div class="step"><p class="n">5</p><p class="t">검산: 무역적자(NX &lt; 0)면 S &lt; I, 흑자면 S &gt; I</p></div>
+</div>
+<div class="col grow" style="gap:16px;">
+<p class="eyebrow">계산 예제</p>
+<div class="ans"><p class="a">(1) 수출 300, 수입 260, 국내투자 500. 국민저축은?</p><p class="t fragment">NX = 300 − 260 = 40 → NCO = 40 → S = 500 + 40 = <b>540</b> (흑자라 S &gt; I ✓)</p></div>
+<div class="ans"><p class="a">(2) Y = 1,500, C = 900, G = 300, NX = −50. 국민저축과 국내투자는?</p><p class="t fragment">S = 1,500 − 900 − 300 = <b>300</b><br>NCO = NX = −50 → I = S − NCO = 300 + 50 = <b>350</b><br>검산: 900 + 350 + 300 − 50 = 1,500 ✓ (적자라 S &lt; I ✓)</p></div>
+</div>
+</div>
+</section></template><template data-id="c31trap"><section id="c31trap">
+<p class="tag">CH31 · 자주 틀리는 부분</p>
+<h2>Ch31 자주 틀리는 부분</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px 48px;">
+<div class="card"><p class="k" style="font-size:32px;">외국인의 국내 투자</p><p class="t">외국인이 한국 주식·공장을 사면 한국 NCO는 <b>줄어든다</b>. “외국인 투자 증가 = NCO 증가”가 아니다.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">원/달러 숫자↑ = 원화 절하</p><p class="t">뉴스 환율은 달러의 원화 가격이다. 교과서 e(외국 통화/원)와 방향이 반대다.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">실질환율 분자·분모</p><p class="t">ε = e × P ÷ P*. 거꾸로 나누면 1.25가 0.8이 되고 차익거래 방향도 뒤집힌다.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">NCO 부호</p><p class="t">S = I + NCO에 NCO를 <b>부호째</b> 넣는다. 무역적자면 NCO &lt; 0, S &lt; I.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">PPP 변화율의 기준 통화</p><p class="t">어느 통화 기준 환율인지 먼저 본다. 원/달러는 약 3% 상승, 같은 상황에서 달러/원은 약 3% 하락.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">저축 변화의 방향</p><p class="t">I가 그대로면 S↓ → NCO↓ → NX↓. 문제집은 S↑(NCO↑, NX↑)라 방향만 바꿔 낼 수 있다.</p></div>
+</div>
+<div class="key" style="margin-top:32px;"><p class="h">무역적자는 그 자체로 나쁜가</p><p class="t">원인을 본다. 저축 감소(1980년대 미국 재정적자)가 원인이면 걱정할 만하고, 투자 붐(1990년대 미국)이 원인이면 덜 걱정해도 된다.</p></div>
+</section></template><template data-id="p31a"><section id="p31a">
+<p class="tag">CH31 · 연습 문제</p>
+<h2>Ch31 연습 문제 1–2</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 1 · 문제집 MC 2 유형</p>
+<p class="q">무역흑자가 80억 달러인 나라에서 수출이 25억 달러, 수입이 40억 달러 늘었다. 새 순수출은?</p>
+<div class="opts"><p class="opt">a. 15억 달러</p><p class="opt">b. 65억 달러</p><p class="opt">c. 95억 달러</p><p class="opt">d. 145억 달러</p></div>
+<div class="ans fragment"><p class="a">정답 b · 65억 달러</p><p class="t">수출 증가는 더하고 수입 증가는 뺀다<br>NX = 80 + 25 − 40 = 65</p><p class="tr">95는 수출과 수입의 부호를 바꾼 값이다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 2 · 문제집 MC 5 유형</p>
+<p class="q">어느 해 수출 450, 수입 520, 국내투자 900이었다(단위: 조 원). 국민저축은?</p>
+<div class="opts"><p class="opt">a. 70</p><p class="opt">b. 380</p><p class="opt">c. 830</p><p class="opt">d. 970</p></div>
+<div class="ans fragment"><p class="a">정답 c · 830</p><p class="t">NX = 450 − 520 = −70 → NCO = −70<br>S = I + NCO = 900 − 70 = 830</p><p class="tr">970은 NCO 부호를 반대로 넣은 값. 무역적자면 S &lt; I.</p></div>
+</div>
+</div>
+</section></template><template data-id="p31b"><section id="p31b">
+<p class="tag">CH31 · 연습 문제</p>
+<h2>Ch31 연습 문제 3–4</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 3 · 문제집 MC 6 유형</p>
+<p class="q">GDP 2,000, 국내투자 400, 정부구매 350, 순자본유출 120이다. 소비는?</p>
+<div class="opts"><p class="opt">a. 1,010</p><p class="opt">b. 1,130</p><p class="opt">c. 1,250</p><p class="opt">d. 1,370</p></div>
+<div class="ans fragment"><p class="a">정답 b · 1,130</p><p class="t">NX = NCO = 120<br>C = Y − I − G − NX = 2,000 − 400 − 350 − 120 = 1,130</p><p class="tr">1,370은 NX를 더한 값, 1,250은 NX를 빠뜨린 값이다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 4 · 문제집 MC 4 유형</p>
+<p class="q">다른 조건이 같을 때 한 나라의 국민저축이 줄면?</p>
+<div class="opts"><p class="opt">a. NCO↑ → NX↑</p><p class="opt">b. NCO↑ → NX↓</p><p class="opt">c. NCO↓ → NX↑</p><p class="opt">d. NCO↓ → NX↓</p></div>
+<div class="ans fragment"><p class="a">정답 d</p><p class="t">S = I + NCO에서 I가 그대로면 S↓ → NCO↓<br>NX = NCO → NX↓</p><p class="tr">문제집 MC 4는 저축 증가(NCO↑ → NX↑)다.</p></div>
+</div>
+</div>
+</section></template><template data-id="p31c"><section id="p31c">
+<p class="tag">CH31 · 연습 문제</p>
+<h2>Ch31 연습 문제 5–6</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 5 · 문제집 MC 7 유형</p>
+<p class="q">원화가 엔화 대비 절상되었다. 교과서 표기의 환율 e(엔/원)와 일본인의 한국 여행 비용(엔화)은?</p>
+<div class="opts"><p class="opt">a. e↑, 엔화 비용 증가</p><p class="opt">b. e↓, 엔화 비용 증가</p><p class="opt">c. e↑, 엔화 비용 감소</p><p class="opt">d. e↓, 엔화 비용 감소</p></div>
+<div class="ans fragment"><p class="a">정답 a</p><p class="t">절상 = 원화 1단위로 엔화를 더 많이 산다 → e↑<br>일본인은 같은 원화를 사려고 엔화를 더 내야 한다</p><p class="tr">문제집 MC 7은 반대(달러 절하) 상황이다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 6 · 문제집 MC 8·12 유형</p>
+<p class="q">e = 150엔/달러이고 빅맥이 미국에서 5달러, 일본에서 600엔이다. 미국 기준 실질환율과 이익이 나는 차익거래는?</p>
+<div class="opts" style="grid-template-columns:1fr;"><p class="opt">a. 1.25 · 미국에서 사서 일본에서 판다</p><p class="opt">b. 1.25 · 일본에서 사서 미국에서 판다</p><p class="opt">c. 0.8 · 미국에서 사서 일본에서 판다</p><p class="opt">d. 0.8 · 일본에서 사서 미국에서 판다</p></div>
+<div class="ans fragment"><p class="a">정답 b</p><p class="t">ε = 150 × 5 ÷ 600 = 1.25 → 미국이 더 비싸다<br>싼 일본에서 사서 비싼 미국에서 판다</p><p class="tr">0.8은 P* ÷ (e × P)로 거꾸로 나눈 값이다.</p></div>
+</div>
+</div>
+</section></template><template data-id="p31d"><section id="p31d">
+<p class="tag">CH31 · 연습 문제</p>
+<h2>Ch31 연습 문제 7–8</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 7 · 문제집 MC 15 유형</p>
+<p class="q">빅맥이 미국에서 5달러, 유로 지역에서 4.5유로, 한국에서 6,500원이다. 환율은 0.9유로/달러, 1,400원/달러다. PPP가 성립하는 곳은?</p>
+<div class="opts"><p class="opt">a. 두 곳 모두</p><p class="opt">b. 둘 다 아님</p><p class="opt">c. 유로 지역만</p><p class="opt">d. 한국만</p></div>
+<div class="ans fragment"><p class="a">정답 c</p><p class="t">유로 지역: 5 × 0.9 = 4.5유로 = 실제 가격 → 성립<br>한국: 5 × 1,400 = 7,000원 ≠ 6,500원 → 불성립<br>다른 방법: PPP 환율 6,500 ÷ 5 = 1,300 ≠ 1,400</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 8 · 문제집 MC 16·18 유형</p>
+<p class="q">PPP가 성립하는 나라의 중앙은행이 통화량을 크게 늘린다. 물가와 이 나라 통화 가치는?</p>
+<div class="opts"><p class="opt">a. 물가↑ · 절상</p><p class="opt">b. 물가↓ · 절상</p><p class="opt">c. 물가↓ · 절하</p><p class="opt">d. 물가↑ · 절하</p></div>
+<div class="ans fragment"><p class="a">정답 d</p><p class="t">통화량↑ → P↑ (Ch30 화폐수량설)<br>PPP: e = P* ÷ P → P↑이면 e↓ → 절하</p><p class="tr">문제집 MC 16은 통화량 감소(물가↓·절상)다.</p></div>
+</div>
+</div>
+</section></template><template data-id="p31e"><section id="p31e">
+<p class="tag">CH31 · 연습 문제</p>
+<h2>Ch31 연습 문제 9 · 실질환율 방향</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 9 · 문제집 MC 19 유형</p>
+<p class="q">한국 물가가 연 4%, 미국 물가가 연 1% 오른다. PPP에 따르면 달러 1단위의 원화 가격(원/달러)은 대략 어떻게 변해야 하나?</p>
+<div class="opts"><p class="opt">a. 약 5% 하락</p><p class="opt">b. 약 3% 하락</p><p class="opt">c. 약 3% 상승</p><p class="opt">d. 약 5% 상승</p></div>
+<div class="ans fragment"><p class="a">정답 c</p><p class="t">원/달러 = P(한국) ÷ P(미국) → 약 4 − 1 = 3% 상승<br>원/달러 상승 = 원화 절하: 인플레이션이 높은 쪽 통화가 약해진다</p><p class="tr">교과서 e(달러/원)는 같은 상황에서 약 3% 하락한다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">SA · 문제집 SA 5 유형</p>
+<p class="q">ε = e × P ÷ P*의 방향은? (e = 외국 통화/원, P = 한국 물가)</p>
+<div class="ans"><p class="a" style="font-size:27px;">(a) e 그대로, 한국 물가가 외국보다 빠르게 상승</p><p class="t fragment"><b>ε↑</b> (P ÷ P*가 커진다)</p></div>
+<div class="ans"><p class="a" style="font-size:27px;">(b) e 그대로, 외국 물가가 더 빠르게 상승</p><p class="t fragment"><b>ε↓</b></p></div>
+<div class="ans"><p class="a" style="font-size:27px;">(c) e 하락, 두 나라 물가 그대로</p><p class="t fragment"><b>ε↓</b></p></div>
+<div class="ans"><p class="a" style="font-size:27px;">(d) e 상승, 한국 물가가 더 빠르게 상승</p><p class="t fragment"><b>ε↑</b> (두 효과 모두 ε를 높인다)</p></div>
+</div>
+</div>
+</section></template><template data-id="p31sa"><section id="p31sa">
+<p class="tag">CH31 · 연습 문제</p>
+<h2>Ch31 서술형: PPP와 70의 법칙</h2>
+<p class="qno">SA · 문제집 SA 7 유형</p>
+<p class="q" style="margin:6px 0 18px;">A국과 B국에는 커피 한 가지 재화만 있고 PPP가 성립한다. 올해 커피 한 잔이 A국에서 5달러, B국에서 30페소다.</p>
+<div class="col" style="gap:14px;">
+<div class="ans"><p class="a">(a) 두 통화의 환율은?</p><p class="t fragment">30 ÷ 5 = <b>6페소/달러</b></p></div>
+<div class="ans"><p class="a">(b) 20년간 A국 물가가 연 3.5%, B국이 연 7% 오르면 20년 뒤 커피 가격과 환율은?</p><p class="t fragment">A: 70 ÷ 3.5 = 20년에 두 배 → <b>10달러</b>. B: 70 ÷ 7 = 10년마다 두 배 → 네 배 → <b>120페소</b>. 환율 120 ÷ 10 = <b>12페소/달러</b></p></div>
+<div class="ans"><p class="a">(c) 명목이자율이 더 높을 나라는?</p><p class="t fragment"><b>B국</b>. 피셔효과: 명목이자율 = 실질이자율 + 인플레이션</p></div>
+<div class="ans"><p class="a">(d) “금리가 낮은 A국에서 빌려 금리가 높은 B국에 투자하면 돈을 번다”는 계획의 문제는?</p><p class="t fragment">페소가 인플레이션 차이만큼 절하돼 이자 차이를 상쇄한다. 실질이자율이 같으면 이익이 없다.</p></div>
+</div>
+</section></template><template data-id="d32"><section id="d32" class="dark">
+<p class="eyebrow">CHAPTER 32</p>
+<h1 class="in1" style="font-size:96px;">개방경제의<br>거시경제이론</h1>
+<div class="rule" style="margin:40px 0 32px;"></div>
+<p class="lead in2">대부자금시장에서 실질이자율 r이 정해지고,</p>
+<p class="lead in2">r이 NCO를 정하고, NCO가 외환시장에서 실질환율 E를 정한다.</p>
+</section></template><template data-id="c32core"><section id="c32core">
+<p class="tag">CH32 · 핵심 개념</p>
+<h2>세 개의 그래프: 대부자금 · NCO · 외환</h2>
+<div class="row" style="gap:52px;">
+<div class="col center" style="gap:8px;width:520px;">
+<div class="g" style="width:520px;height:500px;">
+<svg width="520" height="500" viewBox="0 0 520 500" aria-label="대부자금시장: 우상향 공급 S와 우하향 수요 I+NCO가 만나 실질이자율 r1이 정해진다">
+<path d="M70 20 V450 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M70 260 H290 M290 260 V450" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M130 420 L450 100" stroke="#1A2233" stroke-width="3"/>
+<path d="M130 100 L450 420" stroke="#123F7A" stroke-width="3"/>
+<circle cx="290" cy="260" r="7" fill="#1A2233"/>
+</svg>
+<p class="lb" style="left:82px;top:2px;width:30px;">r</p>
+<p class="lb" style="left:470px;top:462px;width:50px;">LF</p>
+<p class="lb" style="left:456px;top:84px;width:40px;">S</p>
+<p class="lb b" style="left:456px;top:404px;width:40px;">D</p>
+<p class="lb" style="left:308px;top:248px;width:30px;">A</p>
+<p class="lb rt" style="left:0px;top:246px;width:62px;">r₁</p>
+</div>
+<p class="cap">(a) 대부자금시장 → r 결정</p>
+<p class="cap2">공급 S = 국민저축 · 수요 D = I + NCO</p>
+</div>
+<div class="col center" style="gap:8px;width:520px;">
+<div class="g" style="width:520px;height:500px;">
+<svg width="520" height="500" viewBox="0 0 520 500" aria-label="순자본유출: r1에서 NCO 곡선을 읽어 NCO1이 정해진다">
+<path d="M70 20 V450 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M70 260 H259 M259 260 V450" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M110 120 L430 420" stroke="#123F7A" stroke-width="3"/>
+<circle cx="259" cy="260" r="7" fill="#1A2233"/>
+</svg>
+<p class="lb" style="left:82px;top:2px;width:30px;">r</p>
+<p class="lb" style="left:440px;top:462px;width:80px;">NCO</p>
+<p class="lb b" style="left:436px;top:396px;width:80px;">NCO</p>
+<p class="lb" style="left:272px;top:224px;width:30px;">A</p>
+<p class="lb rt" style="left:0px;top:246px;width:62px;">r₁</p>
+<p class="lb c" style="left:209px;top:462px;width:100px;">NCO₁</p>
+</div>
+<p class="cap">(b) r → NCO</p>
+<p class="cap2">r↑ → 국내 자산이 매력적 → NCO↓</p>
+</div>
+<div class="col center" style="gap:8px;width:520px;">
+<div class="g" style="width:520px;height:500px;">
+<svg width="520" height="500" viewBox="0 0 520 500" aria-label="외환시장: 수직인 공급 NCO와 우하향 수요 NX가 만나 실질환율 E1이 정해진다">
+<path d="M70 20 V450 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M70 254 H259" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M259 40 V450" stroke="#1A2233" stroke-width="3"/>
+<path d="M110 110 L430 420" stroke="#123F7A" stroke-width="3"/>
+<circle cx="259" cy="254" r="7" fill="#1A2233"/>
+</svg>
+<p class="lb" style="left:82px;top:2px;width:30px;">E</p>
+<p class="lb" style="left:480px;top:462px;width:40px;">Q</p>
+<p class="lb" style="left:268px;top:30px;width:150px;">S = NCO</p>
+<p class="lb b" style="left:290px;top:410px;width:120px;">D = NX</p>
+<p class="lb" style="left:268px;top:212px;width:30px;">A</p>
+<p class="lb rt" style="left:0px;top:240px;width:62px;">E₁</p>
+</div>
+<p class="cap">(c) 외환시장 → E 결정</p>
+<p class="cap2">공급 = NCO(수직) · 수요 = NX(우하향)</p>
+</div>
+</div>
+<p class="lead" style="margin-top:22px;text-align:center;">r → NCO → 외환 공급 → E → NX &nbsp;·&nbsp; 세 시장을 잇는 것은 <span class="blue">NCO</span></p>
+</section></template><template data-id="c32chain"><section id="c32chain">
+<p class="tag">CH32 · 문제 풀이</p>
+<h2>개방경제 모형 문제 푸는 순서</h2>
+<p class="fbig" style="font-size:80px;margin:8px 0 6px;">r↑ → NCO↓ → E↑ → NX↓</p>
+<p class="note" style="margin-bottom:26px;">r이 오르면 NCO가 줄고, 외환 공급이 줄어 E가 오르고, 순수출이 준다.</p>
+<div class="row" style="gap:64px;">
+<div class="col grow" style="gap:14px;">
+<div class="step"><p class="n">1</p><p class="t">무엇이 먼저 움직이나: <b>S</b>(저축), <b>I</b>(투자 수요), <b>NCO 곡선</b>, <b>NX 곡선</b>(외환 수요)</p></div>
+<div class="step"><p class="n">2</p><p class="t">대부자금시장에서 <b>r</b>의 방향</p></div>
+<div class="step"><p class="n">3</p><p class="t">r로 NCO를 읽는다: <b>곡선 위 이동</b>(r 때문)인가, <b>곡선 이동</b>(자본 도피 등)인가</p></div>
+<div class="step"><p class="n">4</p><p class="t">NCO = 외환 공급 → <b>E</b>의 방향</p></div>
+<div class="step"><p class="n">5</p><p class="t"><b>NX = NCO</b>로 마무리하고 검산</p></div>
+</div>
+<div class="col" style="width:640px;gap:16px;">
+<div class="card"><p class="t"><b>대부자금 공급</b> = 국민저축(민간 + 정부). 정부구매는 이미 S = Y − C − G에 들어 있다.</p></div>
+<div class="card"><p class="t"><b>대부자금 수요</b> = I + NCO. 해외 자산을 사는 것도 자금 수요다.</p></div>
+<div class="card"><p class="t"><b>외국인이 한국 자산을 산다</b> = 한국 NCO↓ = 외환 공급↓. (“원화 수요↑”로 봐도 결과는 같다: E↑)</p></div>
+</div>
+</div>
+</section></template><template data-id="c32deficit"><section id="c32deficit">
+<p class="tag">CH32 · 개념 정리</p>
+<h2>정부 재정적자의 효과</h2>
+<div class="row" style="gap:52px;">
+<div class="col center" style="gap:6px;width:520px;">
+<div class="g" style="width:520px;height:500px;">
+<svg width="520" height="500" viewBox="0 0 520 500" aria-label="재정적자로 저축이 줄어 공급곡선이 왼쪽으로 이동하고 r이 r1에서 r2로 오른다">
+<defs><marker id="mkd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker></defs>
+<path d="M70 20 V450 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M70 260 H290 M70 225 H255" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M130 420 L450 100" stroke="#1A2233" stroke-width="3"/>
+<path d="M130 100 L450 420" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="70 0" to="0 0" dur="1.2s" begin="0s"/>
+<path d="M85 395 L405 75" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M380 162 H336" stroke="#1A2233" stroke-width="2" marker-end="url(#mkd1)"/>
+<circle cx="290" cy="260" r="7" fill="#1A2233"/><circle cx="255" cy="225" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:82px;top:2px;width:30px;">r</p>
+<p class="lb" style="left:470px;top:462px;width:50px;">LF</p>
+<p class="lb" style="left:456px;top:84px;width:60px;">S₁</p>
+<p class="lb r late" style="left:410px;top:52px;width:60px;">S₂</p>
+<p class="lb b" style="left:456px;top:404px;width:40px;">D</p>
+<p class="lb" style="left:308px;top:248px;width:30px;">A</p>
+<p class="lb r" style="left:236px;top:172px;width:30px;">B</p>
+<p class="lb rt" style="left:0px;top:246px;width:62px;">r₁</p>
+<p class="lb rt r" style="left:0px;top:211px;width:62px;">r₂</p>
+</div>
+<p class="cap">(a) S↓ → r↑, I↓</p>
+</div>
+<div class="col center" style="gap:6px;width:520px;">
+<div class="g" style="width:520px;height:500px;">
+<svg width="520" height="500" viewBox="0 0 520 500" aria-label="r이 오르면 NCO 곡선을 따라 NCO1에서 NCO2로 줄어든다">
+<defs><marker id="mkd2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C62F2F"/></marker></defs>
+<path d="M70 20 V450 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M70 260 H259 M259 260 V450 M70 225 H222 M222 225 V450" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M110 120 L430 420" stroke="#123F7A" stroke-width="3"/>
+<path d="M258 238 L232 213" stroke="#C62F2F" stroke-width="2" marker-end="url(#mkd2)"/>
+<circle cx="259" cy="260" r="7" fill="#1A2233"/><circle cx="222" cy="225" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:82px;top:2px;width:30px;">r</p>
+<p class="lb" style="left:440px;top:462px;width:80px;">NCO</p>
+<p class="lb b" style="left:436px;top:396px;width:80px;">NCO</p>
+<p class="lb" style="left:230px;top:270px;width:30px;">A</p>
+<p class="lb r" style="left:214px;top:180px;width:30px;">B</p>
+<p class="lb rt" style="left:0px;top:246px;width:62px;">r₁</p>
+<p class="lb rt r" style="left:0px;top:211px;width:62px;">r₂</p>
+<p class="lb rt r" style="left:136px;top:462px;width:82px;">NCO₂</p>
+<p class="lb" style="left:250px;top:462px;width:90px;">NCO₁</p>
+</div>
+<p class="cap">(b) r↑ → NCO↓ (곡선 위 이동)</p>
+</div>
+<div class="col center" style="gap:6px;width:520px;">
+<div class="g" style="width:520px;height:500px;">
+<svg width="520" height="500" viewBox="0 0 520 500" aria-label="NCO가 줄어 외환 공급이 왼쪽으로 이동하고 실질환율이 E1에서 E2로 오른다">
+<defs><marker id="mkd3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker></defs>
+<path d="M70 20 V450 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M70 254 H259 M70 219 H222" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M259 40 V450" stroke="#1A2233" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="37 0" to="0 0" dur="1.2s" begin="0s"/>
+<path d="M222 40 V450" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M110 110 L430 420" stroke="#123F7A" stroke-width="3"/>
+<path d="M253 100 H230" stroke="#1A2233" stroke-width="2" marker-end="url(#mkd3)"/>
+<circle cx="259" cy="254" r="7" fill="#1A2233"/><circle cx="222" cy="219" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:82px;top:2px;width:30px;">E</p>
+<p class="lb" style="left:480px;top:462px;width:40px;">Q</p>
+<p class="lb" style="left:268px;top:30px;width:60px;">S₁</p>
+<p class="lb r late" style="left:150px;top:30px;width:62px;text-align:right;">S₂</p>
+<p class="lb b" style="left:290px;top:410px;width:120px;">D = NX</p>
+<p class="lb" style="left:268px;top:214px;width:30px;">A</p>
+<p class="lb r" style="left:190px;top:150px;width:30px;">B</p>
+<p class="lb rt" style="left:0px;top:240px;width:62px;">E₁</p>
+<p class="lb rt r" style="left:0px;top:205px;width:62px;">E₂</p>
+</div>
+<p class="cap">(c) 외환 공급↓ → E↑(절상) → NX↓</p>
+</div>
+</div>
+<div class="key" style="margin-top:18px;"><p class="h">결과: 쌍둥이 적자</p><p class="t">재정적자 → 국민저축↓ → r↑ → NCO↓ → E↑ → NX↓. 재정적자와 무역적자가 함께 생긴다. 국내투자 I도 줄어든다(구축).</p></div>
+</section></template><template data-id="c32flight"><section id="c32flight">
+<p class="tag">CH32 · 개념 정리</p>
+<h2>자본 도피의 효과</h2>
+<div class="row" style="gap:52px;">
+<div class="col center" style="gap:6px;width:520px;">
+<div class="g" style="width:520px;height:500px;">
+<svg width="520" height="500" viewBox="0 0 520 500" aria-label="자본 도피로 대부자금 수요가 오른쪽으로 이동하고 r이 오른다">
+<defs><marker id="mkf1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker></defs>
+<path d="M70 20 V450 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M70 260 H290 M70 230 H320" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M130 420 L450 100" stroke="#1A2233" stroke-width="3"/>
+<path d="M130 100 L450 420" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="-60 0" to="0 0" dur="1.2s" begin="0s"/>
+<path d="M190 100 L500 410" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M418 380 H460" stroke="#1A2233" stroke-width="2" marker-end="url(#mkf1)"/>
+<circle cx="290" cy="260" r="7" fill="#1A2233"/><circle cx="320" cy="230" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:82px;top:2px;width:30px;">r</p>
+<p class="lb" style="left:470px;top:462px;width:50px;">LF</p>
+<p class="lb" style="left:456px;top:84px;width:40px;">S</p>
+<p class="lb b" style="left:116px;top:64px;width:60px;">D₁</p>
+<p class="lb r late" style="left:184px;top:64px;width:60px;">D₂</p>
+<p class="lb" style="left:230px;top:262px;width:30px;">A</p>
+<p class="lb r" style="left:340px;top:216px;width:30px;">B</p>
+<p class="lb rt" style="left:0px;top:246px;width:62px;">r₁</p>
+<p class="lb rt r" style="left:0px;top:216px;width:62px;">r₂</p>
+</div>
+<p class="cap">(a) 대부자금 수요↑ → r↑, I↓</p>
+</div>
+<div class="col center" style="gap:6px;width:520px;">
+<div class="g" style="width:520px;height:500px;">
+<svg width="520" height="500" viewBox="0 0 520 500" aria-label="자본 도피로 NCO 곡선 자체가 오른쪽으로 이동해 NCO가 늘어난다">
+<defs><marker id="mkf2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker></defs>
+<path d="M70 20 V450 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M70 260 H259 M259 260 V450 M70 230 H287 M287 230 V450" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M110 120 L430 420" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="-60 0" to="0 0" dur="1.2s" begin="0s"/>
+<path d="M170 120 L490 420" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M395 380 H439" stroke="#1A2233" stroke-width="2" marker-end="url(#mkf2)"/>
+<circle cx="259" cy="260" r="7" fill="#1A2233"/><circle cx="287" cy="230" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:82px;top:2px;width:30px;">r</p>
+<p class="lb" style="left:440px;top:462px;width:80px;">NCO</p>
+<p class="lb b" style="left:96px;top:84px;width:80px;">NCO₁</p>
+<p class="lb r late" style="left:196px;top:84px;width:80px;">NCO₂</p>
+<p class="lb" style="left:222px;top:270px;width:30px;">A</p>
+<p class="lb r" style="left:300px;top:200px;width:30px;">B</p>
+<p class="lb rt" style="left:0px;top:246px;width:62px;">r₁</p>
+<p class="lb rt r" style="left:0px;top:216px;width:62px;">r₂</p>
+</div>
+<p class="cap">(b) NCO 곡선 자체가 오른쪽 (곡선 이동)</p>
+</div>
+<div class="col center" style="gap:6px;width:520px;">
+<div class="g" style="width:520px;height:500px;">
+<svg width="520" height="500" viewBox="0 0 520 500" aria-label="외환 공급이 오른쪽으로 이동해 실질환율이 떨어진다">
+<defs><marker id="mkf3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker></defs>
+<path d="M70 20 V450 H500" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M70 254 H259 M70 282 H287" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M259 40 V450" stroke="#1A2233" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="-28 0" to="0 0" dur="1.2s" begin="0s"/>
+<path d="M287 40 V450" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M110 110 L430 420" stroke="#123F7A" stroke-width="3"/>
+<path d="M264 100 H281" stroke="#1A2233" stroke-width="2" marker-end="url(#mkf3)"/>
+<circle cx="259" cy="254" r="7" fill="#1A2233"/><circle cx="287" cy="282" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:82px;top:2px;width:30px;">E</p>
+<p class="lb" style="left:480px;top:462px;width:40px;">Q</p>
+<p class="lb" style="left:190px;top:30px;width:62px;text-align:right;">S₁</p>
+<p class="lb r late" style="left:296px;top:30px;width:60px;">S₂</p>
+<p class="lb b" style="left:330px;top:410px;width:120px;">D = NX</p>
+<p class="lb" style="left:228px;top:190px;width:30px;">A</p>
+<p class="lb r" style="left:296px;top:240px;width:30px;">B</p>
+<p class="lb rt" style="left:0px;top:236px;width:62px;">E₁</p>
+<p class="lb rt r" style="left:0px;top:272px;width:62px;">E₂</p>
+</div>
+<p class="cap">(c) 외환 공급↑ → E↓(절하) → NX↑</p>
+</div>
+</div>
+<div class="key" style="margin-top:18px;"><p class="h">결과 (예: 1997년 한국)</p><p class="t">투자자들이 국내 자산을 팔고 해외로 이동 → 모든 r에서 NCO↑ → r↑, I↓, 원화 절하(E↓), NX↑. r이 올라 NCO가 곡선을 따라 조금 되돌아오지만 최종 NCO는 처음보다 크다.</p></div>
+</section></template><template data-id="c32tariff"><section id="c32tariff">
+<p class="tag">CH32 · 개념 정리</p>
+<h2>수입 관세·수입할당의 효과</h2>
+<div class="row" style="gap:56px;">
+<div class="g" style="width:760px;height:600px;">
+<svg width="760" height="600" viewBox="0 0 760 600" aria-label="관세로 외환 수요가 오른쪽으로 이동해 실질환율이 E1에서 E2로 오르고, 공급 NCO는 그대로라 거래량도 그대로">
+<defs><marker id="mkt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A2233"/></marker></defs>
+<path d="M90 30 V540 H730" fill="none" stroke="#1A2233" stroke-width="2"/>
+<path d="M90 342 H380 M90 237 H380" fill="none" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="8 7"/>
+<path d="M380 40 V540" stroke="#1A2233" stroke-width="3"/>
+<path d="M150 140 L560 500" stroke="#123F7A" stroke-width="3"/>
+<g><animateTransform attributeName="transform" type="translate" from="-120 0" to="0 0" dur="1.2s" begin="0s"/>
+<path d="M270 140 L680 500" stroke="#C62F2F" stroke-width="3"/></g>
+<path d="M518 450 H604" stroke="#1A2233" stroke-width="2" marker-end="url(#mkt)"/>
+<circle cx="380" cy="342" r="7" fill="#1A2233"/><circle cx="380" cy="237" r="7" fill="#C62F2F"/>
+</svg>
+<p class="lb" style="left:102px;top:10px;width:30px;">E</p>
+<p class="lb" style="left:715px;top:554px;width:40px;">Q</p>
+<p class="lb" style="left:392px;top:40px;width:160px;">S = NCO</p>
+<p class="lb b" style="left:520px;top:508px;width:80px;">D₁</p>
+<p class="lb r late" style="left:640px;top:508px;width:80px;">D₂</p>
+<p class="lb" style="left:346px;top:352px;width:30px;">A</p>
+<p class="lb r" style="left:392px;top:200px;width:30px;">B</p>
+<p class="lb rt" style="left:0px;top:328px;width:82px;">E₁</p>
+<p class="lb rt r" style="left:0px;top:223px;width:82px;">E₂</p>
+<p class="lb c" style="left:340px;top:554px;width:80px;">Q₁</p>
+</div>
+<div class="col grow" style="gap:16px;">
+<div class="step"><p class="n">1</p><p class="t">같은 E에서 수입↓ → NX↑ → 외환 수요(D = NX)가 <b>오른쪽</b></p></div>
+<div class="step"><p class="n">2</p><p class="t">저축·투자는 그대로 → r, NCO 그대로 → 외환 공급 <b>그대로</b></p></div>
+<div class="step"><p class="n">3</p><p class="t">E↑(절상) → 다른 수출↓·수입↑ → <b>NX는 원래대로</b> (NX = NCO = S − I)</p></div>
+<div class="step"><p class="n">4</p><p class="t">산업별로는 달라진다: 수입경쟁 산업(자동차 등) 일자리↑, 수출 산업 일자리↓</p></div>
+<div class="key"><p class="h">같은 구조의 문제</p><p class="t">외국 소비자가 한국 화장품을 더 좋아하게 된 경우도 외환 수요만 오른쪽으로 이동한다 → E↑, NX 불변.</p></div>
+</div>
+</div>
+</section></template><template data-id="c32table"><section id="c32table">
+<p class="tag">CH32 · 개념 정리</p>
+<h2>사건별 효과 정리</h2>
+<table class="tb" style="font-size:30px;">
+<tr><th style="width:28%;">사건</th><th style="width:22%;">처음 움직이는 곡선</th><th style="width:10%;">r</th><th style="width:10%;">I</th><th style="width:10%;">NCO</th><th style="width:10%;">E</th><th style="width:10%;">NX</th></tr>
+<tr><td>재정적자 확대</td><td>S 왼쪽</td><td>↑</td><td>↓</td><td>↓</td><td>↑</td><td>↓</td></tr>
+<tr><td>투자세액공제</td><td>D(I) 오른쪽</td><td>↑</td><td>↑</td><td>↓</td><td>↑</td><td>↓</td></tr>
+<tr><td>저축 증가</td><td>S 오른쪽</td><td>↓</td><td>↑</td><td>↑</td><td>↓</td><td>↑</td></tr>
+<tr><td>수입 관세·할당</td><td>외환 D(NX) 오른쪽</td><td>–</td><td>–</td><td>–</td><td>↑</td><td>–</td></tr>
+<tr><td>해외의 자국 재화 선호↑</td><td>외환 D(NX) 오른쪽</td><td>–</td><td>–</td><td>–</td><td>↑</td><td>–</td></tr>
+<tr><td>자본 도피</td><td>NCO 곡선 오른쪽</td><td>↑</td><td>↓</td><td>↑</td><td>↓</td><td>↑</td></tr>
+</table>
+<div class="row" style="gap:56px;margin-top:36px;">
+<div class="key grow"><p class="h">재정적자 vs 투자세액공제</p><p class="t">둘 다 r을 올려 NX를 줄인다. 차이는 <b>국내투자</b>다: 재정적자는 I↓(생산성·생활수준↓), 투자공제는 I↑.</p></div>
+<div class="key grow"><p class="h">NX가 움직이는 조건</p><p class="t">NX = NCO = S − I. 저축이나 투자가 바뀌어야 NX가 바뀐다. 무역정책만으로는 NX가 그대로다.</p></div>
+</div>
+</section></template><template data-id="c32trap"><section id="c32trap">
+<p class="tag">CH32 · 자주 틀리는 부분</p>
+<h2>Ch32 자주 틀리는 부분</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px 48px;">
+<div class="card"><p class="k" style="font-size:32px;">관세로 무역적자 줄이기</p><p class="t">이 모형에서는 틀린 말이다. NX = NCO = S − I. 저축·투자가 그대로면 NX도 그대로다.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">수요 vs 수요량</p><p class="t">저축 증가로 r↓이면 대부자금 <b>수요량</b>↑(곡선 위 이동). 수요곡선 자체는 그대로다.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">NCO: 곡선 위 vs 곡선 이동</p><p class="t">재정적자는 r 때문에 NCO가 곡선 위에서 줄고, 자본 도피는 NCO <b>곡선 자체</b>가 오른쪽으로 간다.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">국민저축 ≠ 민간저축</p><p class="t">대부자금 공급은 국민저축(민간 + 정부). 정부구매를 따로 더하거나 빼지 않는다.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">부족과 잉여</p><p class="t">부족(초과수요) = I + NCO &gt; S → r이 오르며 해소. 잉여면 I + NCO &lt; S.</p></div>
+<div class="card"><p class="k" style="font-size:32px;">r↑의 외환시장 효과</p><p class="t">r↑ → NCO↓ → 외환 <b>공급</b>곡선이 왼쪽. 수요곡선이 움직이는 것이 아니다.</p></div>
+</div>
+<div class="key" style="margin-top:32px;"><p class="h">E의 방향 = 자국 통화 가치의 방향</p><p class="t">E↑ = 절상(자국 재화가 비싸짐, NX↓), E↓ = 절하(NX↑). 보기에서 “절상·NX↑”처럼 짝이 안 맞는 조합은 먼저 지운다.</p></div>
+</section></template><template data-id="p32a"><section id="p32a">
+<p class="tag">CH32 · 연습 문제</p>
+<h2>Ch32 연습 문제 1–2</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 1 · 문제집 MC 1·3 유형</p>
+<p class="q">개방경제 거시모형에서 대부자금의 공급과 수요는 각각 어디서 나오나?</p>
+<div class="opts" style="grid-template-columns:1fr;"><p class="opt">a. 공급: 국민저축 · 수요: 국내투자 + NCO</p><p class="opt">b. 공급: 국민저축 · 수요: 국내투자만</p><p class="opt">c. 공급: 민간저축 · 수요: 국내투자 + NCO</p><p class="opt">d. 공급: 국내투자 + NCO · 수요: 국민저축</p></div>
+<div class="ans fragment"><p class="a">정답 a</p><p class="t">S = I + NCO에서 왼쪽(S)이 공급, 오른쪽(I + NCO)이 수요<br>국내든 해외든 자본자산을 사는 일은 대부자금 수요다</p><p class="tr">민간저축이 아니라 국민저축(민간 + 정부)이다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 2 · 문제집 MC 2 유형</p>
+<p class="q">국민저축 900, 정부구매 300, 국내투자 600, 순자본유출 300이다. 대부자금 공급량은?</p>
+<div class="opts"><p class="opt">a. 300</p><p class="opt">b. 600</p><p class="opt">c. 900</p><p class="opt">d. 1,200</p></div>
+<div class="ans fragment"><p class="a">정답 c · 900</p><p class="t">대부자금 공급 = 국민저축 = 900<br>검산: 수요 I + NCO = 600 + 300 = 900 → 균형</p><p class="tr">정부구매는 이미 국민저축에 반영돼 있다.</p></div>
+</div>
+</div>
+</section></template><template data-id="p32b"><section id="p32b">
+<p class="tag">CH32 · 연습 문제</p>
+<h2>Ch32 연습 문제 3–4</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 3 · 문제집 MC 5 유형</p>
+<p class="q">대부자금시장에 부족(초과수요)이 있다면?</p>
+<div class="opts"><p class="opt">a. NCO &gt; I</p><p class="opt">b. I + NCO &gt; S</p><p class="opt">c. NCO &lt; I</p><p class="opt">d. I + NCO &lt; S</p></div>
+<div class="ans fragment"><p class="a">정답 b</p><p class="t">부족 = 수요량 &gt; 공급량<br>수요 I + NCO, 공급 S → I + NCO &gt; S. r이 오르며 해소된다</p><p class="tr">문제집 MC 5는 잉여라 답이 I + NCO &lt; S다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 4 · 문제집 MC 6·9 유형</p>
+<p class="q">한국의 대부자금 공급이 오른쪽으로 이동(저축 증가)하면?</p>
+<div class="opts"><p class="opt">a. NCO↑, 수요량↑</p><p class="opt">b. NCO↑, 수요량↓</p><p class="opt">c. NCO↓, 수요량↑</p><p class="opt">d. NCO↓, 수요량↓</p></div>
+<div class="ans fragment"><p class="a">정답 a</p><p class="t">공급 오른쪽 → r↓<br>r↓ → NCO↑ (곡선 위 이동), 대부자금 수요량↑</p><p class="tr">“수요”가 아니라 “수요량”이다. 문제집 MC 6은 공급 감소(NCO↓, 수요량↓).</p></div>
+</div>
+</div>
+</section></template><template data-id="p32c"><section id="p32c">
+<p class="tag">CH32 · 연습 문제</p>
+<h2>Ch32 연습 문제 5–6</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 5 · 문제집 MC 10·11 유형</p>
+<p class="q">국내 실질이자율이 오르면 외환시장에서 무엇이 움직이나?</p>
+<div class="opts"><p class="opt">a. 수요곡선 오른쪽</p><p class="opt">b. 수요곡선 왼쪽</p><p class="opt">c. 공급곡선 오른쪽</p><p class="opt">d. 공급곡선 왼쪽</p></div>
+<div class="ans fragment"><p class="a">정답 d</p><p class="t">r↑ → NCO↓ → 외환 공급 = NCO → 공급곡선 왼쪽 → E↑<br>NCO가 대부자금시장과 외환시장을 잇는다</p><p class="tr">문제집 MC 11은 이자율 하락(공급 오른쪽)이다.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 6 · 문제집 MC 13·14 유형</p>
+<p class="q">한국 정부가 재정적자를 크게 늘렸다. 원화 가치와 한국 순수출은?</p>
+<div class="opts"><p class="opt">a. 절하 · NX↑</p><p class="opt">b. 절상 · NX↓</p><p class="opt">c. 절상 · NX↑</p><p class="opt">d. 절하 · NX↓</p></div>
+<div class="ans fragment"><p class="a">정답 b</p><p class="t">재정적자 → S↓ → 대부자금 공급 왼쪽 → r↑<br>r↑ → NCO↓ → 외환 공급 왼쪽 → E↑(절상) → NX↓</p></div>
+</div>
+</div>
+</section></template><template data-id="p32d"><section id="p32d">
+<p class="tag">CH32 · 연습 문제</p>
+<h2>Ch32 연습 문제 7–8</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 7 · 문제집 MC 16·17 유형</p>
+<p class="q">정부가 수입 자동차에 높은 관세를 매겼다. 개방경제 모형의 예측은?</p>
+<div class="opts" style="grid-template-columns:1fr;"><p class="opt">a. 수입이 줄어 순수출이 늘어난다</p><p class="opt">b. 실질환율이 내려간다</p><p class="opt">c. 자동차 수입은 줄지만 다른 수출도 줄어 NX는 그대로다</p><p class="opt">d. 순자본유출이 늘어난다</p></div>
+<div class="ans fragment"><p class="a">정답 c</p><p class="t">관세는 S·I를 바꾸지 않는다 → r, NCO 불변<br>외환 수요 오른쪽 → E↑ → 다른 수출↓ → NX 원래대로</p></div>
+</div>
+<div class="pcol">
+<p class="qno">MC 8 · 문제집 MC 18 유형</p>
+<p class="q">A국에서 자본 도피가 일어났다. 외환시장에서 A국 통화의 공급과 실질환율은?</p>
+<div class="opts"><p class="opt">a. 공급 왼쪽 · 절상</p><p class="opt">b. 공급 왼쪽 · 절하</p><p class="opt">c. 공급 오른쪽 · 절상</p><p class="opt">d. 공급 오른쪽 · 절하</p></div>
+<div class="ans fragment"><p class="a">정답 d</p><p class="t">자본 도피 = 모든 r에서 NCO↑ (NCO 곡선 오른쪽)<br>외환 공급 오른쪽 → E↓(절하). 대부자금 수요↑ → r↑, NX↑</p></div>
+</div>
+</div>
+</section></template><template data-id="p32e"><section id="p32e">
+<p class="tag">CH32 · 연습 문제</p>
+<h2>Ch32 연습 문제 9 · 외국의 선호 변화</h2>
+<div class="pgrid">
+<div class="pcol">
+<p class="qno">MC 9 · 문제집 MC 19·20 유형</p>
+<p class="q">다음 중 순수출을 줄이는 것은?</p>
+<div class="opts" style="grid-template-columns:1fr;"><p class="opt">a. 재정적자 확대와 투자세액공제 모두</p><p class="opt">b. 재정적자 확대만</p><p class="opt">c. 투자세액공제만</p><p class="opt">d. 둘 다 아니다</p></div>
+<div class="ans fragment"><p class="a">정답 a</p><p class="t">재정적자: S↓ → r↑ → NCO↓ → NX↓<br>투자세액공제: I 수요↑ → r↑ → NCO↓ → NX↓</p><p class="tr">차이는 국내투자: 재정적자는 I↓, 투자공제는 I↑.</p></div>
+</div>
+<div class="pcol">
+<p class="qno">SA · 교재 Q1 유형</p>
+<p class="q">외국 소비자들이 한국 화장품을 강하게 선호하게 되었다.</p>
+<div class="ans"><p class="a" style="font-size:27px;">(a) 외환시장에서 원화 수요는?</p><p class="t fragment">모든 E에서 늘어난다 → 수요곡선 <b>오른쪽</b></p></div>
+<div class="ans"><p class="a" style="font-size:27px;">(b) 원화 가치(실질환율)는?</p><p class="t fragment"><b>오른다</b>(절상, E↑)</p></div>
+<div class="ans"><p class="a" style="font-size:27px;">(c) 한국 순수출은?</p><p class="t fragment"><b>변하지 않는다</b>. S·I가 그대로라 NCO 그대로, NX = NCO. 화장품 수출 증가는 절상에 따른 다른 수출 감소·수입 증가로 상쇄된다.</p></div>
+</div>
+</div>
+</section></template><template data-id="p32sa"><section id="p32sa">
+<p class="tag">CH32 · 연습 문제</p>
+<h2>Ch32 서술형: 재정적자와 투자세액공제</h2>
+<p class="qno">SA · 강의 Active Learning 유형</p>
+<p class="q" style="margin:6px 0 18px;">처음에 재정과 무역이 균형인 경제다. ① 정부가 재정적자를 낸다. ② 대신 정부가 투자세액공제를 도입한다.</p>
+<div class="col" style="gap:14px;">
+<div class="ans"><p class="a">(a) ①에서 r, NCO, E, NX는?</p><p class="t fragment">S 왼쪽 → <b>r↑, NCO↓, E↑, NX↓</b> → 무역적자가 생긴다(쌍둥이 적자).</p></div>
+<div class="ans"><p class="a">(b) ②에서 r, NCO, E, NX는?</p><p class="t fragment">대부자금 수요(I) 오른쪽 → <b>r↑, NCO↓, E↑, NX↓</b>. 방향은 ①과 같다.</p></div>
+<div class="ans"><p class="a">(c) 두 정책의 장기적 차이는?</p><p class="t fragment">재정적자는 국내투자를 줄여(I↓) 생산성 성장과 생활수준을 낮춘다. 투자세액공제는 국내투자를 늘려(I↑) 이를 높인다.</p></div>
+</div>
+<div class="key" style="margin-top:20px;"><p class="h">답안 쓰는 순서</p><p class="t">어떤 곡선이 움직이나(공급 감소 vs 수요 증가) → r → NCO → E → NX → 국내투자 I의 방향으로 두 정책을 구분</p></div>
+</section></template><template data-id="final"><section id="final">
+<p class="tag">EXAM 3 · 정리</p>
+<h2>시험 전 확인할 것</h2>
+<div class="row" style="gap:48px;">
+<div class="col grow" style="gap:12px;">
+<p class="eyebrow">CH35</p>
+<div class="step"><p class="n">1</p><p class="t">u = u* − a(π − πᵉ)를 쓰고 π − πᵉ의 부호를 읽을 수 있다</p></div>
+<div class="step"><p class="n">2</p><p class="t">AD → SRPC 위 이동, πᵉ·공급 충격 → SRPC 이동, u* → LRPC 이동</p></div>
+<div class="step"><p class="n">3</p><p class="t">공급 충격 뒤 확장/긴축의 결과를 그림으로 그릴 수 있다</p></div>
+<div class="step"><p class="n">4</p><p class="t">희생률 × 낮춘 폭(%p) = 잃는 산출</p></div>
+</div>
+<div class="col grow" style="gap:12px;">
+<p class="eyebrow">CH31</p>
+<div class="step"><p class="n">1</p><p class="t">NX = NCO, S = I + NCO로 빈칸을 채울 수 있다</p></div>
+<div class="step"><p class="n">2</p><p class="t">거래를 NX/NCO, 직접/포트폴리오로 분류할 수 있다</p></div>
+<div class="step"><p class="n">3</p><p class="t">ε = e × P ÷ P*로 차익거래 방향을 정할 수 있다</p></div>
+<div class="step"><p class="n">4</p><p class="t">PPP: e = P* ÷ P, 인플레이션 높은 쪽 통화는 절하</p></div>
+</div>
+<div class="col grow" style="gap:12px;">
+<p class="eyebrow">CH32</p>
+<div class="step"><p class="n">1</p><p class="t">세 그래프(대부자금·NCO·외환)를 축 이름까지 그릴 수 있다</p></div>
+<div class="step"><p class="n">2</p><p class="t">r↑ → NCO↓ → E↑ → NX↓ 순서로 설명할 수 있다</p></div>
+<div class="step"><p class="n">3</p><p class="t">재정적자·투자공제·관세·자본 도피의 r, I, NCO, E, NX</p></div>
+<div class="step"><p class="n">4</p><p class="t">관세·선호 변화는 E만 바꾸고 NX는 그대로</p></div>
+</div>
+</div>
+</section></template>
+<script>
+(function(){
+var T=[].slice.call(document.querySelectorAll('template[data-id]'));
+var stage=document.getElementById('stage'),bar=document.getElementById('bar'),pg=document.getElementById('pg');
+var cur=-1,frags=[],fi=0;
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+')';}
+function show(i,allShown){
+  i=Math.max(0,Math.min(T.length-1,i));
+  stage.innerHTML='';stage.style.counterReset='page '+i;
+  stage.appendChild(document.importNode(T[i].content,true));
+  frags=[].slice.call(stage.querySelectorAll('.fragment'));fi=0;
+  if(allShown){frags.forEach(function(f){f.classList.add('visible');});fi=frags.length;}
+  cur=i;pg.textContent=(i+1)+' / '+T.length;bar.style.width=((i+1)/T.length*100)+'%';
+  history.replaceState(null,'','#'+(i+1));
+}
+function next(){if(fi<frags.length){frags[fi++].classList.add('visible');}else if(cur<T.length-1)show(cur+1);}
+function prev(){if(fi>0){frags[--fi].classList.remove('visible');}else if(cur>0)show(cur-1,true);}
+addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'||k==='ArrowDown'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'||k==='ArrowUp'){e.preventDefault();prev();}
+  else if(k==='Home')show(0);else if(k==='End')show(T.length-1,true);
+  else if(k==='f'||k==='F')fsT();
+});
+document.getElementById('vp').addEventListener('click',function(e){(e.clientX<innerWidth*0.3)?prev():next();});
+document.getElementById('pv').onclick=prev;document.getElementById('nx').onclick=next;
+function fsT(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+document.getElementById('fs').onclick=fsT;
+var tx=null;addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50){d<0?next():prev();}});
+addEventListener('resize',fit);fit();
+var h=parseInt(location.hash.slice(1),10);show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>

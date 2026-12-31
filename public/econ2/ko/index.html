@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>html{touch-action:manipulation}</style>
+<script>document.addEventListener('gesturestart',function(e){e.preventDefault()});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
+<meta name="robots" content="noindex">
+<title>ECON II Interactive</title>
+<!--
+  ECON II Interactive — 한국어 대문. 챕터를 고르면 /econ2/graphs/#chXX 로 바로 연다. Exam 1(Ch23·24·25·26), Exam 2(Ch29·30·33·28)와 Exam 3(Ch35·31·32)을 구분선과 소제목으로 나눈다. 영문 대문은 /econ2/en/ (/econ2/ 는 한국어 대문으로 넘긴다).
+-->
+<style>
+  @font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:local("Pretendard Variable"),url("/fonts/PretendardVariable.woff2") format("woff2-variations")}
+  :root{--ink:#1f2537;--soft:#5b6170;--line:#d8dbe0;--tint:#f3f6fb;--blue:#1f6fd1}
+  *{box-sizing:border-box}
+  html,body{word-break:keep-all;margin:0;background:#fff;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  main{max-width:880px;margin:0 auto;padding:56px 20px 48px}
+  .eyebrow{margin:0;font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--soft)}
+  h1{margin:6px 0 10px;font-size:44px;line-height:1.1;letter-spacing:-.01em}
+  .lead{margin:0 0 32px;max-width:620px;font-size:18px;line-height:1.55;color:var(--soft)}
+  /* 챕터 목록: 한 줄에 한 챕터. 선 · 띠 없이 여백으로 나누고, 오른쪽 화살표와 마우스를 올렸을 때의 옅은 바탕으로 누를 수 있음을 보인다 */
+  .grid{margin:0;padding:0;list-style:none}
+  .grid a{display:grid;grid-template-columns:84px minmax(0,1fr) 28px;column-gap:14px;align-items:baseline;margin:0 -12px;padding:12px;border-radius:8px;color:inherit;text-decoration:none;transition:background .15s}
+  .grid a::after{content:"→";grid-column:3;grid-row:1 / span 2;align-self:center;justify-self:end;font-size:20px;font-weight:700;color:var(--soft);transition:transform .15s,color .15s}
+  .grid a:hover,.grid a:focus-visible{background:var(--tint);outline:none}
+  .grid a:hover::after,.grid a:focus-visible::after{transform:translateX(4px);color:var(--ink)}
+  .grid .ch{grid-row:1 / span 2;font-size:14px;font-weight:800;letter-spacing:.05em;color:var(--blue)}
+  .grid .nm{font-size:21px;font-weight:800;line-height:1.3}
+  .grid .ds{grid-column:2;margin-top:2px;font-size:14.5px;line-height:1.45;color:var(--soft)}
+  .exh{display:flex;align-items:baseline;gap:10px;margin:36px 0 6px}
+  .exh:first-of-type{margin-top:0}
+  .exh h2{margin:0;font-size:22px;font-weight:800;letter-spacing:.02em}
+  .exh span{font-size:14px;font-weight:700;color:var(--soft)}
+  /* 요약 슬라이드: 상자 없이 글자만, 시험마다 한 줄 */
+  .sum{margin:0 0 40px}
+  .sum h2{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--soft)}
+  .sum a{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:14px;align-items:baseline;padding:7px 0;color:inherit;text-decoration:none}
+  .sum b{font-size:18px;font-weight:800}
+  .sum span{font-size:16px;line-height:1.5;color:var(--soft)}
+  .sum i{font-style:normal;white-space:nowrap}
+  .sum a:hover :is(b,span),.sum a:focus-visible :is(b,span){color:var(--blue)}
+  .sum a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .foot{display:flex;flex-wrap:wrap;gap:10px 18px;margin:28px 0 0;font-size:15px}
+  .foot a{color:var(--soft)}
+  .foot .mail{margin-left:auto;color:var(--soft)}
+  .foot .cp{padding:0;border:0;background:none;font:inherit;color:var(--soft);text-decoration:underline;cursor:copy}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,12px);padding:9px 16px;border-radius:8px;background:var(--ink);color:#fff;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:640px){.sum a{grid-template-columns:62px minmax(0,1fr);column-gap:10px}.sum b{font-size:16px}.sum span{font-size:15px}main{padding:36px 16px 40px}h1{font-size:34px}.grid a{grid-template-columns:52px minmax(0,1fr) 20px;column-gap:10px;margin:0 -8px;padding:11px 8px}.grid .nm{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">ECON II · 맨큐의 경제학</p>
+  <h1>ECON II Interactive</h1>
+  <p class="lead">사건을 선택하여 그래프와 균형의 변화를 살펴볼 수 있습니다.</p>
+  <section class="sum" aria-labelledby="sum-h">
+    <h2 id="sum-h">요약 슬라이드</h2>
+    <a href="/study/econ2e1/"><b>Exam 1</b><span><i>23 GDP</i> · <i>24 생계비</i> · <i>25 경제성장</i> · <i>26 저축과 투자</i></span></a>
+    <a href="/study/econ2e2/"><b>Exam 2</b><span><i>29 화폐제도</i> · <i>30 통화량과 인플레이션</i> · <i>33 총수요와 총공급</i> · <i>28 실업</i></span></a>
+    <a href="/study/econ2e3/"><b>Exam 3</b><span><i>35 필립스곡선</i> · <i>31 개방경제 기본</i> · <i>32 개방경제 이론</i></span></a>
+  </section>
+  <div class="exh"><h2>Exam 1</h2><span>Ch23 · 24 · 25 · 26</span></div>
+  <ul class="grid">
+    <li><a href="/econ2/graphs/#ch23"><span class="ch">CH 23</span><span class="nm">GDP</span><span class="ds">Y = C + I + G + NX, GDP 에 들어가는 것, 명목 · 실질 GDP 와 디플레이터</span></a></li>
+    <li><a href="/econ2/graphs/#ch24"><span class="ch">CH 24</span><span class="nm">CPI</span><span class="ds">물가지수, 인플레이션율, CPI 와 GDP 디플레이터, 실질 · 명목 이자율</span></a></li>
+    <li><a href="/econ2/graphs/#ch25"><span class="ch">CH 25</span><span class="nm">경제성장</span><span class="ds">생산함수 Y = A·F(L, K, H, N), 생산성 Y/L, 규모에 대한 수익 불변</span></a></li>
+    <li><a href="/econ2/graphs/#ch26"><span class="ch">CH 26</span><span class="nm">대부자금시장</span><span class="ds">저축 = 투자, 대부자금시장, 재정적자와 저축 유인</span></a></li>
+  </ul>
+  <div class="exh"><h2>Exam 2</h2><span>Ch29 · 30 · 33 · 28</span></div>
+  <ul class="grid">
+    <li><a href="/econ2/graphs/#ch29"><span class="ch">CH 29</span><span class="nm">통화승수</span><span class="ds">지급준비금 × 통화승수 = 통화량, 은행 T계정, 은행 자본과 레버리지</span></a></li>
+    <li><a href="/econ2/graphs/#ch30"><span class="ch">CH 30</span><span class="nm">화폐 · 물가</span><span class="ds">화폐시장, 화폐가치 1/P, 화폐수량설</span></a></li>
+    <li><a href="/econ2/graphs/#ch33"><span class="ch">CH 33</span><span class="nm">AD–AS</span><span class="ds">AD · AS 를 움직이는 것, 단기와 장기</span></a></li>
+    <li><a href="/econ2/graphs/#ch28"><span class="ch">CH 28</span><span class="nm">실업</span><span class="ds">균형보다 높은 임금, 실업률, 경제활동참가율</span></a></li>
+  </ul>
+  <div class="exh"><h2>Exam 3</h2><span>Ch35 · 31 · 32</span></div>
+  <ul class="grid">
+    <li><a href="/econ2/graphs/#ch35"><span class="ch">CH 35</span><span class="nm">필립스곡선</span><span class="ds">단기 상충관계, 기대인플레이션, 공급 충격, 자연율 가설과 희생률</span></a></li>
+    <li><a href="/econ2/graphs/#ch31"><span class="ch">CH 31</span><span class="nm">개방경제 기초</span><span class="ds">NX = NCO, S = I + NCO, 실질환율, 구매력평가(PPP)</span></a></li>
+    <li><a href="/econ2/graphs/#ch32"><span class="ch">CH 32</span><span class="nm">개방경제 이론</span><span class="ds">대부자금시장 · NCO · 외환시장, 재정적자 · 무역정책 · 자본 도피</span></a></li>
+  </ul>
+  <p class="foot"><a href="/econ2/exam3/answers-ko.html">Exam 3 문제집 해설</a><a href="/econ2/en/">English</a><span class="mail">문의 <button type="button" class="cp" data-mail="mooncg0916@khu.ac.kr" data-done="복사됨">mooncg0916@khu.ac.kr</button></span></p>
+</main>
+<script>/* 문의 메일: 누르면 주소를 복사하고, 메일 문구는 그대로 둔 채 아래에 잠깐 알림(토스트) */document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){var m=b.dataset.mail,done=function(){var t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m+" · "+b.dataset.done+" ✓";t.classList.add("on");clearTimeout(t.h);t.h=setTimeout(function(){t.classList.remove("on")},1800)};var old=function(){var t=document.createElement("textarea");t.value=m;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();if(ok)done();else window.prompt(b.dataset.done==="복사됨"?"주소를 복사하세요":"Copy the address",m)};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(m).then(done,old)}else old()})})</script>
+</body>
+</html>

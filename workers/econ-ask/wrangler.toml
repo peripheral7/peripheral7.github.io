@@ -1,0 +1,42 @@
+name = "econ-ask"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+
+[triggers]
+# 매일 09:10 KST: 날짜별 사용량 요약(daily 표) + 이틀 지난 한도 기록 정리
+crons = ["10 0 * * *"]
+
+[vars]
+MODEL = "claude-sonnet-5-5"
+# 질문 창 설정에서 GPT 를 고르면 쓰는 모델(Sonnet 과 같은 중간 등급: 게이트웨이 대체표에서 gpt-5.4 → gpt-6.1-terra)
+GPT_MODEL = "gpt-6.1-terra"
+PASS = "econ2"
+PASS_UNTIL = "2026-12-19T00:00:00+09:00"
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "3107"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60
+
+[[ratelimits]]
+name = "LIMIT_NET"
+namespace_id = "3108"
+
+  [ratelimits.simple]
+  limit = 120
+  period = 60
+
+
+[[d1_databases]]
+binding = "DB"
+database_name = "econ-ask"
+database_id = "2d1a5ed6-0779-4613-80a3-6e13ddcfeabf"
+
+# Ask 노트(notes/*.md)를 문자열로 묶음 — 저장소에는 없고(.gitignore) 배포할 때 이 PC 의 파일이 들어간다
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true

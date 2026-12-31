@@ -1,0 +1,225 @@
+/* 슬라이드 덱 공통 스타일 — 흑백만. deck.js 와 짝.
+   무대는 1600×900(16:9)이고 화면 크기에 맞춰 통째로 확대·축소된다 → 여기 적힌 크기(px)는 모두 "무대 안" 기준이다. */
+
+/* 기본 고딕체: 블로그 메인 페이지 제목과 같은 Pretendard(사이트의 /fonts 에 올려 둔 가변 글꼴 파일, 한 번 받으면 브라우저가 보관).
+   받지 못하면(오프라인 등) 기기의 고딕체로 대신 보인다. 세리프를 고르면 이 파일은 받지 않는다. */
+@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:local("Pretendard Variable"),url("../fonts/PretendardVariable.woff2") format("woff2-variations"),url("../fonts/PretendardVariable.woff2") format("woff2")}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}   /* none: 좌우로 쓸어 넘길 때 브라우저의 "뒤로 가기" 스와이프·새로 고침 당기기가 끼어들지 않게 */
+html{background:#fff;color:#000}
+html.dark{background:#000;color:#fff}
+body{position:relative;font-family:"Pretendard Variable",Pretendard,Bahnschrift,"Helvetica Neue",Helvetica,Arial,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-variant-numeric:lining-nums;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
+/* 세리프 옵션: Libre Baskerville(굵은 글자꼴 포함) → Baskerville(맥) → Cambria … 기기에 있는 글꼴만 쓴다. 한글은 뒤쪽 명조 */
+html.font-serif body{font-family:"Libre Baskerville",Baskerville,Cambria,Charter,"Bitstream Charter","Noto Serif","DejaVu Serif","Times New Roman","Liberation Serif","Noto Serif KR","HCR Batang",NanumMyeongjo,Batang,"Apple Myungjo",AppleMyungjo,serif}
+body.idle{cursor:none}
+[hidden]{display:none !important}
+::selection{background:#000;color:#fff}
+html.dark ::selection{background:#fff;color:#000}
+noscript{position:fixed;left:0;top:0;right:0;padding:24px;font-size:20px}
+
+/* ───────── 무대와 슬라이드 ───────── */
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:hidden;touch-action:pan-y;-webkit-transform-origin:0 0;transform-origin:0 0}
+.slide{position:absolute;left:0;top:0;right:0;bottom:0;padding:92px 120px;display:flex;flex-direction:column;justify-content:flex-start;visibility:hidden;overflow:hidden;word-break:keep-all;overflow-wrap:break-word}   /* keep-all: 한글을 단어 중간에서 줄바꿈하지 않고 띄어쓰기에서만 */
+.slide.active{visibility:visible;animation:deckIn .2s ease-out}
+@keyframes deckIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.slide.active{animation:none}}
+
+/* 쌓아 보기(body data-stack, 세로로 긴 화면): 여러 장이 위아래로 보이고, 넘기면 통째로 밀려 올라간다. 화면에서는 장 사이에 선을 긋지 않는다(구분선은 A4 3장 인쇄에만) */
+body.stacked .slide{bottom:auto;height:900px;animation:none;transition:transform .34s cubic-bezier(.22,.7,.2,1)}
+body.stacked .slide.near{visibility:visible}
+body.stacked #stage.instant .slide{transition:none}
+@media (prefers-reduced-motion:reduce){body.stacked .slide{transition:none}}
+
+/* 한 줄씩 나타나는 항목: 자리는 미리 잡혀 있어 나타나도 글이 밀리지 않는다.
+   (visibility 를 쓰면 안 된다 — 자식의 visibility:visible 이 숨겨진 슬라이드의 visibility:hidden 을 덮어써서 지난 장의 글이 남아 보인다) */
+.step{opacity:0;pointer-events:none;transition:opacity .15s}
+.step.shown{opacity:1;pointer-events:auto}
+.slide.instant .step{transition:none}   /* 장에 들어올 때 단계를 처음 상태로 맞추는 동안은 서서히 사라지는 효과를 없앤다 */
+@media (prefers-reduced-motion:reduce){.step{transition:none}}
+
+/* ───────── 글 ───────── */
+.slide h1{margin:0;font-size:132px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.slide h2{margin:0 0 52px;padding-left:36px;border-left:7px solid currentColor;font-size:72px;line-height:1.12;font-weight:700;letter-spacing:-.01em}
+.slide h3{margin:0 0 18px;font-size:48px;line-height:1.2;font-weight:700}
+.slide p{margin:0 0 .6em;font-size:44px;line-height:1.5}
+.slide ul,.slide ol{margin:0;padding:0;list-style:none;font-size:44px;line-height:1.45}
+.slide li{position:relative;margin:.5em 0;padding-left:1.5em}
+.slide ul>li::before{content:"";position:absolute;left:0;top:.72em;width:.8em;height:3px;background:currentColor}
+.slide ol{counter-reset:deckn}
+.slide ol>li{counter-increment:deckn}
+.slide ol>li::before{content:counter(deckn);position:absolute;left:0;top:0;font-weight:700}
+.slide li ul,.slide li ol{margin-top:.2em;font-size:.84em}
+.slide strong,.slide b{font-weight:700}
+.slide a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
+.slide .small{font-size:32px}
+.slide .muted{opacity:.62}
+.slide code{font-family:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,"Courier New",monospace;font-size:.84em;border:2px solid currentColor;padding:.04em .28em;white-space:nowrap}
+.slide pre{margin:0;padding:26px 30px;border:3px solid currentColor;font-family:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,"Courier New",monospace;font-size:29px;line-height:1.5;white-space:pre-wrap;word-break:normal;overflow:hidden}
+.slide pre code{border:0;padding:0;font-size:inherit;white-space:inherit}
+.slide blockquote{margin:0;padding-left:36px;border-left:7px solid currentColor;font-size:52px;line-height:1.4}
+.slide table{border-collapse:collapse;font-size:36px;line-height:1.3}
+.slide th,.slide td{border:2px solid currentColor;padding:10px 26px;text-align:left}
+.slide th{font-weight:700}
+.slide img{max-width:100%;max-height:100%}
+.slide hr{width:120px;margin:40px 0;border:0;border-top:3px solid currentColor}
+
+/* 슬라이드 번호(deck.js 가 붙인다): 오른쪽 아래, 화면과 인쇄 모두 */
+.slide>.pageno{position:absolute;right:40px;bottom:24px;font-size:26px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums;opacity:.6;pointer-events:none}
+#overview .pageno{display:none}
+
+/* ───────── 배치 ───────── */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+.cols.wide-left{grid-template-columns:1.25fr 1fr}
+.cols.wide-right{grid-template-columns:1fr 1.25fr}
+.cols>*{min-width:0}
+.slide.center{align-items:center;justify-content:center;text-align:center}
+.slide.title{justify-content:center;padding-left:150px}
+.slide.title h1{padding-left:48px;border-left:10px solid currentColor}
+.slide.title .sub{margin:44px 0 0 58px;font-size:50px;line-height:1.35;opacity:.72}
+.slide.title .hint{margin:72px 0 0 58px;font-size:30px;opacity:.55}
+.slide.section{justify-content:center;padding-left:150px}
+.slide.section h1{font-size:150px}
+
+/* ───────── 임베드(다른 페이지 넣기) ───────── */
+/* 슬라이드 전체: <section class="slide" data-src="주소"> — 여백 없이 화면을 꽉 채운다 */
+.slide.embed{padding:0}
+.slide.embed>iframe,.embed-box>iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#fff}
+/* 슬라이드의 일부 칸: <div class="embed-box" data-src="주소">. 높이는 style="height:…" 로 바꾼다 */
+.embed-box{position:relative;height:560px;border:3px solid currentColor;background:#fff;overflow:hidden}
+.slide.framed .embed-box{flex:1;height:auto;min-height:0}
+
+/* ───────── 도구줄(마우스·키·터치가 있으면 3초간 보인다) ─────────
+   위쪽에 둔다: 임베드한 페이지의 자체 도구줄·영상 조작줄은 보통 아래쪽에 있어 겹치지 않게 */
+#ui{position:fixed;left:14px;right:14px;top:12px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;line-height:1.2;opacity:0;pointer-events:none;-webkit-transition:opacity .25s;transition:opacity .25s}
+body.ui #ui{opacity:1;pointer-events:auto}
+#counter{margin-right:auto;padding:6px 12px;border:2px solid #000;background:#fff;color:#000;font-weight:600;font-variant-numeric:tabular-nums}
+#ui button{font:inherit;color:#000;background:#fff;border:2px solid #000;border-radius:0;padding:6px 14px;cursor:pointer;-webkit-appearance:none;appearance:none}
+#ui button:hover{background:#000;color:#fff}
+#ui button:disabled{opacity:.35;cursor:default;background:#fff;color:#000}
+/* … 메뉴: 단추 아래로 펼친다(오른쪽 끝 정렬) */
+#more{position:relative}
+#bMore{min-width:44px;font-weight:700;letter-spacing:.05em}
+#bMore[aria-expanded="true"]{background:#000;color:#fff}
+#scrollMenu button[aria-current]{background:#000;color:#fff}
+html.dark #scrollMenu button[aria-current]{background:#fff !important;color:#000 !important}
+#bScroll[aria-pressed="false"]{color:#777;border-style:dashed}
+#scrollBox{position:relative}
+#bScroll{white-space:nowrap}
+#menu,#scrollMenu{position:absolute;right:0;top:100%;padding-top:6px;display:flex;flex-direction:column;gap:6px;min-width:150px}
+#menu button,#scrollMenu button{text-align:left;white-space:nowrap}
+#menu.left{right:auto;left:0}
+html.dark #bMore[aria-expanded="true"]{background:#fff;color:#000}
+/* 영어 브라우저에 한 번 묻는 언어 상자(아래 가운데) */
+#langAsk{position:fixed;left:0;right:0;bottom:28px;z-index:40;margin:0 auto;width:max-content;display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:calc(100% - 28px);padding:14px 18px;border:2px solid #000;background:#fff;color:#000;font-size:16px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#langAsk p{margin:0 8px 0 0}
+#langAsk button{font:inherit;font-weight:600;color:#000;background:#fff;border:2px solid #000;border-radius:0;padding:6px 16px;cursor:pointer;-webkit-appearance:none;appearance:none}
+#langAsk button:first-of-type,#langAsk button:hover{background:#000;color:#fff}
+html.dark #langAsk,html.dark #langAsk button{background:#000;color:#fff;border-color:#fff}
+html.dark #langAsk button:first-of-type,html.dark #langAsk button:hover{background:#fff;color:#000}
+#ui button:focus-visible,#overview .thumb:focus-visible{outline:2px solid #888;outline-offset:2px}
+html.dark #counter,html.dark #ui button{background:#000;color:#fff;border-color:#fff}
+html.dark #ui button:hover{background:#fff;color:#000}
+html.dark #ui button:disabled{background:#000;color:#fff}
+#bar{position:fixed;left:0;top:0;z-index:21;height:4px;width:0;background:#000;opacity:0;-webkit-transition:opacity .25s,width .2s;transition:opacity .25s,width .2s}
+body.ui #bar{opacity:1}
+html.dark #bar{background:#fff}
+#sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0}
+
+/* ───────── 목록(O 키): 슬라이드 축소판 ───────── */
+#overview{position:fixed;left:0;top:0;right:0;bottom:0;z-index:30;overflow:auto;padding:28px 28px 84px;background:#fff;color:#000;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-rows:max-content;gap:26px;align-content:start}
+/* grid-auto-rows:max-content — 축소판은 overflow:hidden 이라 최소 높이가 0 으로 잡혀, 장이 많으면(줄 × 축소판 높이 > 화면) 줄이 화면 높이에 맞춰 눌려 서로 겹쳤다 */
+html.dark #overview{background:#000;color:#fff}
+#overview .thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:3px solid currentColor;background:transparent;color:inherit;cursor:pointer;overflow:hidden;opacity:.8;-webkit-appearance:none;appearance:none}
+#overview .thumb:hover,#overview .thumb.cur{opacity:1}
+#overview .thumb.cur{outline:4px solid currentColor;outline-offset:4px}
+#overview .thumb .in{position:absolute;left:0;top:0;width:1600px;height:900px;text-align:left;-webkit-transform-origin:0 0;transform-origin:0 0;pointer-events:none}
+#overview .thumb .slide{visibility:visible;animation:none}
+#overview .thumb .step{opacity:1;transition:none}
+#overview .thumb .num{position:absolute;left:0;bottom:0;padding:2px 10px;background:#000;color:#fff;font:700 14px/1.4 inherit}
+html.dark #overview .thumb .num{background:#fff;color:#000}
+/* 축소판 안의 임베드 자리: 실제 페이지 대신 이름과 주소만 */
+#overview .ph{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:44px;line-height:1.4;white-space:pre-line}
+#overview .ph::after{content:"▶ " attr(data-title) "\A" attr(data-src);display:block;margin-top:.4em;font-size:.7em;opacity:.7;overflow-wrap:anywhere}
+#overview .embed-box.ph{border-style:dashed}
+
+/* ───────── 챕터 줄: 화면 맨 위, 쪽 번호와 도구 단추 사이(자리는 deck.js topBar 가 잡는다) ───────── */
+#chaps{--chap:#000;--chap-ink:#fff;position:fixed;top:12px;z-index:19;height:33px;display:flex;align-items:center;gap:6px;color:#000;font-size:14px;line-height:1}
+/* 영역 구분선: 쪽 번호 | 챕터 | 조작 단추. 챕터가 아랫줄로 내려가면(.own) 두 줄 사이의 가로선 하나로 바뀐다 */
+#chaps::before,#chaps::after{content:"";flex:none;width:1px;height:33px;background:#b5b5b5}
+#chaps::before{margin-right:8px} #chaps::after{margin-left:8px}
+#chaps.own::after{display:none}
+#chaps.own::before{position:absolute;left:0;right:0;top:-8px;width:auto;height:1px;margin:0}
+html.dark #chaps::before,html.dark #chaps::after{background:#666}
+body.chapped #ui{opacity:1;pointer-events:none;flex-wrap:nowrap}
+body.chapped #ui>*{pointer-events:auto}
+body.chapped #counter,body.chapped #ui>button,body.chapped #ui>*>button:first-child{box-sizing:border-box;height:33px}
+body.chapped #counter{min-width:102px;text-align:center}
+@media (max-width:480px){body.chapped #ui{gap:4px;left:8px;right:8px;font-size:13px} body.chapped #ui button{padding:6px 9px} body.chapped #counter{min-width:0;padding:6px 8px} #bMore{min-width:34px}}
+#chaps .view{flex:1;min-width:0;overflow:hidden;touch-action:pan-y}
+#chaps .track{display:flex;gap:6px;width:max-content;margin:0 auto;will-change:transform;user-select:none;-webkit-user-select:none}
+#chaps.more .track{margin:0}
+#chaps.more .view{cursor:grab}
+#chaps.drag,#chaps.drag *{cursor:grabbing !important}
+#chaps.cut-l .view{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+#chaps.cut-r .view{-webkit-mask-image:linear-gradient(270deg,transparent,#000 28px);mask-image:linear-gradient(270deg,transparent,#000 28px)}
+#chaps.cut-l.cut-r .view{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+#chaps button{font:inherit;color:inherit;box-sizing:border-box;height:33px;background:#fff;border:2px solid #000;border-radius:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+#chaps .chap{flex:none;padding:0 12px;font-weight:500;white-space:nowrap;cursor:inherit}
+#chaps:not(.more) .chap{cursor:pointer}
+#chaps .no{margin-right:.45em;opacity:.6;font-variant-numeric:tabular-nums}
+#chaps .chap:hover,#chaps .arrow:hover:not(:disabled){background:#000;color:#fff}
+#chaps .chap[aria-current]{background:var(--chap);border-color:var(--chap);color:var(--chap-ink)}
+#chaps .chap[aria-current] .no{opacity:.8}
+#chaps .arrow{display:none;flex:none;width:33px;padding:0;place-items:center}
+#chaps.more .arrow{display:grid} #chaps .arrow svg{display:block;width:9px;height:15px}
+#chaps .arrow:disabled{opacity:.35;cursor:default}
+#chaps button:focus-visible{outline:2px solid #888;outline-offset:-2px}
+html.dark #chaps{--chap:#fff;--chap-ink:#000;color:#fff}
+html.dark #chaps button{background:#000;border-color:#fff}
+html.dark #chaps :is(.chap:hover:not([aria-current]),.arrow:hover:not(:disabled)){background:#fff;color:#000}
+html.dark #chaps .chap[aria-current]{background:var(--chap);border-color:var(--chap)}
+@media print{#chaps{display:none !important}}
+/* ───────── 휴대폰 ─────────
+   turned: 세로로 든 휴대폰에서 화면을 90° 돌려 가로로(크기·위치는 deck.js setTurn) · compact: 높이가 낮은 화면, 도구줄·챕터 줄은 톡 누를 때만 뜬다 */
+body.turned{position:fixed;top:0;transform:rotate(90deg);transform-origin:0 0}
+body.turned #stage{touch-action:none}
+body.turned #chaps .view{touch-action:pan-x}
+body.compact::before{content:"";position:fixed;left:0;right:0;top:0;height:56px;z-index:18;background:#fff;border-bottom:1px solid #dcdcdc;opacity:0;pointer-events:none;transition:opacity .25s}
+html.dark body.compact::before{background:#000;border-color:#333}
+body.compact #chaps{opacity:0;transition:opacity .25s}
+body.compact.chapped:not(.ui) #ui{opacity:0}
+body.compact:not(.ui) #ui>*,body.compact:not(.ui) #chaps{pointer-events:none !important}
+body.compact.ui::before,body.compact.ui #chaps{opacity:1}
+body.compact #ui{gap:4px;left:8px;right:8px;font-size:13px}
+body.compact #ui button{padding:6px 10px}
+body.compact #counter{min-width:72px;padding:6px 8px}
+@media print{body.turned{position:static !important;transform:none !important;width:auto !important;height:auto !important} body.compact::before{display:none}}
+#sheets{display:none}
+body.noopener .slide[data-opener]{display:none !important}   /* … 메뉴에서 장 시작 장을 숨긴 상태 */
+/* ───────── 인쇄(PDF 저장): 슬라이드 한 장 = 한 쪽, 임베드는 이름·주소만 ───────── */
+@media print{
+  @page{size:1600px 900px;margin:0}
+  html,html.dark{height:auto;overflow:visible;background:#fff;color:#000}
+  body{height:auto;overflow:visible}
+  #stage{position:static !important;left:auto !important;top:auto !important;width:1600px;height:auto !important;overflow:visible;-webkit-transform:none !important;transform:none !important}
+  .slide,.slide.embed{position:relative !important;width:1600px;height:900px !important;visibility:visible !important;transform:none !important;animation:none;break-after:page;page-break-after:always;overflow:hidden}
+  .step{opacity:1 !important}
+  iframe,#ui,#bar,#overview,#sr,noscript{display:none !important}
+  .slide[data-src],.embed-box{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:44px;line-height:1.4;white-space:pre-line}
+  .slide[data-src]::after,.embed-box::after{content:"▶ " attr(data-title) "\A" attr(data-src);display:block;font-size:.7em;opacity:.7;overflow-wrap:anywhere}
+}
+/* A4 세로 한 쪽에 3장(… 메뉴의 Print, 3 per A4): 장마다 163×91.7mm, 1600px 을 163mm 로 줄인 비율 .38504 */
+@media print{
+  body.print3>*:not(#sheets){display:none !important}
+  body.print3 #sheets{display:block}
+  .sheet{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2.2mm;width:210mm;height:296mm;padding-top:6.5mm;overflow:hidden;break-after:page}
+  .sheet:last-child{break-after:auto}
+  .sheet .cell{position:relative;flex:none;width:163mm;height:91.7mm;overflow:hidden;contain:strict}
+  .sheet .cut{flex:none;width:163mm;border-top:.3mm solid #999}   /* 테두리 대신 슬라이드 사이의 구분선 */
+  .sheet .in{position:absolute;left:0;top:0;width:1600px;height:900px;transform:scale(.38504);transform-origin:0 0}
+  .sheet .slide,.sheet .slide.embed{break-after:auto !important;page-break-after:auto !important}
+  .sheet .slide::after{border:0 !important}
+  /* 장 시작 장: 한 쪽을 혼자 쓴다(세 장이 함께 보이는 화면과 같은 모습) */
+  .sheet.op .cell,.sheet.op .in{height:279mm} .sheet.op .in{height:2738px} .sheet.op .slide[data-opener]{height:2738px !important}
+}

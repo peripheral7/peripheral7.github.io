@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>html{touch-action:manipulation}
+  /* Exam 선택 단추(exam1.js): 고른 Exam 의 챕터 탭만 보인다 */
+  .exs{display:flex;gap:2px;padding:2px;border:1.5px solid var(--line);border-radius:9px;flex:none}
+  .exs button{border:0;border-radius:6px;padding:4px 12px;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--soft);cursor:pointer;white-space:nowrap}
+  .exs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .exs button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+  .tabs button[hidden]{display:none}
+  .eqrow.e5{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1fr;max-width:900px}
+  .eqrow.e2x{max-width:720px}
+  .eqrow.e5 .term i{font-size:11.5px;white-space:nowrap}
+  .bankfig.e1 .term span{overflow-wrap:normal;word-break:keep-all}
+  html[lang=en] .eqrow.e5 .term span{font-size:clamp(11px,1.75cqi,17px)}
+  .bankfig.e1 .term span{font-size:clamp(15px,2.8cqi,24px)}
+  .bankfig.e1 .term b{font-size:15px}
+  .bankfig.e1{gap:14px}
+  @media (max-width:900px){.bankfig.e1 .term span{font-size:13.5px}.bankfig.e1 .term i{font-size:10px}.bankfig.e1 .term b{font-size:12px;white-space:normal}.eqrow.e5{gap:2px 2px}.eqrow.e5 .kop{font-size:16px}}
+</style>
+<script>document.addEventListener('gesturestart',function(e){e.preventDefault()});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
+<style>/* 화면이 다 만들어질 때까지 하얗게 두었다가 부드럽게 보인다. 스크립트가 멈춰도 3초 뒤에는 보인다 */
+  html.boot body{opacity:0;animation:bootsafe .2s 3s forwards}
+  html.bootin body{animation:bootsafe .3s ease-out}
+  @keyframes bootsafe{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){html.bootin body{animation:none}}
+</style>
+<script>document.documentElement.classList.add('boot');</script>
+<meta name="robots" content="noindex">
+<title>ECON II Interactive</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4v24h24' fill='none' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M8 8l18 18M8 24L26 8' stroke='%231f6fd1' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>  @font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:local("Pretendard Variable"),url("/fonts/PretendardVariable.woff2") format("woff2-variations")}
+  :root{--ink:#1f2537;--blue:#1f6fd1;--red:#c8352e;--soft:#5b6170;--line:#d8dbe0;--tint:#f3f6fb;--max:1240px;--up:#d6322b;--down:#1f6fd1}
+
+  .up{color:var(--up)} .dn{color:var(--down)} .same{color:var(--soft)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit}
+  .top{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--line);background:#fff}
+  .top .in{display:flex;align-items:center;gap:16px;max-width:var(--max);height:52px;margin:0 auto;padding:0 12px}
+  .top h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .top h1 a{color:inherit;text-decoration:none}
+  .tabs{display:flex;gap:2px;align-self:stretch;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{position:relative;flex:none;padding:0 20px;border:0;border-radius:8px 8px 0 0;background:none;font-size:15px;font-weight:600;color:var(--soft);cursor:pointer;white-space:nowrap;transition:color .15s,background-color .15s}
+  .tabs button::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--blue);transform:scaleX(0);transition:transform .22s ease}
+  .tabs button[aria-selected="true"]{color:var(--ink)}
+  .tabs button[aria-selected="true"]::after{transform:scaleX(1)}
+  @media (hover:hover){.tabs button:hover{color:var(--ink);background:var(--tint)}}
+  .tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  @media (prefers-reduced-motion:reduce){.tabs button,.tabs button::after{transition:none}}
+  .top .links{margin-left:auto;display:flex;gap:12px;font-size:13px;white-space:nowrap}
+  .top .links a{color:var(--soft)}
+  main *{scrollbar-width:none}
+  main *::-webkit-scrollbar{display:none}
+
+  .side.more,.fig.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
+  #langAsk{position:fixed;left:0;right:0;bottom:28px;z-index:40;margin:0 auto;width:max-content;display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:calc(100% - 28px);box-sizing:border-box;padding:14px 18px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font-size:16px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+  #langAsk p{margin:0 8px 0 0}
+  #langAsk button{font:inherit;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 16px;cursor:pointer}
+  #langAsk button:first-of-type{background:var(--ink);color:#fff}
+  @media (hover:hover){#langAsk button:hover{background:var(--ink);color:#fff}}
+
+  main{max-width:var(--max);margin:0 auto;padding:14px 12px 40px}
+  .ch{display:none;gap:12px 32px;grid-template-columns:minmax(300px,1fr) minmax(0,1.3fr);grid-template-areas:"side fig" "play play";align-items:start}
+  .ch.tabbed{grid-template-areas:"side tabs" "side fig" "play play";grid-template-rows:auto 1fr auto}
+  .ch.on{display:grid}
+  .ch.tabbed .fig{align-self:stretch;display:flex;flex-direction:column}
+  .ch>.sub{grid-area:tabs}
+  .fig{grid-area:fig;min-width:0;overflow-wrap:anywhere}
+  .side{grid-area:side}
+  .player{grid-area:play;min-width:0}
+  .panel{display:contents}
+  .panel[hidden]{display:none}
+  .fig .stage{position:relative;aspect-ratio:640/520;max-height:min(480px,56vh)}
+  .fig svg.plot{position:absolute;inset:0;width:100%;height:100%}
+
+  .sitline{display:flex;align-items:baseline;gap:10px;margin:8px 0 0;font-size:20px;font-weight:700;line-height:1.45}
+  .sitline:empty{display:none}
+  .sitline .lb{flex:none;margin-left:0;padding:1px 8px;border:1.5px solid var(--line);border-radius:6px;font-size:13px;font-weight:800;color:var(--soft)}
+  .sitline + .rsent{margin-top:8px}
+  .rsent.auto{max-width:720px;font-size:18px}
+
+  .sub{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+  .sub button{flex:0 1 auto;min-width:0;padding:9px 18px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:16.5px;font-weight:800;color:var(--ink);cursor:pointer}
+  @media (hover:hover){.sub button:hover:not([aria-selected="true"]){background:var(--tint)}}
+  .sub button[aria-selected="true"]{background:var(--ink);color:#fff}
+
+  .steps{display:flex;flex-direction:column;gap:14px;margin:4px 0 0;padding:0;list-style:none}
+  .steps li.hint{padding:12px 0;font-size:14.5px;color:var(--soft)}
+  .stg{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 12px;align-items:start}
+  .stg.alts .gh{flex-direction:column;align-items:flex-start;gap:6px}
+  .gh{min-width:0}
+  .gh>span{white-space:nowrap}
+  .alt{max-width:100%;white-space:normal}
+  .stg.alts .gh>span{margin-bottom:2px}
+  .solo .stg{grid-template-columns:minmax(0,1fr)}
+  .solo .gh{display:none}
+  .gh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-top:38px;font-size:19px;font-weight:800;line-height:1.3;color:var(--soft)}
+  .stg.cur .gh{color:var(--ink)}
+
+  .alt{padding:0 0 0 14px;border:0;background:none;position:relative;font-size:15px;font-weight:600;color:#9aa0aa;cursor:pointer;text-align:left}
+  .alt::before{content:"·";position:absolute;left:3px}
+  @media (hover:hover){.alt:hover{color:var(--ink)}}
+  .alt.on{color:var(--blue);font-weight:800}
+  .alt.on::before{content:"▸";left:0}
+  .rows{position:relative;display:flex;margin:0;padding:0;list-style:none}
+  .rows::before{content:"";position:absolute;left:11px;right:11px;top:11px;height:3px;background:var(--ink);border-radius:2px}
+
+  .rows::after{content:"";position:absolute;right:0;top:0;width:24px;height:24px;box-sizing:border-box;border:3px solid var(--ink);border-radius:50%;background:#fff;transition:background-color .3s,border-color .3s}
+  .player.end .stg:last-child .rows::after{background:var(--blue);border-color:var(--blue);animation:finOut 1s ease .35s forwards}
+  @keyframes finOut{to{background:#fff;border-color:var(--ink)}}
+  @media (prefers-reduced-motion:reduce){.player.end .stg:last-child .rows::after{animation:none;background:#fff;border-color:var(--ink)}}
+  .player.end .rows li.cur .dot{background:#fff;border-color:var(--ink)}
+  .rows li{position:relative;flex:1 1 0;min-width:0}
+
+  .rows.lab{margin-top:30px}
+  .rows .gl{position:absolute;left:0;top:-30px;display:flex;align-items:center;gap:4px 10px;max-width:calc(100% - 8px);font-size:14px;font-weight:800;letter-spacing:.04em;color:var(--soft);white-space:nowrap}
+  .rows .gl.sep{left:-10px;padding-left:8px;border-left:2px solid #c9ccd2}
+  .rows .gl.cur{color:var(--ink)}
+  .rows .gl .alt{flex:none;display:inline-block;width:auto;padding:0 0 0 14px;font-size:14px;font-weight:600;letter-spacing:0;white-space:nowrap;color:#9aa0aa}
+  @media (hover:hover){.rows .gl .alt:hover{color:var(--ink)}}
+  .rows .gl .alt.on{color:var(--blue);font-weight:800}
+  .rows li button{position:relative;display:block;width:100%;padding:0 22px 0 0;border:0;background:none;text-align:left;cursor:pointer;color:#9aa0aa;overflow-wrap:anywhere}
+  .rows .dot{display:block;width:24px;height:24px;border:3px solid var(--ink);border-radius:50%;background:#fff;box-sizing:border-box;margin-bottom:12px}
+  .rows .k{display:block;font-size:var(--kf,30px);font-weight:800;line-height:1.2;letter-spacing:-.01em}
+  .rows .tx{display:block;margin-top:6px;font-size:var(--tf,15px);font-weight:600;line-height:1.45}
+  .rows .u{display:inline-block;max-width:100%}
+  .rows .sm{display:block;margin-top:4px;font-size:14px;font-weight:600;color:var(--soft);line-height:1.4}
+  .rows li.todo .sm{color:inherit}
+  .rows .tx:empty{display:none}
+  .rows .tx sub{font-size:.7em}
+  .rows li.todo .up,.rows li.todo .dn{color:inherit}
+  .rows li.todo .dot{border-color:#c9ccd2}
+  .rows li.done button{color:var(--ink)}
+  .rows li.cur button{color:var(--ink)}
+  .rows li.cur .dot{background:var(--blue);border-color:var(--blue)}
+  .rows li.cur .k{color:var(--blue)}
+  .pbar{position:fixed;left:50%;bottom:14px;z-index:20;transform:translateX(-50%);display:flex;align-items:center;gap:10px;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.96);box-shadow:0 4px 18px rgba(31,37,55,.12);white-space:nowrap}
+  .ch:not(.on) .pbar,.panel[hidden] .pbar{display:none}
+  main{padding-bottom:84px}
+  .pbar .cnt{font-size:14px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;min-width:40px}
+  .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+  .seg button{padding:7px 14px;border:0;border-left:1.5px solid var(--ink);background:#fff;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;transition:background-color .15s,color .15s}
+  .seg button:first-child{border-left:0}
+  .seg button:active:not(:disabled){background:#e3e8f0}
+  .seg button:disabled{color:#b3b8c2;cursor:default}
+  .seg .pp{min-width:88px}
+  .seg .pp.on,.seg .pp.on:active{background:#e7f0fb;color:var(--blue)}
+  .pbar .spdb{padding:7px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:13.5px;font-weight:700;color:var(--soft);cursor:pointer;transition:border-color .15s,color .15s}
+  @media (hover:hover){
+    .seg button:hover:not(:disabled):not(:active){background:var(--tint)}
+    .seg .pp.on:hover:not(:active){background:#dbe8fb}
+    .pbar .spdb:hover{border-color:var(--ink);color:var(--ink)}
+  }
+  .seg button:focus-visible,.pbar .spdb:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+  .player.idle .pbar{display:none}
+
+  .side{min-width:0}
+  .side h2{margin:0 0 8px;font-size:23px;line-height:1.25}
+  .side h2 small{display:block;font-size:14px;font-weight:600;color:var(--soft);letter-spacing:.02em}
+  .eq{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--tint);font-size:15.5px;line-height:1.6}
+  .eq .f{display:block;font-size:19px;font-weight:800;letter-spacing:.01em;margin:0 0 2px}
+  .eq .f + .f{margin-top:4px}
+  .eq small{display:block;color:var(--soft);font-size:13.5px;line-height:1.5}
+  .eq small + .f{margin-top:10px}
+  .eq sup{font-size:.62em;line-height:0}
+
+  .eq .drop{margin:10px 0 2px;border-top:1px solid var(--line);padding-top:8px}
+  .eq .drop summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font-size:15px;font-weight:800;color:var(--blue)}
+  .eq .drop summary::-webkit-details-marker{display:none}
+  .eq .drop summary::after{content:"▾";font-size:14px;transition:transform .2s}
+  .eq .drop[open] summary::after{transform:rotate(180deg)}
+  .eq .drop summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+  .eq .drop p,.eq .drop ol{margin:6px 0 0;font-size:14px;line-height:1.55}
+  .eq .drop ol{padding-left:20px}
+  .eq .drop li + li{margin-top:4px}
+  .eq mark{padding:0 3px;border-radius:4px;background:#fff3b0;color:var(--ink)}
+  .eqdetail .dl{display:block}
+  .eqdetail .dl + .dl{margin-top:4px}
+  .eqdetail .dp{display:block}
+  .eqdetail .dp + .dp{margin-top:14px}
+  .eqdetail .u{display:inline-block;max-width:100%}
+  .eqdetail mark{padding:0 3px;border-radius:4px;background:#fff3b0;color:var(--ink)}
+  .eqdetail b{color:var(--ink);font-weight:800}
+  .rows sup{font-size:.62em}
+
+  .opts{margin:0 0 10px}
+  .opts h3{margin:0 0 3px;font-size:13.5px;font-weight:800;letter-spacing:.06em;color:var(--soft)}
+  .opts h3 small{font-weight:600;letter-spacing:0}
+  .opts ul{margin:0;padding:0;list-style:none}
+  .opts li{border-left:2px solid var(--line)}
+  .opts li button{display:block;width:100%;margin-left:-2px;padding:3px 8px 3px 14px;border:0;border-left:2px solid transparent;background:none;text-align:left;font-size:17px;line-height:1.45;color:var(--ink);cursor:pointer}
+  @media (hover:hover){.opts li button:hover{color:var(--blue)}}
+  .opts li button[aria-pressed="true"]{border-left-color:var(--blue);color:var(--blue);-webkit-text-stroke:.45px currentColor}
+  .opts li button .q{margin-left:6px;font-size:13px;font-weight:600;color:var(--soft)}
+  .opts li button .dir{margin-left:5px;font-weight:800;color:var(--up)}
+  .opts li button .dir.l{color:var(--down)}
+
+  .opts li.imp button{position:relative}
+  .opts li.imp button::before{content:"";position:absolute;left:-6px;top:calc(3px + .725em - 4px);width:8px;height:8px;border-radius:50%;background:#e8a33d;box-shadow:0 0 0 2px #fff}
+  .opts h3.haslg{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
+  .keylg{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--soft);white-space:nowrap}
+  .keylg[hidden]{display:none}
+  .keylg i{width:8px;height:8px;border-radius:50%;background:#e8a33d}
+
+  .bankfig{display:flex;flex-direction:column;align-items:center;gap:18px;padding:10px 0 4px}
+  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;width:100%;max-width:600px}
+  .flow .bx{padding:10px 8px;border:2px solid var(--ink);text-align:center;font-size:14.5px;line-height:1.35;transition:background .3s,border-color .3s}
+  .flow .bx b{display:block;font-size:24px;font-weight:800;margin-top:2px}
+  .flow .bx.m{border-color:var(--blue)}
+  .flow .bx.m b{color:var(--blue)}
+  .flow .ar{text-align:center;font-size:13.5px;font-weight:700;color:var(--soft);line-height:1.2;padding:2px 4px;transition:background .3s}
+  .flow .ar::after{content:"→";display:block;font-size:24px;color:var(--ink)}
+
+  .eqrow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:end;gap:4px 12px;width:100%;max-width:720px;margin:0 0 4px}
+  .eqrow.two{grid-template-columns:1fr 1fr;max-width:560px}
+  .eqrow .kop{padding-bottom:6px;font-size:34px}
+  .eqrow .kop2{font-size:18px;font-weight:800;color:var(--soft);text-align:center}
+  .eqrow .num{text-align:center;font-size:18px;font-weight:700;color:var(--soft);white-space:nowrap;padding:2px 4px;border-radius:8px;transition:background .35s}
+  .eqrow .num.up{color:var(--up)}
+  .eqrow .num.dn{color:var(--down)}
+  .eqrow .num.pulse{background:var(--tint)}
+  .eqrow .num .old{color:#a3a8b2;font-weight:600}
+  .eqrow .num{font-size:24px;font-weight:800}
+  .eqrow .num.up,.eqrow .num.dn{font-size:26px}
+  .eqdetail{margin:14px 0 0;max-width:720px;text-align:center;font-size:16px;font-weight:600;line-height:1.5;color:var(--soft)}
+  .eqdetail:empty,.eqrow[hidden],.eqdetail[hidden],.tacct[hidden]{display:none}
+  .term{text-align:center;padding:6px 4px 8px;border-radius:10px;transition:background .35s}
+  .term i{display:block;font-style:normal;font-size:14.5px;font-weight:700;letter-spacing:.03em;color:var(--soft)}
+  .term i:empty{display:none}
+  .term span{display:block;font-size:34px;font-weight:800;line-height:1.25}
+  html[lang=en] .term span{font-size:clamp(15px,2vw,26px)}
+  .term b{display:block;min-height:20px;margin-top:4px;font-size:16px;font-weight:700;color:var(--soft);white-space:nowrap}
+  .term b.up{color:var(--up)}
+  .term b.dn{color:var(--down)}
+  .term.pulse{background:var(--tint)}
+  .tacct{width:100%;max-width:720px;margin-top:0}
+  .tacct h3{margin:0 0 10px;font-size:19px;text-align:center}
+  .tt{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);font-size:24px;line-height:1.6}
+  .tt>div{padding:10px 18px 6px}
+  .tt>div:first-child{border-right:2px solid var(--ink)}
+  .tt .h{display:block;font-size:14px;font-weight:800;letter-spacing:.08em;color:var(--soft)}
+  .tt .r{display:flex;align-items:baseline;gap:8px;padding:0 4px;transition:background .3s}
+  .tt .r b{margin-left:auto;font-weight:800}
+  .tt .r span{white-space:nowrap}
+  .tt .r i{font-style:normal;font-size:15px;font-weight:800;min-width:66px;text-align:right}
+  .tnote{margin:10px 0 0;font-size:16px;color:var(--soft);text-align:center}
+  .tnote b{color:var(--ink)}
+  .bankfig .hi{background:#dbe8fb}
+  .flow .bx.hi{border-color:var(--blue)}
+
+  .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 0}
+  .keys.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .keys.ops{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;width:100%;max-width:600px;margin:0}
+  .kop{font-size:26px;font-weight:800;color:var(--soft);text-align:center}
+  .key{min-width:0;padding:8px 12px 9px;border:1.5px solid var(--line);border-radius:10px;background:#fff;transition:border-color .35s,box-shadow .35s,transform .35s}
+  .key.chg{border-color:#aeb4bf}
+  .key.pulse{border-color:var(--blue);box-shadow:0 0 0 4px rgba(31,111,209,.14);transform:translateY(-2px)}
+  .kh{display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:800;color:var(--soft)}
+  .kh i{font-style:normal;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kv{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:3px;min-height:30px}
+  .ka{font-size:24px;font-weight:800;line-height:1.2}
+  .kdir{font-size:21px;font-weight:800;line-height:1.25;white-space:nowrap}
+  .ka + .kdir{font-size:15px}
+  .kdir.same{font-size:17px;font-weight:700}
+  .kt{font-size:21px;font-weight:800;line-height:1.25;color:var(--soft)}
+  .kt.on{color:var(--blue)}
+  .kd{min-height:18px;margin-top:2px;font-size:12.5px;color:var(--soft)}
+
+  .rates{display:flex;flex-direction:column;gap:20px;padding:6px 0 0;max-width:620px;min-width:0}
+
+  .rsent{margin:24px 0 0;max-width:620px;font-size:20px;font-weight:600;line-height:1.6}
+  .rsent:empty{display:none}
+  .rsent .slot{display:inline-block;margin:0 4px;font-weight:800;transition:transform .25s}
+  .rsent .slot.q{display:inline-block;min-width:3.6em;height:1.05em;margin:0 4px;padding:0;border-bottom:2px solid #b3b8c2;border-radius:0;vertical-align:-3px}
+  .rsent .slot{padding:0 4px;border-radius:5px 5px 0 0;transition:background .3s,box-shadow .3s}
+  .rsent .slot.back,.rsent .slot.mv{color:var(--ink)}
+  .rsent .slot.pulse{background:#fff3b0;border-radius:5px 5px 0 0;box-shadow:inset 0 -3px 0 #f2c200}
+  .who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;border-radius:8px;font-size:15px;transition:background .3s}
+  .who .lb{font-size:13px;font-weight:800;color:var(--soft);margin-right:2px}
+  .grp{padding:3px 10px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:700}
+  .grp b{margin-left:4px}
+  .rate{display:grid;grid-template-columns:auto minmax(0,auto) auto minmax(0,1fr);align-items:center;gap:6px 12px;font-size:16.5px}
+  .rate .nm{font-weight:800}
+  .rate .eqs{font-weight:700;color:var(--soft)}
+  .frac{display:inline-flex;flex-direction:column;align-items:stretch;min-width:0;text-align:center;line-height:1.35}
+  .frac>span{padding:6px 16px;border-radius:6px;transition:background .3s}
+  .frac>span:first-child{border-bottom:2px solid var(--ink);border-radius:6px 6px 0 0}
+  .frac .sum{display:inline-block;margin-left:6px;font-size:13.5px;font-weight:800;white-space:nowrap}
+  .rate .res{justify-self:start;padding:2px 8px;border-radius:6px;font-size:19px;font-weight:800;transition:background .3s}
+  .rate .res .q{color:#b3b8c2}
+  .rate .res{white-space:nowrap}
+
+  .rates .rate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+  .rates .rate .nm{flex:0 0 100%}
+  .rates .frac{flex:0 1 auto;min-width:0}
+  .rates .out{display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
+  .rates .hi{background:#dbe8fb}
+  .t{font-weight:700}
+  .t b{margin-left:2px}
+
+  @media (max-width:900px){
+    .top .in{flex-wrap:wrap;height:auto;padding:8px 10px 0;gap:4px 12px}
+    .tabs{order:3;width:100%}
+    .tabs button{padding:11px 12px;font-size:14px}
+    .tabs button::after{left:8px;right:8px}
+    main{padding:10px 10px 84px}
+    .ch,.ch.tabbed{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"side" "fig" "play";gap:14px}
+    .ch.tabbed{grid-template-areas:"tabs" "side" "fig" "play"}
+
+    .sub button{flex:1;min-width:0;padding:9px 6px;font-size:15.5px}
+    .kdir{font-size:17px}
+    .kt{font-size:17px}
+    .keys{gap:6px}
+    .key{padding:6px 8px}
+    .ka{font-size:19px}
+    .kh i{display:none}
+    .kop{font-size:18px}
+    .term span{font-size:19px}
+    .term i{font-size:11.5px}
+    .eqrow{gap:2px 6px}
+    .eqrow .kop{font-size:22px;padding-bottom:2px}
+    .eqrow .num,.eqrow .num.up,.eqrow .num.dn{font-size:17px;white-space:nowrap}
+    .eqdetail{font-size:14px}
+    .eqrow .kop2{font-size:13px}
+    .tacct{margin-top:18px}
+    .tt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:16px;line-height:1.5}
+    .tt>div{padding:6px 8px}
+    .tt .r{flex-wrap:wrap;gap:0 6px}
+    .tt .r i{min-width:0;width:100%;text-align:right}
+    .tnote{font-size:13.5px}
+    .rate{grid-template-columns:auto auto minmax(0,1fr);font-size:15px}
+    .rate .nm{grid-column:1 / -1}
+    .stg{grid-template-columns:minmax(0,1fr);gap:4px}
+    .steps{gap:26px}
+    .gh{padding:0 0 12px 36px;font-size:16px}
+    .stg.alts .gh{flex-direction:row;align-items:center;gap:4px 12px}
+    .rows{flex-direction:column;gap:14px;padding-left:36px}
+    .rows::before{left:9px;right:auto;top:6px;bottom:6px;width:3px;height:auto}
+    .rows::after{right:auto;left:0;top:auto;bottom:0;width:22px;height:22px}
+    .stg:last-child .rows{padding-bottom:36px}
+    .rows li button{padding:0}
+    .rows .sm{font-size:13.5px}
+    .rows .dot{position:absolute;left:-36px;top:0;width:22px;height:22px;margin:0}
+    .rows .k{font-size:22px}
+    .rows .tx{font-size:14px}
+    .sitline{font-size:16px}
+    .rsent.auto{font-size:16px}
+    .rows.lab{margin-top:0}
+    .rows .gl{position:static;margin:0;padding-bottom:8px;flex-wrap:wrap;white-space:normal;max-width:none}
+    .rows li:first-child>.gl{position:relative;top:0;z-index:1;margin-left:-36px;padding-left:36px;background:#fff}
+    .rows .gl.sep{padding-top:10px;padding-left:0;border-left:0;border-top:2px solid #c9ccd2}
+    .seg button{padding:7px 11px;font-size:13.5px}
+
+    .fig .stage{max-height:none}
+  }
+
+  @media (min-width:901px){
+    main{padding:16px 24px 70px}
+    .fig .stage{height:44vh;max-height:none;aspect-ratio:auto}
+    .ch.tabbed .fig .stage{height:auto;min-height:calc(44vh + 26px);flex:1}
+    .bankfig{padding-top:2px}
+    .ratefig{padding-top:6px}
+
+    .side{padding-right:6px;padding-left:6px;margin-left:-6px}
+    .ch.tabbed .side{grid-row:1 / 3}
+    .ch.tabbed .fig{align-self:start}
+    .player{padding-top:18px}
+  }
+  @media (min-width:901px){
+    .rows li{min-height:calc(var(--dh,36px) + var(--kf,30px) * 1.2 + 6px + var(--tf,15px) * 1.45 * 2)}
+  }
+  @media (min-width:901px) and (max-width:1180px){
+    .player{--kf:clamp(22px,2.5vw,28px);--tf:14px}
+    .rows .sm{font-size:13.5px}
+    .gh{font-size:16px}
+  }
+
+  @media (min-width:901px) and (max-height:820px){
+    .term span{font-size:27px}
+    .eqrow .kop{font-size:28px}
+    .eqrow .num{font-size:16px}
+    .tacct{margin-top:16px}
+    .tt{font-size:20px;line-height:1.5}
+    .tt>div{padding:6px 14px 4px}
+    main{padding:10px 24px 70px}
+    .fig .stage{height:40vh}
+    .ch.tabbed .fig .stage{min-height:calc(40vh + 56px)}
+    .player{padding-top:8px}
+    .steps{gap:8px}
+    .gh{padding-top:28px;font-size:15px}
+    .rows .dot{width:20px;height:20px;border-width:2.5px;margin-bottom:8px}
+    .rows::before{left:9px;right:9px;top:9px}
+    .rows::after{top:0;width:20px;height:20px;border-width:2.5px}
+    .player{--kf:26px;--tf:14px;--dh:28px}
+    .rows .tx{font-size:14px;margin-top:2px}
+    .rows .sm{font-size:13px}
+    .pbar{margin-top:4px}
+    .pbar button,.seg button{padding:5px 12px;font-size:13px}
+    .sub button{padding:6px 14px;font-size:15px}
+  }
+  @media (min-width:901px) and (max-height:720px){
+    .fig .stage{height:33vh}
+    .ch.tabbed .fig .stage{min-height:calc(33vh + 56px)}
+    .player{--kf:24px}
+    .gh{padding-top:24px}
+  }
+  @media (max-width:900px){
+    .fig .stage{max-height:none;aspect-ratio:640/520}
+  }
+
+  @media (min-width:901px){
+    main{padding-bottom:12px}
+    .side,.fig{max-height:calc(100vh - var(--toph,53px) - 16px - 12px - var(--dockv,0px));overflow-y:auto;overscroll-behavior:contain}
+    .ch.tabbed .fig{max-height:calc(100vh - var(--toph,53px) - 16px - 12px - var(--dockv,0px) - 56px)}
+  }
+
+  .bankfig{container-type:inline-size;--tfmax:24px}
+  @media (min-width:901px) and (max-height:820px){.bankfig{--tfmax:20px}}
+  .bankfig .tt .r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;column-gap:8px}
+  .bankfig .tt .r span{overflow:hidden;text-overflow:ellipsis}
+  .bankfig .tt .r b,.bankfig .tt .r i{white-space:nowrap}
+  .bankfig .tt .r b{margin-left:0}
+  .bankfig .eqrow .num{white-space:nowrap}
+
+  @container (min-width:560px){
+    .bankfig .tt{font-size:clamp(19px,3.6cqi,var(--tfmax));line-height:1.55}
+    .bankfig .tt>div{padding:8px 16px 6px}
+    .bankfig .tt .r i{min-width:64px;font-size:15px}
+    .bankfig .term span{font-size:clamp(20px,4.6cqi,34px)}
+    html[lang=en] .bankfig .term span{font-size:clamp(18px,3.6cqi,26px)}
+    .bankfig .eqrow .num{font-size:clamp(18px,3.4cqi,24px)}
+    .bankfig .eqrow .num.up,.bankfig .eqrow .num.dn{font-size:clamp(19px,3.6cqi,26px)}
+  }
+
+  @container (min-width:380px) and (max-width:559.98px){
+    .bankfig .tt{font-size:clamp(14px,3.8cqi,19px);line-height:1.5}
+    .bankfig .tt>div{padding:6px 8px 4px}
+    .bankfig .tt .h{font-size:11.5px;letter-spacing:.04em}
+    .bankfig .tt .r{column-gap:6px;padding:0 2px}
+    .bankfig .tt .r i{min-width:0;font-size:12px}
+    .bankfig .term span,html[lang=en] .bankfig .term span{font-size:clamp(14px,3.8cqi,21px)}
+    .bankfig .term i{font-size:11px}
+    .bankfig .eqrow{gap:2px 6px}
+    .bankfig .eqrow .kop{font-size:22px;padding-bottom:2px}
+    .bankfig .eqrow .num,.bankfig .eqrow .num.up,.bankfig .eqrow .num.dn{font-size:clamp(14px,3.7cqi,20px);padding:2px}
+  }
+
+  @container (max-width:379.98px){
+    .bankfig .tt{font-size:clamp(13px,4.4cqi,16px);line-height:1.45}
+    .bankfig .tt>div{padding:6px 6px 4px}
+    .bankfig .tt .h{font-size:10.5px;letter-spacing:.02em}
+    .bankfig .tt .r{grid-template-columns:minmax(0,1fr) auto;column-gap:4px;padding:0 2px}
+    .bankfig .tt .r i{grid-column:2;min-width:0;font-size:11px;line-height:1.3}
+    .bankfig .tt .r i:empty{display:none}
+    .bankfig .term span,html[lang=en] .bankfig .term span{font-size:clamp(12.5px,4.2cqi,15px)}
+    .bankfig .term i{font-size:10px}
+    .bankfig .eqrow{gap:2px 3px}
+    .bankfig .eqrow .kop{font-size:18px;padding-bottom:2px}
+    .bankfig .eqrow .kop2{font-size:12px}
+    .bankfig .eqrow .num,.bankfig .eqrow .num.up,.bankfig .eqrow .num.dn{font-size:clamp(12px,4cqi,15px);padding:2px 0}
+    .bankfig .eqdetail{font-size:13px}
+    .bankfig .tnote{font-size:12.5px}
+  }
+  /* Exam 2 · Exam 3 탭 구분과 Exam 3 챕터 (exam3.js) */
+  .tabs .tgl{flex:none;align-self:center;padding:0 4px 0 10px;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#9aa0aa;text-transform:uppercase;white-space:nowrap}
+  .tabs .tgl:first-child{padding-left:2px}
+  .tabs .tsep{flex:none;align-self:center;width:2px;height:22px;margin:0 4px 0 10px;background:var(--line);border-radius:1px}
+  .tabs button{padding:0 14px}
+  @media (min-width:901px){.top .in{flex-wrap:wrap;height:auto;padding:8px 12px 0;gap:4px 16px}.tabs{order:3;width:100%;height:44px}.tabs button{padding:0 9px;font-size:14px}.tabs .tgl{padding:0 2px 0 8px}.tabs .tsep{margin:0 2px 0 8px}}
+  #f31,#x31{gap:14px}
+  #f31 .eqdetail,#x31 .eqdetail{margin:0}
+  .eqrow.e4{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;max-width:860px}
+  .eqrow.e2{grid-template-columns:1fr auto 1fr;max-width:520px}
+  /* Ch31: 식 묶음(eqblk) — 사건을 고르면 그 사건의 묶음만 보이고, 보이는 묶음 사이에 가는 구분선. 나누기는 분수(frac) */
+  .eqblk{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+  .eqblk[hidden]{display:none}
+  .eqblk:not([hidden]) ~ .eqblk:not([hidden]){border-top:1px solid var(--line);padding-top:16px}
+  .eqrow.fr{grid-template-columns:auto auto auto;justify-content:center;align-items:center}
+  .eqrow.fr>.kop{padding-bottom:0}
+  .frac{display:flex;flex-direction:column;align-items:stretch}
+  .frac .fn{display:flex;align-items:flex-end;justify-content:center;gap:4px 12px}
+  .frac .fn .kop{padding-bottom:6px;font-size:34px}
+  .frac .fbar{height:2.5px;margin:5px 0 6px;border-radius:2px;background:var(--ink)}
+  .frac .fd{display:flex;justify-content:center}
+  .eq .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 2px}
+  .eq .fr>span{display:block;padding:0 4px}
+  .eq .fr>span:first-child{border-bottom:1.5px solid currentColor;padding-bottom:1px}
+  #f31 .term span,#x31 .term span{font-size:clamp(16px,3.2cqi,26px)}
+  #x31 .e4 .term span{font-size:clamp(14px,2.6cqi,22px)}
+  #f31 .term b,#x31 .term b{font-size:15px}
+  @media (max-width:900px){.tabs .tgl{padding:0 2px 0 8px;font-size:10.5px}.tabs .tsep{margin:0 2px 0 6px}#f31 .term span,#x31 .term span,#x31 .e4 .term span{font-size:14px}#f31 .term i,#x31 .term i{font-size:10.5px}.eqrow.e4{gap:2px 3px}.frac .fn{gap:2px 4px}.frac .fn .kop{font-size:22px;padding-bottom:2px}.eqrow.fr{gap:2px 6px}}
+</style>
+<link rel="stylesheet" href="/econ2/graphs/real.css?v=20261214b">
+<link rel="stylesheet" href="/econ2/graphs/quiz.css?v=20261213f">
+<link rel="stylesheet" href="/econ2/graphs/search.css?v=20261213f">
+<link rel="stylesheet" href="/econ2/graphs/keys.css?v=20261215a">
+<link rel="stylesheet" href="/econ2/graphs/lay.css?v=20261222a">
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1><a href="/econ2/en/">ECON II Interactive</a></h1>
+  <div class="exs" role="group" aria-label="Exam"><button type="button" data-ex="1"><span class="exw">Exam </span>1</button><button type="button" data-ex="2"><span class="exw">Exam </span>2</button><button type="button" data-ex="3"><span class="exw">Exam </span>3</button></div>
+  <nav class="tabs" role="tablist" aria-label="챕터">
+    <button role="tab" data-ex="1" data-ch="ch23">Ch23 GDP</button>
+    <button role="tab" data-ex="1" data-ch="ch24">Ch24 CPI</button>
+    <button role="tab" data-ex="1" data-ch="ch25">Ch25 생산과 성장</button>
+    <button role="tab" data-ex="1" data-ch="ch26">Ch26 대부자금</button>
+    <button role="tab" data-ex="2" data-ch="ch29">Ch29 통화승수</button>
+    <button role="tab" data-ex="2" data-ch="ch30">Ch30 화폐·물가</button>
+    <button role="tab" data-ex="2" data-ch="ch33">Ch33 AD–AS</button>
+    <button role="tab" data-ex="2" data-ch="ch28">Ch28 실업</button>    <button role="tab" data-ex="3" data-ch="ch35">Ch35 필립스곡선</button>
+    <button role="tab" data-ex="3" data-ch="ch31">Ch31 개방경제 기초</button>
+    <button role="tab" data-ex="3" data-ch="ch32">Ch32 개방경제 이론</button>
+  </nav>
+  <div class="links"><a href="/econ2/graphs/en/">EN</a></div>
+</div></header>
+
+<main>
+  <section class="ch tabbed" id="c23" aria-label="Ch23 국민소득">
+    <div class="sub" role="tablist" aria-label="GDP"><button role="tab" data-sub="c">지출 항목</button><button role="tab" data-sub="r">명목 · 실질</button></div>
+    <div class="panel" id="p23c">
+      <div class="fig"><div class="bankfig e1" id="f23"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+      <div class="side">
+        <h2><small>Ch23 Measuring a Nation's Income</small>GDP 의 지출 항목</h2>
+        <div class="eq">
+          <span class="f">Y = C + I + G + NX</span>
+          <small>GDP = 한 나라 안에서 일정 기간에 생산한 모든 <b>최종</b> 재화 · 서비스의 시장가치. 중간재, 중고품, 이전지출은 들어가지 않습니다. 새 주택과 재고 증가는 <b>투자 I</b>, 수입품은 C · I · G 에 들어간 만큼 NX 에서 빠집니다.</small>
+          <details class="drop">
+            <summary><span>GDP 가 재지 못하는 것</span></summary>
+            <p>가사노동, 지하경제, 여가, 환경의 질, 소득 분배. 자가 주택은 <mark><b>귀속임대료</b></mark>를 소비 C 에 넣습니다.</p>
+          </details>
+        </div>
+        <div class="opts" id="o23c"><h3>거래</h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl23c"></div>
+    </div>
+    <div class="panel" id="p23r" hidden>
+      <div class="fig"><div class="bankfig e1" id="x23"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+      <div class="side">
+        <h2><small>Ch23 Real versus Nominal GDP</small>명목 GDP · 실질 GDP</h2>
+        <div class="eq">
+          <span class="f">명목 GDP = 올해 가격 × 올해 생산량</span>
+          <span class="f">실질 GDP = 기준연도 가격 × 올해 생산량</span>
+          <span class="f">GDP 디플레이터 = <span class="fr"><span>명목 GDP</span><span>실질 GDP</span></span> × 100</span>
+          <small>명목 GDP 는 가격과 생산량이 함께 움직이고, 실질 GDP 는 생산량만 따라갑니다. <b>실질 GDP 증가율 = 경제성장률</b>, <b>디플레이터 변화율 = 물가상승률</b>. 기준연도에는 명목 = 실질, 디플레이터 = 100.</small>
+        </div>
+        <div class="opts" id="o23r"><h3>사건</h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl23r"></div>
+    </div>
+  </section>
+
+  <section class="ch tabbed" id="c24" aria-label="Ch24 생계비 측정">
+    <div class="sub" role="tablist" aria-label="CPI"><button role="tab" data-sub="c">CPI</button><button role="tab" data-sub="a">물가 보정</button></div>
+    <div class="panel" id="p24c">
+      <div class="fig"><div class="bankfig e1" id="f24"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+      <div class="side">
+        <h2><small>Ch24 Measuring the Cost of Living</small>소비자물가지수 CPI</h2>
+        <div class="eq">
+          <span class="f">CPI = <span class="fr"><span>올해 바구니 비용</span><span>기준연도 바구니 비용</span></span> × 100</span>
+          <span class="f">물가상승률 = CPI 의 변화율</span>
+          <small>CPI 는 소비자가 사는 <b>고정된 바구니</b>의 비용, GDP 디플레이터는 <b>국내에서 생산한 모든</b> 재화 · 서비스의 가격. 수입 소비재는 CPI 에만, 국내산 자본재는 디플레이터에만 들어갑니다.</small>
+          <details class="drop">
+            <summary><span>CPI 가 생계비 상승을 과대평가하는 이유</span></summary>
+            <p><mark><b>대체 편향</b></mark>(비싸진 것을 덜 삼), <b>신상품 등장</b>(선택 폭 확대), <b>측정되지 않은 품질 향상</b>.</p>
+          </details>
+        </div>
+        <div class="opts" id="o24c"><h3>사건</h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl24c"></div>
+    </div>
+    <div class="panel" id="p24a" hidden>
+      <div class="fig"><div class="bankfig e1" id="x24"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+      <div class="side">
+        <h2><small>Ch24 Correcting Economic Variables for Inflation</small>실질이자율 · 금액 환산</h2>
+        <div class="eq">
+          <span class="f">실질이자율 = 명목이자율 − 물가상승률</span>
+          <span class="f">오늘 가치 = 과거 금액 × <span class="fr"><span>오늘의 물가</span><span>과거의 물가</span></span></span>
+          <small>명목이자율은 돈의 액수가, 실질이자율은 <b>구매력</b>이 늘어나는 속도입니다. 물가상승률이 예상보다 높으면 실질이자율이 낮아져 채무자가 이득을 보고 채권자가 손해를 봅니다.</small>
+        </div>
+        <div class="opts" id="o24a"><h3>사건</h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl24a"></div>
+    </div>
+  </section>
+
+  <section class="ch" id="c25" aria-label="Ch25 생산과 성장">
+    <div class="fig"><div class="bankfig e1" id="f25"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+    <div class="side">
+      <h2><small>Ch25 Production and Growth</small>생산성과 성장</h2>
+      <div class="eq">
+          <span class="f">Y = A · F(L, K, H, N)</span>
+          <span class="f">Y/L = A · F(1, K/L, H/L, N/L)</span>
+          <small>생활수준은 <b>생산성 Y/L</b> 이 정합니다. 생산성은 근로자 1인당 물적자본 K/L, 인적자본 H/L, 자연자원 N/L 과 기술 A 가 정합니다. 자본에는 <b>수확 체감</b>이 있어 K/L 이 낮은 나라가 더 빨리 성장합니다(따라잡기 효과).</small>
+          <details class="drop">
+            <summary><span>성장을 높이는 정책</span></summary>
+            <p>저축 · 투자 장려, 해외 투자 유치, 교육, 보건 · 영양, 재산권 보호와 정치 안정, 자유무역, 연구개발.</p>
+            <p>인구 증가의 세 가지 효과: 자연자원 부담, <mark><b>자본 희석</b></mark>(K/L 감소), 기술 진보 촉진.</p>
+          </details>
+      </div>
+      <div class="opts" id="o25"><h3>사건</h3><ul></ul></div>
+    </div>
+    <div class="player" id="pl25"></div>
+  </section>
+
+  <section class="ch" id="c26" aria-label="Ch26 대부자금시장">
+    <div class="fig">
+      <div class="stage" id="plot26"></div>
+      <div class="sitline"></div><p class="rsent auto"></p>
+    </div>
+    <div class="side">
+      <h2><small>Ch26 Saving, Investment, and the Financial System</small>대부자금시장</h2>
+      <div class="eq">
+        <span class="f">S = I (폐쇄경제)</span>
+        <span class="f">S = (Y − T − C) + (T − G)</span>
+        <small>국민저축 = 민간저축 (Y − T − C) + 정부저축 (T − G). T − G &lt; 0 이면 재정적자. 대부자금 <b>공급은 저축</b>, <b>수요는 투자</b>, 가격은 실질이자율 r. 저축을 바꾸는 정책은 공급곡선을, 투자를 바꾸는 정책은 수요곡선을 옮깁니다.</small>
+        <details class="drop">
+          <summary><span>구축효과 (Crowding out)</span></summary>
+          <p>재정적자 → 국민저축 감소 → 대부자금 공급 감소 → r 상승 → <mark><b>민간투자 감소</b></mark>. 적자가 줄어도 T − G 가 음수이면 여전히 적자이고 정부부채는 계속 늡니다.</p>
+        </details>
+      </div>
+      <div class="opts" data-o="S"><h3>공급 이동 <small>· 저축</small></h3><ul></ul></div>
+      <div class="opts" data-o="D"><h3>수요 이동 <small>· 투자</small></h3><ul></ul></div>
+    </div>
+    <div class="player" id="pl26"></div>
+  </section>
+
+    <section class="ch" id="c29" aria-label="Ch29 통화승수">
+    <div class="fig"><div class="bankfig" id="bank"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+    <div class="side">
+      <h2><small>Ch29 The Monetary System</small>통화승수</h2>
+      <div class="eq">
+        <span class="f">통화량 M = 지준 × 1/R</span>
+        <span class="f">필요지준 = R × 예금</span>
+        <small>R = 지급준비율. 본원통화 = 현금 + 지준. 은행은 초과지준 없이 나머지를 모두 대출하고 사람들은 돈을 예금으로 둔다고 봅니다.</small>
+      </div>
+      <div class="opts" id="o29"><h3>사건</h3><ul></ul></div>
+    </div>
+    <div class="player" id="pl29"></div>
+  </section>
+
+    <section class="ch" id="c30" aria-label="Ch30 화폐와 물가">
+    <div class="fig">
+      <div class="stage" id="plot30"></div>
+      <div class="sitline"></div><p class="rsent auto"></p>
+    </div>
+    <div class="side">
+      <h2><small>Ch30 Money Growth and Inflation</small>화폐시장: 화폐가치 1/P</h2>
+      <div class="eq">
+        <span class="f">M × V = P × Y</span>
+        <span class="f">화폐가치 = 1 / P</span>
+        <small>MS 는 Fed 가 정해 수직. MD 는 화폐가치가 낮을수록(물가가 높을수록) 더 많은 돈이 필요해 우하향. V · Y 가 그대로면 M 이 늘어난 비율만큼 P 가 오릅니다(화폐 수량설, 화폐 중립성).</small>
+        <span class="f">피셔 효과: i = r + π</span>
+        <small>명목이자율 i = 실질이자율 r + 인플레이션율 π. 장기에 통화 증가율이 높아져 π 가 오르면 i 도 같은 폭으로 오르고 r 은 그대로입니다.</small>
+        <span class="f">세후 실질이자율 = i(1 − t) − π</span>
+        <small>세금은 명목이자율 i 에 붙습니다(t = 세율). r 이 같아도 π 가 오르면 i 와 세금이 커져 세후 실질이자율이 떨어집니다. 예: r 4%, t 25% 일 때 π 0% → 3%, π 8% → 1%.</small>
+      </div>
+      <div class="opts" id="o30"><h3>사건</h3><ul></ul></div>
+    </div>
+    <div class="player" id="pl30"></div>
+  </section>
+
+    <section class="ch tabbed" id="c33" aria-label="Ch33 AD–AS">
+    <div class="sub" role="tablist" aria-label="AD · AS"><button role="tab" data-sub="ad">AD</button><button role="tab" data-sub="as">AS</button></div>
+    <div class="fig">
+      <div class="stage" id="plot33ad"></div>
+      <div class="stage" id="plot33as" hidden></div>
+      <div class="sitline"></div><p class="rsent auto"></p>
+    </div>
+    <div class="side">
+      <div id="side33ad">
+        <h2><small>Ch33 Aggregate Demand</small>AD 를 움직이는 것</h2>
+        <div class="eq">
+          <span class="f">Y = C + I + G + NX</span>
+          <small><b>주어진 물가에서</b> C · I · G · NX 가 바뀌면 AD 이동. 물가 P 때문에 바뀌는 것(자산효과 · 이자율 효과 · 환율 효과)은 AD 곡선 <b>위의 이동</b>.</small>
+        </div>
+        <div class="opts" data-o="C"><h3>C 소비</h3><ul></ul></div>
+        <div class="opts" data-o="I"><h3>I 투자</h3><ul></ul></div>
+        <div class="opts" data-o="G"><h3>G 정부 구매</h3><ul></ul></div>
+        <div class="opts" data-o="NX"><h3>NX 순수출</h3><ul></ul></div>
+      </div>
+      <div id="side33as" hidden>
+        <h2><small>Ch33 Aggregate Supply</small>AS 를 움직이는 것</h2>
+        <div class="eq">
+          <span class="f">단기: Y = Y* + a(P − P<sup>e</sup>)</span>
+          <span class="f">장기: Y* = A · F(L, K, H, N)</span>
+          <small>Y* = 자연산출량, P<sup>e</sup> = 기대물가, A = 기술. P<sup>e</sup> · 명목임금 · 원가는 SRAS 만, 노동 · 자본 · 자원 · 기술은 LRAS(와 SRAS)를 옮깁니다. 통화량은 LRAS 를 바꾸지 못합니다.</small>
+          <details class="drop">
+            <summary><span>SRAS 가 우상향하는 이유 (Why SRAS slopes upward)</span></summary>
+            <p>세 이론 모두 P 가 P<sup>e</sup> 와 다르면 산출이 Y* 에서 벗어난다고 봅니다. P 가 P<sup>e</sup> 보다 높아지면(P &gt; P<sup>e</sup>):</p>
+            <ol>
+              <li><b>임금 경직성 이론</b> — 명목임금은 P<sup>e</sup> 에 맞춰 정해져 있어 그대로인데 P 가 올라 실질임금(W/P)이 낮아집니다 → 기업이 고용을 늘립니다 → Y ↑.</li>
+              <li><b>가격 경직성 이론</b> — 메뉴 비용 때문에 일부 기업은 P<sup>e</sup> 에 맞춰 정한 가격을 바로 올리지 않습니다 → 그 기업들의 가격이 상대적으로 싸집니다 → 판매 ↑ → Y ↑.</li>
+              <li><b>착각 이론</b> — 공급자가 물가 상승을 자기 상품의 상대가격 상승으로 착각합니다 → 생산을 늘립니다 → Y ↑.</li>
+            </ol>
+            <p><mark><b>장기에는 임금 · 가격 · 인식이 조정되어</b></mark>(P<sup>e</sup> 가 P 를 따라잡아) Y 가 Y* 로 돌아오므로 LRAS 는 수직입니다.</p>
+          </details>
+        </div>
+        <div class="opts" data-o="SR"><h3>SRAS 만 이동</h3><ul></ul></div>
+        <div class="opts" data-o="LR"><h3>LRAS 와 SRAS 함께 이동</h3><ul></ul></div>
+      </div>
+    </div>
+    <div class="player" id="pl33"></div>
+  </section>
+
+    <section class="ch tabbed" id="c28" aria-label="Ch28 실업">
+    <div class="sub" role="tablist" aria-label="균형임금 · 실업률"><button role="tab" data-sub="w">균형임금</button><button role="tab" data-sub="u">실업률</button></div>
+    <div class="panel" id="p28w">
+      <div class="fig">
+        <div class="stage" id="plot28"></div>
+        <div class="sitline"></div><p class="rsent auto"></p>
+      </div>
+      <div class="side">
+        <h2><small>Ch28 Unemployment · 노동시장</small>균형보다 높은 임금 → 실업</h2>
+        <div class="eq">
+          <span class="f">실업 = 일하려는 사람 L<sub>S</sub> − 기업이 원하는 사람 L<sub>D</sub></span>
+          <small>임금이 균형임금 W<sub>E</sub> 이면 일하려는 사람과 기업이 원하는 사람이 같아 이 그림에서는 실업이 없습니다. 최저임금 · 노동조합 · 효율임금은 임금을 W<sub>E</sub> 보다 높게 묶어 그 차이만큼 실업을 남깁니다(구조적 실업).</small>
+          <details class="drop">
+            <summary><span>W<sub>E</sub> 에서도 남는 실업: 마찰적 실업</span></summary>
+            <p><b>마찰적 실업</b> — 임금이 W<sub>E</sub> 여도 노동자가 자기에게 맞는 일자리를 찾는 데 시간이 걸립니다. 산업 간 수요 이동(sectoral shift)과 실업보험은 구직 기간을 늘립니다.</p>
+            <p><mark><b>자연실업률 = 마찰적 실업 + 구조적 실업</b></mark>, 경제가 평소에 갖는 실업률. <b>경기적 실업</b> = 경기 변동에 따라 자연실업률에서 벗어난 부분.</p>
+          </details>
+        </div>
+        <div class="opts" id="o28"><h3>임금 · 노동 수요</h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl28"></div>
+    </div>
+    <div class="panel" id="p28u" hidden>
+      <div class="fig">
+        <div class="ratefig"><div class="rates" id="rates"></div>
+        <div class="sitline"></div>
+        <p class="rsent" id="k28s"></p></div>
+      </div>
+      <div class="side">
+        <h2><small>Ch28 Unemployment · 실업 지표</small>실업률 · 경제활동참가율</h2>
+        <div class="eq">
+          <span class="f">실업률 = 실업자 ÷ 경제활동인구</span>
+          <span class="f">경제활동참가율 = 경제활동인구 ÷ 성인 인구</span>
+          <small>경제활동인구 = 취업자 + 실업자. 성인 인구 = 취업자 + 실업자 + 비경제활동인구. 일자리를 찾지 않는 사람(구직을 포기한 사람 포함)은 실업자가 아니라 비경제활동인구로 셉니다.</small>
+        </div>
+        <div class="opts" id="o28s"><h3>상황 (한 무리가 다른 무리로 옮겨 간다고 보기)</h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl28s"></div>
+    </div>
+  </section>
+    <section class="ch duo" id="c35" aria-label="Ch35 필립스곡선">
+    <div class="fig">
+      <div class="stage" id="plot35as"></div>
+      <div class="stage" id="plot35"></div>
+      <div class="sitline"></div><p class="rsent auto"></p>
+    </div>
+    <div class="side">
+      <h2><small>Ch35 The Short-Run Trade-off between Inflation and Unemployment</small>필립스곡선</h2>
+      <div class="eq">
+        <span class="f">u = u* − a(π − π<sup>e</sup>)</span>
+        <span class="f">장기: u = u* (LRPC 수직)</span>
+        <small>u* = 자연실업률, π<sup>e</sup> = 기대인플레이션. <b>AD 변화</b>(통화 · 재정 · 소비 · 투자)는 SRPC <b>위의 이동</b>, π<sup>e</sup> 와 공급 충격은 <b>SRPC 이동</b>, 자연실업률 변화는 <b>LRPC 이동</b>. 장기에 통화정책은 인플레이션만 바꾸고 실업률은 바꾸지 못합니다(자연율 가설).</small>
+        <details class="drop">
+          <summary><span>디스인플레이션의 비용: 희생률 (Sacrifice ratio)</span></summary>
+          <p>희생률 = 인플레이션을 1%p 낮출 때 잃는 연간 산출(%). 대표 추정치 <b>5</b> → 6%p 를 낮추면 연간 산출의 30%(한 해에 30%, 또는 3년간 10%씩).</p>
+          <p><mark><b>합리적 기대</b></mark>: 정책을 믿으면 π<sup>e</sup> 가 곧바로 내려가 희생률이 작아집니다(극단적으로 0). 실제 볼커 디스인플레이션(1980년대 초)에서는 실업률이 10% 가까이 올라 비용이 컸습니다.</p>
+        </details>
+      </div>
+      <div class="opts" data-o="A"><h3>SRPC 상의 이동 <small>· AD 변화</small></h3><ul></ul></div>
+      <div class="opts" data-o="S"><h3>SRPC 이동 <small>· π<sup>e</sup> · 공급 충격</small></h3><ul></ul></div>
+      <div class="opts" data-o="L"><h3>LRPC 이동 <small>· 자연실업률</small></h3><ul></ul></div>
+    </div>
+    <div class="player" id="pl35"></div>
+  </section>
+
+    <section class="ch tabbed" id="c31" aria-label="Ch31 개방경제 기본 개념">
+    <div class="sub" role="tablist" aria-label="NX · NCO · 환율"><button role="tab" data-sub="f">NX · NCO</button><button role="tab" data-sub="x">환율 · PPP</button></div>
+    <div class="panel" id="p31f">
+      <div class="fig"><div class="bankfig" id="f31"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+      <div class="side">
+        <h2><small>Ch31 Open-Economy Macroeconomics: Basic Concepts</small>재화 · 자본의 흐름</h2>
+        <div class="eq">
+          <span class="f">NX = 수출 − 수입</span>
+          <span class="f">NCO = 해외 자산 매입 − 외국인의 국내 자산 매입</span>
+          <span class="f">NX = NCO · S = I + NCO</span>
+          <small>모든 거래는 NX 와 NCO 를 같은 크기만큼 바꿉니다. 외국인이 국내 자산을 사면 <b>NCO 감소</b>(자본 유입). 무역흑자 ⇔ S &gt; I ⇔ NCO &gt; 0. S = I 는 폐쇄경제에서만 성립합니다.</small>
+          <details class="drop">
+            <summary><span>직접투자와 포트폴리오 투자</span></summary>
+            <p><b>해외직접투자</b> — 공장 · 지사를 직접 소유하고 경영합니다(현대차의 미국 공장). <b>해외포트폴리오투자</b> — 주식 · 채권만 삽니다(미국 주식 매입).</p>
+            <p>NCO 를 움직이는 것: 국내 · 해외 실질이자율, 해외 자산의 위험, 외국인 소유 규제.</p>
+          </details>
+        </div>
+        <div class="opts" id="o31f"><h3>거래</h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl31f"></div>
+    </div>
+    <div class="panel" id="p31x" hidden>
+      <div class="fig"><div class="bankfig" id="x31"></div><div class="sitline"></div><p class="rsent auto"></p></div>
+      <div class="side">
+        <h2><small>Ch31 Open-Economy Macroeconomics · 환율</small>실질환율 · 구매력평가</h2>
+        <div class="eq">
+          <span class="f">실질환율 ε = <span class="fr"><span>e × P</span><span>P*</span></span></span>
+          <span class="f">PPP: e = <span class="fr"><span>P*</span><span>P</span></span></span>
+          <small>e = 자국 통화 1단위로 사는 외국 통화(교과서 표기). e 상승 = 절상. ε 가 오르면 자국 재화가 비싸져 NX 가 줍니다. PPP 에서는 물가가 빨리 오르는 나라의 통화가 절하됩니다.</small>
+          <details class="drop">
+            <summary><span>뉴스의 “원/달러 환율”은 반대 표기</span></summary>
+            <p>“원/달러 1,300원 → 1,400원”은 달러 1단위의 원화 가격입니다. 이 숫자가 오르면 <mark><b>원화 절하</b></mark>이고 교과서 e(달러/원)는 내려갑니다.</p>
+          </details>
+        </div>
+        <div class="opts" id="o31x"><h3>사건</h3><ul></ul></div>
+      </div>
+      <div class="player" id="pl31x"></div>
+    </div>
+  </section>
+
+    <section class="ch tabbed multi" id="c32" aria-label="Ch32 개방경제 이론">
+    <div class="sub" role="tablist" aria-label="세 시장"><button role="tab" data-sub="lf">대부자금 · r</button><button role="tab" data-sub="nco">순자본유출</button><button role="tab" data-sub="fx">외환 · E</button></div>
+    <div class="fig">
+      <div class="stage" id="plot32lf"></div>
+      <div class="stage" id="plot32nco" hidden></div>
+      <div class="stage" id="plot32fx" hidden></div>
+      <div class="sitline"></div><p class="rsent auto"></p>
+    </div>
+    <div class="side">
+      <h2><small>Ch32 A Macroeconomic Theory of the Open Economy</small>두 시장을 잇는 NCO</h2>
+      <div class="eq">
+        <span class="f">대부자금: S = I + NCO</span>
+        <span class="f">외환시장: NCO = NX</span>
+        <small>대부자금시장에서 r 이, 외환시장에서 실질환율 E 가 정해집니다. 대부자금 공급은 국민저축 S, 수요는 I + NCO. 외환시장 공급(NCO)은 E 와 무관해 수직, 수요는 NX. <b>r 상승 → NCO 감소</b> 가 두 시장을 잇습니다.</small>
+        <details class="drop">
+          <summary><span>수입 할당 · 관세가 순수출을 못 늘리는 이유</span></summary>
+          <p>할당 · 관세는 S · I 를 바꾸지 않으므로 NCO 가 그대로이고 <mark><b>NX = NCO</b></mark> 도 그대로입니다. 외환 수요가 오른쪽으로 옮겨 E 만 오르고 그만큼 다른 수출이 줄고 수입이 늡니다.</p>
+          <p>재정적자와 투자세액공제는 둘 다 r 상승 → NCO 감소 → E 상승 → NX 감소. 차이는 국내투자 I (재정적자 감소, 투자공제 증가).</p>
+        </details>
+      </div>
+      <div class="opts" data-o="S"><h3>대부자금 공급 <small>· 국민저축 S</small></h3><ul></ul></div>
+      <div class="opts" data-o="I"><h3>대부자금 수요 <small>· 투자 I</small></h3><ul></ul></div>
+      <div class="opts" data-o="N"><h3>NCO 곡선</h3><ul></ul></div>
+      <div class="opts" data-o="X"><h3>외환 수요 <small>· NX</small></h3><ul></ul></div>
+    </div>
+    <div class="player" id="pl32"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var KEY = 'slides.lang', EN = '/econ2/graphs/en/', KO = '/econ2/graphs/';
+  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {  } }
+  var links = document.querySelectorAll('.top .links a');
+  for (var i = 0; i < links.length; i++) (function (a) {
+    var h = a.getAttribute('href');
+    if (h === EN) a.addEventListener('click', function () { set('en'); });
+    if (h === KO) a.addEventListener('click', function () { set('ko'); });
+  })(links[i]);
+  if (document.documentElement.lang !== 'ko') return;
+  // 기본은 영어판. 한국어 링크를 직접 눌러 'ko' 를 고른 사람만 한국어판에 남는다(?mode=quiz 같은 주소 뒤 값도 그대로 넘김)
+  if (get() !== 'ko') location.replace(EN + location.search + location.hash);
+})();
+</script>
+<script src="/econ2/graphs/exam1.js?v=20261218a"></script>
+<script src="/econ2/graphs/exam3.js?v=20261218a"></script>
+<script src="/econ2/graphs/app.js?v=20261216y"></script>
+<script src="/econ2/graphs/uni.js?v=20261213f"></script>
+<script src="/econ2/graphs/real-exam1.js?v=20261216x"></script>
+<script src="/econ2/graphs/real-ko.js?v=20261209a"></script>
+<script src="/econ2/graphs/real.js?v=20261216s"></script>
+<script src="/econ2/graphs/quiz-data.js?v=20261209b"></script>
+<script src="/econ2/graphs/quiz.js?v=20261215u"></script>
+<script src="/econ2/graphs/search.js?v=20261216zc"></script>
+<script src="/econ2/graphs/keys-qa.js?v=20261215a"></script>
+<script src="/econ2/graphs/keys.js?v=20261215o"></script>
+<script src="/econ2/graphs/side.js?v=20261218a"></script>
+<script src="/econ2/graphs/arrows.js?v=20261215h"></script>
+<script src="/econ2/graphs/lay.js?v=20261213f"></script>
+<script>(function(){var r=document.documentElement,d=0;function show(){if(d)return;d=1;r.classList.add('bootin');r.classList.remove('boot');setTimeout(function(){r.classList.remove('bootin')},400)}
+  var f=document.fonts&&document.fonts.ready;function go(){requestAnimationFrame(function(){requestAnimationFrame(show)})}
+  if(f)f.then(go);else go();setTimeout(show,450)})();</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+:root{--askw:clamp(300px, calc(100vw - max(240px, (100vw - 760px) / 2) - 760px + 16px), 420px)}
+@media (min-width:861px) and (hover:hover){
+  body > main{max-width:min(760px, calc(100vw - max(240px, (100vw - 760px) / 2) - var(--askw) - 16px))}
+}
+.askb{appearance:none;font:inherit;letter-spacing:inherit;flex:none;align-self:center;display:inline-flex;align-items:center;gap:6px;
+  padding:3px 9px 3px 5px;font-size:0.75rem;font-weight:600;line-height:1.4;color:var(--muted);background:#fff;border:1px solid var(--hair);cursor:pointer;white-space:nowrap;
+  transition:transform 140ms var(--ease-out),color 160ms ease,border-color 160ms ease,background-color 160ms ease}
+.askb span,.askfab span{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;font-size:0.625rem;line-height:1;font-weight:700}
+.askb i{font-style:normal}
+.askb.has{color:var(--accent);border-color:var(--accent)}
+.askb[aria-expanded="true"]{color:#fff;background:var(--ink);border-color:var(--ink)}
+.askb:active{transform:scale(.96)}
+.askb:focus-visible,.askfab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){ .askb:not([aria-expanded="true"]):hover{color:var(--ink);border-color:var(--ink)} }
+
+.askfab{display:none;position:fixed;right:14px;bottom:72px;z-index:40;appearance:none;font:inherit;align-items:center;gap:7px;
+  padding:10px 14px 10px 11px;font-size:0.875rem;font-weight:700;color:#fff;background:var(--ink);border:0;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform 140ms var(--ease-out)}
+.askfab:active{transform:scale(.95)}
+@media (max-width:860px), (hover:none){
+  .askb{display:none}
+  .askfab{display:inline-flex}
+  html.askp-on .askfab{display:none}
+}
+
+.askp{position:fixed;z-index:45;right:12px;top:calc(var(--bar-h) + 12px);bottom:12px;
+  width:var(--askw);
+  display:flex;flex-direction:column;background:#fff;border:1px solid var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.08);color:var(--ink)}
+.askp[hidden]{display:none}
+.askp-top{display:flex;align-items:flex-start;gap:8px;padding:10px 8px 6px 12px}
+.askp-q{margin:0;flex:1;min-width:0;font-size:0.8125rem;font-weight:700;line-height:1.45;white-space:pre-wrap;
+  height:2.9em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}  /* 제목은 늘 두 줄 높이: 문항이 바뀌어도 창 머리 크기가 그대로 */
+.askp-x{appearance:none;flex:none;width:28px;height:28px;margin:-4px -2px 0 0;border:0;background:none;font-size:1.25rem;line-height:1;color:var(--muted);cursor:pointer}
+.askp-sub{display:flex;align-items:center;gap:10px;padding:0 12px 8px;border-bottom:.5px solid var(--hair)}
+.askp-m{flex:1;min-width:0;font-size:0.75rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+/* 모델 · 나 · 전체: 칸이 좁으면 고리가 다음 줄로(넘치지 않게) */
+.askp-m{display:flex;flex-wrap:wrap;align-items:center;row-gap:2px}
+.askp-m .askp-ring{white-space:nowrap}
+.askp-sub button{appearance:none;flex:none;font:inherit;font-size:0.75rem;font-weight:600;color:var(--ink);background:none;border:0;padding:2px 0;cursor:pointer}
+.askp button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (hover:hover) and (pointer:fine){ .askp-sub button:hover,.askp-x:hover{color:var(--accent)} }
+.askp-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.am{padding:10px 12px;font-size:0.875rem;line-height:1.62;border-bottom:.5px solid var(--hair);overflow-wrap:anywhere}
+.am p{margin:0 0 11px}.am p:last-child{margin-bottom:0}
+.am ul,.am ol{margin:4px 0 11px;padding-left:20px}
+.am li{margin:4px 0}
+.am code{font-size:.92em;background:#f3f3f3;padding:0 3px}
+.am .ah{font-weight:700}
+.am.u{background:#f7f7f7;font-weight:500}
+.am.a b{color:var(--accent)}
+.am.err{color:var(--accent);font-size:0.8125rem}
+.ask-wait{color:var(--muted)}
+.askp-f{border-top:1px solid var(--ink)}
+.askp-f textarea{display:block;width:100%;box-sizing:border-box;resize:none;border:0;padding:10px 12px 4px;font:inherit;font-size:0.9375rem;line-height:1.5;color:var(--ink);background:#fff;outline:0}
+.askp-f textarea::placeholder{color:var(--faint)}
+.askp-row{display:flex;align-items:center;gap:8px;padding:4px 8px 8px 12px}
+.askp-hint{flex:1;min-width:0;font-size:0.75rem;color:var(--faint)}
+.askp-ex{display:none;appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--hair);padding:5px 10px;cursor:pointer}
+.askp-go{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;color:#fff;background:var(--ink);border:0;padding:6px 16px;cursor:pointer}
+.askp-go:disabled{background:var(--faint);cursor:default}
+@media (max-width:860px), (hover:none){
+  /* 모바일·태블릿: 아래에서 올라오는 전체 높이 시트(보이는 영역 = 키보드 위까지, 높이는 ask.js 가 visualViewport 로 맞춤).
+     아래로 끌면 닫힘. 시트 아래로 흰 판을 이어 붙여, 끌어 올리거나 키보드 높이 맞춤이 늦을 때도 뒤가 비치지 않게 */
+  .askp{left:0;right:0;top:0;bottom:auto;width:auto;height:100dvh;border:0;box-shadow:none}
+  .askp::after{content:"";position:absolute;left:0;right:0;top:100%;height:100vh;background:#fff}
+  html.askp-on .askp-bg{display:block}
+  /* 대화 영역은 내용이 짧아도 늘 1px 더 스크롤되게: iOS 가 스크롤을 화면 이동으로 넘기지 않고(버벅임 방지), 위아래 끝에서 고무줄처럼 튕김 */
+  .askp-log{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+  .askp-log::before{content:"";float:left;width:1px;height:calc(100% + 1px);margin-left:-1px}
+  .askp-grab{display:block;height:14px;flex:none;cursor:grab}
+  .askp-grab::before{content:"";display:block;width:36px;height:4px;margin:6px auto 0;border-radius:2px;background:#d4d4d4}
+  .askp-top{padding-top:4px}
+  html.askp-lock,html.askp-lock body{overflow:hidden;overscroll-behavior:none}
+  .askp-f textarea{font-size:1rem}
+  .askp-hint{display:none}
+  .askp-row{justify-content:flex-end}
+  .askp-ex:not([hidden]){display:inline-block}
+}
+
+.askset{border:1px solid var(--ink);padding:0;width:min(420px,calc(100vw - 32px));color:var(--ink);font-family:inherit}
+.askset::backdrop{background:rgba(0,0,0,.25)}
+.askset form{padding:18px 18px 14px;display:grid;gap:10px}
+.asks-h{margin:0;font-weight:700;font-size:0.9375rem}
+.askset label{display:grid;gap:4px;font-size:0.8125rem;font-weight:600}
+.askset input,.askset select{font:inherit;font-size:1rem;font-weight:400;padding:7px 8px;border:1px solid var(--faint);border-radius:0;background:#fff;color:var(--ink);min-width:0}
+.askset input:focus-visible,.askset select:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+.asks-note{margin:0;font-size:0.75rem;color:var(--muted)}
+.asks-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.asks-row.end{justify-content:flex-end;margin-top:4px}
+.asks-row.end .asks-forget{margin-right:auto}
+.askset button{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;padding:6px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.askset button.pri{background:var(--ink);color:#fff}
+.askset button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.asks-forget{border-color:var(--hair)!important;color:var(--muted)!important}
+.asks-st{font-size:0.75rem;color:var(--muted);overflow-wrap:anywhere}
+.asks-st.err{color:var(--accent)}
+@media print{ .askb,.askp,.askfab,.askp-bg{display:none!important} }
+.askp-st{padding:6px 12px;font-size:0.75rem;color:var(--muted);border-top:.5px solid var(--hair);background:#fafafa}
+.askp-st.warn{color:#8a5a00;background:#fdf6e3}
+.askp-st.err{color:var(--accent);background:#fbf1f1}
+.askp-st[hidden]{display:none}
+.askp-lim{padding:9px 12px;font-size:0.8125rem;line-height:1.5;color:var(--ink);background:#fbf1f1;border-top:1px solid var(--accent)}
+.askp-lim b{color:var(--accent)}
+.askp-lim a{color:var(--ink);font-weight:600}
+.askp-lim[hidden]{display:none}
+.askp-go.stop{background:var(--accent)}
+.ask-cut{color:var(--accent);font-size:0.8125rem;margin-top:8px!important}
+.askdots{display:inline-flex;gap:4px;padding:4px 0}
+.askdots i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:askdot 1.2s infinite ease-in-out}
+.askdots i:nth-child(2){animation-delay:.15s}.askdots i:nth-child(3){animation-delay:.3s}
+@keyframes askdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){ .askdots i{animation:none;opacity:.6} }
+.asks-st:empty{display:none}
+p.asks-st{margin:0}
+.askp-pw{border-top:1px solid var(--ink);padding:12px 12px 10px;display:grid;gap:6px}
+.askp-pw[hidden],.askp-f[hidden]{display:none}
+.askp-pw-h{margin:0;font-size:0.8125rem;font-weight:700}
+.askp-pw{grid-template-columns:minmax(0,1fr)}
+.askp-pw-row{display:flex;gap:8px;min-width:0}
+.askp-pw button{flex:none}
+.askp-pw input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:6px 8px;border:1px solid var(--faint);border-radius:0;color:var(--ink);background:#fff}
+.askp-pw input:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+.askp-pw button{appearance:none;font:inherit;font-size:0.8125rem;font-weight:600;color:#fff;background:var(--ink);border:0;padding:6px 16px;cursor:pointer}
+.askp-pw-n{margin:0;font-size:0.75rem;color:var(--faint)}
+.askp-pw-n.err{color:var(--accent)}
+/* 잠김(암호·키 필요): 입력 카드를 대화 영역 가운데에 따로 띄운다 */
+.askp.askp-locked .askp-pw{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:2;
+  border:1px solid var(--ink);background:#fff;padding:16px 16px 12px;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+.askp.askp-locked .askp-pw-h{font-size:0.9375rem}
+.askp.askp-locked .askp-log{opacity:.25;pointer-events:none}
+@media (min-width:861px) and (hover:hover) and (prefers-reduced-motion:no-preference){ .askp{transition:top 320ms var(--ease-io),height 320ms var(--ease-io)} }
+.askp-ring{position:relative;display:inline-flex;align-items:center;gap:5px;margin:0 2px;line-height:inherit;vertical-align:bottom;cursor:default;outline:0}
+.askp-ring svg{flex:none;width:13px;height:13px;transform:rotate(-90deg)}
+.askp-ring circle{fill:none;stroke:var(--hair);stroke-width:2.2}
+.askp-ring circle.arc{stroke:var(--ink);stroke-linecap:round}
+.askp-ring.low,.askp-all.low{color:var(--accent)}
+.askp-ring.askp-all{margin-left:8px}
+.askp-ring{font-variant-numeric:tabular-nums}
+.askp-ring.low circle.arc{stroke:var(--accent)}
+.askp-ring::after,.askp-all::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);translate:-50% 0;z-index:5;white-space:nowrap;
+  padding:4px 8px;font-size:0.75rem;font-weight:600;color:#fff;background:var(--ink);opacity:0;pointer-events:none;transition:opacity 120ms ease}
+.askp-ring:hover::after,.askp-ring:focus-visible::after,.askp-all:hover::after,.askp-all:focus-visible::after{opacity:1}
+.askp-len{display:inline-flex;flex:none;border:1px solid var(--hair)}
+.askp-sub .askp-len button{padding:1px 7px;font-weight:600;color:var(--muted)}
+.askp-sub .askp-len button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.askp-sub{flex-wrap:wrap;row-gap:6px}
+.askp-m{flex:1 1 150px}
+.askp-ctl{display:flex;align-items:center;gap:10px;margin-left:auto}
+@media (min-width:861px) and (hover:hover){ .askp-grab{display:none} }
+/* 누르면 살짝 눌리는 느낌(160ms), 길이 단추는 색이 부드럽게 바뀜 */
+.askp-go,.askp-ex,.askp-pw button,.askp-sub button,.askp-x{transition:transform 160ms var(--ease-out),background-color 160ms ease,color 160ms ease}
+.askp-go:not(:disabled):active,.askp-ex:active,.askp-pw button:active,.askp-sub button:active,.askp-x:active{transform:scale(.97)}
+.askp-ring::after,.askp-all::after{translate:-50% 2px;transition:opacity 125ms var(--ease-out),translate 125ms var(--ease-out)}
+.askp-ring:hover::after,.askp-ring:focus-visible::after,.askp-all:hover::after,.askp-all:focus-visible::after{translate:-50% 0}
+/* 질문 창에 열린 문항: 위아래 구분선을 강조색으로, 바탕은 아주 옅게(글자 자리는 그대로, 좌우로 12px 넓혀 칠함) */
+article.q{transition:background-color 200ms ease,border-color 200ms ease,box-shadow 200ms ease}
+article.q.ask-sel{margin-inline:-12px;padding-inline:12px;background:#fefcfc;border-bottom-color:var(--accent);box-shadow:0 -1px 0 var(--accent),0 .5px 0 var(--accent)}
+@media print{ article.q.ask-sel{margin-inline:0;padding-inline:0;background:none;box-shadow:none;border-bottom-color:#9a9a9a} }
+/* 모바일 시트 뒤 흰 판: 화면 전체(위아래로 넉넉히)를 덮어, 키보드가 화면을 밀어도 뒤 페이지가 보이지 않게 */
+.askp-bg{display:none;position:fixed;left:0;right:0;top:-50vh;bottom:-50vh;z-index:44;background:#fff}
+/* PC: 문제·보기·해설·그림은 오른쪽 '질문' 단추 왼쪽 선까지만(제목 줄만 단추와 같은 줄) */
+@media (min-width:861px) and (hover:hover){ article.q > :not(.qh){padding-right:72px} }
+/* 정답 표시는 보기 글자 바로 뒤(12px 간격). 보기가 길면 글자가 줄바꿈되고 표시는 그 오른쪽에 남는다 */
+article.q .opts li{grid-template-columns:30px minmax(0,max-content) minmax(max-content,1fr)}
+/* 설정 줄은 한 줄: 단추 묶음은 줄바꿈하지 않고, 글자 쪽이 남는 폭을 쓴다(아주 좁거나 안내 문구가 길 때만 글자가 두 줄) */
+.askp-sub{flex-wrap:nowrap;gap:8px}
+.askp-m{flex:1 1 auto;min-width:0}
+.askp-ctl{gap:8px;flex:none}
+.askp-sub .askp-ic{display:grid;place-items:center;width:26px;height:26px;padding:0;color:var(--muted)}
+.askp-ctl{gap:4px}
+.askp-sub .askp-len button{padding:1px 6px}
+.askp-ctl{gap:2px}
+/* 설정 줄 한 줄 맞춤: 모델 글자는 조금 작게, 줄바꿈 없이 */
+.askp-m{font-size:0.6875rem;white-space:nowrap}
+.askp-sub .askp-ic{width:24px;height:24px}
+/* 창 제목(문항) 글자 크게, 높이는 그대로 두 줄 */
+.askp-q{font-size:0.9375rem;line-height:1.4;height:2.8em}
+/* 나·전체 고리는 늘 보임: 구분점 없이 간격으로만, 한 줄에 맞게 촘촘히 */
+.askp-ring{margin:0 0 0 7px;gap:3px}
+.askp-ring svg{width:12px;height:12px}
+.askp-sub{gap:6px}
+.askp-sub .askp-len button{padding:1px 5px}
+/* 강의와 무관한 질문에 대한 안내: 노란 경고 상자(빨강은 오류·한도용이라 피함) */
+.am.a.off{background:#fdf6e3;color:#6b4a00;font-size:0.8125rem;box-shadow:inset 3px 0 0 #d9a400}
+.am.a.off p::before{content:"⚠ "}
+
+/* 개인정보 안내 ?: × 왼쪽, 호버(PC)·누름(터치)으로 펼침 */
+.askp-top{position:relative}
+.askp-info{flex:none;margin:-4px 0 0 4px}
+.askp-i{appearance:none;width:20px;height:20px;margin-top:4px;border:1px solid var(--hair);border-radius:50%;background:none;font:600 .75rem/1 inherit;color:var(--muted);cursor:pointer;transition:transform 160ms var(--ease-out),color 160ms ease,border-color 160ms ease}
+.askp-i:active{transform:scale(.97)}
+.askp-itip{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:6;padding:10px 12px;font-size:.75rem;line-height:1.5;font-weight:400;color:#fff;background:var(--ink);text-align:left;
+  opacity:0;translate:0 -2px;pointer-events:none;transition:opacity 150ms var(--ease-out),translate 150ms var(--ease-out)}
+.askp-itip b{display:block;margin-bottom:4px;font-weight:600}
+.askp-itip ul{margin:0;padding-left:1.1em}
+.askp-itip li+li{margin-top:2px}
+.askp-info.on .askp-itip,.askp-i:focus-visible+.askp-itip{opacity:1;translate:0 0;pointer-events:auto}
+@media (hover:hover) and (pointer:fine){ .askp-info:hover .askp-itip{opacity:1;translate:0 0;pointer-events:auto} .askp-i:hover{color:var(--accent);border-color:var(--accent)} }
+@media (prefers-reduced-motion:reduce){ .askp-itip{transition:opacity 150ms ease;translate:none} }
+/* PC: 질문 단추는 마우스가 올라간 문항에만(나갈 때는 잠깐 남았다 사라짐). 모바일·태블릿은 아래 고정 단추 그대로 */
+@media (min-width:861px) and (hover:hover){
+  .askb{opacity:0;visibility:hidden;transition:transform 140ms var(--ease-out),color 160ms ease,border-color 160ms ease,background-color 160ms ease,opacity 200ms ease 150ms,visibility 0s 350ms}
+  article.q:hover .askb,.askb:focus-visible{opacity:1;visibility:visible;transition:transform 140ms var(--ease-out),color 160ms ease,border-color 160ms ease,background-color 160ms ease,opacity 160ms ease,visibility 0s}
+}
+/* PC 에서 질문 창이 오른쪽을 차지하므로, 넓은 화면의 오른쪽 여백 동그라미(표시 단추)는 제목 줄 안, 질문 단추 바로 왼쪽으로 */
+@media (min-width:861px) and (hover:hover){ article.q .qh .qd{position:static;translate:none;margin:-4px 0} }
+/* 답변 속 수식의 위·아래 첨자: 줄 간격을 벌리지 않게 */
+.askp-log sup,.askp-log sub{font-size:.72em;line-height:0}
+/* 설정 창: 답변 언어·길이(누르면 바로 적용), 그 아래 내 키 */
+.asks-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.asks-lab{font-size:0.8125rem;font-weight:600}
+.asks-seg{display:inline-flex;border:1px solid var(--ink)}
+.askset .asks-seg button{border:0;padding:5px 11px;font-weight:600;transition:background-color 160ms ease,color 160ms ease}
+.askset .asks-seg button+button{border-left:1px solid var(--ink)}
+.askset .asks-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.asks-sep{margin:6px 0 -4px;padding-top:10px;border-top:1px solid var(--hair);font-size:0.8125rem;font-weight:600}
+/* 2026-12-12: on wide screens the panel sits in the middle of the right margin; height capped at 1200px (27-inch 2560×1440) and centred vertically */
+@media (min-width:861px) and (hover:hover){
+  .askp{right:max(12px, calc((100vw - max(240px, (100vw - 760px) / 2) - 760px - var(--askw)) / 2));max-height:1200px;margin-block:auto}
+}
+
+/* 키 발급 안내: 여는 단추는 질문 창 안에, 키를 넣기 전에만. 안내는 화면 가운데 따로(사용자 2026-12-14) */
+.askp-pw-g,.asks-how{margin:0}.asks-how[hidden]{display:none}
+.askp .askp-how,.askset .askp-how{appearance:none;border:0;background:none;padding:6px 0;font:inherit;font-size:0.8125rem;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.askp-guide{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(640px,calc(100vw - 32px));height:fit-content;max-width:none;max-height:min(860px,calc(100dvh - 32px));padding:0;border:1px solid var(--ink);flex-direction:column;overflow:hidden;background:#fff;color:var(--ink);font-family:inherit}
+.askp-guide[open]{display:flex}
+.askp-guide::backdrop{background:rgba(0,0,0,.25)}
+.askp-g-key{appearance:none;font:inherit;font-weight:600;min-height:40px;margin-top:8px;padding:8px 18px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.askp-g-top{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--ink);font-size:0.9375rem;line-height:1.4}
+.askp-g-top b{flex:1;min-width:0}
+.askp-g-x{appearance:none;flex:none;font:inherit;font-size:0.8125rem;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--ink);padding:6px 12px;cursor:pointer}
+.askp-g-in{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 18px;font-size:0.875rem;line-height:1.6}
+.askp-g-in ol{margin:0;padding-left:1.4em}.askp-g-in li{margin:0 0 6px}
+.askp-g-in a{color:var(--ink);font-weight:600}
+.askp-g-in img{display:block;width:100%;height:auto;margin:4px 0 16px;border:1px solid var(--hair)}
+
+/* 태블릿(터치, 폭 641px 이상): 오른쪽 창. 오른쪽에서 밀려 나오고 창을 오른쪽으로 쓸어 닫는다. 뒤 페이지는 그대로 읽고 스크롤한다.
+   쓸기는 창 안에서만: 머리·입력 줄은 페이지를 움직이지 않고(touch-action), 대화는 세로 스크롤만 한다. 조건은 ask.js 의 side 와 같게 */
+@media (hover:none) and (min-width:641px) and (min-device-width:600px) and (min-device-height:600px), (pointer:coarse) and (min-width:641px) and (max-width:860px) and (min-device-width:600px) and (min-device-height:600px){
+  :root{--askw:min(400px, calc(50vw - 8px))}
+  .askp{left:auto;right:12px;top:calc(var(--bar-h) + 12px);width:var(--askw);height:calc(100dvh - var(--bar-h) - 24px);border:1px solid var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.12);touch-action:pan-y;will-change:transform}
+  .askp::after{display:none}
+  html.askp-on .askp-bg{display:none}
+  .askp-log{touch-action:pan-y}
+  .askp-top,.askp-sub,.askp-row,.askp-lim,.askp-st,.askp-pw{touch-action:none}
+  .askp-top{padding-top:10px}
+  .askp-x{width:40px;height:40px;margin:-8px -6px 0 0}
+  .askp-grab{position:absolute;left:0;top:0;bottom:0;width:10px;height:auto;z-index:1;pointer-events:none}
+  .askp-grab::before{position:absolute;left:3px;top:50%;width:4px;height:36px;margin:-18px 0 0}
+  /* 질문 단추: 아래 막대와 같은 줄, 같은 높이 */
+  .askfab{right:18px;bottom:18px;padding:8px 14px 8px 11px;border:1px solid var(--ink);font-size:0.8125rem;font-weight:600;line-height:inherit}
+  /* 창이 열리면 아래 막대는 남은 자리의 가운데로 */
+  .hlb{transition:left 300ms var(--ease-io)}
+  html.askp-on .hlb{left:calc((100vw - var(--askw) - 12px) / 2)}
+}
+/* 가로로 든 태블릿: 글 폭은 그대로 두고 왼쪽으로만 비켜 준다 */
+@media (hover:none) and (min-width:1000px) and (min-device-width:600px) and (min-device-height:600px){
+  html.askp-on body > main{margin-left:max(0px, calc((100vw - var(--askw) - 12px - 760px) / 2))}
+}
+/* 모바일 시트: 위에 남긴 바탕을 눌러 닫는다. 키보드가 있을 때는 흰 판으로 전부 덮음 */
+html.askp-lock .askp-bg{background:rgba(0,0,0,.4)}
+html.askp-lock.askp-kb .askp-bg{background:#fff}
+/* 모바일 질문 버튼: 늘 같은 자리. 다른 글이 떠 있거나 쓰는 동안에는 아주 옅게, 눌리지 않게 */
+.askfab{transition:transform 140ms var(--ease-out),opacity 160ms ease}
+html.askp-lock .askfab{display:inline-flex;z-index:46}
+html.askp-lock .askfab,.askfab.dim,.toc.open ~ .askfab,.toc.drag ~ .askfab{opacity:.1;box-shadow:none;pointer-events:none}

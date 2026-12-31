@@ -1,0 +1,44 @@
+# v0 sandbox internal files
+__v0_runtime_loader.js
+__v0_devtools.tsx
+__v0_jsx-dev-runtime.ts
+.snowflake/
+.v0-trash/
+.vercel/
+
+# Environment variables
+.env*.local
+
+# Common ignores
+node_modules
+.next/
+.DS_Store
+
+# 로컬 정적 빌드 산출물 (배포는 GitHub Actions가 수행)
+/out
+
+# Cloudflare Workers 로컬 개발 산출물/시크릿
+.wrangler/
+.dev.vars
+
+# 입지 비교: 네이버 API 하루 호출 수 기록(키는 tools/location-compare/.env.local — 위 .env*.local 규칙으로 제외)
+tools/location-compare/.naver-usage.json
+tools/location-compare/scheduled-routes.log
+
+# 입지 비교: 상가(상권)정보 원본 DB(scripts/stores-sync.mjs 가 매달 받음, 수백 MB)
+tools/location-compare/data/
+
+# 입지 비교: 원본 자료(scripts/places.mjs 가 읽음, 용량이 커서 이 PC 에만 — 출처는 tools/location-compare/README 4-5절)
+/국토계획공간시설(경기)/
+/전국도서관표준데이터-*.xls
+/매물예시 (*).jpg
+/*커피*.JPG
+/신동 AQUI.JPG
+# 입지 비교: 계산 서버(tools/location-compare/server) 작업 폴더·결과 캐시·하루 사용량
+tools/location-compare/server/.work/
+tools/location-compare/server/cache/
+tools/location-compare/server/.usage.json
+tools/location-compare/server/server.log
+
+# Ask 노트(시스템 프롬프트): 공개 저장소에 올리지 않고 워커에만 묶어 배포(wrangler deploy). 사본은 desktop\! ECON II\Ask Notes
+workers/econ-ask/notes/
