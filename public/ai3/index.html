@@ -925,6 +925,7 @@ button.tpl-shot { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .fb * { transition: none !important; } }
 @media print { .fb { display: none; } }
 .script .bottombar { align-items: center; max-width: 720px; } .script .by { margin: 0 0 0 auto; font-size: 14px; line-height: 1.6; color: #595959; text-align: right; } .by a { color: inherit; }
+@media screen and (max-width: 640px) { .script .bottombar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; } .bottombar .print-btn { grid-column: 1; justify-self: start; } .script .bottombar .by { display: grid; grid-template-rows: subgrid; grid-area: 1 / 2 / span 2; align-items: center; justify-items: end; } }
 @page { size: A4; margin: 15mm 20mm 13mm; }
 @media print {
   body { font-size: 9.5pt; line-height: 1.55; }
