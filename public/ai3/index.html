@@ -1457,14 +1457,34 @@ v.addEventListener("click",function(e){if(cut){e.preventDefault();e.stopPropagat
     q("label[for=fb-t]").textContent = ASK[vote] || ""; box.classList.toggle("open", open); panel.inert = !open;
   }
   function ready() { var m = mail.value.trim(); yesBox.hidden = !m; if (!m) yes.checked = false; send.disabled = busy || !!m && !yes.checked; }
+  /* 키보드가 올라오는 동안 보내기 단추까지 보이게 따라간다 */
+  var form = q("form"), view = window.visualViewport, toc = document.querySelector(".toc"), calm = matchMedia("(prefers-reduced-motion: reduce)"), frame = 0, until = 0, seen = view ? view.height : 0;
+  function follow() {
+    until = performance.now() + 1200; if (frame) return;
+    var last = performance.now();
+    frame = requestAnimationFrame(function step(now) {
+      if (now > until || !box.classList.contains("open")) { frame = 0; return; }
+      var top = view ? view.offsetTop : 0, low = top + (view ? view.height : innerHeight) - 12, bar = toc.getBoundingClientRect();
+      if (bar.width > innerWidth / 2 && bar.height < 100) top = Math.max(top, bar.bottom);
+      var rest = form.offsetHeight - text.offsetHeight, tall = Math.round(Math.max(72, Math.min(156, low - top - rest))) + "px";
+      if (text.style.minHeight !== tall) text.style.minHeight = tall;
+      var at = form.getBoundingClientRect(), gap = at.bottom > low ? at.bottom - low : at.top < top ? Math.max(at.top - top, at.bottom - low) : 0;
+      if (Math.abs(gap) >= 1) { var move = calm.matches ? gap : gap * (1 - Math.exp(-Math.min(50, Math.max(8, now - last)) / 90)); window.scrollBy(0, Math.abs(move) < 1 ? Math.sign(gap) : move); }
+      last = now; frame = requestAnimationFrame(step);
+    });
+  }
+  function halt() { until = 0; }
+  form.addEventListener("focusin", function (e) { if (e.target === text || e.target === mail) follow(); });
+  addEventListener("wheel", halt, { passive: true }); addEventListener("touchmove", halt, { passive: true });
+  if (view) view.addEventListener("resize", function () { var up = seen - view.height > 80; seen = view.height; if (up && view.scale < 1.05 && (document.activeElement === text || document.activeElement === mail)) follow(); });
   function finish() { box.classList.remove("open"); pick.hidden = ask.hidden = panel.hidden = true; done.hidden = false; msg.textContent = ok.textContent = ""; }
   function clear() { id = ""; vote = ""; text.value = ""; mail.value = ""; keep(); show(false); ready(); }
   votes.forEach(function (b) { b.addEventListener("click", function () {
     if (busy) return;
-    var again = vote === b.dataset.k && !lost; lost = false; vote = b.dataset.k; id = id || uuid(); msg.textContent = ""; keep(); show(true); ready(); text.focus({ preventScroll: true });
+    var again = vote === b.dataset.k && !lost; lost = false; vote = b.dataset.k; id = id || uuid(); msg.textContent = ""; keep(); show(true); ready(); text.focus({ preventScroll: true }); follow();
     if (!again) { var my = ++turn, old = function () { return my !== turn; }; ok.textContent = ""; call("PUT", { vote: vote, body: "" }, old).then(function (sent) { if (sent && !old()) ok.textContent = done.textContent; }, function () { if (old()) return; lost = true; msg.textContent = FAIL; }); }
   }); });
-  text.addEventListener("input", ready); mail.addEventListener("input", ready); yes.addEventListener("change", ready);
+  text.addEventListener("input", ready); mail.addEventListener("input", function () { var was = yesBox.hidden; ready(); if (was !== yesBox.hidden) follow(); }); yes.addEventListener("change", ready);
   q(".fb-e .fb-x").addEventListener("click", function () { if (busy) return; var b = votes.filter(function (x) { return x.dataset.k === vote; })[0]; turn++; ok.textContent = ""; call("DELETE").catch(function () { msg.textContent = "취소하지 못했습니다. 잠시 뒤에 다시 시도해 주세요."; }); msg.textContent = ""; clear(); if (b) b.focus({ preventScroll: true }); });
   q("form").addEventListener("submit", function (e) {
     e.preventDefault(); if (send.disabled) return;
