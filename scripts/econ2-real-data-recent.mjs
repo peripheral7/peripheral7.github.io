@@ -1,4 +1,4 @@
-// Econ2 현실 연결 — 최근 사례(2021~) 데이터만 받아 real-data.json 에 덧붙인다(기존 키는 그대로).
+// Econ2 현실 연결 — 최근 사례(2021~) 데이터만 받아 real-data.json 에 추가한다(기존 키는 그대로).
 // 2026-11-06: 옛 사례(1965 베트남전·1973 오일쇼크·2000 닷컴·1995 생산성·2008 환급)를 최근 현상으로 바꾸며 추가.
 // 실행: node scripts/econ2-real-data-recent.mjs   (econ2-real-data.mjs 는 다시 돌리지 말 것 — 다른 카드 숫자가 바뀔 수 있다)
 import { readFileSync, writeFileSync } from 'node:fs';

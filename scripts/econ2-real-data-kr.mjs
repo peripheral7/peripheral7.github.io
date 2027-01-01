@@ -1,5 +1,5 @@
 // Econ2 Interactive 현실 연결 모드 — 한국 사례 데이터. 한국은행 ECOS OpenAPI('sample' 키: 키 없이 한 번에 10행)에서 받아
-// public/econ2/graphs/real-data.json 에 kr_* 키로 덧붙인다(FRED 계열은 건드리지 않음).
+// public/econ2/graphs/real-data.json 에 kr_* 키로 추가한다(FRED 계열은 건드리지 않음).
 // 실행: node scripts/econ2-real-data-kr.mjs   (값이 바뀌면 real.js · real-ko.js 의 한국 카드 문장 숫자도 함께 확인)
 import { readFileSync, writeFileSync } from 'node:fs';
 
